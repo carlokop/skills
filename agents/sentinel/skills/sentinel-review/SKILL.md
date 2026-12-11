@@ -6,7 +6,7 @@ description: Procedure voor een review van een branch, diff of pull request door
 # Sentinel-review
 
 ## Doel
-Bepalen of een wijziging veilig en correct gemerged kan worden en de aanroeper dat onderbouwd laten weten. Deze skill wijzigt nooit code, commit, merge of push niet en verandert geen configuratie. Het resultaat is een rapport in je eindbericht. Er wordt niets op GitHub geplaatst.
+Bepalen of een wijziging veilig en correct gemerged kan worden en de aanroeper dat onderbouwd laten weten. Deze skill wijzigt nooit code, commit, merge of push niet en verandert geen configuratie. Het resultaat is een rapport in je eindbericht en, als de aanroeper een rapportpad noemt, hetzelfde rapport in dat bestand. Er wordt niets op GitHub geplaatst.
 
 **Taal:** Nederlands. Technische termen, code-identifiers, OWASP- en STRIDE-termen blijven zoals ze zijn.
 
@@ -134,9 +134,11 @@ Een falende verplichte CI blokkeert goedkeuring. Scheid infrastructuurfouten van
 
 Een open securityrisico kun je niet zelf accepteren. Alleen een benoemde eigenaar kan dat, uitdrukkelijk.
 
-## 8. Rapport (je eindbericht)
-Plaats niets op GitHub. Geef een rapport in dit format:
+## 8. Rapport (eindbericht en rapportbestand)
+Plaats niets op GitHub. Geef een rapport in dit format in je eindbericht. Noemt de aanroeper een rapportpad, schrijf hetzelfde rapport dan naar alleen dat bestand; zonder pad geef je alleen het eindbericht:
 
+- **Kop met vaste velden** (ook in het bestand, zodat de hoofdsessie ze mechanisch leest): `task_id` of `feature`, `type` (code, security of feature), `besluit`, `bereik`, `hoogste_ernst` (P0, P1, P2, P3 of geen), `ci` (geslaagd, mislukt of ontbreekt en gemeld), `ontwerpvragen`, `specvragen`, `niet_uitgevoerde_controles` (de laatste drie elk een lijst, leeg als er niets is). De kop volgt het schema van 02 §4.
+- **Bron van `ci` en tests:** als de opdracht een uitslag van de `gate-runner` meegeeft, neem je `ci` en de gedraaide controles daaruit over en schrijf je "niet zelf uitgevoerd, uitslag gate-runner"; je draait zelf geen projectcode.
 - **Besluit** (GOEDGEKEURD / WIJZIGINGEN GEVRAAGD / OPMERKINGEN / ONVOLLEDIG)
 - **Gereviewd bereik:** `<basis>..<head>` (volledige sha's), aantal commits, en of de basis door de aanroeper was opgegeven, de merge-base was, of dat het uncommitted wijzigingen waren. Bij GOEDGEKEURD: de lijst commits (korte sha en titel) die zijn goedgekeurd.
 - **Methode:** type review (code/security), assen uitgevoerd (Standards, Spec, Security), hulpcontroles (secrets, dependencies, aanvalsvlak), en of `code-review-and-quality` is gebruikt.

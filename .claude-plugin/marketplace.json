@@ -29,6 +29,11 @@
       "name": "atlas",
       "source": "./agents/atlas",
       "description": "Systeemarchitect Atlas."
+    },
+    {
+      "name": "devloop",
+      "source": "./agents/devloop",
+      "description": "Dev-loop (Loop 2): agents task-planner en simplicity-guard en 14 skills voor het bouwen van Ready backlog-items."
     }
   ]
 }
