@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.11, ronde 2 Goedgekeurd (2026-11-25, Carlo, B-44, B-45). De namen zijn goedgekeurd in B-44 (vraag 16). De wijzigingen in 1.0.9 komen voort uit de antwoorden 3 en 10, en staan hieronder als "na B-44"; ze zijn goedgekeurd in B-45 (vraag 21), met de correctie bij G-02.14. In 1.0.10 is de naam van ACT-07.3 in de tabel "Nieuw in 1.0" gelijkgetrokken (CHG-047). In 1.0.27 heet ACT-04.4 "Wijzigingsverzoek opstellen" (was "Wijzigingsverzoek of productvraag opstellen"; B-50, CHG-069). Model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). |
+| Model | 1.0, versie 1.0.11, ronde 2 Goedgekeurd (2026-11-25, Carlo, B-44, B-45). De namen zijn goedgekeurd in B-44 (vraag 16). De wijzigingen in 1.0.9 komen voort uit de antwoorden 3 en 10, en staan hieronder als "na B-44"; ze zijn goedgekeurd in B-45 (vraag 21), met de correctie bij G-02.14. In 1.0.10 is de naam van ACT-07.3 in de tabel "Nieuw in 1.0" gelijkgetrokken (CHG-047). In 1.0.27 heet ACT-04.4 "Wijzigingsverzoek opstellen" (was "Wijzigingsverzoek of productvraag opstellen"; B-50, CHG-069). Model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). CHG-081 (B-58, 2026-12-11): ACT-02.59 t/m 02.61, G-02.15 en G-02.16 nieuw. |
 | Afgeleid uit | `register.yaml` (`activiteiten`, `beslissingen`, `korte_namen`) en `bronnen/paperclip-0.18/codes-en-namen.md` |
 | Datum | 2026-11-25 |
 
@@ -18,7 +18,7 @@
 | ACT-02.1 | volgende wens bepalen uit de volgorde | Volgende slice of wens bepalen | UC2 neemt ook de slices uit het plan (B-35). |
 | ACT-02.2 | volgende wens kiezen | Volgende slice of wens kiezen | Idem. |
 | ACT-02.5 | wens in slices opdelen en ordenen | Wens opdelen in slices en sliceplan bijwerken | Het resultaat is een bijgewerkt sliceplan (GOV-17). |
-| ACT-02.11 | taken maken en op backlog zetten | Backlog-items maken uit de werkpakketten | Het backlog is een bestand; de hoofdsessie maakt de items (B-30, B-37). |
+| ACT-02.11 | taken maken en op backlog zetten | Backlog-items maken uit de werkpakketten | Het backlog was een bestand (B-37); sinds B-58 maakt de hoofdsessie een concept en zet ze de items na GOV-18 in Jira (ACT-02.60). De hoofdsessie maakt de items (B-30). |
 | ACT-02.17 | uitbreidingslijst bijwerken | Uitbreidingslijst en stand bijwerken | Ook de stand van de keten wordt bijgewerkt (ASM-80). |
 | ACT-02.54 | backlog gereed van uitbreiding controleren | Backlog gereed controleren | De stap geldt nu ook voor slice 1 (B-35). |
 | ACT-03.3 | goedkeuring vastleggen en melden | Antwoorden verwerken (na B-44; tot 1.0.8: "Antwoorden verwerken en goedkeuring vastleggen") | Het akkoord bestaat uit antwoorden op vragen (ASM-91). Na B-44 (antwoord 3) is het vastleggen een aparte stap: ACT-03.13. |
@@ -63,6 +63,11 @@
 | G-02.12 | ontwerp per slice nodig? | PRC-02 |
 | G-02.13 | raakt de slice het globale ontwerp? | PRC-02 |
 | G-02.14 | blijft er een inhoudelijke wijziging? (sinds 1.0.7; in deze lijst stond tot 1.0.8 nog "inhoud van het contract veranderd?", de naam uit 1.0.6) | PRC-02 |
+| ACT-02.59 | Jira-project vragen en vastleggen (CHG-081, B-58) | PRC-02 |
+| ACT-02.60 | Backlog-items in Jira zetten (CHG-081, B-58) | PRC-02 |
+| ACT-02.61 | Backlog in Jira controleren (CHG-081, B-58) | PRC-02 |
+| G-02.15 | Jira-project bekend? (CHG-081, B-58) | PRC-02 |
+| G-02.16 | backlog compleet in Jira? (CHG-081, B-58) | PRC-02 |
 | G-03.2 | volledig gecontroleerd? | PRC-03 |
 | G-03.3 | controle naar Carlo? | PRC-03 |
 | G-03.4 | uitkomst van de beoordeling? | PRC-03 |

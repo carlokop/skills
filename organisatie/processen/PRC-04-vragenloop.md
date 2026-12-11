@@ -137,7 +137,7 @@ flowchart TB
 
 ## Interactiediagram
 
-Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064; in 1.0.27 bijgewerkt met de vaste sessie Socrates–Atlas en de productvraag aan Carlo, B-50, CHG-069). Afgeleide weergave van de goedgekeurde stappen en beslispunten hierboven en van het communicatiemodel (K1 t/m K9); geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven. Kolommen en pijlen als in PRC-01. De vrager is als Socrates en de ontvanger als Atlas of Carlo getekend; voor de andere combinaties zijn de berichten gelijk.
+Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064; in 1.0.27 bijgewerkt met de vaste sessie Socrates–Atlas en de productvraag aan Carlo, B-50, CHG-069). Afgeleide weergave van de goedgekeurde stappen en beslispunten hierboven en van het communicatiemodel (K1 t/m K10); geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven. Kolommen en pijlen als in PRC-01. De vrager is als Socrates en de ontvanger als Atlas of Carlo getekend; voor de andere combinaties zijn de berichten gelijk.
 
 ```mermaid
 sequenceDiagram
@@ -219,3 +219,4 @@ sequenceDiagram
 | 1.0.27 | 2026-11-25 | CHG-066 doorgevoerd (goedgekeurd in B-50, vraag A en B; CHG-069). Vaste sessie Socrates–Atlas met lopend contextverslag (ASM-124); productkeuze midden in de sessie direct aan Carlo (ASM-123). Aangepast: doel, einde, output, ACT-04.1, 04.3, 04.4 (nieuwe naam "Wijzigingsverzoek opstellen"), 04.5, 04.55, G-04.1, G-04.53, GOV-12, de uitzonderingen, het stroomschema (G-04.1 met twee uitgangen) en het interactiediagram. | AGT-02 |
 | 1.0.28 | 2026-11-25 | Na de feitencontrole van Atlas (CHG-070): ACT-04.4 wordt opgesteld door de eigenaar van het goedgekeurde document (ontvanger of vrager), zoals documenten-bijwerken voorschrijft; in het interactiediagram een bericht van Atlas als hij de eigenaar is. | AGT-02 |
 | 1.0 | 2026-11-25 | Model 1.0 Goedgekeurd (Carlo, B-51; CHG-071). De uitvoerder van ACT-04.4 (1.0.28) was een wijziging van een goedgekeurde stap zonder voorstel vooraf; Carlo keurde haar goed als aanvulling 3 in B-51. | AGT-02 |
+| 1.0 (CHG-081) | 2026-12-11 | Alleen de kop "K1 t/m K10" (nieuw kanaal K10 Jira, B-58). | AGT-02 |

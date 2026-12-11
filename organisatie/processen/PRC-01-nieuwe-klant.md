@@ -26,7 +26,7 @@ Een opdracht voor een website of applicatie (maatwerk of met een CMS) omzetten i
   - AGT-02 (agent Socrates);
   - AGT-03 (agent Atlas);
   - ROL-09 (controleur) met de lanes AGT-09 (Socrates-licht) en AGT-10 (Atlas-licht). De controle zit in PRC-03 (akkoord-poort van de project owner).
-- **Systemen:** Claude Code, de klantrepo, en Claude Design (export).
+- **Systemen:** Claude Code, de klantrepo, Claude Design (export), en Jira (alleen de projectsleutel, B-58).
 - **Overdracht:** elke pijl tussen de lanes van agents loopt via de hoofdsessie (B-38 – overdracht via de hoofdsessie). Het kanaal per overdracht staat in het communicatiemodel (ronde 3).
 
 ## Input en output
@@ -52,7 +52,7 @@ Een opdracht voor een website of applicatie (maatwerk of met een CMS) omzetten i
 | --- | --- | --- | --- | --- | --- |
 | ACT-01.1 | Opdracht geven | ROL-01 | wens van de klant | opdracht in de hoofdsessie | G-01.7 |
 | ACT-01.52 | Design systeem maken en aanleveren | ROL-01 (ontwerper) | opdracht, huisstijl | design systeem met export in de klantrepo (OPEN-35 – plek van de ontwerp-export) | G-01.8 |
-| ACT-01.2 | Opdracht vastleggen en doorgeven aan de analist | AGT-08 (ROL-02) | opdracht | stand van de keten in de klantrepo (ASM-80 – stand van de keten in bestanden); Socrates gestart | ACT-01.3 |
+| ACT-01.2 | Opdracht vastleggen en doorgeven aan de analist | AGT-08 (ROL-02) | opdracht; antwoord van Carlo over het Jira-project | stand van de keten in de klantrepo (ASM-80 – stand van de keten in bestanden); Socrates gestart; Carlo gevraagd naar de sleutel van het Jira-project (K4), met het antwoord in de stand en het project nagelopen (ASM-126 – eigen Jira-project per klant); Socrates wacht er niet op (B-58 – backlog in Jira) | ACT-01.3 |
 | ACT-01.3 | Plan, bedrijf en domein onderzoeken | AGT-02 (ROL-03) | opdracht, design systeem | inzicht en vragen; GS1 via PRC-04 | ACT-01.6 |
 | ACT-01.6 | Analysedocument opstellen | AGT-02 | antwoorden, onderzoek | requirements met juridische keuzes (ASM-81), bedrijfsregels | ACT-01.26 |
 | ACT-01.26 | Visie en projecttype vastleggen | AGT-02 | requirements, antwoorden | visie, projecttype, vorm van de use cases | ACT-01.9 |
@@ -110,7 +110,7 @@ flowchart TB
     GOV17{{"GOV-17 Akkoord voorlopig sliceplan (PRC-03)"}}
   end
   subgraph hs["AGT-08 Hoofdsessie (ROL-02)"]
-    A2["ACT-01.2 Opdracht vastleggen en doorgeven aan de analist"]
+    A2["ACT-01.2 Opdracht vastleggen en doorgeven aan de analist; Jira-project vragen (ASM-126)"]
     A8["ACT-01.8 Architectuur en paginaontwerp laten starten"]
     A29["ACT-01.29 Later-pagina's op uitbreidingslijst zetten"]
   end
@@ -168,7 +168,7 @@ In het diagram staat de controle (ROL-09) als één knoop. Hij hoort bij elk akk
 
 Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064). Afgeleide weergave van de goedgekeurde stappen, beslispunten en akkoorden hierboven en van het communicatiemodel; geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven.
 
-Kolommen: Carlo, hoofdsessie, Socrates, Atlas en de controleurs (Socrates-licht en Atlas-licht). Een doorgetrokken pijl is een opdracht, vraag of antwoord dat de hoofdsessie doorgeeft; een gestippelde pijl is een eindbericht of antwoord terug. Elk label begint met het ACT-, GOV- of G-ID; K1 t/m K9 zijn de kanalen uit `communicatiemodel.md`. Het volledige akkoord staat in PRC-03, de volledige vragenloop in PRC-04. Bij de melding van ACT-01.8 staat geen kanaal: het communicatiemodel noemt er geen.
+Kolommen: Carlo, hoofdsessie, Socrates, Atlas en de controleurs (Socrates-licht en Atlas-licht). Een doorgetrokken pijl is een opdracht, vraag of antwoord dat de hoofdsessie doorgeeft; een gestippelde pijl is een eindbericht of antwoord terug. Elk label begint met het ACT-, GOV- of G-ID; K1 t/m K10 zijn de kanalen uit `communicatiemodel.md`. Het volledige akkoord staat in PRC-03, de volledige vragenloop in PRC-04. Bij de melding van ACT-01.8 staat geen kanaal: het communicatiemodel noemt er geen.
 
 ```mermaid
 sequenceDiagram
@@ -182,6 +182,9 @@ sequenceDiagram
   par G-01.7 tegelijk
     H->>S: ACT-01.2 opdracht vastgelegd, Socrates gestart (K1)
     Note over H: Document: stand van de keten (docs/stand-van-de-keten.md)
+    H->>C: ACT-01.2 welk Jira-project hoort bij dit project? (K4)
+    C-->>H: ACT-01.2 sleutel, Socrates wacht er niet op
+    Note over H: Document: sleutel van het Jira-project in de stand, project nagelopen (ASM-126)
   and design systeem
     Note over C: ACT-01.52 design systeem maken, export in docs/design/ (K5)
     Note over C: Document: design systeem, export als vaste versie (docs/design/)
@@ -302,7 +305,8 @@ sequenceDiagram
   - ASM-46: contentmodel bij CMS-projecten;
   - ASM-51: Atlas kiest OpenAPI-versie en hulpmiddel;
   - ASM-62: Atlas kiest de sequenties voor de kern;
-  - ASM-79 t/m ASM-81, ASM-86 en ASM-88.
+  - ASM-79 t/m ASM-81, ASM-86 en ASM-88;
+  - ASM-126: eigen Jira-project per klant (B-58, CHG-081).
 - **Te bevestigen in ronde 2:**
   - ASM-90: controle vastgelopen na 2 rondes;
   - ASM-94: vragen aan Carlo via de vragenloop;
@@ -328,3 +332,4 @@ sequenceDiagram
 | 1.0.27 | 2026-11-25 | Interactiediagram: de toets als vaste sessie Socrates–Atlas, met lopend verslag en de productvraag aan Carlo midden in de sessie (CHG-069, B-50). Stappen ongewijzigd. | AGT-02 |
 | 1.0.28 | 2026-11-25 | Interactiediagram na de feitencontrole van Atlas (CHG-070): binnen een toetsronde gaan de antwoorden van Socrates terug naar dezelfde Atlas (K3), die ze beoordeelt en het verslag bijwerkt; buitenste lus per toetsronde (K1), binnenste per vraagronde (K3). | AGT-02 |
 | 1.0 | 2026-11-25 | Model 1.0 Goedgekeurd (Carlo, B-51; CHG-071). De toetssessie met twee lussen (1.0.28) is een uitwerking van CHG-066, gebaseerd op het goedgekeurde tekstdeel (PRC-04 "Toets door Atlas", communicatiemodel §4); diagram (c) van het voorstel toonde haar niet letterlijk. | AGT-02 |
+| 1.0 (CHG-081) | 2026-12-11 | ACT-01.2 vraagt Carlo naar het Jira-project (B-58, voorstel-model-chg081.md); Jira bij de systemen; interactiediagram met de vraag; kop "K1 t/m K10". | AGT-02 |

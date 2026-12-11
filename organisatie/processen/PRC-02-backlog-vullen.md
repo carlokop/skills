@@ -1,5 +1,5 @@
 # PRC-02 – Backlog vullen per slice
-Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11; ACT-02.57, 02.54, 02.6 en 02.7 gewijzigd met CHG-056, B-47; ACT-02.11 met B-48) · Versie: 1.0.19
+Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11; ACT-02.57, 02.54, 02.6 en 02.7 gewijzigd met CHG-056, B-47; ACT-02.11 met B-48; backlog in Jira met CHG-081, B-58) · Versie: 1.0.19
 
 **Legenda.**
 - **Codes:** PRC = proces · ACT = stap · G = beslispunt · GOV = akkoordmoment van Carlo · GS = grill-moment · ROL / AGT = rol / agent · ASM = aanname · OPEN = open vraag · FND = bevinding · B = besluit van Carlo.
@@ -7,16 +7,16 @@ Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43); stappen Goedgekeurd 
 - **Korte namen:** de korte naam staat de eerste keer bij de code. Stappen dragen hun naam als korte naam.
 
 ## Doel en uitkomst
-Voor de volgende slice van het plan het program design maken (ontwerp per slice waar nodig, en het implementatieplan met werkpakketten) en het API-contract ("waar nodig": CHG-042 deel B, goedgekeurd in B-44). Daarmee het backlog in de klantrepo vullen. Is het een nieuwe wens buiten het plan, dan eerst de begintak: eisen, ontwerp en sliceplan bijwerken (B-36 – begintak voor een nieuwe wens). Herhaalbaar.
+Voor de volgende slice van het plan het program design maken (ontwerp per slice waar nodig, en het implementatieplan met werkpakketten) en het API-contract ("waar nodig": CHG-042 deel B, goedgekeurd in B-44). Daarmee het backlog in Jira vullen (B-58 – backlog in Jira). Is het een nieuwe wens buiten het plan, dan eerst de begintak: eisen, ontwerp en sliceplan bijwerken (B-36 – begintak voor een nieuwe wens). Herhaalbaar.
 
 ## Trigger, start- en eindconditie
 - **Triggers:**
   - het weekmoment van PRC-07 (ritme: weekmoment en dagstart), maandag 12:00 (B-40);
-  - de dagstart bij het openen van de sessie, bij 10 of minder taakbestanden die niet in done staan (B-41, B-42, ASM-89);
+  - de dagstart bij het openen van de sessie, bij 10 of minder open taken in Jira (B-41, B-42, ASM-89; B-58). CHG-080 (Concept) schrapt deze regel;
   - een verzoek van ROL-01 (project owner);
   - het einde van PRC-01 voor slice 1 (ASM-95; CHG-042, B-44).
 - **Start:** GOV-17 (akkoord voorlopig sliceplan) is goedgekeurd, en er loopt geen andere doorloop (G-02.8, ASM-33 – hoogstens één doorloop per project).
-- **Einde:** GOV-18 (akkoord backlog per slice) is goedgekeurd en het backlog van de slice staat in de klantrepo. De laatste stap (ACT-02.17) werkt de uitbreidingslijst en de stand bij. Daarna bouwt Carlo, buiten de scope (B-29).
+- **Einde:** GOV-18 (akkoord backlog per slice) is goedgekeurd en het backlog van de slice staat in Jira en is gecontroleerd (G-02.16). De laatste stap (ACT-02.17) werkt de uitbreidingslijst en de stand bij. Daarna bouwt Carlo, buiten de scope (B-29).
 
 ## Eigenaar, rollen en systemen
 - **Eigenaar:** ROL-02 (regie), uitgevoerd door AGT-08 (hoofdsessie).
@@ -26,7 +26,7 @@ Voor de volgende slice van het plan het program design maken (ontwerp per slice 
   - AGT-02 (agent Socrates), alleen in de begintak;
   - AGT-03 (agent Atlas);
   - ROL-09 met AGT-09 en AGT-10, binnen PRC-03.
-- **Systemen:** Claude Code, en de klantrepo met het backlog in `docs/backlog/`: één bestand per taak of epic, in de statusmappen todo, in-progress en done (B-37, B-44, ASM-100 t/m ASM-102). Daarnaast de uitbreidingslijst (ASM-96).
+- **Systemen:** Claude Code; de klantrepo met het concept van de lopende slice tot het in Jira staat (ASM-128); Jira met het backlog (B-58, ASM-100 t/m ASM-102); de uitbreidingslijst (ASM-96).
 - **Overdracht:** elke pijl tussen agents loopt via de hoofdsessie (B-38).
 
 ## Input en output
@@ -34,7 +34,7 @@ Voor de volgende slice van het plan het program design maken (ontwerp per slice 
   - het goedgekeurde sliceplan, het technisch ontwerp, de eisen en de brieven;
   - de uitbreidingslijst;
   - bij een wens: de wens van Carlo;
-  - het backlog in `docs/backlog/`.
+  - het backlog in Jira, en de sleutel van het Jira-project in de stand.
 - **Output:**
   - bij een wens: bijgewerkte eisen, use cases, brieven, ontwerp en sliceplan;
   - per slice: waar nodig het ontwerp per slice, het bouwcontract, in slice 1 het conventiebestand, de kwaliteitslat en de regelbestanden (CHG-056), het implementatieplan en de backlog-items.
@@ -64,8 +64,11 @@ Voor de volgende slice van het plan het program design maken (ontwerp per slice 
 | ACT-02.9 | Implementatieplan opstellen | AGT-03 | ontwerp (per slice), bouwcontract | werkpakketten met AC's, brief en afhankelijkheden; sectie Breaking changes | PRC-03 → GOV-06 |
 | ACT-02.53 | Vaste controles uitvoeren | AGT-08 | goedgekeurd contract, werkpakketten, OpenAPI-bestand | (1) werkpakket ↔ FR/UC/AC; (2) geen nieuwe scope; (3) revisie gelijk, niet bij P1 zonder API. Controle 3 door de hoofdsessie is een aanname (0.18 ASM-52; in de skill doet de bouwer haar) | G-02.11 |
 | ACT-02.58 | Leesbare versie opnieuw maken | AGT-03 | huidig OpenAPI-bestand | nieuwe leesbare versie met nieuwe revisie (ASM-56) | G-02.14 |
-| ACT-02.11 | Backlog-items maken uit de werkpakketten | AGT-08 | contract, werkpakketten | per taak een bestand in `docs/backlog/todo/` (vorm: ASM-102), met werkpakket en het pad van het implementatieplan, paginabrief en paginatype ("n.v.t." bij een taak zonder pagina), en bij een opruimtaak "Opruimen vanaf" (B-53), en in de kop verwijzingen naar CLAUDE.md, AGENTS.md, het conventiebestand en CONSTRAINTS.md (B-48); per slice een epic-bestand (ASM-101) (B-30, B-44) | ACT-02.54 |
-| ACT-02.54 | Backlog gereed controleren | AGT-08 | taak- en epicbestanden van de slice in `docs/backlog/todo/` | elk taakbestand heeft de velden van ASM-102; elke paginataak noemt een paginabrief en een paginatype, elke opruimtaak "Opruimen vanaf" (B-53); het epic noemt alle taken; slice gedekt; bij slice 1 conventiebestand, CONSTRAINTS.md, CLAUDE.md en AGENTS.md aanwezig (CHG-056) | PRC-03 → GOV-18 |
+| ACT-02.59 | Jira-project vragen en vastleggen | AGT-08 | stand zonder (bruikbaar) Jira-project (G-02.15) | vraag aan Carlo, direct in de vragendialoog (K4), zoals ACT-02.2: geen vragenloop, geen contextverslag; sleutel in de stand, project nagelopen (ASM-126 – eigen Jira-project per klant); een antwoord zonder bruikbaar project telt als poging (B-58) | G-02.15 |
+| ACT-02.11 | Backlog-items maken uit de werkpakketten | AGT-08 | contract, werkpakketten | het concept in `docs/backlog-concept-<slice>.md` (ASM-128 – conceptbestand per slice): één epic (ASM-101), per werkpakket één taak met de gegevens van ASM-102 (werkpakket en het pad van het implementatieplan, paginabrief en paginatype, "n.v.t." bij een taak zonder pagina, acceptatiecriteria, afhankelijkheden als "wordt geblokkeerd door", bij een opruimtaak "Opruimen vanaf" (B-53), "Lees eerst" met CLAUDE.md, AGENTS.md, het conventiebestand en CONSTRAINTS.md (B-48)), en per taak haar subtaken of "geen", alleen uit "Klaar als", de bestanden en de tests van het werkpakket (B-30, B-58) | ACT-02.54 |
+| ACT-02.54 | Backlog gereed controleren | AGT-08 | het concept van de slice | elke taak heeft de velden van ASM-102; elk werkpakket heeft precies één taak; elke taak noemt haar subtaken of "geen"; elke paginataak noemt een paginabrief en een paginatype, elke opruimtaak "Opruimen vanaf" (B-53); het epic noemt alle taken; slice gedekt; bij slice 1 conventiebestand, CONSTRAINTS.md, CLAUDE.md en AGENTS.md aanwezig (CHG-056) | PRC-03 → GOV-18 |
+| ACT-02.60 | Backlog-items in Jira zetten | AGT-08 | goedgekeurd concept (GOV-18), sleutel van het Jira-project | in Jira (K10): het epic van de slice (bestaat het al, dan dat), de taken eronder, de subtaken onder elke taak, de koppelingen; alles in To Do; de sleutel van het epic in de stand (ASM-104) | ACT-02.61 |
+| ACT-02.61 | Backlog in Jira controleren | AGT-08 | goedgekeurd concept, de items in Jira | elk item van het concept staat in Jira, bij het juiste epic of de juiste taak, met zijn velden en koppelingen, in To Do; zonder tweede lezer (ASM-110) | G-02.16 |
 | ACT-02.17 | Uitbreidingslijst en stand bijwerken | AGT-08 | goedgekeurd backlog | uitbreidingslijst en stand bijgewerkt | einde |
 
 ## Beslissingen en goedkeuringen
@@ -86,9 +89,11 @@ Voor de volgende slice van het plan het program design maken (ontwerp per slice 
 | G-02.13 | Raakt de slice het globale ontwerp? (ROL-04; `architect-implementation-plan` r.192) | nee → ACT-02.8 · ja → ACT-02.6, daarna ACT-02.55 en het pakket; na akkoord terug naar G-02.12 | — |
 | G-02.10 | Eerste slice van het project? (ROL-04) | ja → ACT-02.57 · nee → ACT-02.9 | — |
 | GOV-06 | Akkoord bouwcontract per slice (ROL-01), via PRC-03, controle door AGT-10. Ontwerp per slice en plan gaan mee als een voorwaarde geldt (atlas.md r.64). | akkoord → ACT-02.53 | PRC-05: contract → ACT-02.8. Alleen als ze meegingen: ontwerp → ACT-02.7, plan → ACT-02.9. |
-| G-02.11 | Slagen de vaste controles? (ROL-02) | ja → ACT-02.11 · (1) faalt → ACT-02.9 · (2) nieuwe scope → PRC-04 (GOV-12) · (3) revisie wijkt af → ACT-02.58 | (1) na 2 rondes, of (3) de 2e keer voor dezelfde slice → GOV-08 via ACT-04.53. Bron: 0.18 ACT-02.53 en ASM-56. |
+| G-02.11 | Slagen de vaste controles? (ROL-02) | ja → G-02.15 · (1) faalt → ACT-02.9 · (2) nieuwe scope → PRC-04 (GOV-12) · (3) revisie wijkt af → ACT-02.58 | (1) na 2 rondes, of (3) de 2e keer voor dezelfde slice → GOV-08 via ACT-04.53. Bron: 0.18 ACT-02.53 en ASM-56. |
 | G-02.14 | Blijft er een inhoudelijke wijziging tegenover het goedgekeurde contract? (ROL-04; Atlas kiest tussen terugdraaien en houden, `architect-api-contracts` r.43) | nee → PRC-03 → GOV-06 · ja → ACT-02.8: contract herzien, met de controle of het past bij het ontwerp en op breaking changes (r.33) en de herleidbaarheid per veld (r.49). Daarna ACT-02.9 alleen als de werkpakketten of de breaking changes veranderen, anders direct GOV-06 | — |
-| GOV-18 | Akkoord backlog per slice (ROL-01), via PRC-03; tweede lezer is AGT-03 (ASM-83) | akkoord → ACT-02.17 | PRC-05 → ACT-02.11. |
+| G-02.15 | Staat er een bruikbaar Jira-project in de stand (sleutel bekend, typen en statussen volgens ASM-126)? (ROL-02) | ja → ACT-02.11 · nee → ACT-02.59 · Jira niet bereikbaar → de doorloop wacht (uitzondering "Jira niet bereikbaar") | De grens telt pogingen, geen vragenrondes (ASM-94): na 2 antwoorden zonder bruikbaar project krijgt Carlo opties (GOV-08 via ACT-04.53): project aanpassen, ander project of stoppen; na het besluit gaat de teller op 0. Antwoordt Carlo niet, dan wacht de doorloop en noemt de dagstart de vraag (zoals G-02.1). |
+| GOV-18 | Akkoord backlog per slice (ROL-01), via PRC-03; tweede lezer is AGT-03 (ASM-83), die het concept leest (FND-107) | akkoord → ACT-02.60 | PRC-05 → ACT-02.11. |
+| G-02.16 | Staat het goedgekeurde backlog volledig en juist in Jira? (ROL-02) | ja → conceptbestand weg, daarna ACT-02.17 · nee → ACT-02.60 voor de ontbrekende of foute items · Jira niet bereikbaar → de doorloop wacht; het concept blijft staan | Na 2 herstelrondes achter elkaar zonder volledig resultaat → GOV-08 via ACT-04.53, zoals G-02.11; na het besluit gaat de teller op 0. |
 
 ## Uitzonderingen en loops
 - **Herhaalbaar:** na het einde start PRC-02 opnieuw bij de volgende trigger.
@@ -108,6 +113,8 @@ Voor de volgende slice van het plan het program design maken (ontwerp per slice 
 - **Controle-lus:** in PRC-03 (ASM-90 – controle vastgelopen na 2 rondes).
 - **Afkeuring:** PRC-05.
 - **Blokkade:** PRC-06.
+- **Jira niet bereikbaar** (G-02.15, ACT-02.60, ACT-02.61): de doorloop wacht, zoals bij een open vraag (G-02.1). De hoofdsessie zet "wacht op Jira" met datum en aantal pogingen in de stand (ASM-104); het goedgekeurde concept blijft staan. Bij elke opening of hervatting noemt de dagstart het en probeert de hoofdsessie de wachtende stap opnieuw. Na 2 mislukte pogingen legt ze Carlo de opties voor (GOV-08 via ACT-04.53): koppeling herstellen en opnieuw, blijven wachten, of stoppen. Na elk besluit gaat de teller op 0; bij "blijven wachten" komt de keus pas na 2 nieuwe mislukte pogingen terug. Er is geen terugval op `docs/backlog/` (B-58). PRC-06 wordt niet aangeroepen: dat gaat over een agent die geblokkeerd meldt.
+- **Herstel in Jira** (G-02.16): na 2 herstelrondes achter elkaar zonder volledig resultaat GOV-08 via ACT-04.53.
 - **Flowlimiet:** vervalt (ASM-93 – flowlimiet vervalt). Het weekmoment kan daardoor een slice toevoegen terwijl er meer dan 10 items open staan; Carlo houdt de controle via GOV-18.
 
 ## Tussendiagram
@@ -122,6 +129,8 @@ flowchart TB
     GOVW{{"Pakket: GOV-15 / GOV-11 / GOV-17 (PRC-03)"}}
     GOV06{{"GOV-06 Akkoord bouwcontract per slice (PRC-03)"}}
     GOV18{{"GOV-18 Akkoord backlog per slice (PRC-03)"}}
+    JQ(["Sleutel van het Jira-project (K4)"])
+    GOV08{{"GOV-08 Escalatiebesluit (via ACT-04.53)"}}
   end
   subgraph hs["AGT-08 Hoofdsessie (ROL-02)"]
     G8{"G-02.8 loopt er al een doorloop?"}
@@ -130,8 +139,14 @@ flowchart TB
     G9{"G-02.9 slice uit het plan of wens?"}
     A53["ACT-02.53 Vaste controles uitvoeren"]
     G11{"G-02.11 slagen de vaste controles?"}
-    A11["ACT-02.11 Backlog-items maken uit de werkpakketten"]
-    A54["ACT-02.54 Backlog gereed controleren"]
+    G15{"G-02.15 Jira-project bekend?"}
+    A59["ACT-02.59 Jira-project vragen en vastleggen"]
+    A11["ACT-02.11 Backlog-items maken uit de werkpakketten (concept: epic, taken, subtaken)"]
+    A54["ACT-02.54 Backlog gereed controleren (concept)"]
+    A60["ACT-02.60 Backlog-items in Jira zetten (To Do)"]
+    A61["ACT-02.61 Backlog in Jira controleren"]
+    G16{"G-02.16 backlog compleet in Jira?"}
+    W(["Doorloop wacht op Jira; melding bij elke opening, daarna opnieuw"])
     A17["ACT-02.17 Uitbreidingslijst en stand bijwerken"]
   end
   subgraph soc["AGT-02 Socrates (ROL-03), begintak"]
@@ -196,23 +211,34 @@ flowchart TB
   A9 --> GOV06
   GOV06 -. afgekeurd: PRC-05 .-> A8
   GOV06 -- akkoord --> A53 --> G11
-  G11 -- ja --> A11 --> A54 --> GOV18
+  G11 -- ja --> G15
+  G15 -- ja --> A11
+  G15 -- nee --> A59 --> JQ --> G15
+  G15 -. tweede poging zonder bruikbaar project .-> GOV08
+  G15 -. Jira niet bereikbaar .-> W
+  A11 --> A54 --> GOV18
   G11 -. werkpakket .-> A9
   G11 -. revisie wijkt af .-> A58 --> G14
   G14 -- nee --> GOV06
   G14 -. ja: contract herzien .-> A8
   G11 -. nieuwe scope: PRC-04 en GOV-12 .-> A9
   GOV18 -. afgekeurd: PRC-05 .-> A11
-  GOV18 -- akkoord --> A17 --> E(["Backlog gereed"])
+  GOV18 -- akkoord --> A60 --> A61 --> G16
+  G16 -- ja, concept weg --> A17 --> E(["Backlog gereed in Jira"])
+  G16 -. nee: ontbrekend of fout item .-> A60
+  G16 -. na 2 herstelrondes .-> GOV08
+  G16 -. Jira niet bereikbaar, concept blijft .-> W
+  A60 -. Jira niet bereikbaar .-> W
+  W -. na 2 mislukte pogingen .-> GOV08
 ```
 
-Elke poort loopt via PRC-03: eerst de controle, dan de vragen aan Carlo. Bij GOV-18 is de controleur Atlas (ASM-83). Niet getekend: de escalaties (GOV-08) en de afkeuringsroutes per document; die staan in de tabel.
+Elke poort loopt via PRC-03: eerst de controle, dan de vragen aan Carlo. Bij GOV-18 is de controleur Atlas (ASM-83); hij leest het concept. GOV-08 bij G-02.15, G-02.16 en het wachten op Jira loopt via ACT-04.53 (CHG-081). Niet getekend: de escalaties (GOV-08) en de afkeuringsroutes per document; die staan in de tabel.
 
 ## Interactiediagram
 
 Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064). Afgeleide weergave van de goedgekeurde stappen, beslispunten en akkoorden hierboven en van het communicatiemodel; geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven.
 
-Kolommen: Carlo, hoofdsessie, Socrates, Atlas en de controleurs (Socrates-licht en Atlas-licht). Een doorgetrokken pijl is een opdracht, vraag of antwoord dat de hoofdsessie doorgeeft; een gestippelde pijl is een eindbericht of antwoord terug. Elk label begint met het ACT-, GOV- of G-ID; K1 t/m K9 zijn de kanalen uit `communicatiemodel.md`. Het volledige akkoord staat in PRC-03, de volledige vragenloop in PRC-04.
+Kolommen: Carlo, hoofdsessie, Socrates, Atlas en de controleurs (Socrates-licht en Atlas-licht). Een doorgetrokken pijl is een opdracht, vraag of antwoord dat de hoofdsessie doorgeeft; een gestippelde pijl is een eindbericht of antwoord terug. Elk label begint met het ACT-, GOV- of G-ID; K1 t/m K10 zijn de kanalen uit `communicatiemodel.md`. Het volledige akkoord staat in PRC-03, de volledige vragenloop in PRC-04.
 
 ```mermaid
 sequenceDiagram
@@ -330,8 +356,12 @@ sequenceDiagram
     Note over H,C: ACT-02.53 via PRC-04, met een contextverslag, naar GOV-12
   end
   Note over C,H: G-02.11 controle 1 na 2 rondes, of controle 3 de tweede keer voor dezelfde slice, dan GOV-08
-  Note over H: ACT-02.11 backlog-items maken in docs/backlog/todo/, leest bouwcontract en werkpakketten (K5)
-  Note over H: Document: per taak een taakbestand en per slice een epic-bestand (docs/backlog/todo/), in de kop verwijzingen naar CLAUDE.md, AGENTS.md, het conventiebestand en CONSTRAINTS.md
+  opt G-02.15 geen bruikbaar Jira-project
+    H->>C: ACT-02.59 welk Jira-project? (K4)
+    C-->>H: ACT-02.59 sleutel, na 2 antwoorden zonder bruikbaar project opties (GOV-08 via ACT-04.53)
+  end
+  Note over H: ACT-02.11 backlog-items maken als concept, leest bouwcontract en werkpakketten (K5)
+  Note over H: Document: concept van epic, taken en subtaken (docs/backlog-concept-S01.md voor slice S01), per taak "Lees eerst" met CLAUDE.md, AGENTS.md, het conventiebestand en CONSTRAINTS.md
   opt vraag over de werkpakketten (ASM-109)
     H->>A: ACT-02.11 vraag aan Atlas (K1 of K3)
     A-->>H: ACT-02.11 antwoord (K2)
@@ -339,7 +369,7 @@ sequenceDiagram
   end
   Note over H: ACT-02.54 backlog gereed controleren
   loop GOV-18 toets door Atlas, hoogstens 2 toetsrondes (PRC-03)
-    H->>A: GOV-18 backlog-items toetsen, leest taak- en epicbestanden (K1, volgende ronde K1 of K3, K5)
+    H->>A: GOV-18 backlog-items toetsen, leest het concept (K1, volgende ronde K1 of K3, K5)
     A-->>H: GOV-18 opmerkingen of geen (K2)
     Note over H: ACT-03.7 bij opmerkingen verwerkt de hoofdsessie ze zelf
   end
@@ -347,6 +377,11 @@ sequenceDiagram
   H->>C: GOV-18 vragen over de backlog van de slice (K4)
   alt goedgekeurd
     C-->>H: GOV-18 akkoord
+    Note over H: ACT-02.60 items in Jira zetten, To Do (K10), sleutel van het epic in de stand
+    Note over H: ACT-02.61 Jira tegen het concept controleren (G-02.16), na 2 herstelrondes GOV-08, daarna het concept weg
+    opt Jira niet bereikbaar
+      Note over H: wacht op Jira in de stand, melding bij de dagstart, opnieuw bij elke opening, na 2 mislukte pogingen GOV-08 via ACT-04.53
+    end
     Note over H: ACT-02.17 uitbreidingslijst en stand bijwerken, doorloop af
     Note over H: Document: uitbreidingslijst bijgewerkt (ASM-96), doorloop afgesloten in de stand (docs/stand-van-de-keten.md)
   else afgekeurd
@@ -370,16 +405,23 @@ sequenceDiagram
   - ASM-96: uitbreidingslijst in de klantrepo;
   - ASM-98: leeg plan en geen wens.
 - **Bevestigd in B-45 (uit de verwerking van B-44):**
-  - ASM-100: Carlo zet items in in-progress (vraag 18);
-  - ASM-101: epic-bestand per slice (vraag 19);
-  - ASM-102: naam en inhoud van een taakbestand (vraag 20).
+  - ASM-100: Carlo zet items op In Progress (vraag 18; gewijzigd door B-58, CHG-081);
+  - ASM-101: epic per slice (vraag 19; gewijzigd door B-58, CHG-081);
+  - ASM-102: naam en inhoud van een Jira-taak (vraag 20; gewijzigd door B-58, CHG-081).
+- **Bevestigd in B-58 (CHG-081):**
+  - ASM-126: eigen Jira-project per klant;
+  - ASM-127: rest van de loop blijft;
+  - ASM-128: conceptbestand per slice.
 - **Open:**
-  - OPEN-34: beantwoord (B-44), zie ASM-89 en ASM-100 t/m ASM-102;
-  - OPEN-13: drempel voor een aparte agent naast Atlas.
+  - OPEN-34: beantwoord (B-44), zie ASM-89 en ASM-100 t/m ASM-102; vervangen door B-58;
+  - OPEN-13: drempel voor een aparte agent naast Atlas;
+  - OPEN-55: Jira-koppeling in de hoofdsessie?
 - **Bekende risico's:**
   - FND-018: Atlas als knelpunt;
   - FND-094: geen skill voor backlog-items;
-  - FND-097: slice 1 twee keer goedgekeurd.
+  - FND-097: slice 1 twee keer goedgekeurd;
+  - FND-107: Atlas leest Jira niet (de toets leest het concept).
+- **Nog niet in de skills** (B-58, vraag 13): de stappen van CHG-081 gelden in `backlog-regie` en de dev-loop pas na het doorvoeren samen met de dev-loop (register `meta.openstaand_chg081`).
 
 ## Wijzigingshistorie
 
@@ -400,3 +442,4 @@ sequenceDiagram
 | 1.0.28 | 2026-11-25 | Interactiediagram na de feitencontrole van Atlas (CHG-070): binnen een toetsronde gaan de antwoorden van Socrates terug naar dezelfde Atlas (K3), die ze beoordeelt en het verslag bijwerkt; buitenste lus per toetsronde (K1), binnenste per vraagronde (K3). | AGT-02 |
 | 1.0 | 2026-11-25 | Model 1.0 Goedgekeurd (Carlo, B-51; CHG-071). De toetssessie met twee lussen (1.0.28) is een uitwerking van CHG-066, gebaseerd op het goedgekeurde tekstdeel (PRC-04 "Toets door Atlas", communicatiemodel §4); diagram (c) van het voorstel toonde haar niet letterlijk. | AGT-02 |
 | 1.0 (CHG-073) | 2026-11-25 | ACT-02.11 en ACT-02.54 bijgewerkt na B-53: werkpakket met het pad van het plan, paginatype, "Opruimen vanaf", "n.v.t.", en de controle op paginataken en opruimtaken bij "backlog gereed". | AGT-02 |
+| 1.0 (CHG-081) | 2026-12-11 | Het backlog in Jira (B-58, voorstel-model-chg081.md): doel, einde, systemen en input; ACT-02.11 maakt een concept (ASM-128) met één taak per werkpakket en subtaken; ACT-02.54 op het concept; nieuw ACT-02.59 (Jira-project vragen), ACT-02.60 (in Jira zetten), ACT-02.61 (controleren), G-02.15 en G-02.16 met hun grenzen; G-02.11 ja → G-02.15; GOV-18 akkoord → ACT-02.60; uitzonderingen "Jira niet bereikbaar" en "Herstel in Jira"; diagrammen; kop "K1 t/m K10"; aannames, open vragen en risico's. Trigger dagstart (r.15) telt in Jira; CHG-080 (Concept) schrapt die regel. De skills volgen samen met de dev-loop. | AGT-02 |

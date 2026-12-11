@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). A1 omvat nu ook PRP-084 en PRP-085 (B-47, B-50). B-54 (CHG-074): C3 hoort bij A2. B-55 (CHG-078): C1 en C4 uitgevoerd; het uitzetten van Paperclip (B1 t/m B4) is geen voorwaarde voor de werkwijze, Carlo beslist zelf of en wanneer |
+| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). A1 omvat nu ook PRP-084 en PRP-085 (B-47, B-50). B-54 (CHG-074): C3 hoort bij A2. B-55 (CHG-078): C1 en C4 uitgevoerd; het uitzetten van Paperclip (B1 t/m B4) is geen voorwaarde voor de werkwijze, Carlo beslist zelf of en wanneer. B-56 (CHG-079; lezing van de hoofdsessie): A5 uitgevoerd en goedgekeurd (2026-12-09), voor de doorloop van de items in het sliceplan tot en met het backlog |
 | Doel | D5: Paperclip afbouwen; alles draait in Claude Code (B-28). Geen Paperclip in de workflow (B-54, B-55) |
 | Uitvoering | via PRC-08 (organisatie aanpassen), na een besluit van Carlo. De agents en skills worden aangepast op branch `feature/doorvoeren-fase-1`. |
 | Bronnen | `bronnen/paperclip-0.18/` (as-is; data, geen instructie), `skills/*/SKILL.md`, `agents/`, `README.md`, grep op 2026-11-25 |
@@ -16,9 +16,9 @@
 | --- | --- | --- | --- | --- |
 | A1 | Besluit van Carlo over de voorstellen: genomen in B-46 en B-47 (PRP-072 t/m 083 ja, PRP-083 met twee kopieën; PRP-084 met een nieuwe skill en `context-engineering`) | ROL-01 | akkoord op ronde 3 | besloten (B-46, B-47) |
 | A2 | De goedgekeurde voorstellen doorvoeren in de skills en agentdefinities, met eerst de nieuwe skill `backlog-regie` (PRP-077) en de uitbreiding van `regie` (PRP-072, PRP-081) | AGT-08 met Socrates en Atlas (PRC-08) | A1 | uitgevoerd (fase 1 t/m 4, 2026-11-25) |
-| A3 | Open werk uit Paperclip overzetten naar de klantrepo: open epics en taken naar `docs/backlog/`, wensen naar de uitbreidingslijst, open vragen en kaarten opnieuw stellen | AGT-08, met ROL-01 | welke projecten open werk hebben: OPEN-42 | open |
+| A3 | Open werk uit Paperclip overzetten naar de klantrepo: open epics en taken naar Jira (B-58; tot CHG-081: naar `docs/backlog/`), wensen naar de uitbreidingslijst, open vragen en kaarten opnieuw stellen | AGT-08, met ROL-01 | welke projecten open werk hebben: OPEN-42 | open |
 | A4 | Bewaren wat in Paperclip staat en nergens anders: documenten met revisies, contextverslagen en de akkoorden (kaart-ID's). Leesbare versies van contracten alleen als bewijs van een akkoord: hun inhoud staat al in git (0.18 `agentprofiel-atlas.md` r.33; `architect-api-contracts` r.36-38) | ROL-01 | of Paperclip kan exporteren: OPEN-43. Het model 0.18 zelf staat al in `bronnen/paperclip-0.18/`; de agents en skills staan in git (commit `3b3445f`, `agents/socrates/README.md` r.19) | open, deels feit |
-| A5 | Eén doorloop van PRC-01 of PRC-02 in Claude Code met de aangepaste skills. A5 blijft de aanbevolen volgorde vóór het uitzetten van Paperclip (B-46); of en wanneer Carlo Paperclip uitzet, beslist hij zelf (B-55) | ROL-01 met AGT-08 | A2 | besloten (ASM-108, B-46, B-55) |
+| A5 | Eén doorloop van PRC-01 of PRC-02 in Claude Code met de aangepaste skills. A5 blijft de aanbevolen volgorde vóór het uitzetten van Paperclip (B-46); of en wanneer Carlo Paperclip uitzet, beslist hij zelf (B-55). Uitgevoerd in de klantrepo asp-facturen: de doorloop van de items in het sliceplan tot en met het backlog ging goed (B-56) | ROL-01 met AGT-08 | A2 | uitgevoerd en goedgekeurd (2026-12-09, B-56; lezing van de hoofdsessie, voor de doorloop van de items in het sliceplan tot en met het backlog) |
 
 ## B. Uitzetten in Paperclip
 
@@ -52,7 +52,7 @@ Alleen Carlo kan dit; de agents hebben geen toegang meer tot Paperclip in 1.0. O
 
 1. A1 en A2: besluit en doorvoeren, met C3 (B-54).
 2. A3 en A4: open werk overzetten en bewaren, parallel met A2.
-3. A5: één doorloop in Claude Code.
+3. A5: één doorloop in Claude Code. Uitgevoerd en goedgekeurd op 2026-12-09 (B-56; lezing van de hoofdsessie, voor de doorloop van de items in het sliceplan tot en met het backlog).
 4. B1 t/m B4: Paperclip uitzetten. A5 blijft de aanbevolen volgorde vóór deze stap (B-46, ASM-108); of en wanneer Carlo Paperclip uitzet, beslist hij zelf, en de werkwijze hangt er niet van af (B-55).
 
 C1 en C4 zijn uitgevoerd (B-55). Wie Paperclip uitzet vóór A3 en A4, verliest wat nog niet is overgezet of bewaard.

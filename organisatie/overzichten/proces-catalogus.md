@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19. Ronde 1 Goedgekeurd (2026-11-25, Carlo, versie 1.0.4, B-43); ronde 2 Goedgekeurd (2026-11-25, Carlo, versie 1.0.11, B-44, B-45); ronde 3 Goedgekeurd (2026-11-25, Carlo, versie 1.0.19, B-46 t/m B-48); ronde 4 en model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). PRC-04 is in 1.0.27 en 1.0.28 bijgewerkt (B-50, CHG-069, CHG-070) |
+| Model | 1.0, versie 1.0.19. Ronde 1 Goedgekeurd (2026-11-25, Carlo, versie 1.0.4, B-43); ronde 2 Goedgekeurd (2026-11-25, Carlo, versie 1.0.11, B-44, B-45); ronde 3 Goedgekeurd (2026-11-25, Carlo, versie 1.0.19, B-46 t/m B-48); ronde 4 en model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). PRC-04 is in 1.0.27 en 1.0.28 bijgewerkt (B-50, CHG-069, CHG-070). PRC-02 is bijgewerkt met CHG-081 (B-58): drie stappen en twee beslispunten erbij; einde in Jira |
 | Afgeleid uit | `register.yaml` (`processen`, `activiteiten`, `beslissingen`, `buiten_scope`) |
 | Datum | 2026-11-25 |
 
@@ -13,7 +13,7 @@
 | ID | Naam | Soort | Eigenaar | Status / versie | Start | Einde | Akkoorden | Roept aan | Was in 0.18 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | PRC-01 | nieuwe klant tot ontwerp en sliceplan (UC1) | primair | ROL-02 regie | Goedgekeurd (procesniveau) / stappen Goedgekeurd (B-44, B-45) | Opdracht van Carlo in de hoofdsessie; klantrepo bestaat (ASM-79 – één hoofdsessie per klantproject) | GOV-11 en GOV-17 goedgekeurd; vervolg PRC-02 voor slice 1 | GOV-10 (analysepakket), GOV-15 (richting: architectuur en ontwerpen), GOV-11 (technisch ontwerp volgens profiel), GOV-17 (voorlopig sliceplan) | PRC-03, PRC-04, PRC-05, PRC-06 | PRC-01 nieuwe klant: opdracht tot eerste backlog (0.17) |
-| PRC-02 | backlog vullen per slice (UC2, herhaalbaar) | primair | ROL-02 regie | Goedgekeurd (procesniveau) / stappen Goedgekeurd (B-44, B-45) | Weekmoment of dagstart van PRC-07, verzoek van Carlo, of einde van PRC-01 (slice 1); GOV-17 goedgekeurd; geen andere doorloop (ASM-33 – hoogstens één doorloop per project) | GOV-18 goedgekeurd; backlog van de slice in de klantrepo | GOV-07 (keuze volgende slice of wens), GOV-06 (bouwcontract per slice), GOV-18 (backlog per slice); in de wens-tak ook GOV-10, GOV-15 (alleen bij een wijziging van architectuur of profiel of een nieuw paginaontwerp), GOV-11 en GOV-17 (ASM-82, ASM-86) | PRC-03, PRC-04, PRC-05, PRC-06 | PRC-02 backlog uitbreiden met volgende slice (0.17) |
+| PRC-02 | backlog vullen per slice (UC2, herhaalbaar) | primair | ROL-02 regie | Goedgekeurd (procesniveau) / stappen Goedgekeurd (B-44, B-45) | Weekmoment of dagstart van PRC-07, verzoek van Carlo, of einde van PRC-01 (slice 1); GOV-17 goedgekeurd; geen andere doorloop (ASM-33 – hoogstens één doorloop per project) | GOV-18 goedgekeurd; backlog van de slice in Jira, gecontroleerd (G-02.16; B-58) | GOV-07 (keuze volgende slice of wens), GOV-06 (bouwcontract per slice), GOV-18 (backlog per slice); in de wens-tak ook GOV-10, GOV-15 (alleen bij een wijziging van architectuur of profiel of een nieuw paginaontwerp), GOV-11 en GOV-17 (ASM-82, ASM-86) | PRC-03, PRC-04, PRC-05, PRC-06 | PRC-02 backlog uitbreiden met volgende slice (0.17) |
 | PRC-03 | akkoord-poort van de project owner | subproces | ROL-01 project owner | Goedgekeurd (procesniveau) / stappen Goedgekeurd (B-44, B-45) | Deliverable ter goedkeuring ingediend; de controle is de eerste stap | Goedgekeurd (na nacontrole bij afwijkende antwoorden); afgekeurd naar PRC-05, of bij GOV-12 terug naar PRC-04; of escalatiebesluit | alle poorten; GOV-08 | PRC-05 | PRC-03 (0.12), kaart op issue |
 | PRC-04 | vragenloop en grill-sessie | subproces | ROL-02 regie | Goedgekeurd (procesniveau) / stappen Goedgekeurd (B-44, B-45) | Vraag die het werk blokkeert, of grill-moment | Bevestigd contextverslag, GOV-12, GOV-08 of blokkade | GOV-12 (wijzigingsverzoek of productkeuze), GOV-08 (escalatiebesluit van Carlo) | PRC-03, PRC-06 | PRC-04 (0.17), vragen op issues |
 | PRC-05 | afkeuring en herziening | subproces | ROL-02 regie | Goedgekeurd (procesniveau) / stappen Goedgekeurd (B-44, B-45) | Afkeuring met reden | Herzien en opnieuw ter goedkeuring, of escalatie | GOV-08 | PRC-03 | PRC-05 (0.10) |
@@ -26,14 +26,14 @@
 | Proces | Beschrijving | Stappen (ACT) | Beslispunten (G) | Akkoorden (GOV) |
 | --- | --- | --- | --- | --- |
 | PRC-01 | `processen/PRC-01-nieuwe-klant.md` | 22 | 5 | GOV-10, GOV-15, GOV-11, GOV-17 |
-| PRC-02 | `processen/PRC-02-backlog-vullen.md` | 20 | 12 | GOV-07, GOV-10, GOV-15, GOV-11, GOV-17, GOV-06, GOV-18 |
+| PRC-02 | `processen/PRC-02-backlog-vullen.md` | 23 | 14 | GOV-07, GOV-10, GOV-15, GOV-11, GOV-17, GOV-06, GOV-18 |
 | PRC-03 | `processen/PRC-03-akkoordpoort.md` | 14 | 6 | elke poort; GOV-08 |
 | PRC-04 | `processen/PRC-04-vragenloop.md` | 14 | 5 | GOV-12, GOV-08 |
 | PRC-05 | `processen/PRC-05-afkeuring.md` | 6 | 2 | GOV-08 |
 | PRC-06 | `processen/PRC-06-blokkade.md` | 5 | 2 | GOV-08 |
 | PRC-07 | `processen/PRC-07-ritme.md` | 4 | 3 | — (GOV-07 in PRC-02) |
 | PRC-08 | context, niet gemodelleerd | — | — | — |
-| **Totaal** | | **85** | **35** | **9 akkoordmomenten** (GOV-06, 07, 08, 10, 11, 12, 15, 17, 18). PRC-03 voert het akkoord uit van de poort die hem aanroept. |
+| **Totaal** | | **88** | **37** | **9 akkoordmomenten** (GOV-06, 07, 08, 10, 11, 12, 15, 17, 18). PRC-03 voert het akkoord uit van de poort die hem aanroept. |
 
 Het wijzigingsvoorstel op goedgekeurde rijen staat in `voorstel-model-chg042.md`. Het is goedgekeurd (B-44) en doorgevoerd in 1.0.9:
 - **Deel A:** start en einde van PRC-03, GOV-08 bij PRC-03, de aanleiding van PRC-02 en de uitbreidingslijst in de output van PRC-01.
@@ -59,12 +59,12 @@ De namen van stappen en beslispunten, vergeleken met 0.18, staan in `overzichten
 | Proces | Risico's (FND) | Open (OPEN) |
 | --- | --- | --- |
 | PRC-01 | FND-005, 018, 022, 033, 044, 089, 090, 091, 092, 093, 095, 096, 097 | OPEN-11, OPEN-35 |
-| PRC-02 | FND-005, 013, 018, 022, 033, 044, 088, 089, 090, 091, 092, 093, 094, 095, 096, 097, 098 | OPEN-13 (OPEN-34 beantwoord, B-44) |
-| PRC-03 | FND-092, 093, 096, 098 | OPEN-37 |
+| PRC-02 | FND-005, 013, 018, 022, 033, 044, 088, 089, 090, 091, 092, 093, 094, 095, 096, 097, 098, 107 | OPEN-13, OPEN-55 (OPEN-34 beantwoord, B-44; vervangen door B-58) |
+| PRC-03 | FND-092, 093, 096, 098, 107 | OPEN-37 |
 | PRC-04 | FND-092, 096 | — |
 | PRC-05 | FND-092, 096 | — |
 | PRC-06 | FND-092, 096 | — |
-| PRC-07 | FND-013, 089, 092, 094, 096 | OPEN-31, OPEN-32, OPEN-38, OPEN-40, OPEN-41 |
+| PRC-07 | FND-013, 089, 092, 094, 096 | OPEN-31, OPEN-32, OPEN-38, OPEN-40, OPEN-41, OPEN-55 |
 | PRC-08 | — | — |
 
 ## Korte namen van de codes hierboven
@@ -85,6 +85,7 @@ De namen van stappen en beslispunten, vergeleken met 0.18, staan in `overzichten
 | OPEN-34 | plek en vorm backlog | OPEN-35 | plek van de ontwerp-export |
 | OPEN-37 | akkoord vastleggen zonder kaart | OPEN-38 | verloopt een cron-taak? |
 | OPEN-40 | cron in VS Code-extensie? | OPEN-41 | cron terwijl Claude bezig is? |
+| FND-107 | Atlas leest Jira niet | OPEN-55 | Jira-koppeling in de hoofdsessie? |
 
 ## Buiten scope (B-29)
 

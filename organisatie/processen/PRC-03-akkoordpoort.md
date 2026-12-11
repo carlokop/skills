@@ -140,7 +140,7 @@ flowchart TB
 
 ## Interactiediagram
 
-Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064). Afgeleide weergave van de goedgekeurde stappen en beslispunten hierboven en van het communicatiemodel (K1 t/m K9); geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven. Kolommen en pijlen als in PRC-01. De maker is als Socrates getekend; voor Atlas zijn de berichten gelijk.
+Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064). Afgeleide weergave van de goedgekeurde stappen en beslispunten hierboven en van het communicatiemodel (K1 t/m K10); geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven. Kolommen en pijlen als in PRC-01. De maker is als Socrates getekend; voor Atlas zijn de berichten gelijk.
 
 ```mermaid
 sequenceDiagram
@@ -195,7 +195,7 @@ sequenceDiagram
   - ASM-90;
   - ASM-91, met de nacontrole.
 - **Open:** OPEN-37 (akkoord vastleggen zonder kaart, ronde 3).
-- **Bekende risico's:** FND-093 (akkoord zonder eigen bewijs) en FND-098 (toets van backlog-items alleen op verzoek).
+- **Bekende risico's:** FND-093 (akkoord zonder eigen bewijs), FND-098 (toets van backlog-items alleen op verzoek) en FND-107 (Atlas leest Jira niet; bij GOV-18 leest hij het concept, B-58).
 
 ## Wijzigingshistorie
 
@@ -210,3 +210,4 @@ sequenceDiagram
 | 1.0.23 | 2026-11-25 | Sectie "Interactiediagram" toegevoegd (CHG-064, Concept): afgeleide weergave op verzoek van Carlo; stappen en beslispunten ongewijzigd. | AGT-02 |
 | 1.0.25 | 2026-11-25 | Interactiediagram: de stand en het herziene document als "Document:"-notities, en wat de controleur leest (CHG-067, alleen weergave). | AGT-02 |
 | 1.0 | 2026-11-25 | Model 1.0 Goedgekeurd (Carlo, B-51; CHG-071). | AGT-02 |
+| 1.0 (CHG-081) | 2026-12-11 | FND-107 bij de risico's (B-58); kop "K1 t/m K10". Stappen ongewijzigd. Opmerking, niet gewijzigd: ACT-03.6 verwijst voor de toets naar `architect-implementation-plan` r.194; de toets staat nu op r.196. | AGT-02 |

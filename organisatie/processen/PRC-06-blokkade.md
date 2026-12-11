@@ -72,7 +72,7 @@ flowchart TB
 
 ## Interactiediagram
 
-Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064). Afgeleide weergave van de goedgekeurde stappen en beslispunten hierboven en van het communicatiemodel (K1 t/m K9); geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven. Kolommen en pijlen als in PRC-01. De geblokkeerde agent is als Socrates getekend.
+Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064). Afgeleide weergave van de goedgekeurde stappen en beslispunten hierboven en van het communicatiemodel (K1 t/m K10); geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven. Kolommen en pijlen als in PRC-01. De geblokkeerde agent is als Socrates getekend.
 
 ```mermaid
 sequenceDiagram
@@ -108,3 +108,4 @@ sequenceDiagram
 | 1.0.23 | 2026-11-25 | Sectie "Interactiediagram" toegevoegd (CHG-064, Concept): afgeleide weergave op verzoek van Carlo; stappen en beslispunten ongewijzigd. | AGT-02 |
 | 1.0.25 | 2026-11-25 | Interactiediagram: de blokkade in de stand als "Document:"-notitie (CHG-067, alleen weergave). | AGT-02 |
 | 1.0 | 2026-11-25 | Model 1.0 Goedgekeurd (Carlo, B-51; CHG-071). | AGT-02 |
+| 1.0 (CHG-081) | 2026-12-11 | Alleen de kop "K1 t/m K10" (nieuw kanaal K10 Jira, B-58). Stappen ongewijzigd: een onbereikbaar Jira laat de doorloop wachten in PRC-02 (B-58, vraag 8 keuze 1). | AGT-02 |

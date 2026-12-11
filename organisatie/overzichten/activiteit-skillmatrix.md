@@ -2,11 +2,11 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); skillstatus per stap bijgewerkt voor PRP-085 en de naam van ACT-04.4 (CHG-069, CHG-070); `regie`, `backlog-regie` en `vragen-en-akkoordrondes` op b na fase 1, `requirements-analysis` en `requirements-validation` op b na CHG-076 (CHG-077); de skills van Atlas op b na fase 2 en 3 (CHG-078); de toelichting tussen haakjes noemt wat is doorgevoerd; model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51) |
+| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); skillstatus per stap bijgewerkt voor PRP-085 en de naam van ACT-04.4 (CHG-069, CHG-070); `regie`, `backlog-regie` en `vragen-en-akkoordrondes` op b na fase 1, `requirements-analysis` en `requirements-validation` op b na CHG-076 (CHG-077); de skills van Atlas op b na fase 2 en 3 (CHG-078); de toelichting tussen haakjes noemt wat is doorgevoerd; model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): ACT-02.59 t/m 02.61 erbij, ACT-01.2 met `backlog-regie`, `backlog-regie` op u (doorvoeren samen met de dev-loop) |
 | Afgeleid uit | `register.yaml` (`raci`: velden `cap` en `skills`) |
 | Datum | 2026-11-25 |
 
-**Legenda.** ACT = stap · CAP = capability (namen in `capabilities-en-skills.md`) · AGT = agent · PRP = voorstel · OPEN = open vraag. Status per skill bij deze stap: **b** = bestaat, **u** = uitbreiden, **n** = nieuw, **o** = onbekend (andere plugin, OPEN-33). "maker" = AGT-02, AGT-03, of AGT-08 bij GOV-18; "controleur" = AGT-09 of AGT-10, bij GOV-18 AGT-03. Alle 85 stappen van PRC-01 t/m PRC-07 staan erin.
+**Legenda.** ACT = stap · CAP = capability (namen in `capabilities-en-skills.md`) · AGT = agent · PRP = voorstel · OPEN = open vraag. Status per skill bij deze stap: **b** = bestaat, **u** = uitbreiden, **n** = nieuw, **o** = onbekend (andere plugin, OPEN-33). "maker" = AGT-02, AGT-03, of AGT-08 bij GOV-18; "controleur" = AGT-09 of AGT-10, bij GOV-18 AGT-03. Alle 88 stappen van PRC-01 t/m PRC-07 staan erin (85 tot CHG-081).
 
 ## PRC-01 nieuwe klant tot ontwerp en sliceplan (22 stappen)
 
@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- |
 | ACT-01.1 | Opdracht geven | ROL-01 | CAP-16 | n.v.t. (mens) |
 | ACT-01.52 | Design systeem maken en aanleveren | ROL-01 | CAP-25 | n.v.t. (mens) |
-| ACT-01.2 | Opdracht vastleggen en doorgeven aan de analist | AGT-08 | CAP-01, 37 | `regie` b |
+| ACT-01.2 | Opdracht vastleggen en doorgeven aan de analist | AGT-08 | CAP-01, 36, 37 | `regie` b, `backlog-regie` u (Jira-project vragen, B-58) |
 | ACT-01.3 | Plan, bedrijf en domein onderzoeken | AGT-02 | CAP-02, 17 | `requirements-analysis` b, `domain-analysis` b, `vragen-en-akkoordrondes` b, `grilling` o, `idea-refine` o |
 | ACT-01.6 | Analysedocument opstellen | AGT-02 | CAP-02 | `requirements-analysis` b (PRP-078 doorgevoerd, CHG-076), `domain-analysis` b, `domain-modeling` o, `spec-driven-development` o |
 | ACT-01.26 | Visie en projecttype vastleggen | AGT-02 | CAP-02 | `requirements-analysis` b, `architectuurprofielen` b, `idea-refine` o |
@@ -33,13 +33,13 @@
 | ACT-01.13 | Klassendiagram opstellen bij maatwerk (P3) | AGT-03 | CAP-08, 39 | `architect-modeling` b, `uml-class-diagram` b (PRP-082 doorgevoerd, CHG-078), `ontwerppagina` b |
 | ACT-01.24 | Databaseontwerp kern opstellen bij maatwerk (P3) | AGT-03 | CAP-09, 21, 39 | `architect-database` b, `architect-modeling` b, `ontwerppagina` b, `domain-modeling` o, `doubt-driven-development` o |
 | ACT-01.16 | Voorlopig sliceplan opstellen | AGT-03 | CAP-10 | `architect-vertical-slices` b (PRP-079 doorgevoerd, CHG-078), `planning-and-task-breakdown` o |
-| ACT-01.29 | Later-pagina's op uitbreidingslijst zetten | AGT-08 | CAP-13, 20 | `backlog-regie` b (PRP-077) |
+| ACT-01.29 | Later-pagina's op uitbreidingslijst zetten | AGT-08 | CAP-13, 20 | `backlog-regie` u (PRP-077) |
 
-## PRC-02 backlog vullen per slice (20 stappen)
+## PRC-02 backlog vullen per slice (23 stappen; 20 tot CHG-081)
 
 | ACT | Naam | Uitvoerder | CAP | Skills |
 | --- | --- | --- | --- | --- |
-| ACT-02.1 | Volgende slice of wens bepalen | AGT-08 | CAP-20 | `backlog-regie` b |
+| ACT-02.1 | Volgende slice of wens bepalen | AGT-08 | CAP-20 | `backlog-regie` u |
 | ACT-02.2 | Volgende slice of wens kiezen | ROL-01 | CAP-16 | n.v.t. (mens) |
 | ACT-02.3 | Eisen van de wens analyseren | AGT-02 | CAP-02, 17 | `requirements-analysis` b (PRP-078 doorgevoerd, CHG-076), `domain-analysis` b, `vragen-en-akkoordrondes` b, `grilling` o |
 | ACT-02.12 | Use cases van de wens opstellen | AGT-02 | CAP-03 | `uml-use-cases` b, `vragen-en-akkoordrondes` b, `grilling` o |
@@ -55,10 +55,13 @@
 | ACT-02.58 | Leesbare versie opnieuw maken | AGT-03 | CAP-11 | `architect-api-contracts` b |
 | ACT-02.57 | Conventiebestand, kwaliteitslat en regelbestanden opstellen (slice 1) | AGT-03 | CAP-22 | `regelbestanden-en-kwaliteitslat` b (PRP-084, nieuw in fase 3, CHG-078), `architect-conventions` b (PRP-074 en PRP-084 doorgevoerd, CHG-078), `constraint-driven-development` o, `context-engineering` o |
 | ACT-02.9 | Implementatieplan opstellen | AGT-03 | CAP-12, 21 | `architect-implementation-plan` b (PRP-082 doorgevoerd, CHG-078), `planning-and-task-breakdown` o, `documentation-and-adrs` o |
-| ACT-02.53 | Vaste controles uitvoeren | AGT-08 | CAP-14 | `backlog-regie` b |
-| ACT-02.11 | Backlog-items maken uit de werkpakketten | AGT-08 | CAP-13 | `backlog-regie` b |
-| ACT-02.54 | Backlog gereed controleren | AGT-08 | CAP-14 | `backlog-regie` b |
-| ACT-02.17 | Uitbreidingslijst en stand bijwerken | AGT-08 | CAP-20, 37 | `backlog-regie` b |
+| ACT-02.53 | Vaste controles uitvoeren | AGT-08 | CAP-14 | `backlog-regie` u |
+| ACT-02.59 | Jira-project vragen en vastleggen | AGT-08 | CAP-13, 36 | `backlog-regie` u |
+| ACT-02.11 | Backlog-items maken uit de werkpakketten | AGT-08 | CAP-13 | `backlog-regie` u |
+| ACT-02.54 | Backlog gereed controleren | AGT-08 | CAP-14 | `backlog-regie` u |
+| ACT-02.60 | Backlog-items in Jira zetten | AGT-08 | CAP-13 | `backlog-regie` u |
+| ACT-02.61 | Backlog in Jira controleren | AGT-08 | CAP-14 | `backlog-regie` u |
+| ACT-02.17 | Uitbreidingslijst en stand bijwerken | AGT-08 | CAP-20, 37 | `backlog-regie` u |
 
 ## PRC-03 akkoord-poort van de project owner (14 stappen)
 
@@ -123,13 +126,13 @@
 
 | ACT | Naam | Uitvoerder | CAP | Skills |
 | --- | --- | --- | --- | --- |
-| ACT-07.1 | Weekmoment uitvoeren | AGT-08 | CAP-20, 37 | `backlog-regie` b (ASM-105) |
-| ACT-07.2 | Cron-taak controleren en zo nodig opnieuw aanzetten | AGT-08 | CAP-38 | `backlog-regie` b |
-| ACT-07.3 | Gemist weekmoment melden | AGT-08 | CAP-20 | `backlog-regie` b |
-| ACT-07.4 | Dagstart uitvoeren | AGT-08 | CAP-20, 37 | `backlog-regie` b |
+| ACT-07.1 | Weekmoment uitvoeren | AGT-08 | CAP-20, 37 | `backlog-regie` u (ASM-105) |
+| ACT-07.2 | Cron-taak controleren en zo nodig opnieuw aanzetten | AGT-08 | CAP-38 | `backlog-regie` u |
+| ACT-07.3 | Gemist weekmoment melden | AGT-08 | CAP-20 | `backlog-regie` u |
+| ACT-07.4 | Dagstart uitvoeren | AGT-08 | CAP-20, 37 | `backlog-regie` u |
 
 ## Samenvatting
 
-- **85 stappen:** 7 van Carlo (n.v.t.), 1 zonder skill met een open vraag (ACT-06.1, OPEN-46), 77 met minstens één skill.
-- **Van die 77:** alle skills uit de plugins socrates en atlas hebben status b na fase 1 t/m 4 (CHG-076, CHG-077, CHG-078); geen stap heeft nog een skill met u of n. Een deel van de stappen gebruikt ook een skill met status onbekend (o, OPEN-33).
+- **88 stappen** (85 tot CHG-081): 7 van Carlo (n.v.t.), 1 zonder skill met een open vraag (ACT-06.1, OPEN-46), 80 met minstens één skill.
+- **Van die 80:** 14 stappen hebben een skill met status u: `backlog-regie` (uitbreiden sinds CHG-081, B-58; doorvoeren samen met de dev-loop) bij ACT-01.2, 01.29, 02.1, 02.11, 02.17, 02.53, 02.54, 02.59, 02.60, 02.61 en 07.1 t/m 07.4. Alle andere skills uit de plugins socrates en atlas hebben status b na fase 1 t/m 4 (CHG-076, CHG-077, CHG-078). Geen stap heeft een skill met n. Een deel van de stappen gebruikt ook een skill met status onbekend (o, OPEN-33).
 - **Tot CHG-078** (naslag): 35 stappen zonder skill die uitgebreid of gemaakt moest worden, 27 met minstens één uit te breiden skill, 15 met een nieuwe skill (`backlog-regie` bij 10 stappen, `ontwerp-controle` bij ACT-03.6 en ACT-03.14, `regelbestanden-en-kwaliteitslat` bij ACT-02.57, 02.6 en 02.7).

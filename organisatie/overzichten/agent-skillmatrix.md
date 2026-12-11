@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062); `architect-use-case-review` uitbreiden (PRP-085, CHG-069); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). Na fase 1 t/m 4 (CHG-076, CHG-077, CHG-078): alle skills van Socrates en Atlas bestaan; de kolom "Nog te valideren" noemt alleen nog skills uit andere plugins |
+| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062); `architect-use-case-review` uitbreiden (PRP-085, CHG-069); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). Na fase 1 t/m 4 (CHG-076, CHG-077, CHG-078): alle skills van Socrates en Atlas bestaan; de kolom "Nog te valideren" noemt alleen nog skills uit andere plugins. CHG-081 (B-58): `backlog-regie` op uitbreiden (Jira), met de Jira-koppeling (OPEN-55) als te valideren |
 | Afgeleid uit | `register.yaml` (`agents`, `skills`, `raci`); de agentdefinities in `agents/socrates/agents/` en `agents/atlas/agents/` |
 | Datum | 2026-11-25 |
 
@@ -116,9 +116,9 @@ Geen agentdefinitie: het hoofdgesprek met de skill `socrates:regie` (B-30). Alle
 | Skill | Beschikbaar | Vereist | Optioneel | Nog te valideren |
 | --- | --- | --- | --- | --- |
 | `regie` | hoe de skill in de hoofdsessie komt, staat niet in de feiten (OPEN-45) | ja (ACT-01.2, 01.8, PRC-03 t/m PRC-06) | | |
-| `backlog-regie` | in de plugin socrates (fase 1) | ja (ACT-01.29, 02.1, 02.11, 02.17, 02.53, 02.54, PRC-07) | | |
+| `backlog-regie` | in de plugin socrates (fase 1) | ja (ACT-01.2, 01.29, 02.1, 02.11, 02.17, 02.53, 02.54, 02.59, 02.60, 02.61, PRC-07) | | Jira-koppeling (OPEN-55) |
 
-Ontbrekend: geen (`backlog-regie` bestaat sinds fase 1, PRP-077). De Paperclip-skills in `skills/` dekten dit werk voor Dr. Evil, zaten in geen plugin en waren niet tool-neutraal (FND-094); ze zijn weggehaald na B-55.
+Ontbrekend: de Jira-stappen in `backlog-regie` (status uitbreiden sinds CHG-081, B-58; doorvoeren samen met de dev-loop). De skill bestaat sinds fase 1 (PRP-077). De Paperclip-skills in `skills/` dekten dit werk voor Dr. Evil, zaten in geen plugin en waren niet tool-neutraal (FND-094); ze zijn weggehaald na B-55.
 
 ## ROL-01 Carlo
 

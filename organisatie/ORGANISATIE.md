@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.4; in 1.0.10 administratief bijgewerkt: "backlog-bestand" is nu de map `docs/backlog/` (CHG-047, volgt uit B-44); in 1.0.18 de kwaliteitslat en de regelbestanden toegevoegd in de uitkomst van PRC-02, de taken van ROL-04 en de repository (CHG-056, goedgekeurd in B-47); in 1.0.22 de taken van ROL-04 en ROL-09 aangevuld als administratieve correctie na de feitencontrole van Atlas (CHG-062), en de URL van het eindontwerp in §9; in 1.0.27 de regel over het starten van agents volgens de gecorrigeerde feiten §1 en B-50 (CHG-069) |
+| Model | 1.0, versie 1.0.4; in 1.0.10 administratief bijgewerkt: "backlog-bestand" is nu de map `docs/backlog/` (CHG-047, volgt uit B-44); in 1.0.18 de kwaliteitslat en de regelbestanden toegevoegd in de uitkomst van PRC-02, de taken van ROL-04 en de repository (CHG-056, goedgekeurd in B-47); in 1.0.22 de taken van ROL-04 en ROL-09 aangevuld als administratieve correctie na de feitencontrole van Atlas (CHG-062), en de URL van het eindontwerp in §9; in 1.0.27 de regel over het starten van agents volgens de gecorrigeerde feiten §1 en B-50 (CHG-069); in 1.0 (CHG-081, B-58, 2026-12-11) het backlog in Jira |
 | Status | Goedgekeurd (2026-11-25, Carlo, B-43), met de verwerking van zijn antwoorden (B-40 t/m B-42). Model 1.0 als geheel Goedgekeurd (2026-11-25, Carlo, B-51; conceptversie 1.0.28, CHG-071) |
 | Datum | 2026-11-25 |
 | Bron van waarheid | `register.yaml`. Details: `bevindingen.md`, `voorstellen.md`, `overzichten/proces-catalogus.md`, `wijzigingen.md` |
@@ -27,7 +27,7 @@ Alle elementen van 1.0 zijn to-be. Per element staat in het register wat het in 
 
 **Missie** (afgeleid uit de opdracht en 0.18 D3): voor klanten van Carlo websites en applicaties analyseren en ontwerpen tot een bouwrijp backlog. AI-agents doen het voorwerk; Carlo is de enige mens die prioriteert en beslist.
 
-**Scope** (B-29 – scope tot gevuld backlog): van de opdracht van ROL-01 (project owner, Carlo) tot een goedgekeurd backlog per slice in de klantrepo. Bouwen, testen, reviewen en mergen doet Carlo zelf met andere agents; dat valt buiten dit model. Zie §7 voor wat daardoor buiten scope staat.
+**Scope** (B-29 – scope tot gevuld backlog): van de opdracht van ROL-01 (project owner, Carlo) tot een goedgekeurd backlog per slice in Jira (B-58 – backlog in Jira). Bouwen, testen, reviewen en mergen doet Carlo zelf met andere agents; dat valt buiten dit model. Zie §7 voor wat daardoor buiten scope staat.
 
 **Producten en diensten** (wat de keten oplevert):
 - **Het analysepakket:** requirements (FR, NFR en juridische keuzes, zie ASM-81 – juridische keuzes in de analyse), visie met projecttype, use cases met acceptatiecriteria, bedrijfsregels, glossary, en de paginalijst met paginabrieven.
@@ -38,7 +38,7 @@ Alle elementen van 1.0 zijn to-be. Per element staat in het register wat het in 
   - het program design: het ontwerp per slice en het implementatieplan met werkpakketten;
   - het API-contract (bouwcontract);
   - in slice 1 het conventiebestand, de kwaliteitslat en de regelbestanden (CHG-056, B-47);
-  - de backlog-items in de klantrepo.
+  - de backlog-items in Jira: per slice een epic, per werkpakket een taak met subtaken (B-58).
 
 **Doelen**
 
@@ -84,13 +84,15 @@ Projectregels mogen de poorten aanscherpen (B-32), zoals bij asp-facturen.
 | B-34 | Socrates-licht en Atlas-licht krijgen eigen lanes en controleren vóór elk akkoord. |
 | B-35 | UC1 stopt bij het ontwerp; slice 1 loopt via UC2. |
 | B-36 | UC2 heeft een optionele begintak voor een nieuwe wens. |
-| B-37 | Het backlog is een bestand in de klantrepo. |
+| B-37 | Het backlog is een bestand in de klantrepo (gewijzigd door B-58). |
 | B-38 | Alle overdracht loopt via de hoofdsessie. Agents starten elkaar niet, en er komen geen agent teams. |
 | B-39 | Er zijn vier rondes met akkoord. Feiten komen alleen uit de feitenlijst. Skills en agentdefinities worden niet gewijzigd. |
 | B-40 | Het weekmoment is op maandag om 12:00, met een cron-taak in de hoofdsessie (tegen het advies in). |
 | B-41 | De dagstart heeft geen vaste tijd en draait alleen bij het openen of hervatten van de sessie (tegen het advies in). |
 | B-42 | De dagstart start de volgende slice bij 10 of minder open backlog-items (tegen het advies in). |
 | B-43 | Ronde 1 is goedgekeurd met de antwoorden op alle 21 vragen. |
+| B-44 t/m B-57 | Zie `register.yaml` (`besluiten`); B-57 is gereserveerd voor voorstel CHG-080 (Concept). |
+| B-58 | Het backlog staat in Jira: per slice een epic, per werkpakket een taak met subtaken; eerst een concept dat Atlas toetst, na het akkoord in To Do. De hoofdsessie vraagt het Jira-project bij de opdracht, met een vangnet vóór de backlog-items. De skills gaan pas over samen met de dev-loop (CHG-081). |
 
 Bron en datum per besluit: `register.yaml` (`besluiten`).
 
@@ -98,8 +100,8 @@ Bron en datum per besluit: `register.yaml` (`besluiten`).
 
 | Rol | Verantwoordelijkheid in 1.0 (kort) | Agent in 1.0 | In 0.18 |
 | --- | --- | --- | --- |
-| ROL-01 project owner (Carlo) | Opdracht, antwoorden, alle akkoorden en besluiten, ontwerpen, backlog-items op klaar, klantcontact | mens | gelijk, maar via kaarten op issues |
-| ROL-02 regie | Agents starten, laten controleren, vragen aan Carlo stellen en antwoorden teruggeven, volgorde en poorten bewaken, backlog-items maken, ritme | AGT-08 hoofdsessie (met de skill `regie`) | "orchestrator en scrum master", door Dr. Evil (AGT-01) in Paperclip |
+| ROL-01 project owner (Carlo) | Opdracht, antwoorden, alle akkoorden en besluiten, ontwerpen, Jira-project per klant aanmaken (ASM-126), backlog-items op klaar in Jira, klantcontact | mens | gelijk, maar via kaarten op issues |
+| ROL-02 regie | Agents starten, laten controleren, vragen aan Carlo stellen en antwoorden teruggeven, volgorde en poorten bewaken, backlog-items maken en in Jira zetten (B-58), ritme | AGT-08 hoofdsessie (met de skill `regie`) | "orchestrator en scrum master", door Dr. Evil (AGT-01) in Paperclip |
 | ROL-03 business analist | Eisen, visie, use cases, bedrijfsregels, bedrijfstermen, paginalijst, brieven en afstemming op het ontwerp, analyse van een wens | AGT-02 agent Socrates | gelijk, plus project aanmaken en toets-issues |
 | ROL-04 systeemarchitect | Toets, architectuur, technisch ontwerp, opdeling in slices, per slice het program design en het contract, één conventiebestand, in slice 1 ook de kwaliteitslat en de regelbestanden (CHG-056) en die later bijwerken (ASM-120), toets van de backlog-items, een ADR bij elke wijziging van het globale ontwerp, STATUS.md, vragen over het ontwerp beantwoorden, ook van de hoofdsessie (ASM-109), verzoek aan Socrates bij een technisch problematische eis; maakt geen backlog-items | AGT-03 agent Atlas | gelijk; slice 1 hoorde bij UC1 |
 | ROL-09 controleur (tweede lezer) | Alleen de controle vóór het akkoord. Bij AGT-09 volgt alleen lezen uit de tools in zijn definitie; bij AGT-10 is het een afspraak, omdat zijn tools schrijven toestaan. Controleert nooit eigen werk (ASM-88 – Atlas genereert diagrammen in de keten). Bij GOV-18 is Atlas (ROL-04) de tweede lezer, niet ROL-09 (ASM-83). | AGT-09 Socrates-licht (werk van Socrates), AGT-10 Atlas-licht (werk van Atlas) | bestond niet |
@@ -133,7 +135,8 @@ Het overige werk van de lichte varianten valt onder de rol van de maker (ASM-87 
 | --- | --- | --- |
 | Claude Code | Hoofdsessie, subagents, hervatten met SendMessage, vragen aan Carlo (alleen in de hoofdsessie), cron en `/loop`, hooks, plugins | alleen voor de bouw buiten Paperclip |
 | Plugins socrates en atlas | Agentdefinities en skills; `regie` zit in de plugin socrates | Paperclip-agents met gekoppelde skills |
-| Repository van het klantproject | Alle documenten van de keten, `STATUS.md`, `contextverslag.md`, het conventiebestand, `CONSTRAINTS.md`, `CLAUDE.md`, `AGENTS.md` (CHG-056) en het backlog in de map `docs/backlog/` (B-37; plek en vorm: B-44, OPEN-34 – plek en vorm backlog) | documenten in de repo én op issues; backlog in Paperclip |
+| Repository van het klantproject | Alle documenten van de keten, `STATUS.md`, `contextverslag.md`, het conventiebestand, `CONSTRAINTS.md`, `CLAUDE.md`, `AGENTS.md` (CHG-056) en, tot het in Jira staat, het concept van de backlog-items van de lopende slice (`docs/backlog-concept-<slice>.md`; B-58, ASM-128 – conceptbestand per slice) | documenten in de repo én op issues; backlog in Paperclip |
+| Jira | Het backlog per klantproject: epics, taken, subtaken, koppelingen en status. De hoofdsessie maakt en leest items via een koppeling (OPEN-55 – Jira-koppeling in de hoofdsessie?); Carlo maakt het project aan (ASM-126) en zet met zijn bouwsessie de status (B-58) | epics en taken in Paperclip |
 | Claude Design | Ontwerpen van Carlo; de agents werken met de export (plek: OPEN-35 – plek van de ontwerp-export) | export op het issue |
 | Paperclip | Niet meer gebruikt; wordt afgebouwd (D5) | issues, kaarten, blockers, routines |
 
@@ -162,8 +165,9 @@ Alle overdrachten lopen via de hoofdsessie (B-38). Ronde 3 legt per overdracht h
 | AGT-03 agent Atlas | AGT-02 agent Socrates (via AGT-08) | vragen over de bedoeling van eisen; verzoek bij een technisch problematische eis | vraag-issue |
 | AGT-03 agent Atlas | AGT-08 hoofdsessie | werkpakketten per slice | werkpakketten aan Dr. Evil |
 | AGT-08 hoofdsessie | AGT-03 agent Atlas | backlog-items ter toetsing (ASM-83 – Atlas toetst backlog-items) | taken ter toetsing |
-| AGT-08 hoofdsessie | klantrepo | backlog-items als bestanden in `docs/backlog/` (B-37, B-44) | epics en taken in Paperclip |
-| ROL-01 project owner | klantrepo | export van design systeem en ontwerpen (OPEN-35 – plek van de ontwerp-export); backlog-item op klaar (ASM-89) | export op het issue; taak op done |
+| AGT-08 hoofdsessie | Jira | backlog-items, na GOV-18 (B-58); het concept daarvoor in de klantrepo (ASM-128) | epics en taken in Paperclip |
+| ROL-01 project owner | klantrepo | export van design systeem en ontwerpen (OPEN-35 – plek van de ontwerp-export) | export op het issue |
+| ROL-01 project owner | Jira | backlog-item op klaar (ASM-89); de sleutel van het Jira-project aan de hoofdsessie (ASM-126) | taak op done |
 
 ## 6. Processen
 
@@ -200,22 +204,25 @@ Activiteiten, beslissingen en diagrammen volgen in ronde 2. Aannames en besluite
 
 Alle vier rondes zijn Goedgekeurd (2026-11-25, Carlo): ronde 1 (B-43), ronde 2 (B-44, B-45), ronde 3 (B-46 t/m B-48), ronde 4 (B-49 t/m B-51). Daarmee geldt model 1.0 (B-51).
 
-- **Ronde 2 (procesmodellering):** stappen, beslissingen en diagrammen van PRC-01 t/m PRC-07, met de herbruikbare subprocessen. Daarin ook de plek van het backlog (nu de map `docs/backlog/`, B-44) en van de ontwerp-export (OPEN-34, OPEN-35).
+- **Ronde 2 (procesmodellering):** stappen, beslissingen en diagrammen van PRC-01 t/m PRC-07, met de herbruikbare subprocessen. Daarin ook de plek van het backlog (was de map `docs/backlog/`, B-44; sinds B-58 Jira) en van de ontwerp-export (OPEN-34, OPEN-35).
 - **Ronde 3 (rollen- en skillmodel):** skills per stap met hun status, de Paperclip-resten in de skills, het communicatiemodel en de afbouwlijst van Paperclip (plek: vraag 20 in `controle/2026-11-25-ronde-1-vragen.md`).
 - **Ronde 4 (eindontwerp):** de interactieve HTML-pagina, `eindontwerp.html`, gepubliceerd als Artifact: https://claude.ai/artifact/ANUAhKozbFvzZaToJB4dvj (door de hoofdsessie, 2026-11-25; artifact-versie 8 is de goedgekeurde weergave; bij een nieuwe versie opnieuw naar dezelfde URL).
 
 ## 10. Wat nu volgt
 
-Uitvoering via PRC-08 (organisatie aanpassen), in de volgorde van `afbouwlijst-paperclip.md` §E, op branch `feature/doorvoeren-fase-1`. Stand (2026-11-25): `backlog-regie`, `regie` en `vragen-en-akkoordrondes` zijn aangepast (CHG-072); PRP-073 (met PRP-081 deel A) en PRP-078 in de plugin socrates, en de Paperclip-resten in die plugin (CHG-076); de skills en definities van Atlas en atlas-licht voor PRP-074, PRP-079, PRP-080, PRP-081, PRP-082, PRP-084 en PRP-085 deel B, met CHG-075 en de Paperclip-rest in `render-png.mjs` (CHG-078). Alle skills uit de plugins socrates en atlas staan op "bestaat". Carlo wil geen Paperclip in de workflow (B-54); de oude Paperclip-skills in `skills/` zijn weg, en het uitzetten van Paperclip is geen voorwaarde voor de werkwijze (B-55).
+Uitvoering via PRC-08 (organisatie aanpassen), in de volgorde van `afbouwlijst-paperclip.md` §E, op branch `feature/doorvoeren-fase-1`. Stand (2026-11-25): `backlog-regie`, `regie` en `vragen-en-akkoordrondes` zijn aangepast (CHG-072); PRP-073 (met PRP-081 deel A) en PRP-078 in de plugin socrates, en de Paperclip-resten in die plugin (CHG-076); de skills en definities van Atlas en atlas-licht voor PRP-074, PRP-079, PRP-080, PRP-081, PRP-082, PRP-084 en PRP-085 deel B, met CHG-075 en de Paperclip-rest in `render-png.mjs` (CHG-078). Alle skills uit de plugins socrates en atlas staan op "bestaat". Carlo wil geen Paperclip in de workflow (B-54); de oude Paperclip-skills in `skills/` zijn weg, en het uitzetten van Paperclip is geen voorwaarde voor de werkwijze (B-55). Stand (2026-12-09), lezing van de hoofdsessie (B-56, CHG-079): A5 is uitgevoerd in de klantrepo asp-facturen en goedgekeurd door Carlo, voor de doorloop van de items in het sliceplan tot en met het backlog; voor die doorloop verandert er niets aan skills, agents of model. Voorstel CHG-080 (Concept) gaat over de start van die doorloop.
 
 1. **A1, A2: de goedgekeurde voorstellen doorvoeren** (PRP-072 t/m PRP-085, `voorstellen.md`). Eerst de nieuwe skill `backlog-regie` (PRP-077) en de uitbreiding van `regie` (PRP-072, PRP-081). Daarna de overige: PRP-073 en PRP-074 (controle door de lichte varianten, nieuwe skill `ontwerp-controle`), PRP-075 en PRP-076 (stand en wekmechanisme), PRP-078 (juridische keuzes), PRP-079, PRP-080 en PRP-082 (skills van Atlas), PRP-083 (gedeelde skills in twee kopieën, samen bijwerken), PRP-084 (kwaliteitslat en regelbestanden), PRP-085 (vaste sessie Socrates–Atlas, alleen deel B). C3 (Paperclip-resten in de plugins) hoort hierbij (B-54).
 2. **A3, A4: open werk uit Paperclip overzetten en bewaren**, parallel met A2. Vraagt eerst antwoord op OPEN-42 (welke projecten open werk hebben) en OPEN-43 (kan Paperclip exporteren).
-3. **A5: één doorloop van PRC-01 of PRC-02 in Claude Code** met de aangepaste skills (ASM-108).
+3. **A5: één doorloop van PRC-01 of PRC-02 in Claude Code** met de aangepaste skills (ASM-108). Uitgevoerd in asp-facturen en goedgekeurd op 2026-12-09 (B-56): van de items in het sliceplan tot en met het backlog.
 4. **B1 t/m B4: Paperclip uitzetten** (alleen Carlo): routines (OPEN-44), agents, projecten, toegang en sleutels. A5 blijft de aanbevolen volgorde vóór het uitzetten (B-46); of en wanneer Carlo Paperclip uitzet, beslist hij zelf, en de werkwijze hangt er niet van af (B-55).
 
 **Al uitgevoerd (B-55):** C1 en C4 (de oude Paperclip-skills in `skills/` en de root-`README.md` r.19) zijn uitgevoerd. De bouwskills in `skills/` (C2) blijven en vallen buiten dit model.
 
 **Open punten die nog een besluit of proef vragen:**
-- **Proefrun (A5):** OPEN-11 (werken de skills zoals beschreven) en OPEN-46 (volstaat de instructie voor het melden van een blokkade).
+- **Proefrun (A5):** OPEN-11 (werken de skills zoals beschreven; de proef van 2026-12-09 dekt alleen de doorloop van de items in het sliceplan tot en met het backlog) en OPEN-46 (volstaat de instructie voor het melden van een blokkade).
 - **Uit te zoeken vóór of tijdens de proefrun:** OPEN-33 (skills over plugins heen), OPEN-45 (hoe `regie` in de hoofdsessie komt), en voor het weekmoment OPEN-31, OPEN-38, OPEN-40 en OPEN-41 (cron).
+- OPEN-31, 33, 38, 40, 41, 45 en 46 zijn niet waargenomen in de proef van 2026-12-09 (Carlo meldde alleen de doorloop tot en met het backlog); ze blijven open.
+- **CHG-081:** het backlog in Jira (B-58, goedgekeurd op 2026-12-11) is doorgevoerd in het model. Doorvoeren in de skills en agents gebeurt samen met de aanpassing van de dev-loop (B-58, vraag 13; register `meta.openstaand_chg081`); daarna gaan lopende projecten één keer over (vraag 12). Tot dan werkt de keten met `docs/backlog/`. Open: OPEN-55 (Jira-koppeling in de hoofdsessie).
+- **Voorstel CHG-080 (Concept):** advies: het weekmoment en de dagstart starten de volgende slice niet meer zelf, maar vragen of melden; uit een waarneming van Carlo in de proef van 2026-12-09 (`voorstel-model-chg080.md`).
 - **Alleen van belang als agents elkaar ooit zelf gaan starten:** OPEN-49 t/m OPEN-53 (niet nodig voor model 1.0, B-50).
