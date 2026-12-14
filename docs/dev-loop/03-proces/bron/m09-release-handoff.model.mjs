@@ -1,0 +1,31 @@
+// Release-handoff naar de eigen server. De release-manager bereidt voor; scripts voeren uit; Carlo geeft de go. Regels: G-13.
+export default {
+  id: 'm09-release-handoff', title: 'Release-handoff naar eigen server', laneH: 160,
+  pools: [{ id: 'P_rel', name: 'Release-handoff', lanes: [{ id: 'LN_rm', name: 'release-manager' }, { id: 'LN_carlo', name: 'Carlo' }, { id: 'LN_dep', name: 'Deploy-script (eigen server)' }] }],
+  nodes: [
+    { id: 'S', t: 'startMsg', n: 'Feature gemerged door Carlo', lane: 'LN_rm', c: 0 },
+    { id: 'T_rm', t: 'task', n: 'Release-readiness voorbereiden: migratie, rollback, smoke-plan', lane: 'LN_rm', c: 1 },
+    { id: 'T_stg', t: 'service', n: 'Naar staging uitrollen', lane: 'LN_dep', c: 2, dy: -25 },
+    { id: 'T_sm', t: 'service', n: 'Smoke-test draaien', lane: 'LN_dep', c: 3, dy: -25 },
+    { id: 'X_sm', t: 'xor', n: 'Smoke geslaagd?', lane: 'LN_dep', c: 4, dy: -25 },
+    { id: 'B_stg', t: 'bError', n: 'Uitrol mislukt', on: 'T_stg', bx: 44 },
+    { id: 'B_prod', t: 'bError', n: 'Uitrol mislukt', on: 'T_prod', bx: 44 },
+    { id: 'T_rb1', t: 'service', n: 'Staging terugdraaien', lane: 'LN_dep', c: 5, dy: 45 },
+    { id: 'E_fail', t: 'endEsc', n: 'Naar Decision Inbox: smoke mislukt', lane: 'LN_dep', c: 6, dy: 45 },
+    { id: 'T_gng', t: 'user', n: 'Go of no-go voor productie', lane: 'LN_carlo', c: 4, doc: 'Release-go, G-13. Alleen Carlo.' },
+    { id: 'X_gng', t: 'xor', n: 'Go?', lane: 'LN_carlo', c: 5 },
+    { id: 'E_nogo', t: 'end', n: 'No-go: staging terugdraaien, naar Decision Inbox', lane: 'LN_carlo', c: 7 },
+    { id: 'T_prod', t: 'service', n: 'Naar productie uitrollen (feature flag bij risico)', lane: 'LN_dep', c: 6, dy: -25, doc: 'Draait de CI-pipeline met het productie-geheim dat alleen na Carlos go vrijkomt; geen agent heeft productietoegang. Een mislukte of onomkeerbare migratie: geen automatische rollback, naar Carlo.' },
+    { id: 'T_mon', t: 'service', n: 'Monitoren in afgesproken periode', lane: 'LN_dep', c: 7, dy: -25, doc: 'Periode en gezond-criterium (health-check, foutpercentage) legt de release-manager per release vast in het release-plan; Carlo keurt ze met de go goed.' },
+    { id: 'X_mon', t: 'xor', n: 'Gezond?', lane: 'LN_dep', c: 8, dy: -25 },
+    { id: 'E_ok', t: 'end', n: 'Release klaar', lane: 'LN_dep', c: 9, dy: -25 },
+    { id: 'T_rb2', t: 'service', n: 'Rollback uitvoeren', lane: 'LN_dep', c: 8, dy: 45 },
+    { id: 'E_rb', t: 'endEsc', n: 'Teruggedraaid, naar Decision Inbox', lane: 'LN_dep', c: 9, dy: 45 },
+  ],
+  flows: [
+    { f: 'S', t: 'T_rm' }, { f: 'T_rm', t: 'T_stg', n: 'release-plan' }, { f: 'T_stg', t: 'T_sm' }, { f: 'T_sm', t: 'X_sm' },
+    { f: 'X_sm', t: 'T_gng', n: 'ja' }, { f: 'X_sm', t: 'T_rb1', n: 'nee' }, { f: 'T_rb1', t: 'E_fail' },
+    { f: 'T_gng', t: 'X_gng' }, { f: 'X_gng', t: 'T_prod', n: 'go' }, { f: 'X_gng', t: 'E_nogo', n: 'no-go' },
+    { f: 'B_stg', t: 'T_rb1' }, { f: 'B_prod', t: 'T_rb2' }, { f: 'T_prod', t: 'T_mon' }, { f: 'T_mon', t: 'X_mon' }, { f: 'X_mon', t: 'E_ok', n: 'ja' }, { f: 'X_mon', t: 'T_rb2', n: 'nee' }, { f: 'T_rb2', t: 'E_rb' },
+  ],
+};

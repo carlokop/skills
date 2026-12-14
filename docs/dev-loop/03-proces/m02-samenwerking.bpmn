@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_m02-samenwerking" targetNamespace="https://carlokop.nl/dev-loop/m02-samenwerking">
+  <bpmn:collaboration id="Collab_m02-samenwerking">
+    <bpmn:participant id="P_loop" name="Loop 2: één taak" processRef="Proc_P_loop"/>
+    <bpmn:participant id="P_carlo" name="Carlo" processRef="Proc_P_carlo"/>
+    <bpmn:participant id="P_gh" name="GitHub en CI" processRef="Proc_P_gh"/>
+    <bpmn:messageFlow id="Flow_27" name="Decision Inbox: escalatie (na ronde 3)" sourceRef="C_l3" targetRef="S_c"/>
+    <bpmn:messageFlow id="Flow_28" name="DEVIATION_MAJOR of PLAN_GAP" sourceRef="T_atl" targetRef="S_c"/>
+    <bpmn:messageFlow id="Flow_29" name="push, PR-tekst" sourceRef="T_pr" targetRef="S_g"/>
+    <bpmn:messageFlow id="Flow_30" name="CI groen of rood" sourceRef="E_g" targetRef="W_ci"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_P_loop" isExecutable="false">
+    <bpmn:laneSet id="LS_P_loop">
+      <bpmn:lane id="LN_orch" name="Orchestratie">
+        <bpmn:flowNodeRef>S_o</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_gate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>X_ver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>W_ci</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_o</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_plan" name="task-planner">
+        <bpmn:flowNodeRef>T_pl</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_test" name="test-engineer">
+        <bpmn:flowNodeRef>T_tp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_tst</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_simp" name="simplicity-guard">
+        <bpmn:flowNodeRef>T_ts</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_smp</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_dev" name="developer">
+        <bpmn:flowNodeRef>T_dev</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_l3</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_rev" name="code-reviewer">
+        <bpmn:flowNodeRef>T_rev</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_sec" name="security-reviewer">
+        <bpmn:flowNodeRef>T_sec</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_atl" name="atlas">
+        <bpmn:flowNodeRef>T_atl</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_pr" name="pr-manager">
+        <bpmn:flowNodeRef>T_pr</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="S_o" name="Taak aan de beurt"><bpmn:outgoing>Flow_1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:scriptTask id="T_pl" name="Taakbrief schrijven (DoR, skills_required)"><bpmn:documentation>Definition of Ready. Te grote taak of ontbrekende criteria: terug naar Loop 1 of atlas. Bij ui_impact minor of major loopt eerst de UI-route (model m08) en daarna pas het testplan.</bpmn:documentation><bpmn:incoming>Flow_1</bpmn:incoming><bpmn:outgoing>Flow_2</bpmn:outgoing></bpmn:scriptTask>
+    <bpmn:task id="T_tp" name="Testplan schrijven (vóór testcode)"><bpmn:documentation>Gate G-04. Tabel: criterium, niveau, case, actie, doelbestand, reden.</bpmn:documentation><bpmn:incoming>Flow_2</bpmn:incoming><bpmn:outgoing>Flow_3</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="T_ts" name="Testplan toetsen op overbodigheid"><bpmn:documentation>Andere agent dan de schrijver. Wijst een volledig nieuwe test af als uitbreiden volstaat.</bpmn:documentation><bpmn:incoming>Flow_3</bpmn:incoming><bpmn:outgoing>Flow_4</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="T_dev" name="Bouwen met TDD en atomaire commits"><bpmn:incoming>Flow_4</bpmn:incoming><bpmn:outgoing>Flow_5</bpmn:outgoing></bpmn:task>
+    <bpmn:serviceTask id="T_gate" name="Gate-runner draaien"><bpmn:documentation>Lint, types, build, suite, secret-scan, coverage-delta. Gate G-05.</bpmn:documentation><bpmn:incoming>Flow_5</bpmn:incoming><bpmn:outgoing>Flow_6</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:boundaryEvent id="B_gate" name="Gate rood" attachedToRef="T_gate" cancelActivity="true"><bpmn:documentation>Telt als herstelronde (G-05, G-07).</bpmn:documentation><bpmn:outgoing>Flow_19</bpmn:outgoing><bpmn:errorEventDefinition/></bpmn:boundaryEvent>
+    <bpmn:inclusiveGateway id="G_split" name="Toetsen"><bpmn:incoming>Flow_6</bpmn:incoming><bpmn:outgoing>Flow_7</bpmn:outgoing><bpmn:outgoing>Flow_8</bpmn:outgoing><bpmn:outgoing>Flow_9</bpmn:outgoing><bpmn:outgoing>Flow_10</bpmn:outgoing></bpmn:inclusiveGateway>
+    <bpmn:task id="T_tst" name="Criteria toetsen (PASS of FAIL)"><bpmn:incoming>Flow_7</bpmn:incoming><bpmn:outgoing>Flow_11</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="T_rev" name="Code reviewen (frisse context)"><bpmn:incoming>Flow_8</bpmn:incoming><bpmn:outgoing>Flow_12</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="T_smp" name="Eenvoud en scope toetsen"><bpmn:incoming>Flow_9</bpmn:incoming><bpmn:outgoing>Flow_13</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="T_sec" name="Security toetsen (bij risico-trigger)"><bpmn:incoming>Flow_10</bpmn:incoming><bpmn:outgoing>Flow_14</bpmn:outgoing></bpmn:task>
+    <bpmn:inclusiveGateway id="G_join" name=""><bpmn:incoming>Flow_11</bpmn:incoming><bpmn:incoming>Flow_12</bpmn:incoming><bpmn:incoming>Flow_13</bpmn:incoming><bpmn:incoming>Flow_14</bpmn:incoming><bpmn:outgoing>Flow_15</bpmn:outgoing></bpmn:inclusiveGateway>
+    <bpmn:exclusiveGateway id="X_ver" name="Verdict?"><bpmn:documentation>Gate G-06. Eén BLOCKER of MAJOR of FAIL: herstel. Alleen MINOR of NIT: goedgekeurd met carry-over naar de volgende taak, behalve in de laatste taak van de feature: dan ook MINOR en NIT oplossen (herstel en herreview).</bpmn:documentation><bpmn:incoming>Flow_15</bpmn:incoming><bpmn:outgoing>Flow_16</bpmn:outgoing><bpmn:outgoing>Flow_17</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:callActivity id="C_l3" name="Herstelronde uitvoeren (L3)"><bpmn:incoming>Flow_16</bpmn:incoming><bpmn:incoming>Flow_19</bpmn:incoming><bpmn:outgoing>Flow_18</bpmn:outgoing></bpmn:callActivity>
+    <bpmn:task id="T_atl" name="Conformiteit met plan toetsen (bij trigger)"><bpmn:documentation>Gate G-08. Per taak bij trigger, altijd op feature-niveau (model m03). DEVIATION_MAJOR of PLAN_GAP stopt de taak en gaat naar de Decision Inbox; de loop beslist nooit over het plan.</bpmn:documentation><bpmn:incoming>Flow_17</bpmn:incoming><bpmn:incoming>Flow_18</bpmn:incoming><bpmn:outgoing>Flow_20</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="T_pr" name="Committen, pushen, PR bijwerken"><bpmn:incoming>Flow_20</bpmn:incoming><bpmn:outgoing>Flow_21</bpmn:outgoing></bpmn:task>
+    <bpmn:intermediateCatchEvent id="W_ci" name="CI-uitslag"><bpmn:incoming>Flow_21</bpmn:incoming><bpmn:outgoing>Flow_22</bpmn:outgoing><bpmn:messageEventDefinition/></bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="E_o" name="Taak klaar (CI-uitslag naar L1, G-11)"><bpmn:incoming>Flow_22</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" name="opdracht" sourceRef="S_o" targetRef="T_pl"/>
+    <bpmn:sequenceFlow id="Flow_2" name="task-brief.md" sourceRef="T_pl" targetRef="T_tp"/>
+    <bpmn:sequenceFlow id="Flow_3" name="testplan" sourceRef="T_tp" targetRef="T_ts"/>
+    <bpmn:sequenceFlow id="Flow_4" name="goedgekeurd plan" sourceRef="T_ts" targetRef="T_dev"/>
+    <bpmn:sequenceFlow id="Flow_5" name="dev-report.md" sourceRef="T_dev" targetRef="T_gate"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="T_gate" targetRef="G_split"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="G_split" targetRef="T_tst"/>
+    <bpmn:sequenceFlow id="Flow_8" name="brief, diff" sourceRef="G_split" targetRef="T_rev"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="G_split" targetRef="T_smp"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="G_split" targetRef="T_sec"/>
+    <bpmn:sequenceFlow id="Flow_11" name="test-report.md" sourceRef="T_tst" targetRef="G_join"/>
+    <bpmn:sequenceFlow id="Flow_12" name="review-report.md" sourceRef="T_rev" targetRef="G_join"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="T_smp" targetRef="G_join"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="T_sec" targetRef="G_join"/>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="G_join" targetRef="X_ver"/>
+    <bpmn:sequenceFlow id="Flow_16" name="FAIL, REQUEST_CHANGES, of remarks in laatste taak" sourceRef="X_ver" targetRef="C_l3"/>
+    <bpmn:sequenceFlow id="Flow_17" name="PASS, APPROVE (remarks: carry-over)" sourceRef="X_ver" targetRef="T_atl"/>
+    <bpmn:sequenceFlow id="Flow_18" name="hersteld en goedgekeurd" sourceRef="C_l3" targetRef="T_atl"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="B_gate" targetRef="C_l3"/>
+    <bpmn:sequenceFlow id="Flow_20" name="atlas-verdict.md" sourceRef="T_atl" targetRef="T_pr"/>
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="T_pr" targetRef="W_ci"/>
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="W_ci" targetRef="E_o"/>
+  </bpmn:process>
+  <bpmn:process id="Proc_P_carlo" isExecutable="false">
+    <bpmn:startEvent id="S_c" name="Escalatie ontvangen"><bpmn:outgoing>Flow_23</bpmn:outgoing><bpmn:messageEventDefinition/></bpmn:startEvent>
+    <bpmn:userTask id="T_c" name="Escalatie beslissen"><bpmn:incoming>Flow_23</bpmn:incoming><bpmn:outgoing>Flow_24</bpmn:outgoing></bpmn:userTask>
+    <bpmn:endEvent id="E_c" name="Besluit vastgelegd"><bpmn:incoming>Flow_24</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="S_c" targetRef="T_c"/>
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="T_c" targetRef="E_c"/>
+  </bpmn:process>
+  <bpmn:process id="Proc_P_gh" isExecutable="false">
+    <bpmn:startEvent id="S_g" name="Push ontvangen"><bpmn:outgoing>Flow_25</bpmn:outgoing><bpmn:messageEventDefinition/></bpmn:startEvent>
+    <bpmn:serviceTask id="T_g" name="CI draaien en draft-PR bijwerken"><bpmn:incoming>Flow_25</bpmn:incoming><bpmn:outgoing>Flow_26</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="E_g" name="CI-uitslag"><bpmn:incoming>Flow_26</bpmn:incoming><bpmn:messageEventDefinition/></bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="S_g" targetRef="T_g"/>
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="T_g" targetRef="E_g"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_m02-samenwerking">
+    <bpmndi:BPMNPlane id="Plane_m02-samenwerking" bpmnElement="Collab_m02-samenwerking">
+      <bpmndi:BPMNShape id="P_loop_di" bpmnElement="P_loop" isHorizontal="true"><dc:Bounds x="0" y="0" width="2750" height="900"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_carlo_di" bpmnElement="P_carlo" isHorizontal="true"><dc:Bounds x="0" y="928" width="2750" height="100"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_gh_di" bpmnElement="P_gh" isHorizontal="true"><dc:Bounds x="0" y="1056" width="2750" height="100"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_orch_di" bpmnElement="LN_orch" isHorizontal="true"><dc:Bounds x="30" y="0" width="2720" height="100"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_plan_di" bpmnElement="LN_plan" isHorizontal="true"><dc:Bounds x="30" y="100" width="2720" height="100"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_test_di" bpmnElement="LN_test" isHorizontal="true"><dc:Bounds x="30" y="200" width="2720" height="100"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_simp_di" bpmnElement="LN_simp" isHorizontal="true"><dc:Bounds x="30" y="300" width="2720" height="100"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_dev_di" bpmnElement="LN_dev" isHorizontal="true"><dc:Bounds x="30" y="400" width="2720" height="100"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_rev_di" bpmnElement="LN_rev" isHorizontal="true"><dc:Bounds x="30" y="500" width="2720" height="100"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_sec_di" bpmnElement="LN_sec" isHorizontal="true"><dc:Bounds x="30" y="600" width="2720" height="100"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_atl_di" bpmnElement="LN_atl" isHorizontal="true"><dc:Bounds x="30" y="700" width="2720" height="100"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_pr_di" bpmnElement="LN_pr" isHorizontal="true"><dc:Bounds x="30" y="800" width="2720" height="100"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_o_di" bpmnElement="S_o"><dc:Bounds x="132" y="32" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_pl_di" bpmnElement="T_pl"><dc:Bounds x="253" y="118" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_tp_di" bpmnElement="T_tp"><dc:Bounds x="418" y="218" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_ts_di" bpmnElement="T_ts"><dc:Bounds x="583" y="318" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_dev_di" bpmnElement="T_dev"><dc:Bounds x="748" y="418" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_gate_di" bpmnElement="T_gate"><dc:Bounds x="913" y="18" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_gate_di" bpmnElement="B_gate"><dc:Bounds x="1000" y="67" width="30" height="30"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_split_di" bpmnElement="G_split"><dc:Bounds x="1117" y="27" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_tst_di" bpmnElement="T_tst"><dc:Bounds x="1243" y="218" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_rev_di" bpmnElement="T_rev"><dc:Bounds x="1243" y="518" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_smp_di" bpmnElement="T_smp"><dc:Bounds x="1243" y="318" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_sec_di" bpmnElement="T_sec"><dc:Bounds x="1243" y="618" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_join_di" bpmnElement="G_join"><dc:Bounds x="1447" y="27" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="X_ver_di" bpmnElement="X_ver" isMarkerVisible="true"><dc:Bounds x="1612" y="27" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_l3_di" bpmnElement="C_l3"><dc:Bounds x="1738" y="418" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_atl_di" bpmnElement="T_atl"><dc:Bounds x="1903" y="718" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_pr_di" bpmnElement="T_pr"><dc:Bounds x="2068" y="818" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="W_ci_di" bpmnElement="W_ci"><dc:Bounds x="2442" y="32" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_o_di" bpmnElement="E_o"><dc:Bounds x="2607" y="32" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_c_di" bpmnElement="S_c"><dc:Bounds x="1782" y="960" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_c_di" bpmnElement="T_c"><dc:Bounds x="1903" y="946" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_c_di" bpmnElement="E_c"><dc:Bounds x="2052" y="960" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_g_di" bpmnElement="S_g"><dc:Bounds x="2112" y="1088" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_g_di" bpmnElement="T_g"><dc:Bounds x="2233" y="1074" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_g_di" bpmnElement="E_g"><dc:Bounds x="2442" y="1088" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="168" y="50"/><di:waypoint x="315" y="50"/><di:waypoint x="315" y="118"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="377" y="150"/><di:waypoint x="480" y="150"/><di:waypoint x="480" y="218"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="542" y="250"/><di:waypoint x="645" y="250"/><di:waypoint x="645" y="318"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="707" y="350"/><di:waypoint x="810" y="350"/><di:waypoint x="810" y="418"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="872" y="450"/><di:waypoint x="975" y="450"/><di:waypoint x="975" y="82"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="1037" y="50"/><di:waypoint x="1117" y="50"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="1163" y="50"/><di:waypoint x="1305" y="50"/><di:waypoint x="1305" y="218"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="1163" y="50"/><di:waypoint x="1305" y="50"/><di:waypoint x="1305" y="518"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="1163" y="50"/><di:waypoint x="1305" y="50"/><di:waypoint x="1305" y="318"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1163" y="50"/><di:waypoint x="1305" y="50"/><di:waypoint x="1305" y="618"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1367" y="250"/><di:waypoint x="1470" y="250"/><di:waypoint x="1470" y="73"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="1367" y="550"/><di:waypoint x="1470" y="550"/><di:waypoint x="1470" y="73"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><di:waypoint x="1367" y="350"/><di:waypoint x="1470" y="350"/><di:waypoint x="1470" y="73"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14"><di:waypoint x="1367" y="650"/><di:waypoint x="1470" y="650"/><di:waypoint x="1470" y="73"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15"><di:waypoint x="1493" y="50"/><di:waypoint x="1612" y="50"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16"><di:waypoint x="1658" y="50"/><di:waypoint x="1800" y="50"/><di:waypoint x="1800" y="418"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17"><di:waypoint x="1658" y="50"/><di:waypoint x="1965" y="50"/><di:waypoint x="1965" y="718"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18"><di:waypoint x="1862" y="450"/><di:waypoint x="1965" y="450"/><di:waypoint x="1965" y="718"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19"><di:waypoint x="1015" y="97"/><di:waypoint x="1015" y="450"/><di:waypoint x="1738" y="450"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20"><di:waypoint x="2027" y="750"/><di:waypoint x="2130" y="750"/><di:waypoint x="2130" y="818"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21"><di:waypoint x="2192" y="850"/><di:waypoint x="2460" y="850"/><di:waypoint x="2460" y="68"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22"><di:waypoint x="2478" y="50"/><di:waypoint x="2607" y="50"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23"><di:waypoint x="1818" y="978"/><di:waypoint x="1903" y="978"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24"><di:waypoint x="2027" y="978"/><di:waypoint x="2052" y="978"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_25_di" bpmnElement="Flow_25"><di:waypoint x="2148" y="1106"/><di:waypoint x="2233" y="1106"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_26_di" bpmnElement="Flow_26"><di:waypoint x="2357" y="1106"/><di:waypoint x="2442" y="1106"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_27_di" bpmnElement="Flow_27"><di:waypoint x="1800" y="482"/><di:waypoint x="1800" y="960"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_28_di" bpmnElement="Flow_28"><di:waypoint x="1965" y="782"/><di:waypoint x="1965" y="871"/><di:waypoint x="1800" y="871"/><di:waypoint x="1800" y="960"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_29_di" bpmnElement="Flow_29"><di:waypoint x="2130" y="882"/><di:waypoint x="2130" y="1088"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_30_di" bpmnElement="Flow_30"><di:waypoint x="2460" y="1088"/><di:waypoint x="2460" y="68"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

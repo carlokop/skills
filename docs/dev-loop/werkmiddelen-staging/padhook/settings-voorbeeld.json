@@ -1,0 +1,17 @@
+{
+  "_opmerking": "VOORBEELD, NIET GEACTIVEERD. Niet kopieren naar ~/.claude/settings.json door een agent; Carlo past dit toe. Vervang de plaatshouders. Het sleutelveld _opmerking weghalen voor gebruik. Na elke wijziging een nieuwe sessie starten. De hook geeft standaard NOOIT een allow (alleen weigeringen); de gewone toestemmingsstroom beslist over alles wat hij niet weigert. Optioneel `--allow-rapport` (allow alleen voor de exacte rapport-Write) en `--log-hash` (log alleen hash en lengte van Bash-commando's).",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 5,
+            "command": "python3 -I /PLAATSHOUDER/HOME/.config/devloop/bin/hook.py --regelmap /PLAATSHOUDER/HOME/.config/devloop/regels --log /PLAATSHOUDER/HOME/.config/devloop/hook-besluiten.jsonl"
+          }
+        ]
+      }
+    ]
+  }
+}

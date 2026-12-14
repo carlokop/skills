@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev-loop: wie doet wat en hoe de overdracht loopt</title>
+<meta name="claude:search" content="Zoombaar procesoverzicht van de dev-loop in gewoon Nederlands, in BPMN-stijl. Toont welke agents, scripts en mensen welke stap doen, en hoe werk en verantwoordelijkheid van de ene naar de andere gaat. Zoomen met knoppen of het scrollwiel, slepen om te verschuiven.">
+<style>
+:root{--ink:#1f2328;--muted:#5b6470;--line:#374151;--bg:#ffffff}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fbfbf8}
+header{padding:18px 24px 6px;max-width:1100px}
+h1{font-size:22px;margin:0 0 6px}
+h2{font-size:17px;margin:22px 0 6px}
+p{margin:6px 0}
+.toolbar{display:flex;gap:8px;align-items:center;padding:8px 24px;position:sticky;top:0;background:#fbfbf8;z-index:2;border-bottom:1px solid #e5e7eb}
+.toolbar button{font:inherit;padding:4px 12px;border:1px solid #9ca3af;background:#fff;border-radius:6px;cursor:pointer}
+.toolbar .hint{color:var(--muted);font-size:13px;margin-left:8px}
+#viewport{height:68vh;min-height:420px;overflow:hidden;cursor:grab;border-bottom:1px solid #e5e7eb;background:var(--bg);touch-action:none}
+#viewport.drag{cursor:grabbing}
+#stage{transform-origin:0 0;position:relative}
+#stage svg{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 24px;font-size:13px;color:var(--muted)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:2px solid}
+section{padding:0 24px 28px;max-width:1150px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;border-bottom:1px solid #e5e7eb;padding:6px 8px;vertical-align:top}
+th{background:#f3f4f6}
+.status{border-left:4px solid #b45309;background:#fffbeb;padding:10px 14px;margin:12px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Dev-loop: wie doet wat, en hoe de overdracht loopt</h1>
+<p>Eén taak, van de taakbrief tot de PR. Lees van links naar rechts; elke rij is een wie. Gele vakken zijn beslismomenten voor jou, groene zijn scripts, blauwe zijn agents. Ruiten zijn keuzes. De tekst op de pijlen zegt wat er wordt overgedragen.</p>
+</header>
+
+<div class="toolbar">
+  <button id="zin" type="button" aria-label="Inzoomen">+</button>
+  <button id="zuit" type="button" aria-label="Uitzoomen">&minus;</button>
+  <button id="passen" type="button">Passend</button>
+  <button id="ech" type="button">100 %</button>
+  <span class="hint">Scrollwiel of knoppen om te zoomen, slepen om te verschuiven.</span>
+</div>
+
+<div id="viewport" role="img" aria-label="Procesdiagram van de dev-loop in zwemlanen per agent">
+  <div id="stage"></div>
+</div>
+
+<div class="legend">
+  <span><span class="sw" style="background:#fef3c7;border-color:#b45309"></span>Jij (beslismoment)</span>
+  <span><span class="sw" style="background:#dbeafe;border-color:#2563eb"></span>Agent</span>
+  <span><span class="sw" style="background:#dcfce7;border-color:#16a34a"></span>Script</span>
+  <span><span class="sw" style="background:#fff;border-color:#374151;transform:rotate(45deg)"></span>Keuze</span>
+  <span>Dunne rand = start, dikke rand = einde</span>
+</div>
+
+<section>
+<h2>Wie beslist wat</h2>
+<table>
+<tr><th>Wie</th><th>Beslist</th><th>Beslist niet</th></tr>
+<tr><td>Jij (Carlo)</td><td>De go op de startpoort, escalaties na ronde 3, planafwijkingen, de merge van de PR, de release.</td><td>Niets wordt zonder jouw go gestart.</td></tr>
+<tr><td>Hoofdsessie (orkestratie)</td><td>De volgorde van de stappen, wie wanneer aan de beurt is, en de overdracht van bestanden tussen de agents.</td><td>Geen inhoudelijk oordeel over code, testplan of plan (organisatiemodel, regel 21).</td></tr>
+<tr><td>Agents</td><td>Alleen hun eigen oordeel binnen hun rol: de taakbrief, het testplan, de bouw, het verdict.</td><td>Geen agent beslist over het werk van een ander, of past het aan.</td></tr>
+<tr><td>Scripts</td><td>Niets. Ze geven een uitslag: groen of rood.</td><td>Geen oordeel; alleen meten.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Overdracht van stap tot stap</h2>
+<table>
+<tr><th>Van</th><th>Naar</th><th>Wat wordt overgedragen</th><th>Hoe</th></tr>
+<tr><td>Hoofdsessie</td><td>task-planner</td><td>De opdracht: feature en taak</td><td>Opdracht met taak-id</td></tr>
+<tr><td>task-planner</td><td>Hoofdsessie</td><td>De taakbrief, letterlijk</td><td>task-brief.md</td></tr>
+<tr><td>Hoofdsessie</td><td>Trace, daarna simplicity-guard</td><td>Brief en criteria, nooit de redenering van de bouwer</td><td>Opdracht</td></tr>
+<tr><td>Trace</td><td>simplicity-guard</td><td>Het testplan, vóór de code</td><td>Testplan in de taakmap</td></tr>
+<tr><td>simplicity-guard</td><td>Neo</td><td>Akkoord of afwijzing op het testplan</td><td>Eindbericht</td></tr>
+<tr><td>Neo</td><td>Gate-runner</td><td>De code en de commits</td><td>Script draait in de worktree</td></tr>
+<tr><td>Gate-runner</td><td>Hoofdsessie</td><td>Groen of rood, met de uitslag</td><td>Logregel in events.jsonl</td></tr>
+<tr><td>Trace, simplicity-guard, Sentinel</td><td>Hoofdsessie</td><td>Verdict en bevindingen (P0 tot P3)</td><td>Rapportbestand met vaste velden</td></tr>
+<tr><td>Hoofdsessie</td><td>Neo</td><td>Herstelopdracht met de bevindingen</td><td>Nieuwe ronde, hoogstens 3</td></tr>
+<tr><td>Hoofdsessie</td><td>Jij</td><td>Escalatie na ronde 3, planafwijking, PR klaar</td><td>Decision Inbox</td></tr>
+<tr><td>Atlas</td><td>Hoofdsessie</td><td>Toets van de feature aan het plan; een afwijking gaat naar jou</td><td>Rapport</td></tr>
+<tr><td>Hoofdsessie</td><td>GitHub</td><td>Commit, push, draft-PR en CI</td><td>rebase-push, daarna CI</td></tr>
+<tr><td>Jij</td><td>GitHub</td><td>De merge</td><td>In GitHub zelf</td></tr>
+</table>
+</section>
+
+<section>
+<div class="status"><strong>Wat dit nog niet is.</strong> Dit is het ontwerp zoals het in de documenten staat, niet een getest proces. Neo en Trace zijn nog niet geïnstalleerd, de plugin devloop nog niet blijvend, en Sentinel in de geïnstalleerde versie heeft nog geen schrijfrecht. Een echte run in een wegwerprepo (B10) en in asp-facturen (B11) moet laten zien of dit werkt.</div>
+</section>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var SP = 160, BW = 104, BH = 50, GW = 22, R = 13;
+  var LANES = [
+    ["Jij (Carlo)", "beslismomenten"],
+    ["Hoofdsessie", "orkestratie"],
+    ["Scripts", "gates, push"],
+    ["task-planner", "taakbrief"],
+    ["Trace", "tester"],
+    ["simplicity-guard", "toetser"],
+    ["Neo", "bouwer"],
+    ["Sentinel", "review en security"],
+    ["Atlas", "feature-toets"],
+    ["GitHub en CI", "PR en uitslag"]
+  ];
+  var LANE_H = 88, TOP = 20;
+  var W = 2330, H = TOP * 2 + LANE_H * LANES.length;
+
+  function cx(c) { return 250 + c * SP; }
+  function cy(l) { return TOP + l * LANE_H + LANE_H / 2; }
+
+  var N = {
+    s0:    { l: 1, c: 0, k: "start", t: "Taak aan de beurt" },
+    plan:  { l: 3, c: 1, k: "task",  t: ["Taakbrief", "schrijven"] },
+    tp:    { l: 4, c: 2, k: "task",  t: ["Testplan schrijven", "(vóór de code)"] },
+    ts:    { l: 5, c: 3, k: "task",  t: ["Testplan toetsen", "op overbodigheid"] },
+    bouw:  { l: 6, c: 4, k: "task",  t: ["Bouwen met TDD", "en atomaire commits"] },
+    gate:  { l: 2, c: 5, k: "script", t: ["Gate-runner", "build, tests, scans"] },
+    gg:    { l: 2, c: 6, k: "gw",    t: "Gates groen?" },
+    ct:    { l: 4, c: 7, k: "task",  t: ["Criteria toetsen", "PASS of FAIL"] },
+    cs:    { l: 5, c: 7, k: "task",  t: ["Eenvoud en scope", "toetsen"] },
+    csec:  { l: 7, c: 7, k: "task",  t: ["Code-review en", "security (bij trigger)"] },
+    ver:   { l: 2, c: 8, k: "gw",    t: "Verdict?" },
+    herst: { l: 6, c: 8, k: "task",  t: ["Herstel door Neo", "ronde +1, max 3"] },
+    esc:   { l: 0, c: 8, k: "user",  t: ["Escalatie:", "jij beslist"] },
+    com:   { l: 2, c: 9, k: "script", t: ["Commit en push", "rebase-push"] },
+    meer:  { l: 1, c: 9, k: "gw",    t: "Meer taken?" },
+    ci:    { l: 9, c: 10, k: "script", t: ["CI en draft-PR", "bijwerken"] },
+    atl:   { l: 8, c: 10, k: "task", t: ["Atlas: feature", "toetsen aan plan"] },
+    frev:  { l: 7, c: 11, k: "task", t: ["Feature-review", "hele branch"] },
+    ready: { l: 1, c: 11, k: "task", t: ["Draft op ready", "melding aan jou"] },
+    pr:    { l: 0, c: 12, k: "end", t: ["PR mergen:", "jij beslist"] }
+  };
+
+  function hw(n) { return n.k === "gw" ? GW : (n.k === "start" || n.k === "end") ? R : BW / 2; }
+  function hh(n) { return n.k === "gw" ? GW : (n.k === "start" || n.k === "end") ? R : BH / 2; }
+  function X(id) { return cx(N[id].c); }
+  function Y(id) { return cy(N[id].l); }
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) { e.setAttribute(k, attrs[k]); }
+    if (parent) { parent.appendChild(e); }
+    return e;
+  }
+  function text(x, y, str, parent, cls, anchor) {
+    var t = el("text", { x: x, y: y, "text-anchor": anchor || "middle", "class": cls || "lbl" }, parent);
+    var lines = Array.isArray(str) ? str : [str];
+    for (var i = 0; i < lines.length; i++) {
+      var s = el("tspan", { x: x, dy: i === 0 ? 0 : 14 }, t);
+      s.textContent = lines[i];
+    }
+    return t;
+  }
+
+  var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": "Procesdiagram dev-loop" });
+  var defs = el("defs", {}, svg);
+  var mk = el("marker", { id: "arr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0,0 L10,5 L0,10 z", fill: "#374151" }, mk);
+  var st = el("style", {}, svg);
+  st.textContent = ".lbl{font:12px system-ui,sans-serif;fill:#1f2328}.sub{font:11px system-ui,sans-serif;fill:#5b6470}.edge{font:11px system-ui,sans-serif;fill:#374151;paint-order:stroke;stroke:#fff;stroke-width:4px}.lane{font:600 13px system-ui,sans-serif;fill:#1f2328}";
+
+  // lanes
+  for (var i = 0; i < LANES.length; i++) {
+    el("rect", { x: 0, y: TOP + i * LANE_H, width: W, height: LANE_H, fill: i % 2 ? "#ffffff" : "#f3f5f8", stroke: "#d1d5db", "stroke-width": 1 }, svg);
+    var lab = el("text", { x: 14, y: TOP + i * LANE_H + 36, "class": "lane" }, svg);
+    lab.textContent = LANES[i][0];
+    var sub = el("text", { x: 14, y: TOP + i * LANE_H + 54, "class": "sub" }, svg);
+    sub.textContent = LANES[i][1];
+  }
+
+  // edges (drawn first so boxes sit on top)
+  var edgesG = el("g", {}, svg);
+  function path(d) { return el("path", { d: d, fill: "none", stroke: "#374151", "stroke-width": 1.6, "marker-end": "url(#arr)" }, edgesG); }
+  function elabel(x, y, str) { var t = el("text", { x: x, y: y, "class": "edge" }, edgesG); t.textContent = str; }
+
+  function hEdge(a, b, label, dyLabel) {
+    var x1 = X(a) + hw(N[a]), y1 = Y(a), x2 = X(b) - hw(N[b]), y2 = Y(b);
+    if (N[a].l === N[b].l) {
+      path("M" + x1 + " " + y1 + " H" + x2);
+      if (label) { elabel((x1 + x2) / 2, y1 - 6, label); }
+      return;
+    }
+    var mx = (x1 + x2) / 2;
+    path("M" + x1 + " " + y1 + " H" + mx + " V" + y2 + " H" + x2);
+    if (label) { elabel(mx + 6, (y1 + y2) / 2 + (dyLabel || 0), label); }
+  }
+  function vEdge(a, b, label) {
+    var x = X(a), y1, y2;
+    if (N[b].l > N[a].l) { y1 = Y(a) + hh(N[a]); y2 = Y(b) - hh(N[b]); }
+    else { y1 = Y(a) - hh(N[a]); y2 = Y(b) + hh(N[b]); }
+    path("M" + x + " " + y1 + " V" + y2);
+    if (label) { elabel(x + 6, (y1 + y2) / 2, label); }
+  }
+
+  hEdge("s0", "plan", "opdracht");
+  hEdge("plan", "tp", "taakbrief.md");
+  hEdge("tp", "ts", "testplan");
+  hEdge("ts", "bouw", "testplan akkoord");
+  hEdge("bouw", "gate", "code, commits");
+  hEdge("gate", "gg", "uitslag");
+  hEdge("gg", "ct", "groen: brief + diff", 0);
+  hEdge("gg", "cs", "");
+  hEdge("gg", "csec", "");
+  hEdge("ct", "ver", "testrapport");
+  hEdge("cs", "ver", "eenvoudrapport");
+  hEdge("csec", "ver", "review-rapport");
+  vEdge("ver", "herst", "afgekeurd");
+  vEdge("ver", "esc", "na ronde 3");
+  hEdge("ver", "com", "goedgekeurd");
+  // rood: gates falen
+  path("M" + X("gg") + " " + (Y("gg") + GW) + " V" + Y("herst") + " H" + (X("herst") - hw(N.herst)));
+  elabel(X("gg") + 6, Y("gg") + 60, "rood: herstel");
+  vEdge("com", "meer", "");
+  // Meer taken? nee -> Atlas
+  path("M" + (X("meer") + GW) + " " + Y("meer") + " H" + X("atl") + " V" + (Y("atl") - hh(N.atl)));
+  elabel(X("atl") - 10, Y("meer") - 8, "nee: alles klaar");
+  // commit -> CI
+  var mxCI = (X("com") + hw(N.com) + X("ci") - hw(N.ci)) / 2;
+  path("M" + (X("com") + hw(N.com)) + " " + Y("com") + " H" + mxCI + " V" + Y("ci") + " H" + (X("ci") - hw(N.ci)));
+  hEdge("atl", "frev", "feature-verslag");
+  vEdge("frev", "ready", "goedgekeurd");
+  hEdge("ready", "pr", "melding: PR klaar");
+
+  // boxes
+  var nodesG = el("g", {}, svg);
+  for (var id in N) {
+    var n = N[id], x = X(id), y = Y(id), g = el("g", { "data-id": id }, nodesG);
+    if (n.k === "task" || n.k === "script" || n.k === "user") {
+      var fill = n.k === "task" ? "#dbeafe" : n.k === "script" ? "#dcfce7" : "#fef3c7";
+      var stroke = n.k === "task" ? "#2563eb" : n.k === "script" ? "#16a34a" : "#b45309";
+      el("rect", { x: x - BW / 2, y: y - BH / 2, width: BW, height: BH, rx: 6, fill: fill, stroke: stroke, "stroke-width": n.k === "user" ? 2.5 : 1.6 }, g);
+      text(x, y - 4, n.t, g);
+    } else if (n.k === "gw") {
+      el("polygon", { points: x + "," + (y - GW) + " " + (x + GW) + "," + y + " " + x + "," + (y + GW) + " " + (x - GW) + "," + y, fill: "#fff", stroke: "#374151", "stroke-width": 1.6 }, g);
+      text(x, y - GW - 6, n.t, g);
+    } else if (n.k === "start") {
+      el("circle", { cx: x, cy: y, r: R, fill: "#fff", stroke: "#374151", "stroke-width": 1.6 }, g);
+      text(x, y + 30, n.t, g, "sub");
+    } else if (n.k === "end") {
+      el("rect", { x: x - BW / 2, y: y - BH / 2, width: BW, height: BH, rx: 6, fill: "#fef3c7", stroke: "#b45309", "stroke-width": 2.5 }, g);
+      text(x, y - 4, n.t, g);
+    }
+  }
+
+  // toelichting op de lus
+  var lus = el("text", { x: X("meer") + 30, y: Y("meer") - 22, "class": "edge" }, svg);
+  lus.textContent = "ja: terug naar de taakbrief (lus per taak)";
+  var her = el("text", { x: X("herst") + 60, y: Y("herst") + 36, "class": "edge" }, svg);
+  her.textContent = "daarna opnieuw de gates";
+  var rx = el("text", { x: X("ver") + 30, y: Y("ver") + 40, "class": "edge" }, svg);
+  rx.textContent = "";
+
+  svg.setAttribute("style", "display:block");
+  document.getElementById("stage").appendChild(svg);
+
+  // zoom en verschuiven
+  var vp = document.getElementById("viewport"), stage = document.getElementById("stage");
+  var s = 0.62, tx = 12, ty = 8;
+  function apply() { stage.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")"; }
+  function zoomAt(f, px, py) {
+    var ns = Math.min(3, Math.max(0.2, s * f));
+    tx = px - (px - tx) * (ns / s);
+    ty = py - (py - ty) * (ns / s);
+    s = ns; apply();
+  }
+  function center() { return { x: vp.clientWidth / 2, y: vp.clientHeight / 2 }; }
+  document.getElementById("zin").onclick = function () { var c = center(); zoomAt(1.25, c.x, c.y); };
+  document.getElementById("zuit").onclick = function () { var c = center(); zoomAt(0.8, c.x, c.y); };
+  document.getElementById("ech").onclick = function () { s = 1; tx = 12; ty = 8; apply(); };
+  document.getElementById("passen").onclick = function () {
+    s = Math.min(1, Math.max(0.3, (vp.clientWidth - 24) / W)); tx = 12; ty = 12; apply();
+  };
+  vp.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    var r = vp.getBoundingClientRect();
+    zoomAt(e.deltaY < 0 ? 1.12 : 0.9, e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  var drag = null;
+  vp.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY }; vp.classList.add("drag"); vp.setPointerCapture(e.pointerId); });
+  vp.addEventListener("pointermove", function (e) {
+    if (!drag) { return; }
+    tx += e.clientX - drag.x; ty += e.clientY - drag.y;
+    drag = { x: e.clientX, y: e.clientY }; apply();
+  });
+  function endDrag() { drag = null; vp.classList.remove("drag"); }
+  vp.addEventListener("pointerup", endDrag);
+  vp.addEventListener("pointercancel", endDrag);
+  apply();
+})();
+</script>
+</body>
+</html>

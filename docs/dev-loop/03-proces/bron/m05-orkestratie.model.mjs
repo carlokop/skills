@@ -1,0 +1,32 @@
+// Orkestratie: hervatten, toelating, wachtrij, geheugencheck, pauze en noodstop. Regels: G-02, G-03, 09-pilot (later).
+export default {
+  id: 'm05-orkestratie', title: 'Orkestratie: toelating, hervatten, pauze en noodstop', laneH: 120,
+  pools: [{ id: 'P_orch', name: 'Orkestratie', lanes: [{ id: 'LN_carlo', name: 'Carlo' }, { id: 'LN_orch', name: 'Orchestratie' }, { id: 'LN_beh', name: 'Wachtrij en beheer (script)' }] }],
+  nodes: [
+    { id: 'S_hervat', t: 'start', n: 'Loop hervat na onderbreking', lane: 'LN_orch', c: 0, dy: -26, lp: 't' },
+    { id: 'S_go', t: 'startMsg', n: 'Go gegeven (startpoort)', lane: 'LN_orch', c: 0, dy: 30 },
+    { id: 'T_stand', t: 'script', n: 'Stand lezen (state.json, event-log)', lane: 'LN_orch', c: 1 },
+    { id: 'T_laatste', t: 'script', n: 'Laatste voltooide stap bepalen', lane: 'LN_orch', c: 2, doc: 'Stappen zijn herhaalbaar: geen dubbele commits of PR\'s. Hervatten met lage parallelliteit.' },
+    { id: 'T_kies', t: 'script', n: 'Ready-features kiezen (geen Draft)', lane: 'LN_orch', c: 3, doc: 'Kiest alleen features uit de go van Carlo (alle of selectie). Na hervatten of pauze start nooit een feature die niet in een go zat.' },
+    { id: 'X_ov', t: 'xor', n: 'Overlap voorspeld?', lane: 'LN_orch', c: 4, doc: 'Voorspelde bestands- of migratieoverlap met een lopende feature.' },
+    { id: 'T_ser', t: 'script', n: 'In wachtrij zetten (serialiseren)', lane: 'LN_beh', c: 4 },
+    { id: 'W_vrij', t: 'catchMsg', n: 'Lopende feature klaar', lane: 'LN_beh', c: 5 },
+    { id: 'T_geh', t: 'service', n: 'Geheugen controleren', lane: 'LN_orch', c: 5, doc: 'Gate G-03. Bij toelating én opnieuw vóór elke zware stap (volledige suite, build, e2e). Begin met 1 tot 2 features tegelijk.' },
+    { id: 'X_geh', t: 'xor', n: 'Genoeg?', lane: 'LN_orch', c: 6 },
+    { id: 'W_wacht', t: 'catchTimer', n: 'Wachten', lane: 'LN_beh', c: 6, doc: 'Standaard 5 minuten, dan opnieuw controleren; waarde kalibreren in de pilot. Na 1 uur wachten melding in de Decision Inbox.' },
+    { id: 'C_l1', t: 'call', n: 'Feature starten (L1), parallel per feature', lane: 'LN_orch', c: 7, loop: 'par', doc: 'Stap-modus: stopt na elke gate. Begeleid-automatisch: stopt alleen bij touchpoints.' },
+    { id: 'E_l1', t: 'end', n: 'Feature gestart; volgende feature via nieuwe toelating', lane: 'LN_orch', c: 8 },
+    { id: 'S_p', t: 'startMsg', n: 'Carlo pauzeert', lane: 'LN_carlo', c: 9 },
+    { id: 'T_pz', t: 'service', n: 'Lopende stap afronden en stand bewaren', lane: 'LN_beh', c: 9 },
+    { id: 'E_p', t: 'end', n: 'Gepauzeerd, hervatten op commando', lane: 'LN_beh', c: 10 },
+    { id: 'S_n', t: 'startMsg', n: 'Carlo drukt noodstop', lane: 'LN_carlo', c: 11 },
+    { id: 'T_nd', t: 'service', n: 'Alle sessies en processen stoppen', lane: 'LN_beh', c: 11 },
+    { id: 'E_n', t: 'end', n: 'Alles gestopt', lane: 'LN_beh', c: 12 },
+  ],
+  flows: [
+    { f: 'S_hervat', t: 'T_stand' }, { f: 'T_stand', t: 'T_laatste' }, { f: 'T_laatste', t: 'T_kies' }, { f: 'S_go', t: 'T_kies' },
+    { f: 'T_kies', t: 'X_ov' }, { f: 'X_ov', t: 'T_ser', n: 'ja' }, { f: 'X_ov', t: 'T_geh', n: 'nee' }, { f: 'T_ser', t: 'W_vrij' }, { f: 'W_vrij', t: 'T_kies' },
+    { f: 'T_geh', t: 'X_geh' }, { f: 'X_geh', t: 'C_l1', n: 'toelaten' }, { f: 'X_geh', t: 'W_wacht', n: 'wachten' }, { f: 'W_wacht', t: 'T_geh' },
+    { f: 'C_l1', t: 'E_l1' }, { f: 'S_p', t: 'T_pz' }, { f: 'T_pz', t: 'E_p' }, { f: 'S_n', t: 'T_nd' }, { f: 'T_nd', t: 'E_n' },
+  ],
+};

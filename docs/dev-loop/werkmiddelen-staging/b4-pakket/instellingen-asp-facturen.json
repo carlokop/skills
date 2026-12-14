@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git worktree add:*)",
+      "Bash(git worktree list:*)",
+      "Bash(git worktree remove:*)",
+      "Bash(git fetch origin:*)",
+      "Bash(git checkout -b:*)",
+      "Bash(git rebase:*)",
+      "Bash(git branch --list:*)",
+      "Bash(git show:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git merge-base:*)",
+      "Bash(gitleaks git --pre-commit --staged --config .claude/hooks/gitleaks.toml:*)",
+      "Bash(gitleaks dir:*)",
+      "Bash(dotnet --list-sdks)",
+      "Bash(dotnet --version)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr ready:*)",
+      "Bash(gh pr edit:*)",
+      "Bash(python3 -I ~/.config/devloop/bin/*:*)"
+    ]
+  }
+}

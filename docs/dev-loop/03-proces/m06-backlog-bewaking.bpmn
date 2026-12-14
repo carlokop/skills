@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_m06-backlog-bewaking" targetNamespace="https://carlokop.nl/dev-loop/m06-backlog-bewaking">
+  <bpmn:collaboration id="Collab_m06-backlog-bewaking">
+    <bpmn:participant id="P_bk" name="Backlog-bewaking" processRef="Proc_P_bk"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_P_bk" isExecutable="false">
+    <bpmn:laneSet id="LS_P_bk">
+      <bpmn:lane id="LN_scr" name="Script">
+        <bpmn:flowNodeRef>S</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_met</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>X_dr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_geen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>X_open</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_afk</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_pl" name="atlas en task-planner">
+        <bpmn:flowNodeRef>T_cov</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_dor</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_rep" name="status-reporter">
+        <bpmn:flowNodeRef>T_br</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>X_urg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_push</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_carlo" name="Carlo">
+        <bpmn:flowNodeRef>T_besl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>X_bes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_niets</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_l1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_pz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>W_cond</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="S" name="Taak afgerond of Ready-voorraad gewijzigd"><bpmn:outgoing>Flow_1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:serviceTask id="T_met" name="Metrics berekenen (runway, dekking, afwijkingen)"><bpmn:incoming>Flow_1</bpmn:incoming><bpmn:incoming>Flow_18</bpmn:incoming><bpmn:outgoing>Flow_2</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="X_dr" name="Drempel overschreden?"><bpmn:documentation>Gate G-14.</bpmn:documentation><bpmn:incoming>Flow_2</bpmn:incoming><bpmn:outgoing>Flow_3</bpmn:outgoing><bpmn:outgoing>Flow_4</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:endEvent id="E_geen" name="Niets doen"><bpmn:incoming>Flow_3</bpmn:incoming></bpmn:endEvent>
+    <bpmn:exclusiveGateway id="X_open" name="Verzoek al open?"><bpmn:incoming>Flow_4</bpmn:incoming><bpmn:outgoing>Flow_5</bpmn:outgoing><bpmn:outgoing>Flow_6</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:endEvent id="E_afk" name="Afkoeling: wachten (stijgt de urgentie, dan werkt het script het open item bij)"><bpmn:incoming>Flow_5</bpmn:incoming></bpmn:endEvent>
+    <bpmn:task id="T_cov" name="Plandekking beoordelen"><bpmn:incoming>Flow_6</bpmn:incoming><bpmn:outgoing>Flow_7</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="T_dor" name="Omvang en Definition of Ready beoordelen"><bpmn:incoming>Flow_7</bpmn:incoming><bpmn:outgoing>Flow_8</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="T_br" name="Advies bundelen in één Decision Inbox-item"><bpmn:documentation>Beslisladder: niets, verfijnen, uitbreiden binnen plan, nieuw slice-plan, pauzeren.</bpmn:documentation><bpmn:incoming>Flow_8</bpmn:incoming><bpmn:outgoing>Flow_9</bpmn:outgoing></bpmn:task>
+    <bpmn:exclusiveGateway id="X_urg" name="Urgentie rood?"><bpmn:incoming>Flow_9</bpmn:incoming><bpmn:outgoing>Flow_10</bpmn:outgoing><bpmn:outgoing>Flow_11</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_push" name="Actief melden (buiten rustige uren niet)"><bpmn:incoming>Flow_10</bpmn:incoming><bpmn:outgoing>Flow_12</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:userTask id="T_besl" name="Beslissen (niet-blokkerend, met aanbeveling)"><bpmn:incoming>Flow_11</bpmn:incoming><bpmn:incoming>Flow_12</bpmn:incoming><bpmn:outgoing>Flow_13</bpmn:outgoing></bpmn:userTask>
+    <bpmn:exclusiveGateway id="X_bes" name="Besluit?"><bpmn:incoming>Flow_13</bpmn:incoming><bpmn:outgoing>Flow_14</bpmn:outgoing><bpmn:outgoing>Flow_15</bpmn:outgoing><bpmn:outgoing>Flow_16</bpmn:outgoing><bpmn:outgoing>Flow_17</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:endEvent id="E_niets" name="Niets, verfijnen of binnen plan uitbreiden"><bpmn:incoming>Flow_14</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="E_l1" name="Nieuw slice-plan: Loop 1 starten"><bpmn:incoming>Flow_15</bpmn:incoming><bpmn:messageEventDefinition/></bpmn:endEvent>
+    <bpmn:endEvent id="E_pz" name="Loop pauzeren"><bpmn:incoming>Flow_16</bpmn:incoming></bpmn:endEvent>
+    <bpmn:intermediateCatchEvent id="W_cond" name="Voorwaarde bereikt"><bpmn:incoming>Flow_17</bpmn:incoming><bpmn:outgoing>Flow_18</bpmn:outgoing><bpmn:messageEventDefinition/></bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="S" targetRef="T_met"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="T_met" targetRef="X_dr"/>
+    <bpmn:sequenceFlow id="Flow_3" name="nee" sourceRef="X_dr" targetRef="E_geen"/>
+    <bpmn:sequenceFlow id="Flow_4" name="ja" sourceRef="X_dr" targetRef="X_open"/>
+    <bpmn:sequenceFlow id="Flow_5" name="ja" sourceRef="X_open" targetRef="E_afk"/>
+    <bpmn:sequenceFlow id="Flow_6" name="nee" sourceRef="X_open" targetRef="T_cov"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="T_cov" targetRef="T_dor"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="T_dor" targetRef="T_br"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="T_br" targetRef="X_urg"/>
+    <bpmn:sequenceFlow id="Flow_10" name="ja" sourceRef="X_urg" targetRef="T_push"/>
+    <bpmn:sequenceFlow id="Flow_11" name="nee" sourceRef="X_urg" targetRef="T_besl"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="T_push" targetRef="T_besl"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="T_besl" targetRef="X_bes"/>
+    <bpmn:sequenceFlow id="Flow_14" name="niets" sourceRef="X_bes" targetRef="E_niets"/>
+    <bpmn:sequenceFlow id="Flow_15" name="plan" sourceRef="X_bes" targetRef="E_l1"/>
+    <bpmn:sequenceFlow id="Flow_16" name="pauze" sourceRef="X_bes" targetRef="E_pz"/>
+    <bpmn:sequenceFlow id="Flow_17" name="later" sourceRef="X_bes" targetRef="W_cond"/>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="W_cond" targetRef="T_met"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_m06-backlog-bewaking">
+    <bpmndi:BPMNPlane id="Plane_m06-backlog-bewaking" bpmnElement="Collab_m06-backlog-bewaking">
+      <bpmndi:BPMNShape id="P_bk_di" bpmnElement="P_bk" isHorizontal="true"><dc:Bounds x="0" y="0" width="2255" height="600"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_scr_di" bpmnElement="LN_scr" isHorizontal="true"><dc:Bounds x="30" y="0" width="2225" height="150"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_pl_di" bpmnElement="LN_pl" isHorizontal="true"><dc:Bounds x="30" y="150" width="2225" height="150"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_rep_di" bpmnElement="LN_rep" isHorizontal="true"><dc:Bounds x="30" y="300" width="2225" height="150"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_carlo_di" bpmnElement="LN_carlo" isHorizontal="true"><dc:Bounds x="30" y="450" width="2225" height="150"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_di" bpmnElement="S"><dc:Bounds x="132" y="57" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_met_di" bpmnElement="T_met"><dc:Bounds x="253" y="43" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="X_dr_di" bpmnElement="X_dr" isMarkerVisible="true"><dc:Bounds x="457" y="52" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_geen_di" bpmnElement="E_geen"><dc:Bounds x="462" y="5" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="X_open_di" bpmnElement="X_open" isMarkerVisible="true"><dc:Bounds x="622" y="52" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_afk_di" bpmnElement="E_afk"><dc:Bounds x="792" y="57" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_cov_di" bpmnElement="T_cov"><dc:Bounds x="748" y="193" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_dor_di" bpmnElement="T_dor"><dc:Bounds x="913" y="193" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_br_di" bpmnElement="T_br"><dc:Bounds x="1078" y="343" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="X_urg_di" bpmnElement="X_urg" isMarkerVisible="true"><dc:Bounds x="1282" y="352" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_push_di" bpmnElement="T_push"><dc:Bounds x="1408" y="343" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_besl_di" bpmnElement="T_besl"><dc:Bounds x="1408" y="493" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="X_bes_di" bpmnElement="X_bes" isMarkerVisible="true"><dc:Bounds x="1612" y="502" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_niets_di" bpmnElement="E_niets"><dc:Bounds x="1782" y="462" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_l1_di" bpmnElement="E_l1"><dc:Bounds x="1782" y="552" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_pz_di" bpmnElement="E_pz"><dc:Bounds x="2112" y="462" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="W_cond_di" bpmnElement="W_cond"><dc:Bounds x="2112" y="552" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="168" y="75"/><di:waypoint x="253" y="75"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="377" y="75"/><di:waypoint x="457" y="75"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="480" y="52"/><di:waypoint x="480" y="41"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="503" y="75"/><di:waypoint x="622" y="75"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="668" y="75"/><di:waypoint x="792" y="75"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="668" y="75"/><di:waypoint x="810" y="75"/><di:waypoint x="810" y="193"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="872" y="225"/><di:waypoint x="913" y="225"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="1037" y="225"/><di:waypoint x="1140" y="225"/><di:waypoint x="1140" y="343"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="1202" y="375"/><di:waypoint x="1282" y="375"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1328" y="375"/><di:waypoint x="1408" y="375"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1328" y="375"/><di:waypoint x="1470" y="375"/><di:waypoint x="1470" y="493"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="1470" y="407"/><di:waypoint x="1470" y="493"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><di:waypoint x="1532" y="525"/><di:waypoint x="1612" y="525"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14"><di:waypoint x="1658" y="525"/><di:waypoint x="1800" y="525"/><di:waypoint x="1800" y="498"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15"><di:waypoint x="1658" y="525"/><di:waypoint x="1800" y="525"/><di:waypoint x="1800" y="552"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16"><di:waypoint x="1658" y="525"/><di:waypoint x="2130" y="525"/><di:waypoint x="2130" y="498"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17"><di:waypoint x="1658" y="525"/><di:waypoint x="2130" y="525"/><di:waypoint x="2130" y="552"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18"><di:waypoint x="2130" y="588"/><di:waypoint x="2130" y="610"/><di:waypoint x="341" y="610"/><di:waypoint x="341" y="107"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

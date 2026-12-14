@@ -1,0 +1,104 @@
+# Doorvoerlijst: aangenomen voorstellen dev-loop
+
+**Status:** Goedgekeurd (2026-12-14, Carlo), versie 0.8: deel CHG-208 onderaan (B-200), met de volgorde van doorvoeren; eerdere rijen die CHG-208 laat vervallen staan daar ook. Versie 0.7 (2026-12-10): Afgeleid uit de besluiten van Carlo (ROL-01) op 2026-12-09 ([open-vragen.md](open-vragen.md)) en [voorstellen.md](voorstellen.md). Niets in deze lijst is doorgevoerd. Dit model wijzigt zelf niets buiten `docs/dev-loop/organisatie/`.
+**Legenda:** PRP voorstel · FND bevinding · OPEN open vraag · GOV goedkeuringsmoment · B besluit in model 1.0. **Waar:** *WV pakket 1* = apart wijzigingsvoorstel op pakket 1 (met akkoord van Carlo); *pakket 2* = in pakket 2 (agentbestanden, skills, pilot); *organisatie/* = wijziging van model 1.0 via een CHG daar. **Beschermd** = wijzigen alleen na een apart akkoord van Carlo, nooit als onderdeel van een groter pakket.
+**Eigenaars:** pakket 1 (`docs/dev-loop/` buiten deze map) = de maker van pakket 1 (de hoofdsessie); model 1.0 (`organisatie/`) = Carlo zelf, of Socrates op zijn verzoek via een CHG (Carlo handelt CHG-080 zelf af, vraag 38); skills in de plugin socrates = Socrates, doorgevoerd door de aanroeper; skills in de plugin atlas = Atlas, doorgevoerd door de aanroeper; nieuwe agents en skills = de aanroeper in pakket 2.
+
+## Beschermde bestanden (apart akkoord van Carlo)
+
+| Bestand | Wat | Voorstel | Eigenaar uitvoering | Waar | Open |
+|---|---|---|---|---|---|
+| agents/sentinel/agents/sentinel.md | `Write` erbij (r.6), alleen naar zijn eigen rapportbestand in de werkmap van de taak (vraag 34; voorgesteld pad afhankelijk van FND-239); r.3 ("antwoordt alleen aan de aanroeper") en r.24 ("antwoord alleen in je eindbericht") aanpassen; r.41 gelijk aan sentinel-review r.128 | PRP-223, PRP-224 | aanroeper, na apart akkoord | pakket 2 | voorstel aangenomen (vraag 34); padcontrole moet eerst bestaan (FND-236) |
+| agents/sentinel/skills/sentinel-review/SKILL.md | r.9 ("rapport in je eindbericht") en r.137-138 ("Rapport (je eindbericht)"): rapport ook naar het pad van de aanroeper | PRP-223 | aanroeper, na apart akkoord (samen met sentinel.md) | pakket 2 | — |
+| agents/atlas/agents/atlas.md | alleen bij de kleinste wijziging: regel bij Grenzen (r.102) voor `atlas-verdict.md` in `.devloop/`. Advies: alternatief (verdict onder `docs/`), dan geen wijziging (besluit 16, FND-241) | PRP-223 | aanroeper, na apart akkoord | pakket 2 | OPEN-219 |
+| agents/neo/agents/neo.md, neo-licht.md, neo-diep.md | alleen bij de kleinste wijziging: elk een eigen opleverregel (neo.md r.55, neo-licht.md r.43-44, neo-diep.md r.40-41) voor `dev-report.md`. Advies: alternatief (via de opdracht), dan geen wijziging | PRP-223 | aanroeper, na apart akkoord | pakket 2 | OPEN-219 |
+| agents/trace/agents/trace.md | kleinste wijziging: r.22 ("alleen testcode") aanvullen met het testrapport. Alternatief zonder wijziging: alleen via de opdracht (r.46), maar dan blijft r.22 strikt gelezen ermee in strijd. Advies: kleinste wijziging | PRP-223 | aanroeper, na apart akkoord | pakket 2 | OPEN-219 |
+| organisatie/ (model 1.0) | ritme naar de runway-variant met alle rijen uit FND-238 (PRC-07, PRC-02, B-33, B-40..42, B-44 antw. 10, ASM-84, 85, 89, 93, 97, 98, 104, 105, 110, ACT-07.1-07.4 en G-07.1-07.4 met RACI (r.294-298, r.333-335, r.593-594), CAP-38, OPEN-31, 38, 40, 41, skillrij backlog-regie (r.488), communicatiemodel.md, ORGANISATIE.md r.48-49, r.54-56, r.179; ASM-95 blijft, vraag 35); backlogmappen met draft/ (ASM-100, 101, 102); de hoofdsessie verplaatst draft/ naar todo/, de taakbestanden en het epic-bestand (B-45 vraag 18, ASM-100, ASM-101; B-55 werkregel 1; vraag 32, 36a, 36b); vragen tijdens de voorbereiding via het vragenpakket (besluit 33; GOV-07, 11, 15 ongewijzigd, ASM-210); G-01 = GOV-18 met eenvoudscheck; CHG-080 vervalt (vraag 38) | PRP-225, PRP-226, PRP-208 | Carlo, of Socrates op zijn verzoek | organisatie/ | — |
+
+## Pakket 1 (`docs/dev-loop/`)
+
+| Voorstel | Bestanden en plekken | Eigenaar | Waar |
+|---|---|---|---|
+| FND-228 | GOEDKEURING-PROCES.md en 00-samenvatting.md: akkoord van Carlo (vraag 3) en versienummer vastleggen | maker pakket 1 | WV pakket 1 |
+| PRP-201 | 00-samenvatting.md (roster); MATRICES.md (kolommen en RACI pr-manager, status-reporter); m02, m03 (lane pr-manager); m06 (lane status-reporter); 04 G-11 en §5; ADR-003; CONTROLE.md §3 | maker pakket 1 | WV pakket 1 |
+| PRP-203 | 04 §1 G-06 en verdictregel (vertaling) | maker pakket 1 | WV pakket 1 |
+| PRP-205 | m07 en bron (stap vóór T_pak); PROCES.md m07; 06 §5; 04 G-15; MATRICES.md | maker pakket 1 | WV pakket 1 |
+| PRP-206 | PROCES.md r.82; MATRICES.md r.10; 04 G-08 | maker pakket 1 | WV pakket 1 |
+| PRP-207 | m03 en bron (feature-test); PROCES.md m03; 04 §2 | maker pakket 1 | WV pakket 1 |
+| PRP-208 | m01 (T_slices); 04 G-01; MATRICES.md RACI G-01 | maker pakket 1 | WV pakket 1 (samen met organisatie/) |
+| PRP-209 | 04 §1 (GOV-46, GOV-47), §4 (inbox-typen); MATRICES.md RACI | maker pakket 1 | WV pakket 1 |
+| PRP-210 | m03 en bron (lane T_rw); PROCES.md m03; ADR-003 | maker pakket 1 | WV pakket 1 |
+| PRP-211 | 00-samenvatting.md (roster); MATRICES.md r.22, RACI G-09, G-13; GOEDKEURING-PROCES.md vraag 5, 6; pilotbeschrijving (09-pilot, pakket 2) | maker pakket 1 | WV pakket 1; pilot in pakket 2 |
+| PRP-212 | m02 en bron (T_pr, T_dev); PROCES.md m02 en sequentiediagram; MATRICES.md matrix 1 | maker pakket 1 | WV pakket 1 |
+| PRP-213 | 04 §1 r.28; G-04; MATRICES.md RACI | maker pakket 1 | WV pakket 1 |
+| PRP-214 | 04 §4 (plek in `.devloop/`) | maker pakket 1 | WV pakket 1; detail pakket 2 |
+| PRP-215 | m04 (T_fix); 04 §1, §3; 00-samenvatting.md (roster) | maker pakket 1 | WV pakket 1 |
+| PRP-216 | m02, m03, m04, m08, m09 (.model.mjs, .bpmn, .svg); mermaid-preview.md | maker pakket 1 | WV pakket 1 |
+| PRP-217 | 04 §4 (Feature Brief); m03 T_rdy | maker pakket 1 | WV pakket 1 |
+| PRP-219 | m03 en bron (volgorde); PROCES.md m03; 04 G-10; CONTROLE.md §2 scenario d | maker pakket 1 | WV pakket 1 |
+| PRP-220 | m02 en bron; PROCES.md m02; 04 §3; MATRICES.md matrix 1 | maker pakket 1 | WV pakket 1 |
+| PRP-222 | 04 G-10 | maker pakket 1 | WV pakket 1 |
+| PRP-223 | 04 §4 (wie schrijft), §5 (read-only behalve eigen rapportpad; tester ook `test-report.md`); MATRICES.md matrix 1 | maker pakket 1 | WV pakket 1, na het aparte akkoord op de definities |
+| PRP-225 | loop1-wijzigingsvoorstel.md: status "gekozen variant"; rij "vragen in een doorloop" volgens besluit 33 (akkoorden blijven in de sessie); slice 1 start direct na het akkoord op het voorlopige sliceplan (vraag 35); de hoofdsessie verplaatst draft/ naar todo/ (vraag 36a) | maker pakket 1 | WV pakket 1 |
+| PRP-226 | loop1-wijzigingsvoorstel.md r.24: het alternatief (hoofdsessie verplaatst de bestanden) gekozen; de aanbeveling "status in state.json" vervalt | maker pakket 1 | WV pakket 1 |
+| FND-239 | 04 §4 en §5 r.80: plek van `.devloop/` ten opzichte van de worktree per feature, zodat geen agent buiten zijn worktree schrijft; ook de "werkmap van de taak" van vraag 34 | maker pakket 1 | pakket 2 (moet opgelost zijn vóór de pilot) |
+
+## Skills
+
+| Skill | Wat | Voorstel | Eigenaar | Waar |
+|---|---|---|---|---|
+| backlog-regie (plugin socrates) | runway in plaats van weekmoment, inhaalcheck en dagstart; map draft/; rework-taak zonder werkpakket; de hoofdsessie verplaatst draft/ naar todo/, de taakbestanden en het epic-bestand (r.17, r.132) | PRP-225, PRP-226, PRP-210 | Socrates; aanroeper voert door | pakket 2, na organisatie/ |
+| regie (plugin socrates) | regel over "doorloop" (loop1-wijzigingsvoorstel.md r.29) | PRP-225 | Socrates; aanroeper | pakket 2, na organisatie/ |
+| vragen-en-akkoordrondes (plugins socrates en atlas, twee kopieën) | uitbreiden: product- en grill-vragen tijdens de voorbereiding van een slice via het vragenpakket; akkoorden op documenten (GOV-06, 10, 17, 18) blijven in de sessie (besluit 33); GOV-07, GOV-11 (technisch ontwerp van een klantproject) en GOV-15 blijven ongewijzigd vragen in de sessie (ASM-210, bevestigd) | PRP-225 | Socrates en Atlas; aanroeper, beide kopieën samen (model 1.0 B-47) | pakket 2, na organisatie/ |
+| regelbestanden-en-kwaliteitslat (plugin atlas) | r.34: werkregel 1 van AGENTS.md ("alleen de gebruiker of zijn bouwsessie verplaatst een taak") naar besluit 32 | PRP-226 | Atlas; aanroeper | pakket 2, na organisatie/ |
+| requirements-clarification (plugin socrates) | paginabrieven | PRP-205 | Socrates; aanroeper | pakket 2 |
+| architect-implementation-plan (plugin atlas) | plandekking voor de bewaking | PRP-202 | Atlas; aanroeper | pakket 2 |
+| skill-router (plugin neo) | koppelen aan `skills_required` | PRP-202 | aanroeper | pakket 2 |
+| 17 nieuwe skills (dev-loop-orchestration, verdict-normalization, task-brief, risk-triggers, simplicity-review, testplan-economy, verification-before-completion, conformity-check, pr-lifecycle, status-report, question-pack, decision-log, stack-dotnet, stack-nextjs; later design-brief, design-review, release-readiness) | maken | PRP-202, PRP-203, PRP-206, PRP-215, PRP-217 | aanroeper | pakket 2 |
+
+## Nieuwe agents en werkmiddelen
+
+| Wat | Voorstel | Eigenaar | Waar |
+|---|---|---|---|
+| task-planner, simplicity-guard (definities, modelkeuze als voorstel) | PRP-200 | aanroeper | pakket 2 |
+| werkmiddelen (gate-runner, memory-check, worktree-lifecycle, state-and-event-log, admission-queue, pause-and-stop, rebase-push, rework-task, runway-metrics, notify, decision-inbox, ui-gates; deploy-pipeline later) | register `werkmiddelen` | aanroeper | pakket 2 |
+
+## Niets door te voeren
+
+PRP-204 en PRP-221 (afgewezen), PRP-218 (geen wijziging nodig).
+
+## Deel CHG-208 (B-200, akkoord 2026-12-14)
+
+**Grens:** niets hieronder is doorgevoerd. Agents, skills, plugins, ADR's en de `.bpmn`-bestanden in `03-proces/` veranderen pas na een **aparte go van Carlo**. Beschermde agents (Atlas, Sentinel, Neo, en Trace waar de definitie verandert) daarnaast elk met een apart akkoord. Bron: [voorstel-chg-208.md](voorstel-chg-208.md) v0.4, [processen/](processen/), register v0.8.
+
+### Volgorde
+
+| Stap | Wat | Voorstel | Eigenaar | Hangt af van |
+|---|---|---|---|---|
+| 0 | Aparte go van Carlo voor de doorvoer van CHG-208 | — | Carlo | — |
+| 1 | Feitvraag F1 beantwoorden: definitie, draaiwijze en rechten van de cloud-Sentinel (Actions-workflow of GitHub App); tot dan gelden vraag C19 en C20 als aanname | OPEN-226; ASM-211 | Carlo | — |
+| 2 | ADR-007 "cloudreview" (vervangt ADR-005; G-10 vervalt, G-11 start bij "securityreview feature-PR geslaagd", "rebase schoon" vervalt) en ADR-008 "branch- en PR-model" (vervangt ADR-002 en ADR-003; de vijf merge-regels) als concept, met akkoord van Carlo; daarna `04-gates` G-10 en G-11 | PRP-237, PRP-243 | Atlas (schrijft), Carlo (akkoord) | 0, 1 (ADR-007) |
+| 3 | Aparte CHG in `organisatie/` (model 1.0): Jira-statussen Tests, In Review, Klaar voor merge (ASM-126), labels (devloop, geblokkeerd, wacht-op-voorganger, review-geslaagd), ASM-100 (de loop zet statussen na To Do), splitsen van elk scherm in frontend met mockdata en backend in `architect-implementation-plan`; Loop 1 verandert verder niet (C7) | PRP-239, PRP-240 | Carlo, of Socrates op zijn verzoek | 0 |
+| 4 | Proef Jira-koppeling in een subagent (vijf punten: servernaam in de klantsessie, ToolSearch bij een vaste tools-lijst, Haiku, toestemmingsvragen bij een achtergrond-subagent, schrijven); uitkomst: koppeling of terugvalscript (REST-API v3 met ADF of v2, of `acli`; sleutel buiten de repo, gelezen door het script); let op het v1-endpoint dat op 2027-03-01 vervalt | PRP-246; OPEN-227; FND-261, FND-266 | hoofdsessie (proef), Carlo (go) | 0 |
+| 5 | Feitencontrole van de rolbeschrijving (register ROL-20, 27, 28 en agents AGT-22, 30, 31; voorstel §8.1, §8.2) door Neo, Trace en task-planner | `bpmn-conventies` | aanroeper start de agents | 0 |
+| 6 | Inrichting door Carlo: Jira-project (statussen, labels, koppeling "herstel van"); toestemmingsregels voor push, PR en `@ck-sentinel`-commentaar (main, merge en force blijven geweigerd); CI ook op PR's naar een featurebranch waar mogelijk (C16); V8 nalopen (agent-account zonder merge-rechten, branch protection; FND-264); rechten van de cloud-Sentinel (C20) | PRP-241; ASM-219, ASM-222 | Carlo | 1, 3 |
+| 7 | Werkmiddelen: `taak-merge` (nieuw), `review-poll` (nieuw), `worktree-lifecycle` uitbreiden; vervallen: state-and-event-log, admission-queue, rebase-push, rework-task, runway-metrics; padhook, integrity-check, regels-opruimen niet activeren | PRP-244, PRP-230, PRP-236, PRP-242 | aanroeper (bouw), review, Carlo (akkoord) | 2 |
+| 8 | Skills in de plugin devloop: dev-loop-orchestration (herschrijven), pr-lifecycle, verdict-normalization (formaat na stap 1), task-brief (Jira, A13 weg, Impeccable-tegenstrijdigheid FND-254), conformity-check (Trace-modus, route bij afwijking), status-report (geen STATUS.md), simplicity-review (alleen plan), testplan-economy (moment), stack-nextjs (frontend eerst); nieuw: jira-taakstroom, review-triage | PRP-228, 229, 231-235, 238 | aanroeper | 2, 3, 4, 7 |
+| 9 | Agents: nieuw backlog-manager (AGT-32) en poll-subagent (AGT-33); task-planner (Jira-invoer, review-triage), simplicity-guard (alleen plan-modus); beschermd, elk met apart akkoord: Neo (`disallowedTools: mcp__*`, ponytail, taakbranch, niet pushen), Trace (`disallowedTools: mcp__*`, tests na de bouw, design-drift, conform vaststellen), Atlas (Loop 2-taken, geen code-review, verdict lokaal) | PRP-227, PRP-230, PRP-245, PRP-238 | aanroeper, Carlo (akkoord per beschermde agent) | 5, 8 |
+| 10 | Ponytail installeren (github.com/DietrichGebert/ponytail), alleen de skill `ponytail`, koppelen aan Neo; de overige ponytail-skills alleen op verzoek | PRP-238; C28, C29 | Carlo (installatie), aanroeper | 0 |
+| 11 | Documenten van pakket 1 bijwerken, zonder de `.bpmn` te wijzigen: `09-pilot-en-bediening.md` (V22, A5, A13), `BOUWPLAN.md` (B8b, padhook, §Stand), `03-proces/m10-backlogtaak-tot-merge.md` en `PROCES.md` (verwijzing: vervangen door `organisatie/processen/`), MATRICES.md | — | maker pakket 1 (hoofdsessie) | 2 |
+| 12 | Eerste run met PRC-30..34 in stap-modus (één feature, hoofdworktree) | — | hoofdsessie, Carlo (start, GOV-32) | 1-10 |
+| 13 | Proef parallel werk in `.worktrees/` met nacontrole (C36); pas daarna PRC-35 | PRP-247; OPEN-229; FND-265, FND-272 | hoofdsessie (proef), Carlo (go) | 12 |
+
+### Eerdere rijen die door CHG-208 vervallen of veranderen
+
+| Rij hierboven | Na CHG-208 |
+|---|---|
+| sentinel.md en sentinel-review (PRP-223, PRP-224) | vervalt voor de loop: AGT-29 is lokaal, buiten de loop |
+| atlas.md, neo*.md, trace.md (PRP-223) | rapport lokaal buiten git, samenvatting in Jira (C25); de definitiewijzigingen gaan mee in stap 9 |
+| organisatie/ (PRP-225, PRP-226, PRP-208) | PRP-226 vervalt (status in Jira, CHG-081); het runway-deel van PRP-225 vervalt (C7); de rest volgt stap 3 en CHG-081 |
+| PRP-201, PRP-210, PRP-216, PRP-219, PRP-220, PRP-222 | vervallen (vervangen door PRP-227, hersteltaken in Jira, PRC-30..36, ADR-007) |
+| PRP-206 | vervangen door PRP-234 |
+| FND-239 (plek `.devloop/`) | vervalt: `.devloop/` lokaal in de hoofdworktree, buiten git |
+| backlog-regie: rework-taak, draft/, verplaatsen | vervalt; Jira via CHG-081 (model 1.0) |
+| werkmiddelen state-and-event-log, admission-queue, rebase-push, rework-task, runway-metrics | vervallen (stap 7) |

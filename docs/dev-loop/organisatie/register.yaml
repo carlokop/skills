@@ -1,0 +1,746 @@
+# Register organisatiemodel dev-loop (Loop 2): bouwen, testen, reviewen tot merge en release
+# Bron van waarheid voor docs/dev-loop/organisatie/. Overzichten zijn weergaven hiervan.
+# LOKAAL register: staat bewust NIET in organisatie/register.yaml (besluit vraag 1, 2026-12-09).
+# Legenda: PRC proces · ACT activiteit · GOV goedkeuringsmoment van ROL-01 · ROL rol · AGT agent · CAP capability
+# ASM aanname · OPEN open vraag · FND bevinding · PRP voorstel · CHG wijziging · D doel
+# G-01..G-15 = gates uit pakket 1 (04-gates-rapportage-veiligheid.md) · m01..m09 = procesmodellen pakket 1
+# R = uitvoerder · A = één verantwoordelijke rol · besl = beslisser · ctl = controleur (niet de uitvoerder) · C = geraadpleegd · I = geïnformeerd
+# In 'raci' staat de besloten inrichting (na de besluiten van 2026-12-09); 'pakket_1' noemt wat pakket 1 nu nog zegt waar dat afwijkt; 'doorvoer' het voorstel dat het verschil doorvoert (doorvoerlijst.md).
+
+meta:
+  model: "Organisatiemodel dev-loop (Loop 2)"
+  versie: "0.8"
+  status: "Goedgekeurd (2026-12-14, ROL-01): wijziging CHG-208 (B-200) doorgevoerd op versie 0.7 (Goedgekeurd 2026-12-10, CHG-207). Carlo beantwoordde alle 37 vragen van voorstel CHG-208 v0.4 volgens het advies (vraag 10: optie A); feitvraag F1 open (OPEN-226). Doorvoeren in agents, skills, plugins, ADR's en .bpmn alleen na een aparte go van Carlo (doorvoerlijst.md, deel CHG-208)."
+  datum: 2026-12-14
+  wijziging_chg208: "Loop 2 met Jira (statussen, labels, geheugen), taakbranches in de hoofdworktree, featurebranch vanaf het oppakken, cloud-Sentinel via @ck-sentinel, backlog-manager. Nieuw: PRC-30..36 (Mermaid in processen/), GOV-48, ROL-30, AGT-32..34, CAP-87..90, ASM-211..231, OPEN-226..229 (FND-242..274 in bevindingen.md, PRP-227..247 in voorstellen.md). Vervangen: PRC-22, 23, 24, 26, 28 en hun activiteiten; GOV-39, GOV-44; AGT-24, AGT-25. Bron: voorstel-chg-208.md v0.4."
+  door: AGT-02
+  rondes: "Ronde 1 (organisatieanalyse) en ronde 3 (rollen- en skillmodel) samen. Ronde 2 = pakket 1 (m01..m09). Ronde 4 (eindontwerp) wacht op ROL-01. 0.2: CHG-201. 0.3: CHG-202. 0.4: besluiten van ROL-01 verwerkt (CHG-203). 0.5: antwoorden 32-34 en de nacontrole van socrates-licht verwerkt (CHG-204). 0.6: antwoorden 35-38 verwerkt (CHG-205). 0.7: hercontrole van socrates-licht op 0.6 verwerkt (CHG-206). Goedgekeurd door ROL-01 op 2026-12-10 (CHG-207). 0.8: CHG-208 (voorstel v0.1-v0.4, controles socrates-licht, atlas-licht, Atlas), akkoord ROL-01 2026-12-14 (B-200)."
+  bron_procesmodellen: "docs/dev-loop/03-proces/m01, m05, m07, m09 (.bpmn met bron/*.model.mjs; m01 en m05 deels vervangen, zie PRC-21 en PRC-25), PROCES.md, MATRICES.md; PRC-30..36 als Mermaid in docs/dev-loop/organisatie/processen/ (versie 1.0, Goedgekeurd 2026-12-14). m02, m03, m04, m06, m08 en m10 (concept) zijn vervangen (CHG-208); de .bpmn-bestanden zijn niet gewijzigd. Basis pakket 1 bevestigd door ROL-01 (vraag 3, 2026-12-09); pakket 1 heeft geen versienummer (FND-228)."
+  bron_agents: "agents/neo/agents/neo.md, neo-licht.md, neo-diep.md; agents/trace/agents/trace.md; agents/sentinel/agents/sentinel.md; agents/atlas/agents/atlas.md; agents/socrates/agents/socrates.md, socrates-licht.md; skills in agents/*/skills/"
+  bron_model_1_0: "organisatie/register.yaml (model 1.0, Goedgekeurd 2026-11-25), alleen gelezen"
+  scope: "Van een Ready backlog-item (na het akkoord op het backlog in Loop 1) tot merge door ROL-01 en release-handoff. Loop 1 (model 1.0) staat er alleen als deelproces in."
+  nummering: "Besloten (vraag 2, 2026-12-09): elementen die in 0.18 bestonden en in 1.0 vervallen zijn, en de doelen, krijgen een nieuw nummer in de eigen reeks met een verwijzing naar het oude nummer (veld 'was'). Geldende elementen van 1.0 (ROL-01 t/m ROL-04, ROL-09, AGT-02, AGT-03, AGT-08, AGT-09, AGT-10) houden hun nummer. Eigen blokken: D20+, PRC-21..29 (= m01..m09), ROL-20+, AGT-20+, CAP-60+, GOV-31+, ASM/OPEN/FND/PRP/CHG-200+."
+  hernummering_vraag_2:
+    D4: D20
+    D3: D21
+    D6: D22
+    D7: D23
+    D8: D24
+    D9: D25
+    D10: D26
+    GOV-16: GOV-42
+    ROL-06: ROL-27
+    ROL-07: ROL-28
+    ROL-08: ROL-29
+    AGT-05: AGT-29
+    AGT-06: AGT-30
+    AGT-07: AGT-31
+    CAP-28: CAP-82
+    CAP-30: CAP-83
+    CAP-31: CAP-84
+    CAP-32: CAP-85
+    CAP-33: CAP-86
+  hernummering_opmerking: "Versies 0.1 t/m 0.3 en hun controlebestanden gebruiken de oude nummers; die bestanden blijven historisch ongewijzigd."
+
+besluiten_bron: "Antwoorden van ROL-01 op open-vragen.md versie 0.3, in de chat, doorgegeven door de aanroeper op 2026-12-09. Zie besluitenlijst in open-vragen.md. Vanaf CHG-208: besluit-ID's B-200 en hoger (eigen reeks, ASM-201)."
+
+besluiten:
+  - id: B-200
+    naam: "akkoord CHG-208"
+    datum: 2026-12-14
+    door: ROL-01
+    tekst: "Akkoord op voorstel CHG-208 v0.4: alle 37 vragen volgens het advies (vraag 3, 17 en 23 expliciet in de dialoog, de overige met 'alles volgens advies'); vraag 10: optie A (featurebranch vanaf het oppakken, taak erin na geslaagde codereview). Bij vraag 7 bevestigde Carlo: 'De loop van socrates en atlas zorgen ervoor dat taken in het backlog komen. Deze loop hoeft niet te veranderen.' Loop 1 (Socrates en Atlas vullen het backlog, met zijn akkoord) blijft ongewijzigd. Feitvraag F1 (definitie en draaiwijze cloud-Sentinel) niet beantwoord: OPEN-226 blijft open; vraag 19 en 20 gelden als aanname tot F1 bekend is (ASM-211)."
+    vragen: "zie open-vragen.md, deel CHG-208 (vraag C1..C37)"
+    bron: "voorstel-chg-208.md v0.4; antwoorden doorgegeven door de hoofdsessie op 2026-12-14"
+
+doelen:
+  - {id: D20, was: "D4 (0.18)", naam: "Features bouwen tot merge", tekst: "Elke taak van een feature (epic in Jira) wordt gebouwd, getest en gereviewd via een taak-PR naar de featurebranch; de feature komt als één feature-PR bij ROL-01, die alleen hij merget", gedekt_door: [PRC-21, PRC-27, PRC-30, PRC-31, PRC-32, PRC-33, PRC-34, PRC-36], label: "feit (00-samenvatting.md hoofdproces 1-9); gewijzigd door B-200", wijziging: CHG-208}
+  - {id: D21, was: "D3 (model 1.0, andere tekst en dekking: 'De tijd van ROL-01 beschermen: hij is de enige mens die prioriteert en goedkeurt', PRC-03, 05, 07)", naam: "Tijd van ROL-01 beschermen in de bouw", tekst: "Touchpoints: loop starten, escalatie of planafwijking, frontend met mockdata goedkeuren (GOV-48), PR mergen, release-go; vragen asynchroon en gebundeld", gedekt_door: [PRC-21, PRC-27, PRC-30, PRC-36], label: "feit (00-samenvatting.md, Vier touchpoints); gewijzigd door B-200 (GOV-48 erbij, GOV-44 eruit)", wijziging: CHG-208}
+  - {id: D22, was: "D6 (0.1-0.3)", naam: "Onafhankelijke controle", tekst: "Niemand beoordeelt eigen werk; toetsers krijgen brief, diff en criteria, niet de redenering van de bouwer. Geen aparte, onafhankelijke eenvoudscontrole per taak meer (B-200 vraag C27, FND-270)", gedekt_door: [PRC-32, PRC-33, PRC-34], label: "feit (MATRICES.md; CONTROLE.md R6); gewijzigd door B-200", wijziging: CHG-208}
+  - {id: D23, was: "D7 (0.1-0.3)", naam: "Voorraadgestuurd doorlopen", tekst: "Bij het oppakken van het laatste epic in To Do start de voorbereiding van de volgende slice in Loop 1 (ACT-30.8); Loop 1 zelf verandert niet (B-200 vraag C7). Vervangt de runway-variant van vraag 4b", gedekt_door: [PRC-30], label: "gewijzigd door B-200", wijziging: CHG-208}
+  - {id: D24, was: "D8 (0.1-0.3)", naam: "Veilig en hervatbaar", tekst: "Geen merge, release of planwijziging door agents; hervatten uit Jira zonder dubbele commits of PR's; noodstop", gedekt_door: [PRC-25, PRC-29, PRC-30, PRC-34, PRC-35], label: "feit (04 §5, §7); gewijzigd door B-200", wijziging: CHG-208}
+  - {id: D25, was: "D9 (0.1-0.3)", naam: "Eenvoud in plan, tests en code", tekst: "Plan-eenvoudscheck (G-01), ponytail bij de bouw, testplan-economy bij de tests, met onaantastbare eisen", gedekt_door: [PRC-21, PRC-31, PRC-32], label: "feit (06 §7; 04 §4); gewijzigd door B-200", wijziging: CHG-208}
+  - {id: D26, was: "D10 (0.1-0.3)", naam: "Release met go van ROL-01", tekst: "Staging, smoke, go van ROL-01, productie, monitoring en rollback; geen agent heeft productietoegang. In de pilot buiten de loop (vraag 24a)", gedekt_door: [PRC-29], label: "feit (m09; 04 §5)"}
+
+automatisering:
+  mate: "Begeleid-automatisch na het starten van de loop (GOV-32, koude start); daarna pakt de loop zelf de volgende feature (B-200 vraag C6); stap-modus in de pilot; doorlopend later (04 §7)"
+  menselijk: "GOV-31 (= GOV-18 van model 1.0), GOV-32, GOV-37, GOV-38, GOV-42, GOV-43, GOV-45, GOV-46, GOV-47, GOV-48; nooit automatisch: de loop starten zonder go, mergen, plan of design system wijzigen, releasen, dependency buiten budget, hoger model dan goedgekeurd (04 §5)"
+  bron: "04 §5, §7; besluiten vraag 4a, 20, 23; B-200"
+  wijziging: CHG-208
+
+rollen:
+  - {id: ROL-01, naam: "Project owner", mens: true, situatie: to-be, label: feit, verantwoordelijkheid: "Keurt slice-plan en eenvoudscheck goed (in het akkoord op het backlog), geeft de startpoort, beslist escalaties, planafwijkingen, modelkeuze boven de grens en open securityrisico's, levert design system en het ontwerp van een nieuw soort scherm, keurt elke frontend met mockdata goed vóór de backend (GOV-48, B-200), merget de feature-PR, geeft release-go en beantwoordt vragenpakketten; richt het Jira-project in (statussen, B-200 vraag C2). In de pilot ook releasevoorbereiding en uitrol (ROL-26, vraag 24). Pauze en noodstop. Eindverantwoordelijk via de GOV-momenten (ASM-202).", bron: "00-samenvatting.md; 04 §1; model 1.0 ROL-01; besluiten vraag 20, 23, 24"}
+  - {id: ROL-02, naam: "Regie", mens: false, situatie: to-be, label: "feit (model 1.0); uitgebreid door pakket 1 en de besluiten; gewijzigd door B-200", verantwoordelijkheid: "In Loop 2 de orchestratie van PRC-30..36: bepaalt per feature de stap uit Jira (ACT-30.5), start rol-subagents met brief en bestanden, laat werkmiddelen draaien (gate-runner, memory-check, ui-gates), normaliseert reviewuitkomsten mechanisch (ACT-33.4), controleert de DoR, toetst mechanisch de onafhankelijkheid van features (Atlas bij twijfel), vergelijkt een scherm met goedgekeurde schermen (ACT-36.8, twijfel = nee), controleert bij parallel werk beide mappen na elke stap (ACT-35.8), blijft altijd in de hoofdworktree en beantwoordt vragen over alle worktrees, deelt een vraag in als product of technisch (vraag 5, 6), zet Decision Inbox-items klaar en legt besluiten vast. Jira-, branch- en PR-werk ligt bij ROL-30. Beslist niets namens ROL-01 en niets inhoudelijks (vraag 21).", bron: "MATRICES.md; ADR-001; model 1.0 ROL-02; besluiten; B-200", wijziging: CHG-208}
+  - {id: ROL-03, naam: "Business analist", mens: false, situatie: to-be, label: "feit (model 1.0); besluit vraag 5", verantwoordelijkheid: "Enige bron voor de bedoeling van goedgekeurde eisen (model 1.0 ROL-03, r.104; atlas.md r.83), ook tijdens de bouw (vraag 5a, 5b). In de pilot is zijn paginabrief de ontwerpbrief (vraag 22b).", bron: "socrates.md; model 1.0 ROL-03"}
+  - {id: ROL-04, naam: "Systeemarchitect", mens: false, situatie: to-be, label: "feit (atlas.md) voor ontwerp, plan, toets van taken en ontwerpvragen; pakket 1 en besluiten voor de Loop 2-taken", verantwoordelijkheid: "Volgens atlas.md: ontwerp en plan; toets van taken tegen werkpakketten, laatste woord op technische punten alleen daar (r.44); ontwerpvragen en ontwerpafwijkingen (r.45, r.85). Loop 2-taken (niet in atlas.md, B-200): beoordeelt elke afwijking die Trace per taak vindt (ACT-32.5), ontwerpafwijkingen uit de cloud-review en ontwerpkwesties uit de P2/P3-beoordeling (ACT-33.11), en toetst de feature aan het plan op het design-drift-rapport van Trace (ACT-34.5); uitkomst: aanvaardbaar (geen of klein, binnen het plan), code terug, of GOV-38, na aanvaarding een wijzigingsverzoek voor het plan buiten de loop; onafhankelijkheid van features bij twijfel (ACT-35.3); splitst UI-werkpakketten in frontend met mockdata en backend (B-200 vraag C33, via model 1.0); ADR-007 en ADR-008. Geen Jira-tool: de hoofdsessie levert de inhoud. Technisch risico van een vraag (m07); technische punten bij onenigheid (vraag 21); ontwerp- en implementatievragen tijdens de bouw (vraag 5c).", bron: "atlas.md; 04 G-08, r.28; besluiten; B-200", wijziging: CHG-208}
+  - {id: ROL-27, was: "ROL-06 (0.18)", naam: "Developer", mens: false, situatie: to-be, label: "feit (neo.md, neo-licht.md, neo-diep.md)", verantwoordelijkheid: "Bouwt de taak met TDD en kleine commits op de taakbranch in de hoofdworktree, volgens ponytail (B-200 vraag C28), pusht niet; bouwt de frontend met Impeccable (vraag C30); lost hersteltaken en mergeconflicten op; levert zijn Jira-commentaar in het eindbericht; reviewt eigen werk niet.", bron: "neo.md; B-200", wijziging: CHG-208}
+  - {id: ROL-28, was: "ROL-07 (0.18)", naam: "Tester", mens: false, situatie: to-be, label: "feit (trace.md)", verantwoordelijkheid: "Na de bouw: checkt de taakbranch uit, schrijft en draait tests, commit (alleen testcode); stelt met design-drift vast of de taak conform het plan is, elke afwijking naar Atlas (B-200 vraag C14); test de hele feature en draait design-drift op de featurebranch (vraag C24); design review van het gebouwde scherm met Impeccable; levert zijn Jira-commentaar in het eindbericht. Geen testplan vóór de code meer (vraag C26).", bron: "trace.md; B-200", wijziging: CHG-208}
+  - {id: ROL-29, was: "ROL-08 (0.18)", naam: "Reviewer code en security", mens: false, situatie: to-be, label: "feit (sentinel.md)", verantwoordelijkheid: "Codereview op elke taak-PR en securityreview op de feature-PR (en op een taak-PR met risico-trigger), via @ck-sentinel op GitHub; bereik = de PR (base..head); uitkomst als PR-commentaar met besluit en P0..P3 (ASM-211); leest code, schrijft commentaar, pusht, merget en keurt niet goed (B-200 vraag C20). Bezet door AGT-34 (cloud); AGT-29 (lokaal) valt buiten de loop.", bron: "sentinel.md; B-200 (ADR-005 vervalt, ADR-007 voorgesteld)", wijziging: CHG-208}
+  - {id: ROL-09, naam: "Controleur (tweede lezer)", mens: false, situatie: to-be, label: "feit (model 1.0)", verantwoordelijkheid: "In Loop 1 controle vóór elk akkoord. Socrates-licht beantwoordt in Loop 2 ook vragen over de bedoeling van goedgekeurde eisen (vraag 5a; socrates-licht.md r.20).", bron: "model 1.0 ROL-09; socrates-licht.md"}
+  - {id: ROL-20, naam: "Taakplanner", mens: false, situatie: to-be, label: "pakket 1 (nieuw); aangenomen (vraag 7)", verantwoordelijkheid: "Taakbrief uit de Jira-taak (subtaken als checklist) met DoR, skills_required en de keuze van de developer-variant (vraag 19a); beoordeelt P2/P3-reviewbevindingen (echt, onterecht, bewust; ontwerpkwestie naar ROL-04) en beschrijft hersteltaken (B-200 vraag C21); risico van een vraag beoordelen (met ROL-04).", bron: "00-samenvatting.md roster; MATRICES.md; B-200", wijziging: CHG-208}
+  - {id: ROL-21, naam: "Eenvoudscontroleur", mens: false, situatie: to-be, label: "pakket 1 (nieuw); aangenomen (vraag 7)", verantwoordelijkheid: "Toetst alleen het plan (plan-modus, G-01 in Loop 1) op eenvoud en scope; testplan- en taak-modus vervallen (B-200 vraag C26, C27); uitkomst SCHRAPPEN, VEREENVOUDIGEN, RECHTVAARDIGEN of OK; schrapt nooit onaantastbare eisen.", bron: "06 §7; m02; B-200", wijziging: CHG-208}
+  - {id: ROL-22, naam: "PR-beheer", mens: false, situatie: to-be, label: "pakket 1 (nieuw); bezet door AGT-32 (B-200)", verantwoordelijkheid: "Push van taak- en featurebranches, taak-PR's naar de featurebranch en feature-PR naar main openen, @ck-sentinel-commentaar plaatsen, gate-uitslag als PR-commentaar; geen rebase en geen force na de eerste push. Commit niet (vraag 10), merget niet naar main.", bron: "04 §5; B-200 (ADR-003 vervalt, ADR-008 voorgesteld)", wijziging: CHG-208}
+  - {id: ROL-23, naam: "Statusrapportage", mens: false, situatie: to-be, label: "pakket 1 (nieuw); bezet door AGT-32 en Jira (B-200)", verantwoordelijkheid: "Status en korte uitkomst per stap in Jira (geheugen, B-200 vraag C25); Decision Inbox-items (in .devloop/, vraag 26); Feature Brief met een verwijzing per bewering (vraag 25); bericht aan ROL-01 bij Klaar voor merge. STATUS.md vervalt.", bron: "04 §4; MATRICES.md; B-200", wijziging: CHG-208}
+  - {id: ROL-24, naam: "UI-ontwerper", mens: false, situatie: to-be, label: "pakket 1 (later); bezet door ROL-01 (nieuw soort scherm) en AGT-30 (scherm dat lijkt op een goedgekeurd scherm) (B-200 vraag C30, C31)", verantwoordelijkheid: "Ontwerp binnen het design system van ROL-01; wijzigt het design system nooit.", bron: "m08; 00-samenvatting.md roster; B-200", wijziging: CHG-208}
+  - {id: ROL-25, naam: "Designreviewer", mens: false, situatie: to-be, label: "pakket 1 (later); in de pilot bezet door AGT-31 (vraag 22c)", verantwoordelijkheid: "Design review met screenshots voor en na, a11y, 3 viewports.", bron: "m08; 04 G-09"}
+  - {id: ROL-26, naam: "Releasevoorbereiding", mens: false, situatie: to-be, label: "pakket 1 (later); in de pilot bezet door ROL-01 (vraag 24b)", verantwoordelijkheid: "Release-plan: migratie, rollback, smoke-plan, monitorperiode en gezond-criterium; deployt nooit. In de pilot valt de release buiten de loop en doet ROL-01 dit zoals nu (vraag 24a).", bron: "m09; besluiten vraag 24"}
+  - {id: ROL-30, naam: "Backlog- en integratiebeheer", mens: false, situatie: to-be, label: "nieuw (B-200 vraag C8)", verantwoordelijkheid: "Jira: zoeken volgens wens 5, statussen, toewijzing, labels, commentaar (ook namens Neo en Trace), hersteltaken, opvolgers vrijgeven; branches en worktrees maken en opruimen; taken samenvoegen in de featurebranch (taak-merge) en main in de featurebranch; wachten op de cloud-review (review-poll). Wijzigt geen code (conflict naar ROL-27), merget niet naar main, oordeelt niet.", bron: "B-200; voorstel-chg-208.md §8.2", wijziging: CHG-208}
+
+agents:
+  - {id: AGT-08, naam: "Hoofdsessie", rol: ROL-02, situatie: to-be, label: "feit (model 1.0); bezet in de pilot ook ROL-22 en ROL-23 (vraag 14)", definitie: "geen agentdefinitie; skills regie en backlog-regie", bron: "model 1.0 AGT-08; ADR-001 (besluit C)", chg208: "orkestreert PRC-30..36 vanuit de hoofdworktree; ROL-22 en ROL-23 naar AGT-32; levert Atlas de inhoud van Jira-items", wijziging: CHG-208}
+  - {id: AGT-02, naam: "Socrates", rol: ROL-03, situatie: to-be, label: "feit (definitie bestaat)", definitie: "agents/socrates/agents/socrates.md (opus, high)", bron: "socrates.md"}
+  - {id: AGT-03, naam: "Atlas", rol: ROL-04, situatie: to-be, label: "feit (definitie bestaat); beschermd: wijzigen alleen na apart akkoord van ROL-01", definitie: "agents/atlas/agents/atlas.md (opus, high; tools met Write en Skill; schrijft standaard onder docs/, plus GLOSSARY.md en de regelbestanden, r.31, r.102; geen code-reviews, r.86; geen taken, r.43)", bron: "atlas.md", chg208: "taken volgens ROL-04 (B-200); geen Jira-tool; verdict bij de lokale rapporten (buiten git), samenvatting in Jira via AGT-32; definitie verandert pas na aparte go (beschermd)", wijziging: CHG-208}
+  - {id: AGT-29, was: "AGT-05 (0.18)", naam: "Sentinel", rol: ROL-29, situatie: to-be, label: "feit (definitie bestaat); beschermd: wijzigen alleen na apart akkoord van ROL-01", definitie: "agents/sentinel/agents/sentinel.md (opus, high; tools Read, Grep, Glob, Bash: geen Write, geen Skill-tool; 7 voorgeladen skills, r.7-14)", bron: "sentinel.md r.2-15", opmerking: "speelt code-reviewer en security-reviewer (ASM-204); geeft een vraag terug aan de aanroeper (r.26); kan zijn rapport pas zelf schrijven na PRP-223", chg208: "lokaal, buiten de loop: alleen voor lokaal testen (wens 1, B-200); ROL-29 wordt bezet door AGT-34; PRP-223 en PRP-224 vervallen voor de loop", wijziging: CHG-208}
+  - {id: AGT-30, was: "AGT-06 (0.18)", naam: "Neo", rol: ROL-27, situatie: to-be, label: "feit (definitie bestaat); agentdefinitie alleen wijzigen na apart akkoord van ROL-01", definitie: "agents/neo/agents/neo.md (sonnet, medium; geen tools-regel; voorgeladen test-driven-development; stopt na twee fixpogingen en bij auth/RLS/migratie, r.28-31; commit op featurebranch, r.25; oplevering als samenvatting, r.55)", bron: "neo.md (plugin agents/neo)", chg208: "taakbranch in de hoofdworktree, pusht niet; ponytail (full) en Impeccable; disallowedTools mcp__* (PRP-245); geldt ook voor AGT-20 en AGT-21", wijziging: CHG-208}
+  - {id: AGT-20, naam: "Neo-licht", rol: ROL-27, situatie: to-be, label: "feit (definitie bestaat)", definitie: "agents/neo/agents/neo-licht.md (haiku, medium; geen voorgeladen skills en noemt geen skills): alleen mechanisch werk met voorbeeld en controlecommando (r.13-17); stopt na één herstelpoging (r.27); commit op featurebranch (r.28); oplevering 2-3 regels (r.44)", bron: "neo-licht.md"}
+  - {id: AGT-21, naam: "Neo-diep", rol: ROL-27, situatie: to-be, label: "feit (definitie bestaat)", definitie: "agents/neo/agents/neo-diep.md (opus, high; voorgeladen test-driven-development): skills op aanroep r.26-31; commit op featurebranch (r.24)", bron: "neo-diep.md", opmerking: "inzet bij risicotaken en in ronde 3 (vraag 19a, 19b), binnen de modelgrens van pakket 2"}
+  - {id: AGT-31, was: "AGT-07 (0.18)", naam: "Trace", rol: ROL-28, situatie: to-be, label: "feit (definitie bestaat); bezet in de pilot ook ROL-25 (vraag 22c)", definitie: "agents/trace/agents/trace.md (opus, medium; geen tools-regel: alle tools; geen voorgeladen skills; noemt bruikbare skills r.19; schrijft een bestand als de aanroeper dat vraagt, r.46; alleen testcode, r.22)", bron: "trace.md (plugin agents/trace)", chg208: "tests na de bouw, conform vaststellen met design-drift (sentinel-plugin, FND-271), featuretest, design review met Impeccable; disallowedTools mcp__* (PRP-245)", wijziging: CHG-208}
+  - {id: AGT-09, naam: "Socrates-licht", rol: ROL-09, situatie: to-be, label: "feit (model 1.0)", definitie: "agents/socrates/agents/socrates-licht.md (sonnet, high; alleen lezen; voorgeladen kort, requirements-validation en requirements-clarification; alleen requirements-clarification speelt in dit model een rol)", bron: "socrates-licht.md r.4-11, r.20", opmerking: "eerste route voor vragen over de bedoeling van eisen in de bouw (vraag 5a)"}
+  - {id: AGT-10, naam: "Atlas-licht", rol: ROL-09, situatie: to-be, label: "feit (model 1.0)", definitie: "agents/atlas/agents/atlas-licht.md", bron: "model 1.0 AGT-10", opmerking: "Loop 1; deed de review van pakket 1"}
+  - {id: AGT-22, naam: "task-planner", rol: ROL-20, situatie: to-be, label: "pakket 1 (nieuw, pilot); aangenomen (vraag 7), definitie in pakket 2", definitie: "agents/devloop/agents/task-planner.md (concept)", bron: "00-samenvatting.md roster", chg208: "leest de Jira-taak via AGT-32; review-triage en hersteltaken (B-200 vraag C21)", wijziging: CHG-208}
+  - {id: AGT-23, naam: "simplicity-guard", rol: ROL-21, situatie: to-be, label: "pakket 1 (nieuw, pilot); aangenomen (vraag 7), definitie in pakket 2", definitie: "agents/devloop/agents/simplicity-guard.md (concept), alleen lezen", bron: "00-samenvatting.md roster; 04 §5", chg208: "alleen plan-modus in Loop 1 (B-200 vraag C26, C27)", wijziging: CHG-208}
+  - {id: AGT-24, naam: "pr-manager", rol: ROL-22, situatie: to-be, status: "vervallen (CHG-208): opgegaan in AGT-32", label: "pakket 1; niet in de pilot (vraag 14)", definitie: "geen", bron: "00-samenvatting.md; CONTROLE.md §3; B-200", wijziging: CHG-208}
+  - {id: AGT-25, naam: "status-reporter", rol: ROL-23, situatie: to-be, status: "vervallen (CHG-208): opgegaan in AGT-32 en Jira", label: "pakket 1; niet in de pilot (vraag 14)", definitie: "geen", bron: "00-samenvatting.md; CONTROLE.md §3; B-200", wijziging: CHG-208}
+  - {id: AGT-32, naam: "backlog-manager", rol: ROL-30, situatie: to-be, label: "nieuw (B-200 vraag C8)", definitie: "nieuw: licht model (Haiku of Sonnet); tools: Jira-koppeling of terugvalscript (vraag C9, OPEN-227), Bash voor git en gh, werkmiddelen taak-merge, worktree-lifecycle; geen code, geen merge naar main, geen oordeel; Jira-commentaar onder Carlo's account met agentnaam vooraan (ASM-220)", bron: "B-200; voorstel-chg-208.md §8.2", wijziging: CHG-208}
+  - {id: AGT-33, naam: "poll-subagent", rol: ROL-30, situatie: to-be, label: "nieuw (B-200 vraag C17)", definitie: "nieuw: Haiku; start werkmiddel review-poll en geeft de uitkomst terug", bron: "B-200", wijziging: CHG-208}
+  - {id: AGT-34, naam: "Sentinel cloud", rol: ROL-29, situatie: to-be, label: "nieuw; bestaat volgens ROL-01 (ASM-211), niet geverifieerd", definitie: "cloud-agent op GitHub, reageert op @ck-sentinel code review en @ck-sentinel security review; alleen leesrechten op code en PR's en schrijfrechten op commentaar (B-200 vraag C20, aanname tot F1); definitie en draaiwijze onbekend (OPEN-226)", bron: "ROL-01, 2026-12-14", wijziging: CHG-208}
+  - {id: AGT-26, naam: "ui-designer", rol: ROL-24, situatie: to-be, label: "pakket 1 (later); niet in de pilot (vraag 22a); niet nodig: Neo bouwt de frontend (B-200 vraag C30)", definitie: "nieuw, na de pilot", bron: "00-samenvatting.md roster", wijziging: CHG-208}
+  - {id: AGT-27, naam: "design-reviewer", rol: ROL-25, situatie: to-be, label: "pakket 1 (later); niet in de pilot (vraag 22c)", definitie: "nieuw, na de pilot", bron: "00-samenvatting.md roster"}
+  - {id: AGT-28, naam: "release-manager", rol: ROL-26, situatie: to-be, label: "pakket 1 (later); niet in de pilot (vraag 24)", definitie: "nieuw, na de pilot", bron: "00-samenvatting.md roster"}
+
+as_is:
+  - {tekst: "Er draait geen Loop 2. ROL-01 bouwt zelf met de agents na het backlog (model 1.0 B-29). Neo, Neo-licht, Neo-diep, Trace en Sentinel bestaan als plugins (agents/neo, agents/trace, agents/sentinel) en worden los aangeroepen.", label: feit, bron: "organisatie/register.yaml B-29; agents/"}
+  - {tekst: "In 0.18 (Paperclip) bestonden PRC-09 (uitvoeringsloop) en PRC-10 (overdragen aan Carlo), gepauzeerd in CHG-035 en niet overgenomen in 1.0.", label: feit, bron: "organisatie/register.yaml r.358-359; 0.18 register.md"}
+  - {tekst: "Het ritme van model 1.0 (PRC-07: weekmoment met cron maandag 12:00, inhaalcheck, dagstart met drempel 10) geldt nog; voorstel CHG-080 in organisatie/ staat op Concept.", label: feit, bron: "organisatie/register.yaml B-40, B-41, B-42; organisatie/voorstel-model-chg080.md"}
+
+systemen:
+  - {naam: "Claude Code", gebruik: "hoofdsessie, rol-subagents (diepte tot 3), isolation: worktree, headless claude -p; AskUserQuestion alleen in de hoofdsessie", label: feit, bron: "ADR-001 Feiten"}
+  - {naam: "Git en worktrees", gebruik: "hoofdworktree voor al het werk; featurebranch per epic vanaf het oppakken (basis-sha in het epic), taakbranch per taak (van de featurebranch of de voorganger), altijd merge-commits; .worktrees/<epic> (in .gitignore) alleen bij parallel werk op verzoek van ROL-01", label: "B-200 (vervangt ADR-002, V22, A5)", bron: "B-200; voorstel-chg-208.md §4.2", wijziging: CHG-208}
+  - {naam: "GitHub en CI", gebruik: "taak-PR's naar de featurebranch, feature-PR naar main; cloud-Sentinel via @ck-sentinel (AGT-34); CI op de feature-PR (G-11) en waar mogelijk ook op PR's naar een featurebranch (B-200 vraag C16), anders de lokale gate-runner als CI met uitslag als PR-commentaar; branch protection; agent-account zonder merge-rechten (ASM-219)", label: "pakket 1; B-200; branch protection en agent-account volgens ROL-01, niet geverifieerd", bron: "04 §5; ADR-004; B-200", wijziging: CHG-208}
+  - {naam: ".devloop/<feature>/<task>/", gebruik: "lokale taakbrief, rapporten en verdicts van Atlas, buiten git; geen state.json en geen event-log meer: Jira is het geheugen (B-200 vraag C25)", label: "pakket 1; gewijzigd door B-200", bron: "04 §4, §7; B-200", wijziging: CHG-208}
+  - {naam: "Decision Inbox en STATUS.md", gebruik: "inbox-items in .devloop/ van de klantrepo (vraag 26, PRP-214); STATUS.md vervalt (B-200 vraag C25)", label: "pakket 1; gewijzigd door B-200", bron: "04 §4; B-200", wijziging: CHG-208}
+  - {naam: "docs/besluiten.md", gebruik: "besluitenlogboek; schrijfrechten alleen orchestratie (later loop-retro); verschilt per branch (OPEN-228)", label: "pakket 1", bron: "ADR-006; 06 §5"}
+  - {naam: "docs/backlog/ (klantrepo)", status: "vervallen (CHG-081 in model 1.0, CHG-208)", gebruik: "was: taakbestanden in todo, in-progress, done", label: "model 1.0 (B-37, B-44); vervangen door Jira (B-58)", bron: "B-58; B-200", wijziging: CHG-208}
+  - {naam: "Jira", gebruik: "backlog en geheugen van de loop: epic per feature (slice), taken, subtaken als checklist; statussen To Do, In Progress, Tests, In Review, Klaar voor merge, Done (B-200 vraag C2, C3); labels devloop, geblokkeerd, wacht-op-voorganger, review-geslaagd (ASM-224); branchnaam, basis-sha, commentaar per stap, hersteltaken met koppeling 'herstel van'; alleen AGT-32 schrijft (B-200 vraag C8)", label: "B-200; koppeling in een subagent nog te beproeven (OPEN-227)", bron: "B-58 (model 1.0); B-200", wijziging: CHG-208}
+  - {naam: "Eigen server, staging, productie", gebruik: "uitrol via CI-pipeline; productie-geheim alleen na go van ROL-01; in de pilot uitrol door ROL-01 zoals nu (vraag 24a)", label: "pakket 1", bron: "m09; 04 §5"}
+
+werkmiddelen:   # scripts, geen agents en geen skills; ze draaien als werkmiddel van de agent die de stap doet (ASM-203, bevestigd vraag 29)
+  - {naam: gate-runner, status: nieuw, doel: "lint, types, build, suite, secret-scan, coverage-delta met logverwijzing (G-05); op taak-PR's ook de CI als die daar niet draait (ASM-222)", gebruikt_in: [ACT-31.6, ACT-32.8], bron: "04 G-05; B-200", wijziging: CHG-208}
+  - {naam: memory-check, status: nieuw, doel: "vrij geheugen boven drempel vóór zware stap (G-03)", gebruikt_in: [ACT-31.1, ACT-32.1, PRC-35 X9], bron: "04 G-03; ASM-228", wijziging: CHG-208}
+  - {naam: worktree-lifecycle, status: "uitbreiden (CHG-208)", doel: ".worktrees/<epic> op de eerste taakbranch, eigen .env, poorten, testdatabase; opruimen; alleen PRC-35", gebruikt_in: [ACT-35.4, ACT-35.7], bron: "01 §2; B-200", wijziging: CHG-208}
+  - {naam: state-and-event-log, status: "vervallen (CHG-208): Jira is het geheugen (B-200 vraag C25)", doel: "was: state.json, event-log, ronde tellen, hervatten", gebruikt_in: [], bron: "04 §7; B-200", wijziging: CHG-208}
+  - {naam: admission-queue, status: "vervallen (CHG-208): PRC-30 en ACT-35.2", doel: "was: Ready-features kiezen, overlap voorspellen, wachtrij", gebruikt_in: [], bron: "m05; B-200", wijziging: CHG-208}
+  - {naam: pause-and-stop, status: nieuw, doel: "lopende stap afronden en stand bewaren; alle sessies en processen stoppen", gebruikt_in: [ACT-25.7, ACT-25.8], bron: "m05 T_pz, T_nd"}
+  - {naam: rebase-push, status: "vervallen voor de loop (CHG-208): gewone push via pr-lifecycle; main via ACT-34.10", doel: "was: rebase en push", gebruikt_in: [], bron: "ADR-003; B-200", wijziging: CHG-208}
+  - {naam: rework-task, status: "vervallen (CHG-208): hersteltaak in Jira (ACT-33.7, ACT-34.4)", doel: "was: rework-taak aanmaken", gebruikt_in: [], bron: "B-200", wijziging: CHG-208}
+  - {naam: runway-metrics, status: "vervallen (CHG-208): signaal ACT-30.8 (B-200 vraag C7)", doel: "was: runway en metrics", gebruikt_in: [], bron: "B-200", wijziging: CHG-208}
+  - {naam: notify, status: nieuw, doel: "lokale push-melding bij rood en bij Klaar voor merge; rustige uren", gebruikt_in: [ACT-34.8], bron: "ADR-004; B-200", wijziging: CHG-208}
+  - {naam: decision-inbox, status: nieuw, doel: "inbox-item schrijven volgens sjabloon 04 §4 in .devloop/; vragenbudget", gebruikt_in: [ACT-27.3], bron: "04 §4; m07 T_post; vraag 26"}
+  - {naam: ui-gates, status: nieuw, doel: "a11y, 3 viewports, console, budget", gebruikt_in: [ACT-36.5], bron: "m08 T_gate; B-200", wijziging: CHG-208}
+  - {naam: taak-merge, status: "nieuw (CHG-208, PRP-244)", doel: "taak in de featurebranch mergen zonder checkout (git merge-tree --write-tree, commit-tree, update-ref, gewone push; git >= 2.38), alleen als de featurebranch in geen enkele worktree is uitgecheckt; stopt bij een conflict", gebruikt_in: [ACT-33.10], bron: "Atlas 2026-12-14; B-200", wijziging: CHG-208}
+  - {naam: review-poll, status: "nieuw (CHG-208, PRP-230)", doel: "elke 30 s via gh kijken naar de uitkomst van de cloud-Sentinel; alleen de vastgelegde identiteit, na het verzoek, met head-sha; time-out 2 min (eyes) en 15 min (uitkomst)", gebruikt_in: [ACT-33.2], bron: "B-200 vraag C17, C18", wijziging: CHG-208}
+  - {naam: "padhook, integrity-check, regels-opruimen", status: "niet activeren voor de loop (CHG-208, B-200 vraag C13); niet in het register vóór 0.8", doel: "padcontrole en integriteitscontrole voor een aparte worktree", gebruikt_in: [], bron: "BOUWPLAN.md; B-200", wijziging: CHG-208}
+  - {naam: deploy-pipeline, status: "nieuw; niet in de pilot (vraag 24a)", doel: "staging, smoke, productie, monitoring, rollback", gebruikt_in: [ACT-29.2, ACT-29.3, ACT-29.4, ACT-29.6, ACT-29.7, ACT-29.8], bron: "m09"}
+
+processen:
+  # status: basis bevestigd door ROL-01 (vraag 3); versie: pakket 1 heeft geen versienummer (FND-228)
+  - {id: PRC-21, naam: "Bedrijfsproces idee tot release", bpmn: m01-bedrijfsproces, doel: "Van wens tot gemergde en uitgerolde feature", aanleiding: "wens of project; Carlo start de loop (GOV-32); signaal laatste epic (ACT-30.8) start Loop 1", eigenaar: ROL-01, status: "basis bevestigd (vraag 3); gewijzigd door CHG-208: ACT-21.4 = loop starten, ACT-21.5 roept PRC-30..36 aan, ACT-21.7 = merge van de feature-PR; .bpmn niet bijgewerkt", versie: "pakket 1, geen versienummer (FND-228)", wijziging: CHG-208}
+  - {id: PRC-22, naam: "Samenwerking één taak", bpmn: m02-samenwerking, doel: "Eén taak gebouwd, getoetst, conform en gepusht", aanleiding: "taak aan de beurt in PRC-23", eigenaar: ROL-01, beheer: ROL-02, status: "vervangen door PRC-31, PRC-32, PRC-33 (CHG-208)", versie: "pakket 1, geen versienummer (FND-228)", wijziging: CHG-208}
+  - {id: PRC-23, naam: "Feature-levenscyclus", bpmn: m03-feature-levenscyclus, doel: "Eén feature van worktree tot merge", aanleiding: "feature toegelaten in PRC-25", eigenaar: ROL-01, beheer: ROL-02, status: "vervangen door PRC-34 en PRC-30 (CHG-208)", versie: "pakket 1, geen versienummer (FND-228)", wijziging: CHG-208}
+  - {id: PRC-24, naam: "Herstelronde", bpmn: m04-herstelronde, doel: "Afgekeurde taak herstellen, hoogstens 3 rondes, dan ROL-01", aanleiding: "FAIL of REQUEST_CHANGES in PRC-22", eigenaar: ROL-01, beheer: ROL-02, status: "vervangen door de hersteltaken in PRC-32, PRC-33, PRC-34; storingen in ACT-31.10 (CHG-208)", versie: "pakket 1, geen versienummer (FND-228)", wijziging: CHG-208}
+  - {id: PRC-25, naam: "Orkestratie toelating en hervatten", bpmn: m05-orkestratie, doel: "Hervatten, pauzeren en stoppen (toelating: PRC-30, PRC-35)", aanleiding: "hervatten; pauze; noodstop", eigenaar: ROL-01, beheer: ROL-02, status: "basis bevestigd (vraag 3); gewijzigd door CHG-208: ACT-25.3..25.6 vervangen door PRC-30 en PRC-35, hervatten leest Jira; .bpmn niet bijgewerkt", versie: "pakket 1, geen versienummer (FND-228)", wijziging: CHG-208}
+  - {id: PRC-26, naam: "Backlog-bewaking", bpmn: m06-backlog-bewaking, doel: "Tijdig één advies bij lage voorraad; start van Loop 1 (besluit 4b)", aanleiding: "taak afgerond of Ready-voorraad gewijzigd", eigenaar: ROL-01, beheer: ROL-02, status: "vervallen (CHG-208, B-200 vraag C7): signaal ACT-30.8", versie: "pakket 1, geen versienummer (FND-228)", wijziging: CHG-208}
+  - {id: PRC-27, naam: "Vragenstroom", bpmn: m07-vragenpakket, doel: "Vragen gebundeld en asynchroon; niets twee keer gevraagd", aanleiding: "vraag of onduidelijkheid bij een agent; of ROL-01 start een sessie", eigenaar: ROL-01, beheer: ROL-02, status: "basis bevestigd (vraag 3)", versie: "pakket 1, geen versienummer (FND-228)"}
+  - {id: PRC-28, naam: "UI-route", bpmn: m08-ui-route, doel: "Ontwerp goedgekeurd vóór bouwen", aanleiding: "taak met ui_impact minor of major", eigenaar: ROL-01, beheer: ROL-02, status: "vervangen door PRC-36 (CHG-208)", versie: "pakket 1, geen versienummer (FND-228)", wijziging: CHG-208}
+  - {id: PRC-29, naam: "Release-handoff", bpmn: m09-release-handoff, doel: "Uitrol naar eigen server met go van ROL-01", aanleiding: "feature gemerged", eigenaar: ROL-01, status: "basis bevestigd (vraag 3); in de pilot buiten de loop (vraag 24a)", versie: "pakket 1, geen versienummer (FND-228)"}
+  # Nieuw in CHG-208 (B-200). Procesbeschrijving met Mermaid in docs/dev-loop/organisatie/processen/. Geen .bpmn.
+  - {id: PRC-30, naam: "Taken oppakken in Jira", model: "processen/PRC-30-taken-oppakken.md", doel: "De loop werkt aan één feature per werkmap, in de volgorde van wens 5", aanleiding: "koude start (GOV-32), of de vorige feature staat op Klaar voor merge of Done", eigenaar: ROL-01, beheer: ROL-02, status: "Goedgekeurd (2026-12-14, ROL-01)", versie: "1.0", wijziging: CHG-208}
+  - {id: PRC-31, naam: "Bouw per taak", model: "processen/PRC-31-bouw-per-taak.md", doel: "Elke taak gebouwd, gecommit en op Tests", aanleiding: "taken In Progress (ACT-30.5)", eigenaar: ROL-01, beheer: ROL-02, status: "Goedgekeurd (2026-12-14, ROL-01)", versie: "1.0", wijziging: CHG-208}
+  - {id: PRC-32, naam: "Test en toets aan het plan per taak", model: "processen/PRC-32-test-en-plantoets.md", doel: "Elke taak getest, aan het plan getoetst en ter review aangeboden", aanleiding: "ACT-31.8, of een opvolger komt vrij (ACT-33.13)", eigenaar: ROL-01, beheer: ROL-02, status: "Goedgekeurd (2026-12-14, ROL-01)", versie: "1.0", wijziging: CHG-208}
+  - {id: PRC-33, naam: "Review afhandelen", model: "processen/PRC-33-review-afhandelen.md", doel: "Taak- of feature-PR door de cloud-Sentinel beoordeeld en hersteld, hoogstens 2 herstelrondes per PR", aanleiding: "reviewverzoek (ACT-32.6, ACT-34.6)", eigenaar: ROL-01, beheer: ROL-02, status: "Goedgekeurd (2026-12-14, ROL-01)", versie: "1.0", wijziging: CHG-208}
+  - {id: PRC-34, naam: "Feature-integratie tot Klaar voor merge", model: "processen/PRC-34-feature-integratie.md", doel: "Geteste, getoetste en op security gereviewde feature-PR met groene CI bij ROL-01", aanleiding: "alle taken (zonder hersteltaken) review-geslaagd", eigenaar: ROL-01, beheer: ROL-02, status: "Goedgekeurd (2026-12-14, ROL-01)", versie: "1.0", wijziging: CHG-208}
+  - {id: PRC-35, naam: "Parallelle features met worktrees", model: "processen/PRC-35-parallelle-features.md", doel: "Een tweede feature tegelijk zonder dat ze elkaar raken", aanleiding: "verzoek van ROL-01, na een geslaagde proef (B-200 vraag C35, C36)", eigenaar: ROL-01, beheer: ROL-02, status: "Goedgekeurd (2026-12-14, ROL-01)", versie: "1.0", wijziging: CHG-208}
+  - {id: PRC-36, naam: "UI-route frontend eerst", model: "processen/PRC-36-ui-route-frontend-eerst.md", doel: "Geen backendwerk voor een scherm dat ROL-01 nog niet als werkende frontend zag", aanleiding: "frontendtaak in PRC-31", eigenaar: ROL-01, beheer: ROL-02, status: "Goedgekeurd (2026-12-14, ROL-01)", versie: "1.0", wijziging: CHG-208}
+
+capabilities:
+  - {id: CAP-82, was: "CAP-28 (0.18)", naam: "Implementeren via TDD", omschrijving: "falende test, minimale code, kleine commits op de featurebranch", bron: "0.18 CAP-28"}
+  - {id: CAP-83, was: "CAP-30 (0.18)", naam: "Testplan uit acceptatiecriteria", omschrijving: "testplan per criterium vóór de code, met actie UITBREIDEN/AANPASSEN/NIEUW/SKIP", bron: "0.18 CAP-30; 04 §4"}
+  - {id: CAP-84, was: "CAP-31 (0.18)", naam: "Criteria toetsen met bewijs", omschrijving: "tests draaien en per criterium PASS/FAIL met bewijs", bron: "0.18 CAP-31; 04 G-06"}
+  - {id: CAP-85, was: "CAP-32 (0.18)", naam: "Codereview incrementeel", omschrijving: "review van brief en diff vanaf de laatst goedgekeurde commit", bron: "0.18 CAP-32; ADR-005"}
+  - {id: CAP-86, was: "CAP-33 (0.18)", naam: "Securityreview", omschrijving: "securityas, secrets, dependencies, RLS", bron: "0.18 CAP-33"}
+  - {id: CAP-60, naam: "Orkestratie en toestand", omschrijving: "subagents starten, state.json en event-log, rondes tellen, verdicts samenvoegen, hervatten, toelaten, pauzeren", bron: "MATRICES.md; m05"}
+  - {id: CAP-61, naam: "Taakbrief en DoR", omschrijving: "taakbrief met criteria, verwachte bestanden, stack, ui_impact, skills_required, carry-over, developer-variant; DoR toetsen", bron: "04 §2; vraag 19a"}
+  - {id: CAP-62, naam: "Eenvoudstoets", omschrijving: "plan, testplan en code toetsen op overbodigheid en scope (ponytail-ladder)", bron: "06 §7; m02"}
+  - {id: CAP-63, naam: "Conformiteitstoets aan plan", omschrijving: "taak of feature toetsen aan plan: CONFORM, DEVIATION_MINOR, DEVIATION_MAJOR, PLAN_GAP", bron: "04 G-08"}
+  - {id: CAP-64, naam: "Deterministische poorten", omschrijving: "lint, types, build, suite, secret-scan, coverage; CI", bron: "04 G-05, G-11"}
+  - {id: CAP-65, naam: "Git- en PR-beheer", omschrijving: "push, draft-PR, rebase met force-with-lease, ready bij groene CI, PR-tekst", bron: "ADR-003; 04 §5"}
+  - {id: CAP-66, naam: "Status en Decision Inbox", omschrijving: "STATUS.md, inbox-items, Feature Brief, meldbeleid", bron: "04 §4; 06 §4"}
+  - {id: CAP-67, naam: "Voorraadmeting backlog", omschrijving: "runway en andere metrics, drempels, afkoeling", bron: "06 §1-2"}
+  - {id: CAP-68, naam: "Vragen bundelen en vastleggen", omschrijving: "vragenpakket met waarom en standaardantwoord; besluitenlogboek", bron: "06 §5"}
+  - {id: CAP-69, naam: "Risicobeoordeling", omschrijving: "risico-triggers herkennen; risicovol of onomkeerbaar beoordelen", bron: "04 §3; m07 X_risk"}
+  - {id: CAP-70, naam: "UI-ontwerp binnen design system", omschrijving: "design brief en ontwerp met screenshots per viewport", bron: "m08"}
+  - {id: CAP-71, naam: "Designreview en UI-poorten", omschrijving: "a11y, 3 viewports, console, budget; review voor en na", bron: "m08; 04 G-09"}
+  - {id: CAP-72, naam: "Releasevoorbereiding", omschrijving: "migratie, rollback, smoke-plan, monitorperiode en gezond-criterium", bron: "m09"}
+  - {id: CAP-73, naam: "Uitrol en rollback", omschrijving: "staging, smoke, productie, monitoring, rollback", bron: "m09"}
+  - {id: CAP-74, naam: "Resourcebewaking", omschrijving: "geheugen controleren en wachten", bron: "04 G-03"}
+  - {id: CAP-75, naam: "Beslissen en goedkeuren (mens)", omschrijving: "besluit van ROL-01 op een touchpoint", bron: "04 §1"}
+  - {id: CAP-76, naam: "Escalatie samenvatten", omschrijving: "wat is geprobeerd, wat faalt, aanbevolen keuze", bron: "m04 T_sam"}
+  - {id: CAP-77, naam: "Analyse en planning (Loop 1)", omschrijving: "eisen, ontwerp, plan, slices en backlog volgens model 1.0", bron: "model 1.0 PRC-01, PRC-02"}
+  - {id: CAP-78, naam: "Werkruimtebeheer", omschrijving: "worktree, branch, poorten, testdatabase, .env; opruimen", bron: "ADR-002; m03"}
+  - {id: CAP-79, naam: "Interactief bevragen", omschrijving: "grill-sessie die ROL-01 zelf start", bron: "m07 C_grill"}
+  - {id: CAP-80, naam: "Plandekking beoordelen", omschrijving: "welk deel van het plan al taken heeft; omvang", bron: "06 §1, §3"}
+  - {id: CAP-81, naam: "Vraag zelf beantwoorden of doorverwijzen", omschrijving: "antwoord zoeken in code, docs, besluitenlogboek en goedgekeurde documenten; anders de vraag naar de juiste route", bron: "m07 T_zelf; vraag 5, 6"}
+  - {id: CAP-87, naam: "Jira-taakstroom beheren", omschrijving: "zoeken volgens wens 5, statussen, toewijzing, labels, commentaar, hersteltaken, opvolgers vrijgeven", bron: "B-200", wijziging: CHG-208}
+  - {id: CAP-88, naam: "Cloudreview aanvragen en uitlezen", omschrijving: "@ck-sentinel-verzoek plaatsen, op de uitkomst wachten, gate-uitslag als PR-commentaar", bron: "B-200", wijziging: CHG-208}
+  - {id: CAP-89, naam: "Reviewbevindingen beoordelen", omschrijving: "P2/P3 beoordelen (echt, onterecht, bewust) en hersteltaak beschrijven", bron: "B-200", wijziging: CHG-208}
+  - {id: CAP-90, naam: "Taken in de feature integreren", omschrijving: "taak in de featurebranch, featurebranch in een taakbranch, main in de featurebranch mergen, met merge-commits", bron: "B-200", wijziging: CHG-208}
+
+skills:
+  # status: bestaat | uitbreiden | koppelen | nieuw | onbekend (bpmn-conventies). Bron per skill. Activiteiten: zie 'raci'.
+  # CHG-208: de lokale Sentinel-skills (sentinel-review, code-review-and-quality bij AGT-29, secrets-detectie, dependency-audit, rls-isolation-reviewer) blijven bestaan voor lokaal testen, buiten de loop (wens 1, B-200). De review in de loop doet AGT-34 (cloud).
+  - {naam: sentinel-review, status: bestaat, capability: [CAP-85, CAP-86], gebruikers: [AGT-29], bron: "sentinel.md r.8, r.29", opmerking: "besluit GOEDGEKEURD/WIJZIGINGEN GEVRAAGD/OPMERKINGEN/ONVOLLEDIG met P0-P3 (r.128-140); buiten de loop (CHG-208); de cloud-Sentinel geeft volgens aanname hetzelfde formaat (B-200 vraag C19, ASM-211)", wijziging: CHG-208}
+  - {naam: code-review-and-quality, status: bestaat, capability: [CAP-85], gebruikers: [AGT-29], bron: "sentinel.md r.13 (voorgeladen)", opmerking: "symlink in ~/.claude/skills; de plugin sentinel levert hem niet mee: overdraagbaarheid OPEN-206; buiten de loop (CHG-208)", wijziging: CHG-208}
+  - {naam: security-and-hardening, status: bestaat, capability: [CAP-86], gebruikers: [AGT-29, AGT-30, AGT-21], bron: "sentinel.md r.14 (voorgeladen); neo.md r.40; neo-diep.md r.27", opmerking: "symlink in ~/.claude/skills, niet in de plugin: OPEN-206; in de loop alleen bij Neo (CHG-208)", wijziging: CHG-208}
+  - {naam: secrets-detectie, status: bestaat, capability: [CAP-86], gebruikers: [AGT-29], bron: "sentinel.md r.9", opmerking: "buiten de loop (CHG-208)", wijziging: CHG-208}
+  - {naam: dependency-audit, status: bestaat, capability: [CAP-86], gebruikers: [AGT-29], bron: "sentinel.md r.10", opmerking: "buiten de loop (CHG-208)", wijziging: CHG-208}
+  - {naam: rls-isolation-reviewer, status: bestaat, capability: [CAP-86], gebruikers: [AGT-29], bron: "sentinel.md r.11 (bij multi-tenant code met RLS, r.31)", opmerking: "buiten de loop (CHG-208)", wijziging: CHG-208}
+  - {naam: design-drift, status: koppelen, capability: [CAP-85, CAP-63], gebruikers: [AGT-29, AGT-31], bron: "sentinel.md r.12; skill r.3; B-200", opmerking: "vergelijkt met klassendiagram, database, contract, pakketlijst en taakitem, niet met de plansecties; in de loop draait AGT-31 hem (taak en feature) als invoer voor de toets aan het plan (CHG-208); skill van de sentinel-plugin, geladen door Trace (FND-271); testpakketten: FND-267", wijziging: CHG-208}
+  - {naam: test-driven-development, status: bestaat, capability: [CAP-82], gebruikers: [AGT-30, AGT-21, AGT-31], bron: "neo.md r.7 en neo-diep.md r.7 (voorgeladen); trace.md r.19 (genoemd)"}
+  - {naam: skill-router, status: koppelen, capability: [CAP-82], gebruikers: [AGT-30], bron: "agents/neo/skills/skill-router (stap 1 leest een regel Skills: uit de taak; r.64 escalatie naar neo-diep); niet genoemd in neo.md", opmerking: "sluit aan op skills_required in de taakbrief"}
+  - {naam: debugging-and-error-recovery, status: onbekend, capability: [CAP-82], gebruikers: [AGT-30, AGT-21, AGT-31], bron: "neo.md r.23; neo-diep.md r.21; trace.md r.19; extern"}
+  - {naam: incremental-implementation, status: onbekend, capability: [CAP-82], gebruikers: [AGT-30], bron: "skill-router; 01 §2", opmerking: "vult ponytail aan (ASM-231)", wijziging: CHG-208}
+  - {naam: git-workflow-and-versioning, status: onbekend, capability: [CAP-82, CAP-65, CAP-90], gebruikers: [AGT-30, AGT-31, AGT-32], bron: "neo.md r.42; trace.md r.27; 01 §2; B-200", wijziging: CHG-208}
+  - {naam: frontend-ui-engineering, status: onbekend, capability: [CAP-82, CAP-70], gebruikers: [AGT-30, AGT-31, AGT-26], bron: "neo.md r.43; trace.md r.19; m08 T_ont"}
+  - {naam: browser-testing-with-devtools, status: onbekend, capability: [CAP-84, CAP-71], gebruikers: [AGT-30, AGT-31, AGT-08], bron: "neo.md r.43; trace.md r.19; m08 T_gate (inrichting UI-gates)"}
+  - {naam: performance-optimization, status: onbekend, capability: [CAP-84], gebruikers: [AGT-30, AGT-21, AGT-31], bron: "neo.md r.40; neo-diep.md r.28; trace.md r.19; extern", opmerking: "voor NFR prestaties (trace.md r.40)"}
+  - {naam: ci-cd-and-automation, status: onbekend, capability: [CAP-64, CAP-73], gebruikers: [AGT-30], bron: "neo.md r.42; 01 §2"}
+  - {naam: code-simplification, status: onbekend, capability: [CAP-62], gebruikers: [AGT-30, AGT-21, AGT-23], bron: "neo.md r.41; neo-diep.md r.30; 01 §2 (kopiëren voor simplicity-guard)", opmerking: "overlapt met ponytail: niet in de taakbrief naast ponytail (ASM-231)", wijziging: CHG-208}
+  - {naam: testplan-en-rapport, status: onbekend, capability: [CAP-83, CAP-84], gebruikers: [], bron: "skills/testplan-en-rapport; model 1.0 r.502", opmerking: "niet gekoppeld; overlapt met trace.md §1-4 (FND-206)"}
+  - {naam: code-reviewer, status: onbekend, capability: [CAP-85], gebruikers: [], bron: "skills/code-reviewer; model 1.0 r.502", opmerking: "overlapt met sentinel-review (FND-206)"}
+  - {naam: planning-and-task-breakdown, status: onbekend, capability: [CAP-61], gebruikers: [AGT-03, AGT-22], bron: "atlas.md r.40, r.43; 01 §2 (leren van voor task-planner)"}
+  - {naam: architect-implementation-plan, status: uitbreiden, capability: [CAP-80], gebruikers: [AGT-03], bron: "atlas.md r.43-44; skill r.193, r.196", opmerking: "verwante toets van taken tegen werkpakketten (r.196) met een andere trigger; plandekking voor de bewaking (ACT-26.2) is niet beschreven"}
+  - {naam: architect-clarification, status: bestaat, capability: [CAP-63, CAP-81], gebruikers: [AGT-03], bron: "atlas.md r.45, r.85", opmerking: "ontwerp- en implementatievragen in de bouw (vraag 5c) en ontwerpafwijkingen"}
+  - {naam: requirements-clarification, status: uitbreiden, capability: [CAP-81], gebruikers: [AGT-02, AGT-09], bron: "socrates.md (Skills); socrates-licht.md r.10, r.20", opmerking: "gekoppeld aan AGT-02 en AGT-09; dekt de bedoeling van eisen, use cases en bedrijfsregels, geen paginabrieven (FND-233); route in de bouw besloten (vraag 5)"}
+  - {naam: regie, status: uitbreiden, capability: [CAP-60, CAP-77], gebruikers: [AGT-08], bron: "model 1.0; loop1-wijzigingsvoorstel.md r.29"}
+  - {naam: backlog-regie, status: uitbreiden, capability: [CAP-67, CAP-77, CAP-61], gebruikers: [AGT-08], bron: "loop1-wijzigingsvoorstel.md (weekmoment, inhaalcheck en dagstart vervallen; runway; besluit vraag 4b); vraag 9", opmerking: "maakt nu taken alleen uit een werkpakket en laat het verplaatsen aan de gebruiker (r.17, r.132); krijgt de rework-taak (PRP-210), de runway (PRP-225) en het verplaatsen door de hoofdsessie (PRP-226)"}
+  - {naam: vragen-en-akkoordrondes, status: uitbreiden, capability: [CAP-68], gebruikers: [AGT-02, AGT-03, AGT-08], bron: "model 1.0; besluit 33 (OPEN-220)", opmerking: "regels voor Loop 1; uit te breiden door besluit 33: product- en grill-vragen tijdens de voorbereiding van een slice gaan via het vragenpakket; akkoorden op documenten (GOV-06, 10, 17, 18) blijven in de sessie; GOV-07, GOV-11 en GOV-15 blijven ook vragen in de sessie (ASM-210, bevestigd) (PRP-225)"}
+  - {naam: paginalijst-en-paginabrieven, status: bestaat, capability: [CAP-70], gebruikers: [AGT-02], bron: "socrates.md", opmerking: "de paginabrief is in de pilot de ontwerpbrief (vraag 22b)"}
+  - {naam: grilling, status: onbekend, capability: [CAP-79], gebruikers: [AGT-08], bron: "01 §3 (kopiëren/gebruiken); extern"}
+  - {naam: domain-modeling, status: onbekend, capability: [CAP-68], gebruikers: [AGT-08], bron: "01 §3 (grill-with-docs, domain-modeling: basis besluitenlogboek)"}
+  - {naam: pr, status: koppelen, capability: [CAP-65], gebruikers: [AGT-32], bron: "01 §3; extern mattpocock; B-200 (ASM-231)", wijziging: CHG-208}
+  - {naam: shipping-and-launch, status: onbekend, capability: [CAP-72], gebruikers: [AGT-28], bron: "01 §2 (release-manager, later)"}
+  - {naam: impeccable, status: koppelen, capability: [CAP-70, CAP-71], gebruikers: [AGT-30, AGT-31], bron: "~/.claude/skills/impeccable; harde eis van ROL-01 voor frontend; B-200 vraag C30", opmerking: "Neo bouwt, Trace gebruikt critique en audit bij de design review", wijziging: CHG-208}
+  - {naam: accessibility-review, status: onbekend, capability: [CAP-71], gebruikers: [AGT-27], bron: "skilllijst sessie (design:accessibility-review)"}
+  # nieuw (werknamen); aangenomen in vraag 7; concept in agents/devloop (pakket 2). CHG-208 verandert input, output en validatie van de geraakte skills; doorvoer na aparte go (doorvoerlijst).
+  - {naam: dev-loop-orchestration, status: nieuw, capability: [CAP-60, CAP-74, CAP-76, CAP-78], gebruikers: [AGT-08], bron: "PRP-202; 01 §2; PRP-231", input: "start van de loop, Jira-stand (via AGT-32), plan-uittreksel uit de basis", output: "gestarte subagents, genormaliseerde uitkomsten, inbox-items", validatie: "PRC-30..36 gevolgd; altijd in de hoofdworktree; geen sessie in een worktree (A5 vervalt); geen state.json; ACT-36.8 twijfel = nee; nacontrole van beide mappen bij parallel werk; grenzen 2 (review) en 3 (test, toets, CI, design review), daarna GOV-37", wijziging: CHG-208}
+  - {naam: verdict-normalization, status: nieuw, capability: [CAP-60], gebruikers: [AGT-08], bron: "PRP-203; PRP-233", input: "PR-commentaar van AGT-34 (identiteit, tijd, head-sha), uitkomst van AGT-31", output: "besluit en P0..P3 per bevinding, ontwerpafwijkingen apart", validatie: "P0/P1 altijd herstel; P2/P3 naar review-triage; max. 2 herstelrondes per PR, daarna P2/P3 overslaan met reden, P0/P1 naar GOV-37; onleesbaar = ONVOLLEDIG, één keer opnieuw vragen; simplicity-guard-rijen vervallen", wijziging: CHG-208}
+  - {naam: task-brief, status: nieuw, capability: [CAP-61, CAP-69, CAP-80], gebruikers: [AGT-22], bron: "PRP-202; 04 §2; PRP-235", input: "Jira-taak (via AGT-32), subtaken als checklist, eerder commentaar, werkpakket, code", output: "task-brief.md met developer-variant (19a)", validatie: "alle DoR-velden gevuld; geen git mv van taakbestanden (A13 vervalt); impeccable verplicht bij frontend (FND-254); te grote taak terug naar Loop 1", wijziging: CHG-208}
+  - {naam: risk-triggers, status: nieuw, capability: [CAP-69], gebruikers: [AGT-22, AGT-03, AGT-08], bron: "PRP-202; 04 §3", input: "brief, diff of vraag", output: "trigger ja/nee met reden", validatie: "elke trigger uit 04 §3 getoetst; AGT-03 alleen technisch risico", opmerking: "kan deel worden van task-brief"}
+  - {naam: simplicity-review, status: nieuw, capability: [CAP-62], gebruikers: [AGT-23], bron: "PRP-202; 01 §2; B-200 vraag C26, C27", input: "plan, eisen, complexiteitsbudget", output: "SCHRAPPEN/VEREENVOUDIGEN/RECHTVAARDIGEN/OK", validatie: "geen bevinding zonder geval; onaantastbare eisen nooit geschrapt; alleen plan-modus", wijziging: CHG-208}
+  - {naam: testplan-economy, status: nieuw, capability: [CAP-83], gebruikers: [AGT-31], bron: "PRP-202; 04 §4", input: "taakbrief, bestaande tests", output: "testplantabel", validatie: "elk criterium een rij; eerst uitbreiden, dan nieuw; moment: bij de tests na de bouw (CHG-208)", wijziging: CHG-208}
+  - {naam: verification-before-completion, status: nieuw, capability: [CAP-84], gebruikers: [AGT-30, AGT-31], bron: "01 §2 (superpowers, aanpassen)", input: "tests, criteria", output: "bewijs per criterium", validatie: "geen 'klaar' zonder uitvoer"}
+  - {naam: conformity-check, status: nieuw, capability: [CAP-63], gebruikers: [AGT-31, AGT-03], bron: "PRP-202, PRP-206; 04 G-08; PRP-234", input: "Trace-modus: taakbrief, plansecties uit de basis, diff, eigen design-drift (testmappen uitgesloten); Atlas-modus: bevindingen van Trace of de review, plansecties; feature-modus: featurediff en design-drift van Trace", output: "Trace: conform of afwijking; Atlas: aanvaardbaar (geen of klein, binnen het plan), code terug, of GOV-38; verdict bij de lokale rapporten, samenvatting in Jira", validatie: "elke uitkomst verwijst naar een plansectie; Trace deelt niet in; pakket of project dat Trace toevoegde naar Atlas; na aanvaarding bij GOV-38 wijzigingsverzoek voor het plan (r.38)", wijziging: CHG-208}
+  - {naam: pr-lifecycle, status: nieuw, capability: [CAP-65, CAP-88, CAP-90], gebruikers: [AGT-32], bron: "PRP-202; 01 §2; PRP-232", input: "taak klaar voor review of geslaagde feature, branch", output: "push, taak-PR naar de featurebranch, feature-PR naar main, @ck-sentinel-commentaar, gate-uitslag als PR-commentaar, merges volgens de vijf regels (voorstel-chg-208 §4.2)", validatie: "geen commit (vraag 10); altijd merge-commits; geen rebase of force na de eerste push; PR opgezocht op branchnaam; taak-merge alleen als de featurebranch nergens is uitgecheckt; main mergen vóór de feature-PR", wijziging: CHG-208}
+  - {naam: status-report, status: nieuw, capability: [CAP-66], gebruikers: [AGT-32], bron: "PRP-202; 04 §4", input: "uitkomsten in Jira, rapporten", output: "Feature Brief, inbox-item, bericht bij Klaar voor merge; geen STATUS.md", validatie: "één scherm; elke bewering in de Feature Brief verwijst naar een rapport (vraag 25)", wijziging: CHG-208}
+  - {naam: question-pack, status: nieuw, capability: [CAP-68], gebruikers: [AGT-08], bron: "PRP-202; 01 §3", input: "vragen van agents", output: "vragenpakket in de inbox", validatie: "eerst de route (vraag 5); per vraag 'Het gaat om', waarom, standaardantwoord alleen bij technisch en omkeerbaar (vraag 8), blokkerend, risicovol; budget 6"}
+  - {naam: decision-log, status: nieuw, capability: [CAP-68], gebruikers: [AGT-08], bron: "PRP-202; ADR-006", input: "antwoord of aanname", output: "regel in docs/besluiten.md", validatie: "niets twee keer gevraagd; aanname gemarkeerd"}
+  - {naam: stack-dotnet, status: nieuw, capability: [CAP-82], gebruikers: [AGT-30, AGT-31], bron: "01 §5 (selectie dotnet/skills kopiëren, pakket 2)"}
+  - {naam: stack-nextjs, status: nieuw, capability: [CAP-82], gebruikers: [AGT-30, AGT-31], bron: "01 §5 (vercel/next.js skills, versie pinnen, pakket 2)"}
+  - {naam: design-brief, status: "nieuw; niet in de pilot (vraag 22b: de paginabrief)", capability: [CAP-70], gebruikers: [AGT-22], bron: "m08 T_br; later"}
+  - {naam: design-review, status: "nieuw; niet in de pilot (vraag 22c)", capability: [CAP-71], gebruikers: [AGT-27], bron: "m08 T_dr; later"}
+  - {naam: release-readiness, status: "nieuw; niet in de pilot (vraag 24a)", capability: [CAP-72], gebruikers: [AGT-28], bron: "m09 T_rm; 01 §2; later"}
+  # Nieuw in CHG-208 (B-200)
+  - {naam: jira-taakstroom, status: nieuw, capability: [CAP-87], gebruikers: [AGT-32], bron: "PRP-228; B-200", input: "Jira-project, stand van de feature", output: "gevonden taken, gezette statussen, labels en commentaar, hersteltaken", validatie: "zoekvolgorde van wens 5 met label devloop; alleen de statussen en labels van ASM-224; teller = gekoppelde hersteltaken per PR; Jira onbereikbaar: 2 pogingen, dan GOV-37", wijziging: CHG-208}
+  - {naam: review-triage, status: nieuw, capability: [CAP-89], gebruikers: [AGT-22], bron: "PRP-229; ponytail-task-to-pr §4c (idee); B-200 vraag C21", input: "P2/P3-bevindingen, taakbrief, diff", output: "per bevinding echt, onterecht of bewust met reden; hersteltaakomschrijving", validatie: "geen bevinding afgewezen zonder concreet geval; ontwerpkwestie naar AGT-03; P0/P1 altijd mee in het herstel", wijziging: CHG-208}
+  - {naam: ponytail, status: "nieuw (extern, nog te installeren)", capability: [CAP-82], gebruikers: [AGT-30, AGT-20, AGT-21], bron: "github.com/DietrichGebert/ponytail; B-200 vraag C28", input: "taak", output: "kleinste volledige wijziging", validatie: "niveau full; snijdt niet in validatie, beveiliging of toegankelijkheid; werking onbekend tot getest (ASM-206)", wijziging: CHG-208}
+  # Buiten de loop, alleen op verzoek van ROL-01 (B-200 vraag C29): ponytail-review, ponytail-audit, ponytail-debt, ponytail-gain, ponytail-task-to-pr. Niet geregistreerd als loopskill. Niet gekoppeld (ASM-231): Matt Pocock tdd, diagnosing-bugs, code-review, implement, implement-spec, to-tickets, triage, wayfinder, prototype; retro op verzoek.
+
+activiteiten:
+  # Alle taken en deelprocessen uit m01..m09 (bpmn = element-ID in de .bpmn). Gateways en events zijn geen activiteit. Naam en soort zoals in pakket 1.
+  - {id: ACT-21.1, proces: PRC-21, bpmn: T_loop1, naam: "Analyseren, plannen, slices (Loop 1)", soort: deelproces, input: "wens, of signaal laatste epic (ACT-30.8)", output: "slice-plan, backlog in Jira na GOV-18 (model 1.0, ongewijzigd volgens B-200 vraag C7)", situatie: to-be, wijziging: CHG-208}
+  - {id: ACT-21.2, proces: PRC-21, bpmn: T_eenv, naam: "Plan op eenvoud toetsen", soort: taak, input: "slice-plan", output: "eenvoudscheck-regel", situatie: to-be}
+  - {id: ACT-21.3, proces: PRC-21, bpmn: T_slices, naam: "Slice-plan goedkeuren", soort: mens, input: "inbox-item met eenvoudscheck", output: "items Ready of aanpassen", gov: GOV-31, situatie: to-be}
+  - {id: ACT-21.4, proces: PRC-21, bpmn: T_poort, naam: "Loop starten (startpoort, koude start)", soort: mens, input: "backlog in Jira na GOV-18", output: "loop gestart; daarna geen go per feature (B-200 vraag C6)", gov: GOV-32, situatie: to-be, wijziging: CHG-208}
+  - {id: ACT-21.5, proces: PRC-21, bpmn: T_bouw, naam: "Features bouwen", soort: deelproces, input: "loop gestart", output: "feature-PR Klaar voor merge of escalatie (PRC-30..36)", situatie: to-be, wijziging: CHG-208}
+  - {id: ACT-21.6, proces: PRC-21, bpmn: T_besluit, naam: "Besluit nemen (Decision Inbox)", soort: mens, input: "escalatie", output: "doorgaan of planwijziging", gov: [GOV-37, GOV-38, GOV-46, GOV-47], situatie: to-be}
+  - {id: ACT-21.7, proces: PRC-21, bpmn: T_pr, naam: "PR beoordelen en mergen", soort: mens, input: "feature-PR Klaar voor merge, Feature Brief", output: "gemerged of wijzigingen (hersteltaak)", gov: GOV-42, situatie: to-be, wijziging: CHG-208}
+  - {id: ACT-21.8, proces: PRC-21, bpmn: T_rel, naam: "Releasen naar eigen server", soort: deelproces, input: "merge", output: "release klaar, teruggedraaid of no-go", situatie: to-be}
+  - {id: ACT-22.1, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_pl, naam: "Taakbrief schrijven", soort: "taak (BPMN: scriptTask, FND-216)", input: "opdracht, backlog-item", output: "task-brief.md", situatie: to-be}
+  - {id: ACT-22.2, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_tp, naam: "Testplan schrijven", soort: taak, input: "task-brief.md", output: "testplan", situatie: to-be}
+  - {id: ACT-22.3, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_ts, naam: "Testplan toetsen", soort: taak, input: "testplan", output: "goedgekeurd of afgewezen", situatie: to-be}
+  - {id: ACT-22.4, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_dev, naam: "Bouwen met TDD", soort: taak, input: "brief, goedgekeurd testplan", output: "commits, dev-report.md (zelf geschreven, vraag 11)", situatie: to-be}
+  - {id: ACT-22.5, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_gate, naam: "Gate-runner draaien", soort: script, werkmiddel: gate-runner, input: "dev-report.md", output: "groen of rood", situatie: to-be}
+  - {id: ACT-22.6, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_tst, naam: "Criteria toetsen", soort: taak, input: "brief, diff, criteria", output: "test-report.md (zelf geschreven)", situatie: to-be}
+  - {id: ACT-22.7, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_rev, naam: "Code reviewen", soort: taak, input: "brief, diff, taakitem met DoD en planningsakkoord", output: "review-report.md (zelf geschreven, vraag 11) met design-drift", situatie: to-be}
+  - {id: ACT-22.8, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_smp, naam: "Eenvoud en scope toetsen", soort: taak, input: "brief en diff (MATRICES r.10)", output: "eenvoud-bevindingen", situatie: to-be}
+  - {id: ACT-22.9, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_sec, naam: "Security toetsen", soort: taak, input: "bij risico-trigger; brief en diff; samen met ACT-22.7 één aanroep (vraag 18)", output: "security-bevindingen", situatie: to-be}
+  - {id: ACT-22.10, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: C_l3, naam: "Herstelronde uitvoeren", soort: deelproces, input: "afkeuring of gate rood", output: "hersteld en goedgekeurd, of escalatie", situatie: to-be}
+  - {id: ACT-22.11, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_atl, naam: "Conformiteit taak toetsen", soort: taak, input: "brief, plansecties, design-drift-rapport (vraag 16)", output: "atlas-verdict.md (zelf geschreven, vraag 11)", situatie: to-be, pakket_1: "input brief en diff (PROCES.md r.82, MATRICES.md r.10)", doorvoer: PRP-206}
+  - {id: ACT-22.12, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_pr, naam: "Committen, pushen, PR bijwerken", soort: taak, input: "goedgekeurde taak", output: "push, PR-tekst", situatie: to-be, opmerking: "na besluit vraag 10: alleen pushen en PR bijwerken", doorvoer: PRP-212}
+  - {id: ACT-22.13, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_c, naam: "Escalatie beslissen (taak)", soort: mens, input: "inbox-item", output: "besluit", gov: [GOV-37, GOV-38], situatie: to-be}
+  - {id: ACT-22.14, proces: PRC-22, status: "vervallen (CHG-208): PRC-31..33", bpmn: T_g, naam: "CI draaien, draft-PR bijwerken", soort: extern, input: "push", output: "CI-uitslag", situatie: to-be}
+  - {id: ACT-23.1, proces: PRC-23, status: "vervallen (CHG-208): PRC-30, PRC-34", bpmn: T_geh, naam: "Geheugen controleren (feature)", soort: script, werkmiddel: memory-check, input: "toegelaten feature", output: "toelaten of wachten", situatie: to-be}
+  - {id: ACT-23.2, proces: PRC-23, status: "vervallen (CHG-208): PRC-30, PRC-34", bpmn: T_wt, naam: "Worktree en branch maken", soort: script, werkmiddel: worktree-lifecycle, input: "feature-id", output: "worktree, branch feat/<id>-<slug>", situatie: to-be}
+  - {id: ACT-23.3, proces: PRC-23, status: "vervallen (CHG-208): PRC-30, PRC-34", bpmn: C_taak, naam: "Taken uitvoeren, per taak", soort: deelproces, input: "taken van de feature", output: "alle taken klaar", situatie: to-be}
+  - {id: ACT-23.4, proces: PRC-23, status: "vervallen (CHG-208): PRC-30, PRC-34", bpmn: T_atl, naam: "Feature toetsen aan plan", soort: taak, input: "design-drift-rapport over de feature, na ACT-23.5 (vraag 17)", output: "atlas-verdict.md (zelf geschreven)", situatie: to-be, pakket_1: "vóór ACT-23.5, zonder rapport (FND-231)", doorvoer: PRP-219}
+  - {id: ACT-23.5, proces: PRC-23, status: "vervallen (CHG-208): PRC-30, PRC-34", bpmn: T_rev, naam: "Feature reviewen", soort: taak, input: "alle commits van de feature vanaf de laatst goedgekeurde commit, ook testcode (vraag 31)", output: "review-report.md (zelf geschreven)", situatie: to-be}
+  - {id: ACT-23.6, proces: PRC-23, status: "vervallen (CHG-208): PRC-30, PRC-34", bpmn: T_ci, naam: "Rebasen en CI draaien", soort: script, werkmiddel: rebase-push, input: "goedgekeurde feature", output: "CI groen of rood", situatie: to-be}
+  - {id: ACT-23.7, proces: PRC-23, status: "vervallen (CHG-208): PRC-30, PRC-34", bpmn: T_rdy, naam: "Draft op ready, Feature Brief", soort: taak, input: "CI groen, rapporten", output: "PR ready met Feature Brief, notificatie", situatie: to-be}
+  - {id: ACT-23.8, proces: PRC-23, status: "vervallen (CHG-208): PRC-30, PRC-34", bpmn: T_rw, naam: "Rework-taak toevoegen", soort: script, werkmiddel: rework-task, input: "REQUEST_CHANGES, CI rood of wijzigingsverzoek", output: "gelabelde rework-taak", situatie: to-be, pakket_1: "lane AGT-03 (FND-203)", doorvoer: PRP-210}
+  - {id: ACT-23.9, proces: PRC-23, status: "vervallen (CHG-208): PRC-30, PRC-34", bpmn: T_c, naam: "PR beoordelen (feature)", soort: mens, input: "PR ready", output: "gemerged of wijzigingsverzoek", gov: GOV-42, situatie: to-be}
+  - {id: ACT-24.1, proces: PRC-24, status: "vervallen (CHG-208): hersteltaken in PRC-32..34, ACT-31.10", bpmn: T_tel, naam: "Ronde tellen", soort: script, werkmiddel: state-and-event-log, input: "afkeuring", output: "ronde n", situatie: to-be}
+  - {id: ACT-24.2, proces: PRC-24, status: "vervallen (CHG-208): hersteltaken in PRC-32..34, ACT-31.10", bpmn: T_fix, naam: "Bevindingen oplossen", soort: taak, input: "bevindingen", output: "commits, dev-report.md", situatie: to-be}
+  - {id: ACT-24.3, proces: PRC-24, status: "vervallen (CHG-208): hersteltaken in PRC-32..34, ACT-31.10", bpmn: T_her, naam: "Opnieuw inplannen (infra)", soort: script, werkmiddel: state-and-event-log, input: "crash, time-out, budget, of een stop van de developer (vraag 19c)", output: "stap opnieuw", situatie: to-be, opmerking: "script in de lane van de toetsers (FND-216)"}
+  - {id: ACT-24.4, proces: PRC-24, status: "vervallen (CHG-208): hersteltaken in PRC-32..34, ACT-31.10", bpmn: T_gate, naam: "Gate-runner draaien (herstel)", soort: script, werkmiddel: gate-runner, input: "dev-report.md", output: "groen of rood", situatie: to-be}
+  - {id: ACT-24.5, proces: PRC-24, status: "vervallen (CHG-208): hersteltaken in PRC-32..34, ACT-31.10", bpmn: T_toets, naam: "Opnieuw testen en reviewen", soort: taak, input: "brief, nieuwe diff", output: "rapporten", situatie: to-be}
+  - {id: ACT-24.6, proces: PRC-24, status: "vervallen (CHG-208): hersteltaken in PRC-32..34, ACT-31.10", bpmn: T_sam, naam: "Samenvatting en aanbeveling", soort: taak, input: "rondes, rapporten", output: "inbox-item escalatie", situatie: to-be}
+  - {id: ACT-24.7, proces: PRC-24, status: "vervallen (CHG-208): hersteltaken in PRC-32..34, ACT-31.10", bpmn: T_besl, naam: "Escalatie beslissen (herstel)", soort: mens, input: "samenvatting", output: "extra ronde, planwijziging, stoppen", gov: GOV-37, situatie: to-be}
+  - {id: ACT-25.1, proces: PRC-25, bpmn: T_stand, naam: "Stand lezen", soort: taak, input: "Jira (statussen, labels, commentaar, via AGT-32), git status", output: "stand", situatie: to-be, wijziging: CHG-208}
+  - {id: ACT-25.2, proces: PRC-25, bpmn: T_laatste, naam: "Laatste voltooide stap bepalen", soort: taak, input: "stand, git log", output: "hervatpunt (ACT-30.5)", situatie: to-be, wijziging: CHG-208}
+  - {id: ACT-25.3, proces: PRC-25, status: "vervallen (CHG-208): PRC-30", bpmn: T_kies, naam: "Ready-features kiezen", soort: script, werkmiddel: admission-queue, input: "go, Ready-items", output: "kandidaat-feature", situatie: to-be, wijziging: CHG-208}
+  - {id: ACT-25.4, proces: PRC-25, status: "vervallen (CHG-208): ACT-30.9, ACT-35.2", bpmn: T_ser, naam: "In wachtrij zetten", soort: script, werkmiddel: admission-queue, input: "overlap voorspeld", output: "wachtrij", situatie: to-be, wijziging: CHG-208}
+  - {id: ACT-25.5, proces: PRC-25, status: "vervallen (CHG-208): ACT-31.1, PRC-35 X9", bpmn: T_geh, naam: "Geheugen controleren (toelating)", soort: script, werkmiddel: memory-check, input: "kandidaat", output: "toelaten of wachten", situatie: to-be, wijziging: CHG-208}
+  - {id: ACT-25.6, proces: PRC-25, status: "vervallen (CHG-208): PRC-35", bpmn: C_l1, naam: "Feature starten (parallel)", soort: deelproces, input: "toegelaten feature", output: "feature gestart", situatie: to-be, wijziging: CHG-208}
+  - {id: ACT-25.7, proces: PRC-25, bpmn: T_pz, naam: "Stap afronden, stand bewaren", soort: script, werkmiddel: pause-and-stop, input: "pauze van ROL-01", output: "gepauzeerd", situatie: to-be}
+  - {id: ACT-25.8, proces: PRC-25, bpmn: T_nd, naam: "Alle sessies stoppen", soort: script, werkmiddel: pause-and-stop, input: "noodstop van ROL-01", output: "alles gestopt", situatie: to-be}
+  - {id: ACT-26.1, proces: PRC-26, status: "vervallen (CHG-208): ACT-30.8", bpmn: T_met, naam: "Metrics berekenen", soort: script, werkmiddel: runway-metrics, input: "backlog, doorvoer", output: "metrics, drempel ja/nee", situatie: to-be}
+  - {id: ACT-26.2, proces: PRC-26, status: "vervallen (CHG-208): ACT-30.8", bpmn: T_cov, naam: "Plandekking beoordelen", soort: taak, input: "plan, backlog", output: "dekking", situatie: to-be}
+  - {id: ACT-26.3, proces: PRC-26, status: "vervallen (CHG-208): ACT-30.8", bpmn: T_dor, naam: "Omvang en DoR beoordelen", soort: taak, input: "Ready-items", output: "oordeel omvang en DoR", situatie: to-be}
+  - {id: ACT-26.4, proces: PRC-26, status: "vervallen (CHG-208): ACT-30.8", bpmn: T_br, naam: "Advies bundelen in inbox-item", soort: taak, input: "metrics, oordelen", output: "één inbox-item", situatie: to-be}
+  - {id: ACT-26.5, proces: PRC-26, status: "vervallen (CHG-208): ACT-30.8", bpmn: T_push, naam: "Actief melden (rood)", soort: script, werkmiddel: notify, input: "rood inbox-item", output: "melding", situatie: to-be}
+  - {id: ACT-26.6, proces: PRC-26, status: "vervallen (CHG-208): ACT-30.8", bpmn: T_besl, naam: "Beslissen backlog-drempel", soort: mens, input: "inbox-item", output: "niets/verfijnen, plan, pauze, later", gov: GOV-44, situatie: to-be}
+  - {id: ACT-27.1, proces: PRC-27, bpmn: T_zelf, naam: "Zelf beantwoorden uit bronnen", soort: taak, input: "vraag", output: "antwoord of resterende vraag", situatie: to-be}
+  - {id: ACT-27.2, proces: PRC-27, bpmn: T_pak, naam: "Vragenpakket maken", soort: taak, input: "resterende vragen", output: "pakket", situatie: to-be}
+  - {id: ACT-27.3, proces: PRC-27, bpmn: T_post, naam: "In Decision Inbox plaatsen", soort: script, werkmiddel: decision-inbox, input: "pakket", output: "inbox-item", situatie: to-be}
+  - {id: ACT-27.4, proces: PRC-27, bpmn: T_ant, naam: "Vragenpakket beantwoorden", soort: mens, input: "pakket", output: "antwoorden of geen reactie", gov: GOV-45, situatie: to-be}
+  - {id: ACT-27.5, proces: PRC-27, bpmn: T_aan, naam: "Doorgaan op standaardantwoord", soort: taak, input: "geen reactie, technisch en omkeerbaar (vraag 8; na gateway X_risk)", output: "gemarkeerde aanname", situatie: to-be}
+  - {id: ACT-27.6, proces: PRC-27, bpmn: T_log, naam: "Besluit vastleggen", soort: taak, input: "antwoord of aanname", output: "regel in docs/besluiten.md", situatie: to-be}
+  - {id: ACT-27.7, proces: PRC-27, bpmn: C_grill, naam: "Interactief grillen", soort: deelproces, input: "sessie van ROL-01", output: "besluiten", situatie: to-be, opmerking: "geen GOV: geen akkoordmoment; besluiten gaan via ACT-27.6"}
+  - {id: ACT-28.1, proces: PRC-28, status: "vervallen (CHG-208): PRC-36", bpmn: T_br, naam: "Design brief schrijven", soort: "taak (BPMN: scriptTask, FND-216)", input: "taak met ui_impact", output: "design brief; in de pilot de paginabrief (vraag 22b)", situatie: to-be}
+  - {id: ACT-28.2, proces: PRC-28, status: "vervallen (CHG-208): PRC-36", bpmn: T_ont, naam: "Ontwerp maken", soort: taak, input: "ontwerpbrief, design system", output: "ontwerp, screenshots per viewport", situatie: to-be}
+  - {id: ACT-28.3, proces: PRC-28, status: "vervallen (CHG-208): PRC-36", bpmn: T_goed, naam: "Ontwerp goedkeuren (major)", soort: mens, input: "screenshots", output: "akkoord of terug", gov: GOV-39, situatie: to-be}
+  - {id: ACT-28.4, proces: PRC-28, status: "vervallen (CHG-208): PRC-36", bpmn: T_bouw, naam: "Bouwen volgens ontwerp", soort: taak, input: "goedgekeurd ontwerp", output: "UI-code", situatie: to-be}
+  - {id: ACT-28.5, proces: PRC-28, status: "vervallen (CHG-208): PRC-36", bpmn: T_gate, naam: "UI-gates draaien", soort: script, werkmiddel: ui-gates, input: "UI-code", output: "a11y, viewports, console, budget", situatie: to-be}
+  - {id: ACT-28.6, proces: PRC-28, status: "vervallen (CHG-208): PRC-36", bpmn: T_dr, naam: "Design review", soort: taak, input: "screenshots voor en na", output: "APPROVE of REQUEST_CHANGES", situatie: to-be}
+  - {id: ACT-29.1, proces: PRC-29, bpmn: T_rm, naam: "Release-readiness voorbereiden", soort: taak, input: "merge", output: "release-plan", situatie: to-be}
+  - {id: ACT-29.2, proces: PRC-29, bpmn: T_stg, naam: "Naar staging uitrollen", soort: script, werkmiddel: deploy-pipeline, input: "release-plan", output: "staging", situatie: to-be}
+  - {id: ACT-29.3, proces: PRC-29, bpmn: T_sm, naam: "Smoke-test draaien", soort: script, werkmiddel: deploy-pipeline, input: "staging", output: "geslaagd of niet", situatie: to-be}
+  - {id: ACT-29.4, proces: PRC-29, bpmn: T_rb1, naam: "Staging terugdraaien", soort: script, werkmiddel: deploy-pipeline, input: "smoke mislukt", output: "teruggedraaid, inbox", situatie: to-be}
+  - {id: ACT-29.5, proces: PRC-29, bpmn: T_gng, naam: "Go of no-go productie", soort: mens, input: "smoke geslaagd, release-plan", output: "go of no-go", gov: GOV-43, situatie: to-be}
+  - {id: ACT-29.6, proces: PRC-29, bpmn: T_prod, naam: "Naar productie uitrollen", soort: script, werkmiddel: deploy-pipeline, input: "go", output: "productie", situatie: to-be}
+  - {id: ACT-29.7, proces: PRC-29, bpmn: T_mon, naam: "Monitoren", soort: script, werkmiddel: deploy-pipeline, input: "productie", output: "gezond of niet", situatie: to-be}
+  - {id: ACT-29.8, proces: PRC-29, bpmn: T_rb2, naam: "Rollback uitvoeren", soort: script, werkmiddel: deploy-pipeline, input: "ongezond of uitrol mislukt", output: "teruggedraaid, inbox", situatie: to-be}
+  # Nieuw in CHG-208 (B-200). Details, beslissingen en diagrammen: processen/PRC-30..36. Niet uitgegeven: ACT-31.9, 33.8, 36.3.
+  - {id: ACT-30.1, proces: PRC-30, naam: "In Progress op Carlo met label devloop zoeken", soort: taak, input: "Jira; eerst de epic van deze map, dan hersteltaak van een wachtende feature; ook Klaar voor merge", output: "taken per epic met status", situatie: to-be}
+  - {id: ACT-30.2, proces: PRC-30, naam: "In Progress zonder toewijzing zoeken", soort: taak, input: "Jira", output: "taken zonder toewijzing", situatie: to-be}
+  - {id: ACT-30.3, proces: PRC-30, naam: "Taken aan Carlo toewijzen", soort: taak, input: "gevonden taken", output: "op Carlo, label devloop, commentaar", situatie: to-be}
+  - {id: ACT-30.4, proces: PRC-30, naam: "Eerste epic in To Do kiezen", soort: taak, input: "epics in To Do in Jira-volgorde, koppelingen", output: "eerste epic waarvan de voorgangers Done zijn", situatie: to-be}
+  - {id: ACT-30.5, proces: PRC-30, naam: "Feature en stap bepalen", soort: taak, input: "statussen en labels van de feature", output: "route naar PRC-31..34; bij Klaar voor merge controle op conflict met main", situatie: to-be}
+  - {id: ACT-30.6, proces: PRC-30, naam: "Feature op In Progress zetten", soort: taak, input: "epic", output: "epic en taken In Progress, op Carlo, label devloop; backend die op frontend wacht: label geblokkeerd", situatie: to-be}
+  - {id: ACT-30.7, proces: PRC-30, naam: "Featurebranch maken en basis vastleggen", soort: taak, input: "main", output: "featurebranch gepusht; naam en basis-sha in het epic", situatie: to-be}
+  - {id: ACT-30.8, proces: PRC-30, naam: "Volgende slice aanvragen in Loop 1", soort: taak, input: "signaal laatste epic", output: "start PRC-02 (model 1.0) met GOV-07 en GOV-18", situatie: to-be}
+  - {id: ACT-30.9, proces: PRC-30, naam: "Onafhankelijkheid toetsen", soort: taak, input: "beide epics", output: "onafhankelijk, afhankelijk of twijfel", situatie: to-be}
+  - {id: ACT-31.1, proces: PRC-31, naam: "Volgende taak kiezen en geheugen controleren", soort: taak, werkmiddel: memory-check, input: "taken In Progress, Jira-volgorde, labels", output: "volgende taak of alle bouwbare taken gebouwd", situatie: to-be}
+  - {id: ACT-31.2, proces: PRC-31, naam: "Taakbranch maken en in Jira zetten", soort: taak, input: "featurebranch of branch van de voorganger", output: "taakbranch uitgecheckt; naam in de Jira-taak", situatie: to-be}
+  - {id: ACT-31.3, proces: PRC-31, naam: "Taakbrief schrijven", soort: taak, input: "Jira-taak, subtaken, commentaar, plan-uittreksel", output: "task-brief.md (lokaal)", situatie: to-be}
+  - {id: ACT-31.4, proces: PRC-31, naam: "Vraag via vragenstroom", soort: taak, input: "open punt", output: "antwoord; label geblokkeerd zolang hij wacht", situatie: to-be}
+  - {id: ACT-31.5, proces: PRC-31, naam: "Bouwen met TDD en committen", soort: taak, input: "taakbrief", output: "commits op de taakbranch, niet gepusht", situatie: to-be}
+  - {id: ACT-31.6, proces: PRC-31, naam: "Gate-runner draaien", soort: script, werkmiddel: gate-runner, input: "taakbranch", output: "groen of rood", situatie: to-be}
+  - {id: ACT-31.7, proces: PRC-31, naam: "Status Tests zetten met commentaar", soort: taak, input: "eindbericht Neo, gates", output: "Tests, op Carlo, commentaar", situatie: to-be}
+  - {id: ACT-31.8, proces: PRC-31, naam: "Trace melden dat taken klaarstaan", soort: taak, input: "alle bouwbare taken gebouwd", output: "start PRC-32", situatie: to-be}
+  - {id: ACT-31.10, proces: PRC-31, naam: "Herplannen met andere variant", soort: taak, input: "stop, crash of time-out", output: "andere variant; GOV-46 boven de grens", situatie: to-be}
+  - {id: ACT-32.1, proces: PRC-32, naam: "Volgende taak in Tests ophalen", soort: taak, werkmiddel: memory-check, input: "Jira: Tests, devloop, lopende epic", output: "taak, branch uitgecheckt", situatie: to-be}
+  - {id: ACT-32.2, proces: PRC-32, naam: "Tests schrijven, draaien en committen", soort: taak, input: "taakbrief, criteria", output: "testcommits, PASS/FAIL met bewijs", situatie: to-be}
+  - {id: ACT-32.3, proces: PRC-32, naam: "Terugzetten naar In Progress met commentaar", soort: taak, input: "uitkomst", output: "In Progress, commentaar met ronde", situatie: to-be}
+  - {id: ACT-32.4, proces: PRC-32, naam: "Taak aan het plan toetsen", soort: taak, input: "taakbrief, plansecties, diff, design-drift", output: "conform of afwijking", situatie: to-be}
+  - {id: ACT-32.5, proces: PRC-32, naam: "Afwijking beoordelen", soort: taak, input: "bevindingen, plansecties", output: "aanvaardbaar, code terug of GOV-38", situatie: to-be}
+  - {id: ACT-32.6, proces: PRC-32, naam: "Pushen, taak-PR openen, review vragen", soort: taak, input: "taak klaar voor review", output: "push, taak-PR naar featurebranch, gate-uitslag, @ck-sentinel-verzoek", situatie: to-be}
+  - {id: ACT-32.7, proces: PRC-32, naam: "In Review zetten met testcommentaar", soort: taak, input: "geslaagde tests", output: "In Review, commentaar", situatie: to-be}
+  - {id: ACT-32.8, proces: PRC-32, naam: "Featurebranch in de taakbranch mergen", soort: taak, input: "voorganger in de featurebranch", output: "merge-commit, gates, commentaar; conflict naar ACT-33.12", situatie: to-be}
+  - {id: ACT-32.9, proces: PRC-32, naam: "Label wacht-op-voorganger zetten", soort: taak, input: "taak met voorganger buiten de featurebranch", output: "label en commentaar", situatie: to-be}
+  - {id: ACT-33.1, proces: PRC-33, naam: "Review uitvoeren", soort: extern, input: "@ck-sentinel-commentaar", output: "eyes, daarna reviewcommentaar", situatie: to-be}
+  - {id: ACT-33.2, proces: PRC-33, naam: "Op de uitkomst wachten met review-poll", soort: script, werkmiddel: review-poll, input: "PR, tijdstip, head-sha", output: "uitkomst of time-out", situatie: to-be}
+  - {id: ACT-33.3, proces: PRC-33, naam: "Reviewverzoek opnieuw plaatsen", soort: taak, input: "time-out of onleesbaar", output: "verzoek opnieuw, één keer", situatie: to-be}
+  - {id: ACT-33.4, proces: PRC-33, naam: "Uitkomst normaliseren", soort: taak, input: "reviewcommentaar", output: "besluit, P0..P3, ontwerpafwijkingen", situatie: to-be}
+  - {id: ACT-33.5, proces: PRC-33, naam: "P2 en P3 beoordelen", soort: taak, input: "bevindingen, taakbrief, diff", output: "echt, onterecht of bewust per bevinding", situatie: to-be}
+  - {id: ACT-33.6, proces: PRC-33, naam: "Hersteltaak beschrijven", soort: taak, input: "op te lossen bevindingen", output: "tekst hersteltaak", situatie: to-be}
+  - {id: ACT-33.7, proces: PRC-33, naam: "Hersteltaak in Jira zetten", soort: taak, input: "tekst", output: "Herstel n, gekoppeld, In Progress; oorspronkelijke taak In Review met geblokkeerd", situatie: to-be}
+  - {id: ACT-33.9, proces: PRC-33, naam: "Review geslaagd vastleggen", soort: taak, input: "uitkomst", output: "review-geslaagd op de oorspronkelijke taak; hersteltaak Done", situatie: to-be}
+  - {id: ACT-33.10, proces: PRC-33, naam: "Taak in de featurebranch mergen", soort: script, werkmiddel: taak-merge, input: "taakbranch; featurebranch nergens uitgecheckt", output: "merge-commit, push; anders GOV-37", situatie: to-be}
+  - {id: ACT-33.11, proces: PRC-33, naam: "Ontwerpafwijking of ontwerpkwestie beoordelen", soort: taak, input: "afwijking of kwestie, plansecties", output: "aanvaardbaar, code terug of GOV-38", situatie: to-be}
+  - {id: ACT-33.12, proces: PRC-33, naam: "Mergeconflict oplossen", soort: taak, input: "conflict", output: "opgelost, commit; daarna ACT-31.7", situatie: to-be}
+  - {id: ACT-33.13, proces: PRC-33, naam: "Wachtende opvolgers vrijgeven", soort: taak, input: "taken met wacht-op-voorganger", output: "label weg; ACT-32.8 per opvolger", situatie: to-be}
+  - {id: ACT-34.1, proces: PRC-34, naam: "Featurebranch controleren", soort: taak, input: "taken review-geslaagd", output: "alle taken in de featurebranch", situatie: to-be}
+  - {id: ACT-34.2, proces: PRC-34, naam: "Mergeconflict oplossen", soort: taak, input: "conflict met main", output: "opgeloste merge", situatie: to-be}
+  - {id: ACT-34.3, proces: PRC-34, naam: "Feature testen en design-drift draaien", soort: taak, input: "featurebranch, criteria", output: "featuretest, design-drift voor Atlas", situatie: to-be}
+  - {id: ACT-34.4, proces: PRC-34, naam: "Hersteltaak in Jira zetten", soort: taak, input: "bevinding of wijzigingsverzoek", output: "Herstel feature n met eigen branch en PR", situatie: to-be}
+  - {id: ACT-34.5, proces: PRC-34, naam: "Feature aan het plan toetsen", soort: taak, input: "featurediff, design-drift, plansecties", output: "aanvaardbaar, code terug of GOV-38", situatie: to-be}
+  - {id: ACT-34.6, proces: PRC-34, naam: "Feature-PR openen en securityreview vragen", soort: taak, input: "geslaagde feature", output: "feature-PR met Feature Brief, @ck-sentinel security review", situatie: to-be}
+  - {id: ACT-34.7, proces: PRC-34, naam: "Securityreview afhandelen", soort: deelproces, input: "feature-PR", output: "geslaagd of hersteltaak (PRC-33)", situatie: to-be}
+  - {id: ACT-34.8, proces: PRC-34, naam: "Klaar voor merge zetten en Carlo melden", soort: taak, werkmiddel: notify, input: "groene CI", output: "taken Klaar voor merge, bericht", situatie: to-be}
+  - {id: ACT-34.9, proces: PRC-34, naam: "Done zetten en opruimen", soort: taak, input: "merge door Carlo", output: "taken en epic Done, branches weg", situatie: to-be}
+  - {id: ACT-34.10, proces: PRC-34, naam: "Main in de featurebranch mergen", soort: taak, input: "main", output: "merge-commit, gepusht", situatie: to-be}
+  - {id: ACT-34.11, proces: PRC-34, naam: "CI van het project lezen", soort: taak, input: "feature-PR", output: "groen of rood", situatie: to-be}
+  - {id: ACT-35.1, proces: PRC-35, naam: "Kandidaat-feature kiezen", soort: taak, input: "regels PRC-30", output: "volgend epic", situatie: to-be}
+  - {id: ACT-35.2, proces: PRC-35, naam: "Onafhankelijkheid toetsen", soort: taak, input: "Jira-koppelingen, verwachte bestanden", output: "onafhankelijk, afhankelijk of twijfel", situatie: to-be}
+  - {id: ACT-35.3, proces: PRC-35, naam: "Afhankelijkheid beoordelen", soort: taak, input: "beide epics, plan", output: "onafhankelijk of afhankelijk", situatie: to-be}
+  - {id: ACT-35.4, proces: PRC-35, naam: "Worktree maken in .worktrees", soort: script, werkmiddel: worktree-lifecycle, input: "epic, eerste taakbranch", output: ".worktrees/<epic> met eigen .env, poorten, testdatabase", situatie: to-be}
+  - {id: ACT-35.5, proces: PRC-35, naam: "Feature uitvoeren in de worktree", soort: deelproces, input: "PRC-31..34 met absoluut pad", output: "stap uitgevoerd", situatie: to-be}
+  - {id: ACT-35.6, proces: PRC-35, naam: "Vragen over alle worktrees beantwoorden", soort: taak, input: "git worktree list, Jira", output: "antwoord", situatie: to-be}
+  - {id: ACT-35.7, proces: PRC-35, naam: "Worktree opruimen", soort: script, werkmiddel: worktree-lifecycle, input: "merge", output: "worktree en branches weg", situatie: to-be}
+  - {id: ACT-35.8, proces: PRC-35, naam: "Beide mappen nacontroleren", soort: taak, input: "git -C op beide mappen", output: "verwachte branch, alleen verwachte commits, geen andere wijzigingen", situatie: to-be}
+  - {id: ACT-36.1, proces: PRC-36, naam: "Ontwerp vragen", soort: taak, input: "taak zonder ontwerp", output: "label geblokkeerd, vraag aan Carlo", situatie: to-be}
+  - {id: ACT-36.2, proces: PRC-36, naam: "Design system en paginaontwerp aanleveren", soort: mens, input: "vraag", output: "design system, prototype of pagina's", situatie: to-be}
+  - {id: ACT-36.4, proces: PRC-36, naam: "Frontend bouwen met mockdata", soort: taak, input: "taakbrief, ontwerp, design system", output: "frontend met mockdata", situatie: to-be}
+  - {id: ACT-36.5, proces: PRC-36, naam: "UI-gates draaien", soort: script, werkmiddel: ui-gates, input: "gebouwd scherm", output: "a11y, viewports, console, budget", situatie: to-be}
+  - {id: ACT-36.6, proces: PRC-36, naam: "Design review", soort: taak, input: "paginabrief, ontwerp, screenshots", output: "PASS of FAIL", situatie: to-be}
+  - {id: ACT-36.7, proces: PRC-36, naam: "Backendtaak vrijgeven", soort: taak, input: "akkoord GOV-48", output: "label geblokkeerd weg bij de backendtaak", situatie: to-be}
+  - {id: ACT-36.8, proces: PRC-36, naam: "Beoordelen of het scherm lijkt op een goedgekeurd scherm", soort: taak, input: "paginabrief, goedgekeurde schermen", output: "ja, nee of twijfel (twijfel = nee)", situatie: to-be}
+
+raci:
+  # Besloten inrichting (2026-12-09). A = de rol die instaat voor de output (ASM-207, bevestigd vraag 30); ROL-01 is eindverantwoordelijk via de GOV-momenten (ASM-202).
+  # Werkmiddel: R = de agent die de stap doet (ASM-203, bevestigd vraag 29). 'pakket_1': waarde in pakket 1 waar die afwijkt; 'doorvoer': PRP in doorvoerlijst.md. 'pilot': waarde in de pilot waar die afwijkt van 'later'.
+  # SENTINEL-SET = sentinel-review, code-review-and-quality, security-and-hardening, secrets-detectie, dependency-audit, design-drift (alle bestaat); rls-isolation-reviewer (bestaat, bij multi-tenant).
+  - {act: ACT-21.1, R: AGT-08, A: ROL-02, besl: "ROL-01 (GOV's van model 1.0; G-01 = GOV-18)", ctl: "AGT-09, AGT-10 (model 1.0)", C: "AGT-02, AGT-03", I: "—", cap: [CAP-77], skills: "regie (uitbreiden), backlog-regie (uitbreiden)"}
+  - {act: ACT-21.2, R: AGT-23, A: ROL-21, besl: "— (regel in het akkoord GOV-31)", ctl: "n.v.t. (is de controle op AGT-03)", C: "—", I: AGT-08, cap: [CAP-62], skills: "simplicity-review (nieuw), code-simplification (onbekend)"}
+  - {act: ACT-21.3, R: ROL-01, A: ROL-01, besl: "ROL-01 (GOV-31 = GOV-18 van model 1.0)", ctl: "AGT-03 toetst de backlog-items tegen de werkpakketten vóór GOV-18 (model 1.0 ASM-83); AGT-23 levert de eenvoudscheck (ACT-21.2)", C: "—", I: AGT-08, cap: [CAP-75], skills: "n.v.t. (mens)", pakket_1: "apart akkoord G-01 naast GOV-18; I ook AGT-25", doorvoer: PRP-208, opmerking: "na GOV-31 verplaatst AGT-08 de taakbestanden van draft/ naar todo/ (besluit 36a, PRP-226)"}
+  - {act: ACT-21.4, R: ROL-01, A: ROL-01, besl: ROL-01, ctl: "—", C: "—", I: AGT-08, cap: [CAP-75], skills: "n.v.t. (mens)"}
+  - {act: ACT-21.5, R: AGT-08, A: ROL-02, besl: "—", ctl: "zie PRC-30..36", C: "—", I: ROL-01, cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)", wijziging: CHG-208}
+  - {act: ACT-21.6, R: ROL-01, A: ROL-01, besl: ROL-01, ctl: "—", C: "AGT-03 (planafwijking)", I: AGT-08, cap: [CAP-75], skills: "n.v.t. (mens)"}
+  - {act: ACT-21.7, R: ROL-01, A: ROL-01, besl: ROL-01, ctl: "—", C: "—", I: AGT-08, cap: [CAP-75], skills: "n.v.t. (mens)"}
+  - {act: ACT-21.8, R: ROL-01, A: ROL-01, besl: "ROL-01 (GOV-43)", ctl: "—", C: "—", I: AGT-08, cap: [CAP-72, CAP-73], skills: "n.v.t. in de pilot (handmatig, zoals nu); later release-readiness (nieuw)", pilot: "release buiten de loop (vraag 24a, 24b)", later: "R AGT-28, A ROL-26", pakket_1: "R release-manager", doorvoer: PRP-211}
+  - {status: "vervallen (CHG-208)", act: ACT-22.1, R: AGT-22, A: ROL-20, besl: "ROL-02 (DoR-check)", ctl: "AGT-03 bij twijfel over plan", C: AGT-03, I: AGT-30, cap: [CAP-61, CAP-69], skills: "task-brief (nieuw), risk-triggers (nieuw), planning-and-task-breakdown (onbekend)"}
+  - {status: "vervallen (CHG-208)", act: ACT-22.2, R: AGT-31, A: ROL-28, besl: "ROL-21 (G-04)", ctl: AGT-23, C: "—", I: AGT-30, cap: [CAP-83], skills: "testplan-economy (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-22.3, R: AGT-23, A: ROL-21, besl: ROL-21, ctl: "n.v.t. (is de controle op AGT-31)", C: "—", I: AGT-08, cap: [CAP-62], skills: "simplicity-review (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-22.4, R: "AGT-30, AGT-20 of AGT-21 volgens de taakbrief (vraag 19a)", A: ROL-27, besl: "—", ctl: "AGT-31, AGT-29, AGT-23 (ACT-22.6-22.9)", C: "AGT-03 (implementatievraag, vraag 5c)", I: AGT-08, cap: [CAP-82], skills: "test-driven-development (bestaat), skill-router (koppelen), incremental-implementation (onbekend), debugging-and-error-recovery (onbekend), git-workflow-and-versioning (onbekend), ci-cd-and-automation (onbekend), stack-dotnet (nieuw), stack-nextjs (nieuw)", pakket_1: "R developer = Neo; dev-report.md als overdracht", doorvoer: "PRP-215, PRP-223"}
+  - {status: "vervallen (CHG-208)", act: ACT-22.5, R: "AGT-08 (werkmiddel gate-runner)", A: ROL-02, besl: "script (deterministisch)", ctl: "n.v.t.", C: "—", I: AGT-30, cap: [CAP-64], skills: "dev-loop-orchestration (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-22.6, R: AGT-31, A: ROL-28, besl: ROL-28, ctl: "n.v.t. (toetser, niet de bouwer); eigen testcode in ACT-23.5 (vraag 31)", C: "—", I: AGT-08, cap: [CAP-84], skills: "verification-before-completion (nieuw), browser-testing-with-devtools (onbekend), test-driven-development (bestaat), performance-optimization (onbekend, bij NFR), stack-dotnet (nieuw), stack-nextjs (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-22.7, R: AGT-29, A: ROL-29, besl: ROL-29, ctl: "n.v.t. (toetser)", C: "—", I: AGT-08, cap: [CAP-85, CAP-86], skills: "SENTINEL-SET", pakket_1: "Sentinel kan geen rapport schrijven (FND-215)", doorvoer: "PRP-223, PRP-224"}
+  - {status: "vervallen (CHG-208)", act: ACT-22.8, R: AGT-23, A: ROL-21, besl: ROL-21, ctl: "n.v.t. (toetser)", C: "—", I: AGT-08, cap: [CAP-62], skills: "simplicity-review (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-22.9, R: AGT-29, A: ROL-29, besl: ROL-29, ctl: "n.v.t. (toetser)", C: "—", I: AGT-08, cap: [CAP-86, CAP-85], skills: "SENTINEL-SET; bij een trigger één aanroep met ACT-22.7 (vraag 18)", pakket_1: "aparte aanroep naast ACT-22.7", doorvoer: PRP-220}
+  - {status: "vervallen (CHG-208)", act: ACT-22.10, R: AGT-08, A: ROL-02, besl: "ROL-01 na ronde 3 (GOV-37)", ctl: "zie PRC-24", C: "—", I: ROL-01, cap: [CAP-60], skills: "dev-loop-orchestration (nieuw), verdict-normalization (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-22.11, R: AGT-03, A: ROL-04, besl: "ROL-04 (verdict); ROL-01 bij MAJOR of PLAN_GAP (GOV-38)", ctl: "n.v.t. (niet de bouwer)", C: "—", I: AGT-08, cap: [CAP-63], skills: "conformity-check (nieuw), architect-clarification (bestaat)", pakket_1: "input brief en diff", doorvoer: "PRP-206, PRP-223"}
+  - {status: "vervallen (CHG-208)", act: ACT-22.12, R: AGT-08, A: ROL-22, besl: "—", ctl: "extern (CI)", C: "—", I: ROL-01, cap: [CAP-65], skills: "pr-lifecycle (nieuw), git-workflow-and-versioning (onbekend), pr (onbekend)", pakket_1: "R pr-manager; ook committen", doorvoer: "PRP-201, PRP-212"}
+  - {status: "vervallen (CHG-208)", act: ACT-22.13, R: ROL-01, A: ROL-01, besl: ROL-01, ctl: "—", C: "AGT-03 (planafwijking)", I: AGT-08, cap: [CAP-75], skills: "n.v.t. (mens)"}
+  - {status: "vervallen (CHG-208)", act: ACT-22.14, R: "extern (GitHub en CI)", A: ROL-22, besl: "script (deterministisch)", ctl: "n.v.t.", C: "—", I: AGT-08, cap: [CAP-64], skills: "n.v.t. (extern); inrichting: ci-cd-and-automation (onbekend)"}
+  - {status: "vervallen (CHG-208)", act: ACT-23.1, R: "AGT-08 (werkmiddel memory-check)", A: ROL-02, besl: "script", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-74], skills: "dev-loop-orchestration (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-23.2, R: "AGT-08 (werkmiddel worktree-lifecycle)", A: ROL-02, besl: "—", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-78], skills: "dev-loop-orchestration (nieuw), git-workflow-and-versioning (onbekend)"}
+  - {status: "vervallen (CHG-208)", act: ACT-23.3, R: AGT-08, A: ROL-02, besl: "—", ctl: "zie PRC-22", C: "—", I: "—", cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-23.4, R: AGT-03, A: ROL-04, besl: "ROL-04 (verdict); ROL-01 bij MAJOR of PLAN_GAP (GOV-38)", ctl: "n.v.t. (niet de bouwer)", C: "—", I: AGT-08, cap: [CAP-63], skills: "conformity-check (nieuw), architect-clarification (bestaat)", pakket_1: "vóór de feature-review, zonder rapport (FND-231)", doorvoer: "PRP-219, PRP-223"}
+  - {status: "vervallen (CHG-208)", act: ACT-23.5, R: AGT-29, A: ROL-29, besl: ROL-29, ctl: "n.v.t. (toetser)", C: "—", I: "AGT-08, ROL-01", cap: [CAP-85, CAP-86], skills: "SENTINEL-SET", doorvoer: "PRP-222, PRP-223"}
+  - {status: "vervallen (CHG-208)", act: ACT-23.6, R: "AGT-08 (werkmiddel rebase-push)", A: ROL-22, besl: "—", ctl: "extern (CI)", C: "—", I: AGT-08, cap: [CAP-65, CAP-64], skills: "pr-lifecycle (nieuw)", pakket_1: "R pr-manager", doorvoer: PRP-201}
+  - {status: "vervallen (CHG-208)", act: ACT-23.7, R: AGT-08, A: ROL-22, besl: "ROL-02 (alleen bij groene CI)", ctl: "— (mechanische controle: elke bewering noemt een rapport, vraag 25; geen tweede lezer, FND-217)", C: "—", I: ROL-01, cap: [CAP-65, CAP-66], skills: "pr-lifecycle (nieuw), status-report (nieuw)", pakket_1: "R pr-manager en status-reporter", doorvoer: "PRP-201, PRP-217"}
+  - {status: "vervallen (CHG-208)", act: ACT-23.8, R: "AGT-08 (werkmiddel rework-task)", A: ROL-02, besl: "—", ctl: "—", C: "AGT-02 (scope van de eisen) of AGT-03 (scope van het plan), bij twijfel", I: ROL-01, cap: [CAP-61], skills: "backlog-regie (uitbreiden: rework-taak zonder werkpakket)", pakket_1: "lane AGT-03, A ROL-04", doorvoer: PRP-210}
+  - {status: "vervallen (CHG-208)", act: ACT-23.9, R: ROL-01, A: ROL-01, besl: ROL-01, ctl: "—", C: "—", I: AGT-08, cap: [CAP-75], skills: "n.v.t. (mens)", opmerking: "na de merge verplaatst AGT-08 de taakbestanden naar done/, en het epic-bestand als al zijn taken in done/ staan (besluit 32, 36b, PRP-226)"}
+  - {status: "vervallen (CHG-208)", act: ACT-24.1, R: "AGT-08 (werkmiddel state-and-event-log)", A: ROL-02, besl: "script (regel G-07)", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-24.2, R: "AGT-30; ronde 3 AGT-21 (vraag 19b)", A: ROL-27, besl: "—", ctl: "AGT-31, AGT-29, AGT-23 (ACT-24.5)", C: AGT-03, I: AGT-08, cap: [CAP-82], skills: "test-driven-development (bestaat), debugging-and-error-recovery (onbekend)", doorvoer: PRP-215}
+  - {status: "vervallen (CHG-208)", act: ACT-24.3, R: "AGT-08 (werkmiddel state-and-event-log)", A: ROL-02, besl: "script; een stop van de developer telt hier, niet als herstelronde (vraag 19c); na 3 herplanningen GOV-37", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)", doorvoer: PRP-215}
+  - {status: "vervallen (CHG-208)", act: ACT-24.4, R: "AGT-08 (werkmiddel gate-runner)", A: ROL-02, besl: "script", ctl: "n.v.t.", C: "—", I: AGT-30, cap: [CAP-64], skills: "dev-loop-orchestration (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-24.5, R: "AGT-31, AGT-29, AGT-23", A: ROL-02, besl: "elke toetser voor eigen verdict; ROL-02 voegt samen volgens G-06 (vraag 30)", ctl: "n.v.t. (toetsers, niet de bouwer)", C: "—", I: "—", cap: [CAP-84, CAP-85, CAP-86, CAP-62], skills: "SENTINEL-SET, verification-before-completion (nieuw), simplicity-review (nieuw), verdict-normalization (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-24.6, R: AGT-08, A: ROL-02, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-76], skills: "dev-loop-orchestration (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-24.7, R: ROL-01, A: ROL-01, besl: ROL-01, ctl: "—", C: "—", I: AGT-08, cap: [CAP-75], skills: "n.v.t. (mens)"}
+  - {act: ACT-25.1, R: "AGT-08 (Jira via AGT-32)", A: ROL-02, besl: "—", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)", wijziging: CHG-208}
+  - {act: ACT-25.2, R: AGT-08, A: ROL-02, besl: "—", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)", wijziging: CHG-208}
+  - {status: "vervallen (CHG-208)", act: ACT-25.3, R: "AGT-08 (werkmiddel admission-queue)", A: ROL-02, besl: "ROL-01 (alleen binnen de go, GOV-32)", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-25.4, R: "AGT-08 (werkmiddel admission-queue)", A: ROL-02, besl: "script (overlap uit verwachte bestanden)", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-25.5, R: "AGT-08 (werkmiddel memory-check)", A: ROL-02, besl: "script; na 1 uur melding aan ROL-01", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-74], skills: "dev-loop-orchestration (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-25.6, R: AGT-08, A: ROL-02, besl: "—", ctl: "zie PRC-23", C: "—", I: "—", cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-25.7, R: "AGT-08 (werkmiddel pause-and-stop)", A: ROL-02, besl: "ROL-01 (start pauze)", ctl: "n.v.t.", C: "—", I: ROL-01, cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-25.8, R: "AGT-08 (werkmiddel pause-and-stop)", A: ROL-02, besl: "ROL-01 (start noodstop)", ctl: "n.v.t.", C: "—", I: ROL-01, cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-26.1, R: "AGT-08 (werkmiddel runway-metrics)", A: ROL-02, besl: "script (drempels 06 §1)", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-67], skills: "backlog-regie (uitbreiden: runway)", doorvoer: PRP-225}
+  - {status: "vervallen (CHG-208)", act: ACT-26.2, R: AGT-03, A: ROL-04, besl: "—", ctl: "—", C: "—", I: AGT-08, cap: [CAP-80], skills: "architect-implementation-plan (uitbreiden)"}
+  - {status: "vervallen (CHG-208)", act: ACT-26.3, R: AGT-22, A: ROL-20, besl: "—", ctl: "—", C: "AGT-03 (met architect-implementation-plan)", I: AGT-08, cap: [CAP-61, CAP-80], skills: "task-brief (nieuw); bij C: architect-implementation-plan (uitbreiden)"}
+  - {status: "vervallen (CHG-208)", act: ACT-26.4, R: AGT-08, A: ROL-23, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-66], skills: "status-report (nieuw)", pakket_1: "R status-reporter", doorvoer: PRP-201}
+  - {status: "vervallen (CHG-208)", act: ACT-26.5, R: "AGT-08 (werkmiddel notify)", A: ROL-23, besl: "script (rustige uren)", ctl: "n.v.t.", C: "—", I: ROL-01, cap: [CAP-66], skills: "status-report (nieuw)", pakket_1: "R status-reporter", doorvoer: PRP-201}
+  - {status: "vervallen (CHG-208)", act: ACT-26.6, R: ROL-01, A: ROL-01, besl: ROL-01, ctl: "—", C: "AGT-03, AGT-22 (advies)", I: AGT-08, cap: [CAP-75], skills: "n.v.t. (mens)"}
+  - {act: ACT-27.1, R: "vragende agent (AGT-03, AGT-30, AGT-31, AGT-22, AGT-23); AGT-29 geeft de vraag terug aan AGT-08 (sentinel.md r.26)", A: ROL-02, besl: "ROL-02 deelt in: product of technisch, naar het document (vraag 6)", ctl: "—", C: "AGT-09, anders AGT-02 (bedoeling eis, 5a); AGT-02 (paginabrief, 5b); AGT-03 (ontwerp, 5c)", I: "—", cap: [CAP-81], skills: "geen eigen skill bij de vrager; bij doorverwijzen requirements-clarification (uitbreiden; AGT-09, AGT-02), architect-clarification (bestaat; AGT-03)", pakket_1: "alles wat de vrager niet zelf vindt naar het vragenpakket", doorvoer: PRP-205}
+  - {act: ACT-27.2, R: AGT-08, A: ROL-02, besl: "—", ctl: "—", C: "—", I: "—", cap: [CAP-68], skills: "question-pack (nieuw)", pakket_1: "R orchestratie met reporter", doorvoer: PRP-201}
+  - {act: ACT-27.3, R: "AGT-08 (werkmiddel decision-inbox)", A: ROL-02, besl: "—", ctl: "n.v.t.", C: "—", I: ROL-01, cap: [CAP-66, CAP-68], skills: "question-pack (nieuw)"}
+  - {act: ACT-27.4, R: ROL-01, A: ROL-01, besl: ROL-01, ctl: "—", C: "—", I: AGT-08, cap: [CAP-75], skills: "n.v.t. (mens)"}
+  - {act: ACT-27.5, R: AGT-08, A: ROL-02, besl: "— (keuze valt in gateway X_risk ervoor; een productkeuze komt hier nooit, vraag 8)", ctl: "—", C: "—", I: ROL-01, cap: [CAP-68, CAP-69], skills: "question-pack (nieuw), risk-triggers (nieuw)", doorvoer: PRP-205}
+  - {act: ACT-27.6, R: AGT-08, A: ROL-02, besl: "—", ctl: "—", C: "—", I: "alle agents (lezen op taakbasis)", cap: [CAP-68], skills: "decision-log (nieuw), domain-modeling (onbekend)"}
+  - {act: ACT-27.7, R: AGT-08, A: ROL-01, besl: "ROL-01 (geen GOV: geen akkoordmoment)", ctl: "—", C: "—", I: "—", cap: [CAP-79], skills: "grilling (onbekend)"}
+  - {status: "vervallen (CHG-208)", act: ACT-28.1, R: "AGT-02 (de paginabrief uit Loop 1 is de ontwerpbrief, vraag 22b)", A: ROL-03, besl: "—", ctl: "—", C: "—", I: AGT-08, cap: [CAP-70], skills: "paginalijst-en-paginabrieven (bestaat)", pilot: "geen aparte stap: de paginabrief bestaat al", later: "R AGT-22, A ROL-20, design-brief (nieuw)", pakket_1: "lane orchestratie en task-planner", doorvoer: PRP-211}
+  - {status: "vervallen (CHG-208)", act: ACT-28.2, R: ROL-01, A: ROL-01, besl: "ROL-01 (GOV-39, ook in de pilot, ASM-208)", ctl: "geen onafhankelijke toets van het ontwerp (restrisico, FND-230)", C: "—", I: AGT-08, cap: [CAP-70], skills: "n.v.t. (mens)", pilot: "ROL-01 ontwerpt (vraag 22a)", later: "R AGT-26, A ROL-24, ctl AGT-27; skills impeccable, frontend-ui-engineering (onbekend)", pakket_1: "R ui-designer", doorvoer: PRP-211}
+  - {status: "vervallen (CHG-208)", act: ACT-28.3, R: ROL-01, A: ROL-01, besl: ROL-01, ctl: "— (eigen ontwerp in de pilot, alleen bij major; ASM-208)", C: "—", I: AGT-08, cap: [CAP-75], skills: "n.v.t. (mens)", opmerking: "alleen bij major (vraag 37); bij minor geen akkoord, voor en na in de Feature Brief (m08 X_maj)"}
+  - {status: "vervallen (CHG-208)", act: ACT-28.4, R: AGT-30, A: ROL-27, besl: "—", ctl: "AGT-31 (pilot, vraag 22c; later AGT-27), UI-gates", C: "—", I: AGT-08, cap: [CAP-82], skills: "frontend-ui-engineering (onbekend), test-driven-development (bestaat), stack-nextjs (nieuw)"}
+  - {status: "vervallen (CHG-208)", act: ACT-28.5, R: "AGT-08 (werkmiddel ui-gates)", A: ROL-02, besl: "script", ctl: "n.v.t.", C: "—", I: AGT-30, cap: [CAP-71], skills: "browser-testing-with-devtools (onbekend)"}
+  - {status: "vervallen (CHG-208)", act: ACT-28.6, R: AGT-31, A: ROL-25, besl: ROL-25, ctl: "n.v.t. (toetser)", C: "—", I: AGT-08, cap: [CAP-71], skills: "browser-testing-with-devtools (onbekend)", pilot: "ROL-25 bezet door AGT-31 (vraag 22c)", later: "R AGT-27; skills design-review (nieuw), accessibility-review (onbekend)", pakket_1: "R design-reviewer", doorvoer: PRP-211}
+  - {act: ACT-29.1, R: ROL-01, A: ROL-01, besl: "ROL-01 (met GOV-43)", ctl: "—", C: "—", I: AGT-08, cap: [CAP-72], skills: "n.v.t. in de pilot; later release-readiness (nieuw), shipping-and-launch (onbekend)", pilot: "buiten de loop, zoals nu (vraag 24)", later: "R AGT-28, A ROL-26, ctl ROL-01", pakket_1: "R release-manager", doorvoer: PRP-211}
+  - {act: ACT-29.2, R: ROL-01, A: ROL-01, besl: "—", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-73], skills: "n.v.t.", pilot: "ROL-01, zoals nu (vraag 24)", later: "R werkmiddel deploy-pipeline, A ROL-26", doorvoer: PRP-211}
+  - {act: ACT-29.3, R: ROL-01, A: ROL-01, besl: "—", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-73], skills: "n.v.t.", pilot: "ROL-01, zoals nu (vraag 24)", later: "R werkmiddel deploy-pipeline, A ROL-26", doorvoer: PRP-211}
+  - {act: ACT-29.4, R: ROL-01, A: ROL-01, besl: "—", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-73], skills: "n.v.t.", pilot: "ROL-01, zoals nu (vraag 24)", later: "R werkmiddel deploy-pipeline, A ROL-26", doorvoer: PRP-211}
+  - {act: ACT-29.5, R: ROL-01, A: ROL-01, besl: "ROL-01 (GOV-43)", ctl: "—", C: "—", I: AGT-08, cap: [CAP-75], skills: "n.v.t. (mens)"}
+  - {act: ACT-29.6, R: ROL-01, A: ROL-01, besl: "ROL-01 (GOV-43)", ctl: "n.v.t.", C: "—", I: AGT-08, cap: [CAP-73], skills: "n.v.t.", pilot: "ROL-01, zoals nu (vraag 24)", later: "R werkmiddel deploy-pipeline met productie-geheim na go, A ROL-01"}
+  - {act: ACT-29.7, R: ROL-01, A: ROL-01, besl: "—", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-73], skills: "n.v.t.", pilot: "ROL-01, zoals nu (vraag 24)", later: "R werkmiddel deploy-pipeline, A ROL-26", doorvoer: PRP-211}
+  - {act: ACT-29.8, R: ROL-01, A: ROL-01, besl: "— (nooit bij onomkeerbare migratie)", ctl: "n.v.t.", C: "—", I: "—", cap: [CAP-73], skills: "n.v.t.", pilot: "ROL-01, zoals nu (vraag 24)", later: "R werkmiddel deploy-pipeline, A ROL-26", doorvoer: PRP-211}
+  # Nieuw in CHG-208 (B-200). Doorvoer: doorvoerlijst.md, deel CHG-208.
+  - {act: ACT-30.1, R: AGT-32, A: ROL-30, besl: "—", ctl: "— (mechanisch)", C: "—", I: AGT-08, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-30.2, R: AGT-32, A: ROL-30, besl: "—", ctl: "— (mechanisch)", C: "—", I: AGT-08, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-30.3, R: AGT-32, A: ROL-30, besl: "—", ctl: "— (mechanisch)", C: "—", I: ROL-01, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-30.4, R: AGT-32, A: ROL-30, besl: "— (Jira-volgorde van ROL-01)", ctl: "— (mechanisch)", C: "—", I: AGT-08, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-30.5, R: AGT-08, A: ROL-02, besl: "—", ctl: "—", C: "—", I: "—", cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-30.6, R: AGT-32, A: ROL-30, besl: "—", ctl: "— (mechanisch)", C: "—", I: ROL-01, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-30.7, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: AGT-08, cap: [CAP-65], skills: "pr-lifecycle (nieuw), git-workflow-and-versioning (onbekend)"}
+  - {act: ACT-30.8, R: AGT-08, A: ROL-02, besl: "ROL-01 (GOV-07, GOV-18 in Loop 1)", ctl: "Loop 1 (model 1.0)", C: "AGT-02, AGT-03", I: ROL-01, cap: [CAP-77], skills: "regie, backlog-regie (uitbreiden)"}
+  - {act: ACT-30.9, R: AGT-08, A: ROL-02, besl: "AGT-03 bij twijfel (ACT-35.3)", ctl: "—", C: AGT-03, I: "—", cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-31.1, R: "AGT-08 (werkmiddel memory-check)", A: ROL-02, besl: "—", ctl: "—", C: "—", I: "—", cap: [CAP-60, CAP-74], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-31.2, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: AGT-08, cap: [CAP-65, CAP-87], skills: "pr-lifecycle (nieuw), jira-taakstroom (nieuw)"}
+  - {act: ACT-31.3, R: AGT-22, A: ROL-20, besl: "ROL-02 (DoR, allowlist)", ctl: AGT-08, C: AGT-03, I: AGT-30, cap: [CAP-61, CAP-69], skills: "task-brief (nieuw), risk-triggers (nieuw), planning-and-task-breakdown (onbekend)"}
+  - {act: ACT-31.4, R: AGT-08, A: ROL-02, besl: "volgens PRC-27", ctl: "—", C: "AGT-09, AGT-02, AGT-03", I: ROL-01, cap: [CAP-68], skills: "question-pack (nieuw)"}
+  - {act: ACT-31.5, R: "AGT-30, AGT-20 of AGT-21 volgens de taakbrief", A: ROL-27, besl: "—", ctl: "AGT-31, AGT-34", C: "AGT-03 (implementatievraag)", I: AGT-08, cap: [CAP-82], skills: "test-driven-development (bestaat), ponytail (nieuw), incremental-implementation (onbekend), debugging-and-error-recovery (onbekend), stack-dotnet, stack-nextjs, verification-before-completion (nieuw), skill-router (koppelen)"}
+  - {act: ACT-31.6, R: "AGT-08 (werkmiddel gate-runner)", A: ROL-02, besl: "script", ctl: "n.v.t.", C: "—", I: AGT-30, cap: [CAP-64], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-31.7, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-31.8, R: AGT-08, A: ROL-02, besl: "—", ctl: "—", C: "—", I: AGT-31, cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-31.10, R: AGT-08, A: ROL-02, besl: "script; Neo-diep stopt of 3 herplanningen: GOV-37; boven de grens: GOV-46", ctl: "—", C: "—", I: ROL-01, cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-32.1, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: AGT-31, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-32.2, R: AGT-31, A: ROL-28, besl: ROL-28, ctl: "n.v.t. (toetser); testcode in de cloud-review", C: "—", I: AGT-08, cap: [CAP-83, CAP-84], skills: "testplan-economy (nieuw), verification-before-completion (nieuw), test-driven-development (bestaat), stack-dotnet, stack-nextjs, browser-testing-with-devtools (onbekend)"}
+  - {act: ACT-32.3, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-32.4, R: AGT-31, A: ROL-28, besl: "ROL-28 alleen 'conform'; elke afwijking ROL-04", ctl: AGT-03, C: "—", I: AGT-08, cap: [CAP-63], skills: "conformity-check (nieuw), design-drift (koppelen)"}
+  - {act: ACT-32.5, R: AGT-03, A: ROL-04, besl: "ROL-04; ROL-01 bij planwijziging (GOV-38)", ctl: "n.v.t. (niet de bouwer)", C: "—", I: AGT-08, cap: [CAP-63], skills: "conformity-check (nieuw), architect-clarification (bestaat)"}
+  - {act: ACT-32.6, R: AGT-32, A: ROL-22, besl: "—", ctl: "cloud-review (PRC-33)", C: "—", I: ROL-01, cap: [CAP-65, CAP-88], skills: "pr-lifecycle (nieuw), pr (koppelen), risk-triggers (nieuw, voor het securityverzoek)"}
+  - {act: ACT-32.7, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-32.8, R: "AGT-32 (git merge --no-ff), AGT-08 (gate-runner)", A: ROL-30, besl: "—", ctl: "gate-runner", C: "—", I: AGT-08, cap: [CAP-90], skills: "pr-lifecycle (nieuw), git-workflow-and-versioning (onbekend)"}
+  - {act: ACT-32.9, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: AGT-08, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-33.1, R: "AGT-34 (extern)", A: ROL-29, besl: ROL-29, ctl: "n.v.t. (toetser)", C: "—", I: AGT-08, cap: [CAP-85, CAP-86], skills: "cloud-definitie (onbekend, OPEN-226)"}
+  - {act: ACT-33.2, R: "AGT-33 (werkmiddel review-poll)", A: ROL-30, besl: "script", ctl: "n.v.t.", C: "—", I: AGT-08, cap: [CAP-88], skills: "geen"}
+  - {act: ACT-33.3, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: AGT-08, cap: [CAP-88], skills: "pr-lifecycle (nieuw)"}
+  - {act: ACT-33.4, R: AGT-08, A: ROL-02, besl: "— (mechanisch)", ctl: "—", C: "—", I: "—", cap: [CAP-60], skills: "verdict-normalization (nieuw)"}
+  - {act: ACT-33.5, R: AGT-22, A: ROL-20, besl: ROL-20, ctl: "AGT-03 bij een ontwerpkwestie (ACT-33.11)", C: AGT-03, I: AGT-08, cap: [CAP-89], skills: "review-triage (nieuw)"}
+  - {act: ACT-33.6, R: AGT-22, A: ROL-20, besl: "—", ctl: "—", C: "—", I: AGT-08, cap: [CAP-89], skills: "review-triage (nieuw)"}
+  - {act: ACT-33.7, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-33.9, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-33.10, R: "AGT-32 (werkmiddel taak-merge)", A: ROL-30, besl: "script; featurebranch uitgecheckt: GOV-37", ctl: "review ervoor", C: "—", I: AGT-08, cap: [CAP-90], skills: "pr-lifecycle (nieuw)"}
+  - {act: ACT-33.11, R: AGT-03, A: ROL-04, besl: "ROL-04; ROL-01 bij planwijziging (GOV-38)", ctl: "n.v.t.", C: "—", I: AGT-08, cap: [CAP-63], skills: "conformity-check (nieuw), architect-clarification (bestaat)"}
+  - {act: ACT-33.12, R: AGT-30, A: ROL-27, besl: "—", ctl: "AGT-31, AGT-34 (nieuwe review)", C: "—", I: AGT-08, cap: [CAP-82, CAP-90], skills: "git-workflow-and-versioning (onbekend)"}
+  - {act: ACT-33.13, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: AGT-08, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-34.1, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: AGT-08, cap: [CAP-90], skills: "pr-lifecycle (nieuw)"}
+  - {act: ACT-34.2, R: AGT-30, A: ROL-27, besl: "—", ctl: "AGT-31 (featuretest)", C: "—", I: AGT-08, cap: [CAP-82, CAP-90], skills: "git-workflow-and-versioning (onbekend)"}
+  - {act: ACT-34.3, R: AGT-31, A: ROL-28, besl: ROL-28, ctl: "n.v.t. (toetser)", C: "—", I: AGT-08, cap: [CAP-84, CAP-63], skills: "verification-before-completion (nieuw), test-driven-development (bestaat), design-drift (koppelen)"}
+  - {act: ACT-34.4, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-34.5, R: AGT-03, A: ROL-04, besl: "ROL-04; ROL-01 bij planwijziging (GOV-38)", ctl: "n.v.t.", C: "—", I: AGT-08, cap: [CAP-63], skills: "conformity-check (nieuw), architect-clarification (bestaat)"}
+  - {act: ACT-34.6, R: AGT-32, A: ROL-22, besl: "—", ctl: "cloud-review (PRC-33)", C: "—", I: ROL-01, cap: [CAP-65, CAP-88], skills: "pr-lifecycle (nieuw), status-report (nieuw), pr (koppelen)"}
+  - {act: ACT-34.7, R: "AGT-08 (deelproces PRC-33)", A: ROL-02, besl: "zie PRC-33", ctl: "zie PRC-33", C: "—", I: ROL-01, cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-34.8, R: "AGT-32 (werkmiddel notify)", A: ROL-23, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-66, CAP-87], skills: "status-report (nieuw), jira-taakstroom (nieuw)"}
+  - {act: ACT-34.9, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-87, CAP-78], skills: "jira-taakstroom (nieuw), pr-lifecycle (nieuw)"}
+  - {act: ACT-34.10, R: "AGT-32 (git merge --no-ff)", A: ROL-30, besl: "—", ctl: "featuretest (ACT-34.3)", C: "—", I: AGT-08, cap: [CAP-90], skills: "pr-lifecycle (nieuw), git-workflow-and-versioning (onbekend)"}
+  - {act: ACT-34.11, R: AGT-32, A: ROL-22, besl: "CI (extern)", ctl: "extern", C: "—", I: AGT-08, cap: [CAP-64], skills: "pr-lifecycle (nieuw)"}
+  - {act: ACT-35.1, R: AGT-08, A: ROL-02, besl: "ROL-01 (verzoek)", ctl: "—", C: "—", I: ROL-01, cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-35.2, R: AGT-08, A: ROL-02, besl: "AGT-03 bij twijfel", ctl: "—", C: AGT-03, I: "—", cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-35.3, R: AGT-03, A: ROL-04, besl: ROL-04, ctl: "—", C: "—", I: AGT-08, cap: [CAP-80], skills: "architect-implementation-plan (uitbreiden)"}
+  - {act: ACT-35.4, R: "AGT-32 (werkmiddel worktree-lifecycle)", A: ROL-30, besl: "—", ctl: "ACT-35.8", C: "—", I: AGT-08, cap: [CAP-78], skills: "git-workflow-and-versioning (onbekend)"}
+  - {act: ACT-35.5, R: AGT-08, A: ROL-02, besl: "—", ctl: "ACT-35.8", C: "—", I: "—", cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-35.6, R: AGT-08, A: ROL-02, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-35.7, R: "AGT-32 (werkmiddel worktree-lifecycle)", A: ROL-30, besl: "—", ctl: "—", C: "—", I: AGT-08, cap: [CAP-78], skills: "git-workflow-and-versioning (onbekend)"}
+  - {act: ACT-35.8, R: AGT-08, A: ROL-02, besl: "— (mechanisch); afwijking: GOV-37", ctl: "n.v.t. (is de controle)", C: "—", I: ROL-01, cap: [CAP-60], skills: "dev-loop-orchestration (nieuw)"}
+  - {act: ACT-36.1, R: AGT-08, A: ROL-02, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-68], skills: "question-pack (nieuw)"}
+  - {act: ACT-36.2, R: ROL-01, A: ROL-01, besl: ROL-01, ctl: "—", C: "—", I: AGT-08, cap: [CAP-70, CAP-75], skills: "n.v.t. (mens)"}
+  - {act: ACT-36.4, R: AGT-30, A: ROL-27, besl: "—", ctl: "AGT-31, UI-gates, GOV-48", C: "—", I: AGT-08, cap: [CAP-82, CAP-70], skills: "impeccable (koppelen), frontend-ui-engineering (onbekend), stack-nextjs (nieuw), test-driven-development (bestaat)"}
+  - {act: ACT-36.5, R: "AGT-08 (werkmiddel ui-gates)", A: ROL-02, besl: "script", ctl: "n.v.t.", C: "—", I: AGT-30, cap: [CAP-71], skills: "browser-testing-with-devtools (onbekend)"}
+  - {act: ACT-36.6, R: AGT-31, A: ROL-25, besl: ROL-25, ctl: "n.v.t. (toetser)", C: "—", I: AGT-08, cap: [CAP-71], skills: "impeccable (koppelen), browser-testing-with-devtools (onbekend), accessibility-review (onbekend)"}
+  - {act: ACT-36.7, R: AGT-32, A: ROL-30, besl: "—", ctl: "—", C: "—", I: ROL-01, cap: [CAP-87], skills: "jira-taakstroom (nieuw)"}
+  - {act: ACT-36.8, R: AGT-08, A: ROL-02, besl: "— (vergelijking; twijfel = nee, dan ROL-01)", ctl: "GOV-48", C: "—", I: "—", cap: [CAP-70], skills: "dev-loop-orchestration (nieuw)"}
+
+goedkeuringen:
+  - {id: GOV-31, gate: G-01, naam: "Slice-plan en eenvoudscheck goedkeuren", bevoegd: ROL-01, informatie: "het akkoord op het backlog (GOV-18 van model 1.0) met één regel eenvoudscheck", criteria: "items voldoen aan DoR-kandidaat; eenvoudscheck verwerkt; onaantastbare eisen niet geschrapt", bij_goedkeuring: "items van Draft naar Ready", bij_afwijzing: "aanpassen: terug naar Loop 1 (ACT-21.1)", escalatie: "onenigheid tussen eenvoudscheck en opsteller beslist ROL-01 hier", acts: [ACT-21.3], besluit: "vraag 4a: valt samen met GOV-18 van model 1.0 (PRP-208)"}
+  - {id: GOV-32, gate: G-02, naam: "Startpoort", bevoegd: ROL-01, informatie: "Jira-stand na GOV-18", criteria: "keuze van ROL-01", bij_goedkeuring: "de loop start (koude start) en pakt daarna zelf de volgende feature (PRC-30; B-200 vraag C6)", bij_afwijzing: "niets start", escalatie: "geen; zonder start loopt niets", acts: [ACT-21.4], wijziging: CHG-208}
+  - {id: GOV-37, gate: G-07, naam: "Escalatie beslissen", bevoegd: ROL-01, informatie: "samenvatting met wat geprobeerd is, wat faalt en aanbevolen keuze", criteria: "keuze van ROL-01", bij_goedkeuring: "extra ronde met opdracht of opnieuw vragen; de teller begint daarna opnieuw", bij_afwijzing: "planwijziging via Loop 1, of taak of feature stoppen", escalatie: "ROL-01 is de laatste trap", acts: [ACT-21.6], ook_bij: "na 3 herplanningen (ACT-31.10); geheugen 1 uur wachten; onenigheid die niet technisch is (vraag 21); review komt niet of blijft onleesbaar na herhaling (PRC-33); P0/P1 na 2 herstelrondes per PR (B-200 vraag C22); 3 keer gezakt voor tests, toets aan het plan, featuretest, CI, design review of GOV-48 (vraag C23); Jira 2 keer onbereikbaar (ASM-221); nacontrole tweede worktree faalt (ACT-35.8); featurebranch uitgecheckt bij ACT-33.10", wijziging: CHG-208}
+  - {id: GOV-38, gate: G-08, naam: "Planafwijking beslissen", bevoegd: ROL-01, informatie: "atlas-verdict.md met plansecties (MAJOR of PLAN_GAP); contractwijziging; nieuwe dependency", criteria: "past de afwijking of moet het plan veranderen", bij_goedkeuring: "doorgaan (afwijking aanvaard); daarna, buiten de loop, een wijzigingsverzoek van Atlas voor het plan (conformity-check r.38), of planwijziging via Loop 1", bij_afwijzing: "taak stoppen of code terug naar plan", escalatie: "ROL-01 is de laatste trap", acts: [ACT-21.6], bron_chg208: "Atlas na Trace (ACT-32.5), ontwerpafwijking uit de review (ACT-33.11), feature (ACT-34.5), stop van Neo op schema, contract of pakket (ACT-31.5)", wijziging: CHG-208}
+  - {id: GOV-39, gate: G-09, naam: "UI-ontwerp goedkeuren (major)", bevoegd: ROL-01, informatie: "screenshots per viewport, geen code", criteria: "binnen design system; brief gedekt", bij_goedkeuring: "bouwen (ACT-28.4)", bij_afwijzing: "terug naar ontwerp, hoogstens 3 rondes", escalatie: "na 3 rondes GOV-37", acts: [ACT-28.3], besluit: "vraag 23: blijft in de pilot, ook voor het eigen ontwerp van ROL-01 (ASM-208); vraag 37: alleen bij major; restrisico FND-230", status: "vervallen (CHG-208): opgegaan in GOV-48 (B-200 vraag C32)", wijziging: CHG-208}
+  - {id: GOV-42, was: "GOV-16 (0.18)", gate: G-12, naam: "Merge van de feature", bevoegd: ROL-01, informatie: "feature-PR op Klaar voor merge met Feature Brief, securityreview geslaagd, CI groen, uitkomsten in Jira", criteria: "Done (feature), 04 §2", bij_goedkeuring: "merge; taken en epic Done, branches opgeruimd (ACT-34.9); PRC-29 start (in de pilot: release door ROL-01 buiten de loop)", bij_afwijzing: "wijzigingsverzoek wordt een hersteltaak (ACT-34.4)", escalatie: "na 3 rondes GOV-37", acts: [ACT-21.7], wijziging: CHG-208}
+  - {id: GOV-43, gate: G-13, naam: "Release-go", bevoegd: ROL-01, informatie: "release-plan, smoke op staging geslaagd, monitorperiode en gezond-criterium", criteria: "smoke geslaagd; rollback klaar", bij_goedkeuring: "productie-geheim vrij; uitrol", bij_afwijzing: "no-go: staging terugdraaien, inbox", escalatie: "ROL-01 is de laatste trap", acts: [ACT-29.5], opmerking: "in de pilot maakt ROL-01 ook het plan (vraag 24b): geen tweede lezer"}
+  - {id: GOV-44, gate: G-14, naam: "Backlog-drempel beslissen", bevoegd: ROL-01, informatie: "één inbox-item met metrics en aanbeveling (beslisladder)", criteria: "beslisladder 06 §3", bij_goedkeuring: "nieuw slice-plan: Loop 1 start (PRC-21)", bij_afwijzing: "niets, verfijnen, binnen plan uitbreiden, pauzeren of later met voorwaarde", escalatie: "urgentie stijgt naar rood; actief melden", acts: [ACT-26.6], besluit: "vraag 4b: vervangt het weekmoment van model 1.0 als start van Loop 1 (PRP-225)", status: "vervallen (CHG-208): signaal ACT-30.8 (B-200 vraag C7)", wijziging: CHG-208}
+  - {id: GOV-45, gate: G-15, naam: "Vragenpakket beantwoorden", bevoegd: ROL-01, informatie: "pakket met per vraag waarom, standaardantwoord, blokkerend, risicovol", criteria: "per vraag", bij_goedkeuring: "antwoord in besluitenlogboek; taak hervat", bij_afwijzing: "geen reactie: standaardantwoord als aanname alleen bij technisch en omkeerbaar (vraag 8); productkeuze en risicovol blijven blokkeren", escalatie: "rood melden bij blokkerend en risicovol", acts: [ACT-27.4]}
+  - {id: GOV-46, gate: "nieuw (aangenomen, vraag 20)", naam: "Model boven grens goedkeuren", bevoegd: ROL-01, informatie: "taak, reden, kosten", criteria: "binnen budget; nut", bij_goedkeuring: "zwaarder model voor die stap", bij_afwijzing: "standaardmodel of escalatie", escalatie: "GOV-37", acts: [ACT-21.6], situatie: "aangenomen, nog door te voeren (PRP-209)"}
+  - {id: GOV-47, gate: "nieuw (aangenomen, vraag 20)", naam: "Open securityrisico accepteren", bevoegd: ROL-01, informatie: "bevinding van AGT-29 met ernst en voorwaarden", criteria: "risico begrepen en tijdelijk", bij_goedkeuring: "risico vastgelegd in besluitenlogboek; review mag goedkeuren met vermelding", bij_afwijzing: "herstel verplicht", escalatie: "—", acts: [ACT-21.6], situatie: "aangenomen, nog door te voeren (PRP-209); bron sentinel.md r.44; vanaf CHG-208 een bevinding van AGT-34"}
+  - {id: GOV-48, gate: "nieuw (CHG-208)", naam: "Frontend met mockdata goedkeuren", bevoegd: ROL-01, informatie: "link of screenshots per viewport van het werkende scherm met mockdata, uitkomst design review (ACT-36.6)", criteria: "binnen design system; paginabrief en ontwerp gedekt", bij_goedkeuring: "backendtaak vrij (ACT-36.7); frontendtaak naar Tests", bij_afwijzing: "terug naar ACT-36.4", escalatie: "na 3 rondes GOV-37", acts: [ACT-36.4, ACT-36.7], besluit: "B-200 vraag C32 (vervangt GOV-39)", wijziging: CHG-208}
+
+aannames:
+  - {id: ASM-200, tekst: "Pakket 1 (m01..m09, matrices, gates) is de basis van dit model.", status: "bevestigd door ROL-01 (vraag 3, 2026-12-09); pakket 1 zelf heeft nog geen vastgelegd akkoord of versienummer (FND-228)", bron: "opdracht van de aanroeper, 2026-12-09"}
+  - {id: ASM-201, tekst: "Lokaal register in docs/dev-loop/organisatie/ met eigen nummerreeks; geen hergebruik van ID's die model 1.0 vervallen verklaarde.", status: "bevestigd (vraag 1 en 2, 2026-12-09); hernummering doorgevoerd in 0.4", bron: "bpmn-conventies"}
+  - {id: ASM-202, tekst: "A bij een AI-rol: die rol staat in voor het resultaat; ROL-01 is eindverantwoordelijk via de GOV-momenten.", bron: "zelfde regel als model 1.0 ASM-103"}
+  - {id: ASM-203, tekst: "Een script is een werkmiddel (geen agent, geen skill) van de agent die de stap doet, meestal AGT-08; de deploy-pipeline draait als systeem in CI.", status: "bevestigd (vraag 29, 2026-12-09)", bron: "ADR-001; 00-samenvatting.md roster"}
+  - {id: ASM-204, tekst: "code-reviewer en security-reviewer zijn twee aanroepen van AGT-29 (één definitie); bij een risico-trigger één aanroep (vraag 18).", bron: "00-samenvatting.md roster; ADR-005"}
+  - {id: ASM-205, tekst: "Per .bpmn-bestand is het aantal taken en deelprocessen gelijk aan de .mjs-bron en aan 'activiteiten' (8, 14, 9, 7, 8, 6, 7, 6, 8 = 73). De inhoud van .bpmn en .mjs is verder niet vergeleken.", bron: "Grep, 2026-12-09"}
+  - {id: ASM-206, tekst: "Externe skills hebben status onbekend tot ROL-01 werking en koppeling bevestigt.", bron: "bpmn-conventies"}
+  - {id: ASM-207, tekst: "A is de rol die instaat voor de output. Eén toetser per activiteit: diens rol. Een samengevoegd verdict (ACT-24.5): ROL-02; elke toetser blijft verantwoordelijk voor zijn eigen deel.", status: "bevestigd (vraag 30, 2026-12-09)", bron: "bpmn-rollen-en-skillmodel stap 4"}
+  - {id: ASM-209, tekst: "Voorstel CHG-080 in organisatie/ vervalt door besluit 4b, en ROL-01 handelt dat zelf af in organisatie/. ROL-01 koos eerst alleen voor de runway-variant; het vervallen van CHG-080 en wie het afhandelt was een lezing van de aanroeper.", status: "bevestigd door ROL-01 (vraag 38, 2026-12-09)", bron: "opdracht van de aanroeper, 2026-12-09"}
+  - {id: ASM-208, tekst: "Bewuste pilot-uitzondering: in de pilot ontwerpt ROL-01 zelf en keurt hij zijn eigen ontwerp apart goed (GOV-39 blijft; R en A van ACT-28.2 en ACT-28.3 = ROL-01). Dit wijkt af van model 1.0 ASM-28/ROL-01 ('een eigen ontwerp keurt hij niet apart goed'). Restrisico: geen onafhankelijke toets van het ontwerp zelf; alleen Trace en de UI-gates toetsen het gebouwde resultaat (FND-230). Dit geldt alleen voor major, zoals GOV-39 in pakket 1 (vraag 37); bij minor geen akkoord.", status: "besluit ROL-01 (vraag 23, 2026-12-09, tegen het advies in; vraag 37); goedgekeurd met het model (2026-12-10); vervallen met GOV-39 (CHG-208): GOV-48 geldt voor elke frontend, ROL-01 levert het ontwerp van een nieuw soort scherm en keurt het werkende scherm goed", bron: "antwoord vraag 23; B-200", wijziging: CHG-208}
+  # Nieuw in CHG-208 (B-200); bevestigd met het akkoord van ROL-01 op 2026-12-14, behalve waar anders staat.
+  - {id: ASM-211, tekst: "De cloud-Sentinel (AGT-34) reageert op @ck-sentinel code review en security review, zet eerst 'eyes' en is na enkele minuten klaar; uitkomst: besluit plus P0..P3 (vraag C19); alleen leesrechten op code en PR's en schrijfrechten op commentaar (vraag C20).", status: "aanname tot F1 bekend is (OPEN-226); bron ROL-01"}
+  - {id: ASM-212, tekst: "'Commit de code' in wens 8: Neo en Trace hebben al gecommit; de stap is pushen en de PR.", status: "bevestigd (B-200 vraag C11)"}
+  - {id: ASM-213, tekst: "Taken van een feature in Jira-volgorde; een afhankelijke taak na zijn voorganger.", status: "bevestigd met het akkoord (B-200)"}
+  - {id: ASM-214, tekst: "P3 volgt dezelfde beoordeling als P2.", status: "bevestigd (B-200 vraag C21)"}
+  - {id: ASM-215, tekst: "In Progress op Carlo met label devloop zonder geblokkeerd: Neo bouwt of herstelt.", status: "bevestigd met het akkoord (B-200)"}
+  - {id: ASM-216, tekst: "Nieuwe processen PRC-30..36; vervangen processen houden hun ID met status 'vervangen'.", status: "modelkeuze, bevestigd met het akkoord (B-200)"}
+  - {id: ASM-217, tekst: "Rollen- en skillmodel samen met de procesmodellen ingediend en goedgekeurd.", status: "bevestigd met het akkoord (B-200)"}
+  - {id: ASM-218, tekst: "GitHub zet een taak-PR op 'merged' zodra zijn commits in de featurebranch gepusht zijn.", status: "aanname (Atlas), niet geverifieerd"}
+  - {id: ASM-219, tekst: "gh in de loop gebruikt het agent-account zonder merge-rechten (V8), zodat ROL-01 de feature-PR kan goedkeuren.", status: "volgens ROL-01 (2026-12-10), niet geverifieerd"}
+  - {id: ASM-220, tekst: "Jira-commentaar loopt onder het account van ROL-01 en begint met de agentnaam; een eigen Jira-account kan later.", status: "bevestigd (B-200 vraag C8)"}
+  - {id: ASM-221, tekst: "Jira niet bereikbaar: wachten en melden; na 2 mislukte pogingen GOV-37.", status: "bevestigd met het akkoord (B-200)"}
+  - {id: ASM-222, tekst: "Taak-PR's: draait de CI van het project niet op PR's naar een featurebranch (vraag C16: waar mogelijk wel), dan geldt de lokale gate-runner als CI; AGT-32 zet sha en uitslag als PR-commentaar vóór het reviewverzoek. Feature-PR: CI groen vóór Klaar voor merge (G-11); rood wordt een hersteltaak.", status: "bevestigd (B-200 vraag C16)"}
+  - {id: ASM-223, tekst: "Hersteltaak = nieuwe Jira-taak 'Herstel n' onder het epic, gekoppeld 'herstel van'. Vóór de merge op de branch en PR van de oorspronkelijke taak, die In Review blijft met label geblokkeerd; de hersteltaak doorloopt de statussen en gaat op Done bij een geslaagde review; review-geslaagd komt op de oorspronkelijke taak; hersteltaken tellen niet mee bij 'alle taken review-geslaagd'. Na de merge of op featureniveau: eigen branch van de featurebranch en eigen PR. Teller = aantal gekoppelde hersteltaken per PR.", status: "bevestigd met het akkoord (B-200)"}
+  - {id: ASM-224, tekst: "Labels: devloop; geblokkeerd (wacht op ROL-01, een ontwerp, een herstel, of backend op frontend; AGT-32 haalt het weg als de reden vervalt: ACT-31.4, 33.9, 36.1, 36.7); wacht-op-voorganger (ACT-32.9, weg in ACT-33.13); review-geslaagd.", status: "bevestigd met het akkoord (B-200)"}
+  - {id: ASM-225, tekst: "'Wordt geblokkeerd door' in Jira: de taak takt af van de branch van zijn voorganger, wordt gebouwd en getest, en pas gereviewd als de voorganger in de featurebranch zit.", status: "bevestigd (B-200 vraag C10, optie A)"}
+  - {id: ASM-226, tekst: "Onafhankelijkheid van features mechanisch via Jira-koppelingen en verwachte bestanden; Atlas bij twijfel.", status: "bevestigd met het akkoord (B-200)"}
+  - {id: ASM-227, tekst: "Subtaken uit het plan zijn alleen een checklist voor de taakbrief; hun status verandert niet.", status: "bevestigd met het akkoord (B-200)"}
+  - {id: ASM-228, tekst: "memory-check vóór elke bouw- en teststap (ACT-31.1, ACT-32.1) en vóór een tweede feature.", status: "bevestigd met het akkoord (B-200)"}
+  - {id: ASM-229, tekst: "De basis-sha bij het oppakken komt in het epic; plan en regels worden uit die basis gelezen.", status: "bevestigd met het akkoord (B-200)"}
+  - {id: ASM-230, tekst: "Niet-gecommitte wijzigingen die niet van de loop zijn (git status --porcelain; genegeerde bestanden tellen niet) laten de loop stoppen met een melding.", status: "bevestigd (B-200 vraag C12)"}
+  - {id: ASM-231, tekst: "Koppelingen van externe skills zonder eigen vraag volgen het advies van voorstel-chg-208 §8.4 (pr bij AGT-32; incremental-implementation, git-workflow-and-versioning en de UI-skills van Addy bij Neo en Trace; overlappende skills niet koppelen).", status: "bevestigd met het akkoord (B-200)"}
+  - {id: ASM-210, tekst: "GOV-07 (keuze volgende slice of wens), GOV-11 (akkoord op het technisch ontwerp van een klantproject, Loop 1) en GOV-15 (akkoord op de richting of architectuurkeuze) blijven vragen in de sessie, zoals in model 1.0. Besluit 33 maakt alleen de product- en grill-vragen tijdens het voorbereiden van een slice asynchroon; de akkoorden GOV-06, 10, 17 en 18 blijven in de sessie. Geen wijziging voor GOV-07, 11 en 15.", status: "bevestigd door ROL-01 (akkoord op versie 0.7, 2026-12-10)", bron: "hercontrole socrates-licht op 0.6 (punt 1); besluit 33"}
+
+open_vragen:
+  # status: besloten (met vraagnummer in de besluitenlijst, open-vragen.md) of open
+  - {id: OPEN-200, tekst: "Opmerkingen bij het akkoord op pakket 1 en pakket 1 als basis.", status: "besloten: vraag 3 (ja)"}
+  - {id: OPEN-201, tekst: "Plek van Decision Inbox en STATUS.md.", status: "besloten: vraag 26 (in .devloop/; detail pakket 2)"}
+  - {id: OPEN-202, tekst: "UI-taken in de pilot.", status: "besloten: vraag 22a-c (ja; Carlo ontwerpt, paginabrief, Trace toetst)"}
+  - {id: OPEN-203, tekst: "Release in de pilot.", status: "besloten: vraag 24a-b (buiten de pilot; Carlo is A)"}
+  - {id: OPEN-204, tekst: "Telling van ONVOLLEDIG, OPMERKINGEN en 'niet getest'.", status: "besloten: vraag 12a-c"}
+  - {id: OPEN-205, tekst: "Is de conformiteitstoets een code-review?", status: "besloten: vraag 16 (PRP-206-variant: geen code-review; atlas.md ongewijzigd op voorwaarde van het alternatief bij PRP-223, FND-241)"}
+  - {id: OPEN-206, tekst: "Werking en koppeling van de externe skills, en overdraagbaarheid van code-review-and-quality en security-and-hardening (symlinks).", status: "open", wie: ROL-01, wanneer: "pakket 2"}
+  - {id: OPEN-207, tekst: "Wie keurt de inzet van AGT-21 goed buiten ronde 3?", status: "besloten: vraag 19a (taakplanner kiest binnen de modelgrens; boven de grens GOV-46); de grens zelf in pakket 2"}
+  - {id: OPEN-208, tekst: "Samenvoegen met organisatie/.", status: "besloten: vraag 1 (apart houden; later)"}
+  - {id: OPEN-209, tekst: "Wie zet de rework-taak in het backlog?", status: "besloten: vraag 9 (hoofdsessie, backlog-regie uitbreiden)"}
+  - {id: OPEN-210, tekst: "Nummering.", status: "besloten: vraag 2 (nieuwe nummers; doorgevoerd in 0.4)"}
+  - {id: OPEN-211, tekst: "Volgorde op feature-niveau.", status: "besloten: vraag 17 (eerst feature-review, dan Atlas; wijzigingsvoorstel pakket 1)"}
+  - {id: OPEN-212, tekst: "CI-regel van Sentinel.", status: "besloten: vraag 13 (sentinel.md gelijktrekken met de procedure; wijzigingsvoorstel pakket 2, PRP-224)"}
+  - {id: OPEN-213, tekst: "Indeling van een vraag als product of technisch.", status: "besloten: vraag 6 (hoofdsessie, naar het document)"}
+  - {id: OPEN-214, tekst: "GOV-39 in de pilot.", status: "besloten: vraag 23 (blijft; tegen het advies in; ASM-208)"}
+  - {id: OPEN-215, tekst: "Scripts als werkmiddel.", status: "besloten: vraag 29 (ja)"}
+  - {id: OPEN-216, tekst: "A bij toetsers.", status: "besloten: vraag 30 (ja)"}
+  - {id: OPEN-217, tekst: "Feature-review dekt testcode.", status: "besloten: vraag 31 (ja)"}
+  - {id: OPEN-218, tekst: "Statussen in state.json (jij of je bouwsessie verplaatst de taakbestanden), of verplaatst de orchestratie ze zelf?", status: "besloten: vraag 32 (nee, tegen het advies in: de hoofdsessie verplaatst de taakbestanden zelf; de status blijft alleen in de map; PRP-226)", bron: "loop1-wijzigingsvoorstel.md r.31-32"}
+  - {id: OPEN-219, tekst: "Welke variant per agent bij PRP-223, bij het aparte akkoord op de agentdefinities?", status: "deels besloten: Sentinel schrijft alleen naar zijn eigen rapportbestand met padcontrole (vraag 34; akkoord op het voorstel, de definitie verandert pas in pakket 2). Open voor Atlas, Neo en Trace; advies: Atlas het alternatief (verdict onder docs/, atlas.md ongewijzigd, in lijn met besluit 16); Neo het alternatief (bestand op opdracht, definities ongewijzigd); Trace: twee varianten voor trace.md r.22 ('alleen testcode'): (a) alternatief zonder wijziging, het testrapport alleen via de opdracht (r.46), maar dan blijft r.22 strikt gelezen ermee in strijd; (b) kleinste wijziging: r.22 aanvullen met 'en je testrapport op het pad dat de aanroeper noemt'. Advies: (b), omdat (a) de definitie tegenspreekt (PRP-223)", wie: ROL-01, wanneer: "pakket 2", chg208: "Sentinel-deel vervallen: AGT-29 valt buiten de loop; voor Atlas, Neo en Trace: rapporten lokaal buiten git, korte uitkomst in Jira via AGT-32 (B-200 vraag C25); het blijft open bij de feitencontrole en de aparte go voor de agentdefinities", wijziging: CHG-208}
+  - {id: OPEN-220, tekst: "Gaan de vragen van Socrates en Atlas bij het voorbereiden van een slice asynchroon?", status: "besloten: vraag 33 (ja): product- en grill-vragen tijdens de voorbereiding van een slice via het vragenpakket; akkoorden op documenten (GOV-06, 10, 17, 18) blijven vragen in de sessie; GOV-07, 11 en 15 ongewijzigd in de sessie (ASM-210, bevestigd)"}
+  - {id: OPEN-221, tekst: "Start slice 1 van een nieuw project nog steeds direct na het akkoord op het voorlopige sliceplan (model 1.0 ASM-95)?", status: "besloten: vraag 35 (ja; ASM-95 blijft)"}
+  - {id: OPEN-222, tekst: "Wie verplaatst een taakbestand van draft/ naar todo/ na het akkoord op het backlog?", status: "besloten: vraag 36a (de hoofdsessie)"}
+  - {id: OPEN-223, tekst: "Verplaatst de hoofdsessie ook het epic-bestand naar done/?", status: "besloten: vraag 36b (ja; ASM-101 in PRP-226)"}
+  - {id: OPEN-224, tekst: "Geldt besluit 23 alleen voor major?", status: "besloten: vraag 37 (ja; ASM-208, ACT-28.3)"}
+  - {id: OPEN-225, tekst: "Vervalt CHG-080 en handelt ROL-01 het zelf af?", status: "besloten: vraag 38 (ja; ASM-209 bevestigd)"}
+  - {id: OPEN-226, tekst: "Waar staat de definitie van de cloud-Sentinel (repo of pad), hoe draait hij (GitHub Actions-workflow of GitHub App) en waar worden zijn rechten ingesteld?", status: "open (feitvraag F1, niet beantwoord op 2026-12-14); vraag C19 en C20 gelden als aanname (ASM-211)", wie: ROL-01, wijziging: CHG-208}
+  - {id: OPEN-227, tekst: "Kan AGT-32 de Jira-koppeling gebruiken (servernaam in de klantsessie, ToolSearch bij een vaste tools-lijst, Haiku, toestemmingsvragen bij een achtergrond-subagent, schrijven)?", status: "deels beantwoord (FND-261), proef nodig (B-200 vraag C9); terugval: script via de Jira REST-API of acli", wie: "hoofdsessie (proef), ROL-01 (go)", wijziging: CHG-208}
+  - {id: OPEN-228, tekst: "Waar komt het besluitenlogboek als docs/besluiten.md per branch verschilt?", status: "open, later", wie: ROL-01, wijziging: CHG-208}
+  - {id: OPEN-229, tekst: "Werken subagents betrouwbaar in .worktrees/ (cwd, absolute paden, geen padcontrole)?", status: "deels beantwoord (Atlas 2026-12-14), proef nodig (B-200 vraag C36); terugval: tweede feature in een eigen sessie in de worktree", wie: "hoofdsessie (proef), ROL-01 (go)", wijziging: CHG-208}
+
+korte_namen:
+  PRC-21: "bedrijfsproces idee tot release"
+  PRC-22: "samenwerking één taak"
+  PRC-23: "feature-levenscyclus"
+  PRC-24: "herstelronde"
+  PRC-25: "orkestratie en hervatten"
+  PRC-26: "backlog-bewaking"
+  PRC-27: "vragenstroom"
+  PRC-28: "UI-route"
+  PRC-29: "release-handoff"
+  GOV-31: "slice-plan goedkeuren (= GOV-18 van 1.0)"
+  GOV-32: "startpoort"
+  GOV-37: "escalatie beslissen"
+  GOV-38: "planafwijking beslissen"
+  GOV-39: "UI-ontwerp goedkeuren (vervallen, CHG-208)"
+  GOV-42: "merge van de feature"
+  GOV-43: "release-go"
+  GOV-44: "backlog-drempel beslissen (vervallen, CHG-208)"
+  GOV-45: "vragenpakket beantwoorden"
+  GOV-46: "model boven grens"
+  GOV-47: "securityrisico accepteren"
+  ROL-01: "project owner (Carlo)"
+  ROL-02: "regie (orchestratie)"
+  ROL-03: "business analist"
+  ROL-04: "systeemarchitect"
+  ROL-09: "controleur (tweede lezer)"
+  ROL-20: "taakplanner"
+  ROL-21: "eenvoudscontroleur"
+  ROL-22: "PR-beheer"
+  ROL-23: "statusrapportage"
+  ROL-24: "UI-ontwerper"
+  ROL-25: "designreviewer"
+  ROL-26: "releasevoorbereiding"
+  ROL-27: "developer"
+  ROL-28: "tester"
+  ROL-29: "reviewer code en security"
+  AGT-02: "Socrates"
+  AGT-03: "Atlas"
+  AGT-08: "hoofdsessie"
+  AGT-09: "Socrates-licht"
+  AGT-10: "Atlas-licht"
+  AGT-20: "Neo-licht"
+  AGT-21: "Neo-diep"
+  AGT-22: "task-planner"
+  AGT-23: "simplicity-guard"
+  AGT-24: "pr-manager"
+  AGT-25: "status-reporter"
+  AGT-26: "ui-designer"
+  AGT-27: "design-reviewer"
+  AGT-28: "release-manager"
+  AGT-29: "Sentinel"
+  AGT-30: "Neo"
+  AGT-31: "Trace"
+  D20: "features bouwen tot merge"
+  D21: "tijd van Carlo beschermen"
+  D22: "onafhankelijke controle"
+  D23: "voorraadgestuurd doorlopen"
+  D24: "veilig en hervatbaar"
+  D25: "eenvoud"
+  D26: "release met go"
+  ASM-200: "pakket 1 als basis"
+  ASM-201: "lokaal register, eigen nummers"
+  ASM-202: "Carlo eindverantwoordelijk via akkoorden"
+  ASM-203: "scripts zijn werkmiddelen"
+  ASM-204: "Sentinel speelt twee reviewers"
+  ASM-205: "aantal stappen per model geteld"
+  ASM-206: "externe skills onbekend"
+  ASM-207: "A bij toetsers"
+  ASM-208: "eigen ontwerp goedkeuren in de pilot"
+  OPEN-206: "externe skills en symlinks"
+  OPEN-219: "variant per agent bij zelf schrijven"
+  ASM-209: "CHG-080 vervalt"
+  CHG-204: "antwoorden 32-34 en nacontrole verwerkt, 0.5"
+  CHG-205: "antwoorden 35-38 verwerkt, 0.6"
+  CHG-206: "hercontrole 0.6 verwerkt, 0.7"
+  CHG-207: "akkoord Carlo op 0.7"
+  ASM-210: "GOV-07, 11, 15 blijven in de sessie"
+  CHG-200: "model 0.1 aangemaakt"
+  CHG-201: "controles verwerkt, 0.2"
+  CHG-202: "hercontrole verwerkt, 0.3"
+  CHG-203: "besluiten verwerkt, 0.4"
+  CHG-208: "Jira, taakbranches, cloud-Sentinel, 0.8"
+  B-200: "akkoord CHG-208"
+  PRC-30: "taken oppakken in Jira"
+  PRC-31: "bouw per taak"
+  PRC-32: "test en toets aan het plan"
+  PRC-33: "review afhandelen"
+  PRC-34: "feature-integratie tot Klaar voor merge"
+  PRC-35: "parallelle features"
+  PRC-36: "UI-route frontend eerst"
+  GOV-48: "frontend met mockdata goedkeuren"
+  ROL-30: "backlog- en integratiebeheer"
+  AGT-32: "backlog-manager"
+  AGT-33: "poll-subagent"
+  AGT-34: "Sentinel cloud"
+  ASM-211: "cloud-Sentinel werkt zoals Carlo zegt"
+  ASM-212: "committen is pushen"
+  ASM-213: "volgorde uit Jira"
+  ASM-214: "P3 als P2"
+  ASM-215: "In Progress is bouwen"
+  ASM-216: "nieuwe PRC-reeks"
+  ASM-217: "rollenmodel samen"
+  ASM-218: "PR merged na push"
+  ASM-219: "agent-account"
+  ASM-220: "commentaar met agentnaam"
+  ASM-221: "Jira onbereikbaar"
+  ASM-222: "CI-regel"
+  ASM-223: "hersteltaak"
+  ASM-224: "labels"
+  ASM-225: "geblokkeerd door"
+  ASM-226: "onafhankelijkheid"
+  ASM-227: "subtaken als checklist"
+  ASM-228: "geheugencheck"
+  ASM-229: "basis in het epic"
+  ASM-230: "eigen wijzigingen stoppen de loop"
+  ASM-231: "koppelingen externe skills"
+  OPEN-226: "definitie cloud-Sentinel"
+  OPEN-227: "Jira in subagent"
+  OPEN-228: "besluitenlogboek per branch"
+  OPEN-229: "subagents in tweede worktree"
+  # CAP, ACT, FND, PRP: korte naam = veld naam in hun eigen lijst of bestand; besloten OPEN-ID's: zie open-vragen.md

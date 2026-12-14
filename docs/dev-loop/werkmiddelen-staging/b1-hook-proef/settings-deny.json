@@ -1,0 +1,20 @@
+{
+ "hooks": {
+  "PreToolUse": [
+   {
+    "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 -I /home/carlo/Development/skills/docs/dev-loop/werkmiddelen-staging/b1-hook-proef/hook-log.py deny"
+     }
+    ]
+   }
+  ]
+ },
+ "permissions": {
+  "deny": [
+   "Bash(git push --force *)"
+  ]
+ }
+}
