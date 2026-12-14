@@ -1,6 +1,6 @@
 # Besluitenlijst organisatiemodel dev-loop (was: open vragen)
 
-**Status:** Goedgekeurd (2026-12-14, Carlo), versie 0.8: de 37 vragen van voorstel CHG-208 (hier C1..C37) beantwoord volgens het advies (B-200, onderaan); feitvraag F1 open (OPEN-226). Versie 0.7 (2026-12-10): Beantwoord door Carlo (ROL-01) op 2026-12-09, in de chat, doorgegeven door de aanroeper: de 40 vragen van versie 0.3 (vraag 4 in twee delen beantwoord, dus 41 rijen), vraag 32-34 (3 rijen) en vraag 35-38 (5 rijen): 49 beantwoorde rijen. Afwijkend van het advies: 4b, 11, 23, 32. Geen open vragen voor dit akkoord; OPEN-206 en OPEN-219 wachten op pakket 2. ASM-210 (GOV-07, 11 en 15 blijven vragen in de sessie) is bevestigd met het akkoord van Carlo op 2026-12-10.
+**Status:** Goedgekeurd (2026-12-14, Carlo), versie 0.9: F1 beantwoord; C18, C19 en C20 bijgesteld door ADR-007 en CHG-209; vragen van CHG-209 (D1, D2) beantwoord (B-201, onderaan). Versie 0.8: de 37 vragen van voorstel CHG-208 (hier C1..C37) beantwoord volgens het advies (B-200). Versie 0.7 (2026-12-10): Beantwoord door Carlo (ROL-01) op 2026-12-09, in de chat, doorgegeven door de aanroeper: de 40 vragen van versie 0.3 (vraag 4 in twee delen beantwoord, dus 41 rijen), vraag 32-34 (3 rijen) en vraag 35-38 (5 rijen): 49 beantwoorde rijen. Afwijkend van het advies: 4b, 11, 23, 32. Geen open vragen voor dit akkoord; OPEN-206 en OPEN-219 wachten op pakket 2. ASM-210 (GOV-07, 11 en 15 blijven vragen in de sessie) is bevestigd met het akkoord van Carlo op 2026-12-10.
 **Legenda:** OPEN open vraag · PRP voorstel · FND bevinding · ASM aanname · CHG wijziging. Nummers volgens de hernummering van vraag 2. De vraagteksten van versie 0.3 staan in de vorige versie van dit bestand (CHG-202); hier staat per vraag de kern.
 
 ## Organisatieanalyse
@@ -120,4 +120,17 @@ Vraagteksten: [voorstel-chg-208.md](voorstel-chg-208.md) §13 (v0.4). Nummer C1.
 | C36 | Pas na een geslaagde proef | ja | ja | PRP-247 |
 | C37 | Hoogstens twee tegelijk, nacontrole na elke stap | ja | ja | ACT-35.8 |
 
-**Open:** F1 (OPEN-226): waar staat de definitie van de cloud-Sentinel en hoe draait hij (Actions-workflow of GitHub App)? Niet beantwoord; C19 en C20 gelden als aanname (ASM-211).
+**F1 (OPEN-226):** beantwoord op 2026-12-14: de cloud-Sentinel is de zelfgehoste GitHub App in `/home/carlo/Development/docker/sentinel` (ADR-007).
+
+**Bijgesteld door ADR-007 en CHG-209 (B-201):** C18: 👀 binnen 5 min na het eerste verzoek (besluit Carlo 2026-12-14, was 2 min); daarna wacht de loop op uitkomst of fout tot 180 min na het eerste verzoek (ADR-007 vraag 9); de vaste 15 min vervalt. C19: het formaat is de marker van Sentinel (verdict approved, changes, na S8 incomplete; ernst critical..info, omgezet naar P0..P3). C20: rechten na S4 (Pull requests read); tot S4 kan de App technisch goedkeuren (FND-277).
+
+## Vragen bij voorstel CHG-209 (B-201, beantwoord 2026-12-14)
+
+Vraagteksten: [voorstel-chg-209.md](voorstel-chg-209.md) §6 (v0.2/v0.3). D1, D2 = vraag 1, 2 daar. Samen het akkoord op CHG-209.
+
+| # | Vraag (kern) | Antwoord | Advies gevolgd | Raakt |
+|---|---|---|---|---|
+| D1 | Label `review-bezig` in Jira, met tijdstip en controle op GitHub na 180 min | ja | ja | ASM-232; ACT-33.15, 33.17, 33.18; X15 |
+| D2 | Securityreview pas als de codereview geslaagd is (na herstelrondes) | ja | ja | ASM-233; ACT-33.14; X13 |
+
+**Open:** OPEN-230: is `APP_SLUG` gelijk aan `ck-sentinel`, en staat het account van de loop in `ALLOWED_USERS` en is het collaborator? (na te lopen door Carlo).

@@ -1,5 +1,5 @@
 # PRC-35 – Parallelle features met worktrees
-Status: Goedgekeurd (2026-12-14, Carlo; B-200) · Versie: 1.0
+Status: Goedgekeurd (2026-12-14, Carlo; B-200, B-201) · Versie: 1.1
 
 **Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.7.
 
@@ -42,7 +42,7 @@ Gebruikt ACT-35.2/35.3 ook vanuit PRC-30 (ACT-30.9); voert PRC-31..34 uit in de 
 | GOV-37 | Escalatie | herstellen en doorgaan → ACT-35.5; stoppen → einde | — |
 
 ## Uitzonderingen en loops
-Terugval als subagents de worktree niet betrouwbaar gebruiken: de tweede feature in een eigen sessie in de worktree (OPEN-229). Testrunners mogen `.worktrees/` niet meenemen (FND-272).
+Terugval als subagents de worktree niet betrouwbaar gebruiken: de tweede feature in een eigen sessie in de worktree (OPEN-229). Testrunners mogen `.worktrees/` niet meenemen (FND-272). De twee features delen één Sentinel: hun reviewverzoeken gaan na elkaar (PRC-33 X15, ASM-232).
 
 ## Tussendiagram
 ```mermaid
@@ -94,3 +94,4 @@ ASM-226, ASM-228; OPEN-229 (proef nodig); FND-265, FND-272.
 | Versie | Datum | Wijziging | Door |
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-14 | Opgenomen uit voorstel CHG-208 v0.4 na akkoord (B-200) | Socrates (AGT-02) |
+| 1.1 | 2026-12-14 | Reviewverzoeken van twee features na elkaar (CHG-209, B-201) | Socrates (AGT-02) |

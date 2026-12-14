@@ -1,6 +1,6 @@
 # Activiteit-skillmatrix dev-loop
 
-**Afgeleid uit:** [../register.yaml](../register.yaml) (`activiteiten`, `raci`), versie 0.8, Goedgekeurd (2026-12-14, Carlo; CHG-208). De rijen van PRC-22, 23, 24, 26, 28 en ACT-25.3-25.6 hieronder zijn vervallen (historisch); de geldende rijen van PRC-30..36 staan onderaan. Versie 0.7 (2026-12-10): Besloten inrichting in de pilot. Elke activiteit is nagelopen op: geen geschikte uitvoerder, agent zonder afgebakende verantwoordelijkheid, ontbrekende skill, skill bij meerdere agents, onnodige overlap, één agent, onvoldoende verificatie, conflicterende verantwoordelijkheid. Elke skill met status nieuw valt ook onder FND-227.
+**Afgeleid uit:** [../register.yaml](../register.yaml) (`activiteiten`, `raci`), versie 0.9, Goedgekeurd (2026-12-14, Carlo; CHG-208, CHG-209). De rijen van PRC-22, 23, 24, 26, 28 en ACT-25.3-25.6 hieronder zijn vervallen (historisch); de geldende rijen van PRC-30..36 staan onderaan. Versie 0.7 (2026-12-10): Besloten inrichting in de pilot. Elke activiteit is nagelopen op: geen geschikte uitvoerder, agent zonder afgebakende verantwoordelijkheid, ontbrekende skill, skill bij meerdere agents, onnodige overlap, één agent, onvoldoende verificatie, conflicterende verantwoordelijkheid. Elke skill met status nieuw valt ook onder FND-227.
 **Legenda:** ACT activiteit · CAP capability · AGT agent · ROL rol · FND bevinding. SENTINEL-SET = sentinel-review, code-review-and-quality, security-and-hardening, secrets-detectie, dependency-audit, design-drift (bestaat), rls-isolation-reviewer (bestaat, bij multi-tenant).
 
 | ACT | Naam | R | CAP | Skills | Werkmiddel | Hiaten |
@@ -110,14 +110,14 @@ Hiaten per activiteit nagelopen op dezelfde punten als hierboven. Gewijzigd in P
 | ACT-32.3 | terug naar In Progress | AGT-32 | CAP-87 | jira-taakstroom (nieuw) | — | — |
 | ACT-32.4 | taak aan het plan toetsen | AGT-31 | CAP-63 | conformity-check (nieuw), design-drift (koppelen) | — | FND-267, FND-271 |
 | ACT-32.5 | afwijking beoordelen | AGT-03 | CAP-63 | conformity-check (nieuw), architect-clarification (bestaat) | — | FND-268 |
-| ACT-32.6 | pushen, taak-PR, review vragen | AGT-32 | CAP-65, 88 | pr-lifecycle (nieuw), pr (koppelen), risk-triggers (nieuw) | — | FND-263 |
+| ACT-32.6 | pushen en taak-PR openen | AGT-32 | CAP-65 | pr-lifecycle (nieuw), pr (koppelen) | — | FND-263 |
 | ACT-32.7 | In Review zetten | AGT-32 | CAP-87 | jira-taakstroom (nieuw) | — | — |
 | ACT-32.8 | featurebranch in taakbranch | AGT-32, AGT-08 | CAP-90 | pr-lifecycle (nieuw), git-workflow-and-versioning (onbekend) | gate-runner | FND-273 |
 | ACT-32.9 | label wacht-op-voorganger | AGT-32 | CAP-87 | jira-taakstroom (nieuw) | — | — |
-| ACT-33.1 | review uitvoeren | AGT-34 | CAP-85, 86 | cloud-definitie (onbekend) | — | FND-252 |
+| ACT-33.1 | review uitvoeren | AGT-34 | CAP-85, 86 | definitie `sentinel/config/` (ADR-007) | — | FND-275, FND-277 |
 | ACT-33.2 | wachten met review-poll | AGT-33 | CAP-88 | geen | review-poll | — |
 | ACT-33.3 | verzoek opnieuw | AGT-32 | CAP-88 | pr-lifecycle (nieuw) | — | — |
-| ACT-33.4 | uitkomst normaliseren | AGT-08 | CAP-60 | verdict-normalization (nieuw) | — | FND-252 |
+| ACT-33.4 | uitkomst normaliseren | AGT-08 | CAP-60 | verdict-normalization (nieuw) | — | FND-278 |
 | ACT-33.5 | P2 en P3 beoordelen | AGT-22 | CAP-89 | review-triage (nieuw) | — | — |
 | ACT-33.6 | hersteltaak beschrijven | AGT-22 | CAP-89 | review-triage (nieuw) | — | — |
 | ACT-33.7 | hersteltaak in Jira | AGT-32 | CAP-87 | jira-taakstroom (nieuw) | — | — |
@@ -126,12 +126,18 @@ Hiaten per activiteit nagelopen op dezelfde punten als hierboven. Gewijzigd in P
 | ACT-33.11 | ontwerpafwijking beoordelen | AGT-03 | CAP-63 | conformity-check (nieuw), architect-clarification (bestaat) | — | — |
 | ACT-33.12 | mergeconflict oplossen | AGT-30 | CAP-82, 90 | git-workflow-and-versioning (onbekend) | — | — |
 | ACT-33.13 | opvolgers vrijgeven | AGT-32 | CAP-87 | jira-taakstroom (nieuw) | — | — |
+| ACT-33.14 | securityreview vragen | AGT-32 | CAP-88 | pr-lifecycle, risk-triggers (nieuw) | — | — |
+| ACT-33.15 | reviewverzoek plaatsen | AGT-32 | CAP-88 | pr-lifecycle, jira-taakstroom (nieuw) | — | OPEN-230 |
+| ACT-33.16 | eisvraag doorzetten | AGT-08 | CAP-68 | question-pack (nieuw) | — | — |
+| ACT-33.17 | reviewverzoek afsluiten | AGT-32 | CAP-88, 87 | jira-taakstroom (nieuw) | — | — |
+| ACT-33.18 | oud reviewverzoek nalopen | AGT-32 | CAP-88 | pr-lifecycle (nieuw) | — | — |
+| ACT-33.19 | taak review-geslaagd zetten | AGT-32 | CAP-87 | jira-taakstroom (nieuw) | — | — |
 | ACT-34.1 | featurebranch controleren | AGT-32 | CAP-90 | pr-lifecycle (nieuw) | — | — |
 | ACT-34.2 | mergeconflict oplossen | AGT-30 | CAP-82, 90 | git-workflow-and-versioning (onbekend) | — | — |
 | ACT-34.3 | feature testen, design-drift | AGT-31 | CAP-84, 63 | verification-before-completion (nieuw), test-driven-development (bestaat), design-drift (koppelen) | — | FND-271 |
 | ACT-34.4 | hersteltaak in Jira | AGT-32 | CAP-87 | jira-taakstroom (nieuw) | — | — |
 | ACT-34.5 | feature aan het plan toetsen | AGT-03 | CAP-63 | conformity-check (nieuw), architect-clarification (bestaat) | — | — |
-| ACT-34.6 | feature-PR, securityreview | AGT-32 | CAP-65, 88 | pr-lifecycle, status-report (nieuw), pr (koppelen) | — | — |
+| ACT-34.6 | feature-PR openen | AGT-32 | CAP-65 | pr-lifecycle, status-report (nieuw), pr (koppelen) | — | — |
 | ACT-34.7 | securityreview afhandelen | AGT-08 | CAP-60 | dev-loop-orchestration (nieuw) | — | deelproces PRC-33 |
 | ACT-34.8 | Klaar voor merge, melden | AGT-32 | CAP-66, 87 | status-report, jira-taakstroom (nieuw) | notify | — |
 | ACT-34.9 | Done, opruimen | AGT-32 | CAP-87, 78 | jira-taakstroom, pr-lifecycle (nieuw) | — | — |

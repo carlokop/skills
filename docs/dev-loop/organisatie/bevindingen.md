@@ -1,6 +1,6 @@
 # Bevindingen dev-loop (Loop 2)
 
-**Status:** Goedgekeurd (2026-12-14, Carlo), versie 0.8 (CHG-208, B-200; FND-242..274 nieuw, onderaan). Versie 0.7 (2026-12-10): alle vragen beantwoord (afwijkend: 4b, 11, 23, 32); ASM-210 bevestigd. **Bron van waarheid:** [register.yaml](register.yaml).
+**Status:** Goedgekeurd (2026-12-14, Carlo), versie 0.9 (CHG-209, B-201: FND-275..278 nieuw, FND-252 besloten; onderaan). Versie 0.8 (CHG-208, B-200; FND-242..274). Versie 0.7 (2026-12-10): alle vragen beantwoord (afwijkend: 4b, 11, 23, 32); ASM-210 bevestigd. **Bron van waarheid:** [register.yaml](register.yaml).
 **Legenda:** FND bevinding · ACT activiteit · ROL rol · AGT agent · GOV goedkeuringsmoment van Carlo (ROL-01) · PRP voorstel · OPEN open vraag · ASM aanname · G-xx gate uit pakket 1 · m01..m09 procesmodel uit pakket 1. Ernst: **hoog**, **midden**, **laag**. Stand: *besloten* (met vraagnummer uit de besluitenlijst in [open-vragen.md](open-vragen.md)), *open*, of *restrisico* (bewust aanvaard). Nummers volgens de hernummering van vraag 2 (register `meta.hernummering_vraag_2`); FND-236 en hoger komen uit de verwerking van de besluiten (CHG-203).
 
 ## Bevindingen
@@ -84,7 +84,7 @@ Bron: [voorstel-chg-208.md](voorstel-chg-208.md) §11 (v0.4), besloten met B-200
 | FND-249 | midden | Atlas maakt geen items | wens 5 laat Atlas de slice in het backlog zetten | atlas.md r.43 | — | besloten (C7): via Loop 1, ongewijzigd |
 | FND-250 | midden | P2 is inhoudelijk | hoofdsessie mag P2 niet beoordelen | besluit 21 | PRP-229, PRP-227 | besloten (C21) |
 | FND-251 | midden | grenzen ontbreken | geen grens bij P0/P1 na 2 rondes, falende tests, poll | wens 7-10 | PRP-230 | besloten (C18, C22, C23) |
-| FND-252 | midden | cloud niet in repo | definitie, formaat en rechten van de cloud-Sentinel onbekend | Grep agents/ | PRP-233 | open (OPEN-226, F1) |
+| FND-252 | midden | cloud niet in repo | definitie, formaat en rechten van de cloud-Sentinel onbekend | Grep agents/ | PRP-233 | besloten (F1 beantwoord 2026-12-14; ADR-007; CHG-209) |
 | FND-253 | laag | pollen kost tokens | denkende subagent per 30 s | wens 9 | PRP-230 | besloten (C17) |
 | FND-254 | midden | impeccable tegenstrijdig | task-brief stap 7 tegenover r.38 en stack-nextjs r.43 | task-brief r.29, r.38 | PRP-235 | besloten; doorvoer |
 | FND-255 | laag | taakbestanden vervallen | A13 en "Taakbestanden verplaatsen" vervallen | task-brief stap 9 | PRP-231, PRP-235 | besloten |
@@ -107,5 +107,16 @@ Bron: [voorstel-chg-208.md](voorstel-chg-208.md) §11 (v0.4), besloten met B-200
 | FND-272 | laag | tests vinden .worktrees | testrunners en globs nemen `.worktrees/` mee | Atlas | PRP-236 | open (proef C36) |
 | FND-273 | midden | merge op uitgecheckte branch | update-ref op een uitgecheckte branch draait stil terug | Atlas | PRP-244 | besloten (ACT-32.8, 33.10, 34.10) |
 | FND-274 | midden | Staging dubbel | "staging" is ook de uitrolomgeving | GOV-43 | PRP-240 | besloten (C3: Klaar voor merge) |
+
+## Bevindingen uit CHG-209 (versie 0.9)
+
+Bron: [voorstel-chg-209.md](voorstel-chg-209.md) v0.3 en ADR-007, besloten met B-201 (2026-12-14).
+
+| ID | Ernst | Naam | Bevinding (kort) | Bewijs | Voorstel | Stand |
+|---|---|---|---|---|---|---|
+| FND-275 | hoog | Sentinel-versie paginate | de draaiende versie gebruikt `o.paginate`; zonder S0 faalt mogelijk elke review | ADR-007 Open | PRP-248 (S0) | open: Carlo voert S0 door vóór de eerste run |
+| FND-276 | midden | collaborator zonder merge-rechten | het account van de loop moet pushen en collaborator zijn, maar geen merge-rechten hebben; of GitHub dat scheidt, is niet nagelopen | ADR-008 Open; ASM-219 | — | open (OPEN-230, V8) |
+| FND-277 | midden | goedkeuren tot S4 | tot S4 heeft de App Pull requests write en kan hij technisch goedkeuren; vr. 20 is dan niet technisch afgedwongen | ADR-007 besluit 7 | PRP-248 (S4) | restrisico tot S4 |
+| FND-278 | laag | fout herkennen vóór S1/S2 | tot S1 en S2 draaien, herkent review-poll een fout alleen aan een commentaar van de bot dat begint met "Sentinel:" zonder marker | ADR-007 besluit 4 | PRP-248 (S1, S2) | restrisico tot S1/S2 |
 
 **Eerdere bevindingen geraakt door CHG-208:** FND-236 (Sentinel kan geen rapport schrijven) vervalt voor de loop: AGT-29 valt buiten de loop. FND-239 (plek van `.devloop/` ten opzichte van de worktree) vervalt: alles in de hoofdworktree, `.devloop/` lokaal buiten git. FND-230 (eigen ontwerp zonder onafhankelijke toets) blijft als restrisico onder GOV-48.

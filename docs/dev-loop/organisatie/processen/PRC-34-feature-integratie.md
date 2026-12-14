@@ -1,5 +1,5 @@
 # PRC-34 – Feature-integratie en securityreview tot Klaar voor merge
-Status: Goedgekeurd (2026-12-14, Carlo; B-200) · Versie: 1.0
+Status: Goedgekeurd (2026-12-14, Carlo; B-200, B-201) · Versie: 1.1
 
 **Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.6.
 
@@ -27,8 +27,8 @@ Na PRC-33; ACT-34.7 is deelproces PRC-33; hersteltaken via PRC-31..33; na merge 
 | ACT-34.3 | Feature testen en design-drift draaien | AGT-31 | featurebranch (alleen hier uitgecheckt), criteria van alle taken | featuretest met bewijs; design-drift voor Atlas; commentaar op het epic | X2 |
 | ACT-34.4 | Hersteltaak in Jira zetten | AGT-32 | bevinding (test, Atlas, CI, conflict met main, Carlo) | "Herstel feature n" onder het epic, eigen branch van de featurebranch, PR naar de featurebranch (ASM-223) | X5 |
 | ACT-34.5 | Feature aan het plan toetsen | AGT-03 | featurediff, design-drift van Trace, plansecties uit de basis | aanvaardbaar, code terug, of GOV-38 | X3 |
-| ACT-34.6 | Feature-PR openen en securityreview vragen | AGT-32 | geslaagde feature | push, PR naar main met Feature Brief, `@ck-sentinel security review` | ACT-34.7 |
-| ACT-34.7 | Securityreview afhandelen | AGT-08, deelproces PRC-33 | feature-PR | geslaagd of hersteltaak | ACT-34.11 |
+| ACT-34.6 | Feature-PR openen | AGT-32 | geslaagde feature | push, PR naar main met Feature Brief | ACT-34.7 |
+| ACT-34.7 | Securityreview afhandelen | AGT-08, deelproces PRC-33 met type security (verzoek via X15 en ACT-33.15) | feature-PR | geslaagd, bewust overgeslagen (GOV-37 d) of hersteltaak | ACT-34.11 |
 | ACT-34.11 | CI van het project lezen | AGT-32 | feature-PR | groen of rood (G-11, ASM-222) | X6 |
 | ACT-34.8 | Klaar voor merge zetten en Carlo melden | AGT-32 (notify) | groene CI | taken op Klaar voor merge; bericht met PR-link | GOV-42 |
 | ACT-34.9 | Done zetten en opruimen | AGT-32 | merge door Carlo | taken en epic Done; branches weg; worktree opgeruimd (PRC-35) | PRC-30 |
@@ -46,7 +46,7 @@ Na PRC-33; ACT-34.7 is deelproces PRC-33; hersteltaken via PRC-31..33; na merge 
 | GOV-38 | Planafwijking | aanvaard → ACT-34.6; code terug → ACT-34.4; planwijziging of stoppen → einde | — |
 
 ## Uitzonderingen en loops
-Gaat main verder terwijl de PR wacht: bij elke run van PRC-30 kijkt AGT-32 of de PR nog te mergen is (ACT-30.5); een conflict wordt een hersteltaak via ACT-34.4. Na het akkoord bij GOV-38 volgt buiten de loop een wijzigingsverzoek van Atlas voor het plan.
+Gaat main verder terwijl de PR wacht: bij elke run van PRC-30 kijkt AGT-32 of de PR nog te mergen is (ACT-30.5); een conflict wordt een hersteltaak via ACT-34.4. Een feature boven 4000 gewijzigde regels is te groot voor de securityreview: GOV-37 (d) in PRC-33, met de keuzes opsplitsen, eenmalige override of doorgaan zonder deze review. Na het akkoord bij GOV-38 volgt buiten de loop een wijzigingsverzoek van Atlas voor het plan.
 
 ## Tussendiagram
 ```mermaid
@@ -57,12 +57,12 @@ flowchart TB
     G37{{"GOV-37 Escalatie beslissen"}}
   end
   subgraph hs["AGT-08 Hoofdsessie"]
-    C1["ACT-34.7 Securityreview afhandelen (deelproces PRC-33)"]
+    C1["ACT-34.7 Securityreview afhandelen (PRC-33, type security)"]
   end
   subgraph bm["AGT-32 Backlog-manager"]
     A1["ACT-34.1 Featurebranch controleren"]
     A10["ACT-34.10 Main in de featurebranch mergen"]
-    A6["ACT-34.6 Feature-PR openen en securityreview vragen"]
+    A6["ACT-34.6 Feature-PR openen"]
     A11["ACT-34.11 CI van het project lezen"]
     A8["ACT-34.8 Klaar voor merge zetten en Carlo melden"]
     A9["ACT-34.9 Done zetten en opruimen"]
@@ -109,3 +109,4 @@ ASM-219 (agent-account, V8 niet geverifieerd), ASM-222, ASM-223; FND-264.
 | Versie | Datum | Wijziging | Door |
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-14 | Opgenomen uit voorstel CHG-208 v0.4 na akkoord (B-200) | Socrates (AGT-02) |
+| 1.1 | 2026-12-14 | ACT-34.6 opent alleen de PR; securityreview via PRC-33 met type security; te grote feature naar GOV-37 (d) (CHG-209, B-201) | Socrates (AGT-02) |

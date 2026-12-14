@@ -1,14 +1,14 @@
 # Agent-skillmatrix dev-loop
 
-**Afgeleid uit:** [../register.yaml](../register.yaml) (`agents`, `skills`, `raci`), versie 0.8, Goedgekeurd (2026-12-14, Carlo; CHG-208, B-200). Besloten inrichting; niets is doorgevoerd (doorvoerlijst, deel CHG-208).
+**Afgeleid uit:** [../register.yaml](../register.yaml) (`agents`, `skills`, `raci`), versie 0.9, Goedgekeurd (2026-12-14, Carlo; CHG-208, B-200; CHG-209, B-201). Besloten inrichting; niets is doorgevoerd (doorvoerlijst, deel CHG-208).
 **Legenda:** AGT agent · FND bevinding · PRP voorstel · OPEN open vraag. Kolommen: **beschikbaar** (in de definitie voorgeladen of genoemd) · **vereist** (in `raci` bij een activiteit waar de agent R is) · **optioneel** (gebruiker in het register, niet in `raci`) · **ontbrekend** (status nieuw of uitbreiden) · **nog te valideren** (status onbekend of koppelen). **Beschermd** = definitie alleen wijzigen na apart akkoord van Carlo.
 
 | Agent | Beschikbaar | Vereist | Optioneel | Ontbrekend | Nog te valideren | Let op |
 |---|---|---|---|---|---|---|
 | AGT-08 hoofdsessie | regie, backlog-regie, vragen-en-akkoordrondes | dev-loop-orchestration, verdict-normalization, question-pack, regie, backlog-regie | decision-log, grilling, domain-modeling | dev-loop-orchestration, verdict-normalization, question-pack, decision-log; regie en backlog-regie (uitbreiden) | grilling, domain-modeling | altijd in de hoofdworktree; ROL-22, ROL-23 naar AGT-32 |
-| AGT-32 backlog-manager (nieuw) | — (nieuw) | jira-taakstroom, pr-lifecycle, status-report, pr, git-workflow-and-versioning | — | jira-taakstroom, pr-lifecycle, status-report | pr, git-workflow-and-versioning; Jira-koppeling in een subagent (OPEN-227) | geen code, geen merge naar main |
+| AGT-32 backlog-manager (nieuw) | — (nieuw) | jira-taakstroom, pr-lifecycle, status-report, pr, git-workflow-and-versioning | — | jira-taakstroom, pr-lifecycle, status-report | pr, git-workflow-and-versioning; Jira-koppeling in een subagent (OPEN-227) | geen code, geen merge naar main; plaatst en sluit reviewverzoeken, één tegelijk (label review-bezig) |
 | AGT-33 poll-subagent (nieuw) | — | geen skill (werkmiddel review-poll) | — | — | — | Haiku |
-| AGT-34 Sentinel cloud (nieuw) | onbekend (definitie niet in de repo) | cloud-definitie | — | — | alles (OPEN-226, ASM-211) | alleen lezen en commentaar (C20, aanname) |
+| AGT-34 Sentinel cloud (nieuw) | eigen prompts en kopieën van design-drift, secrets-detectie, dependency-audit, rls-isolation-reviewer in `sentinel/config/` (ADR-007) | definitie `sentinel/config/` | — | S0-S9 (PRP-248) | slug en account (OPEN-230); werking van S7, S8 | pusht en merget niet, keurt nooit goed; tot S4 technisch wel mogelijk (FND-277) |
 | AGT-29 Sentinel lokaal | SENTINEL-SET (sentinel-review, code-review-and-quality, security-and-hardening, secrets-detectie, dependency-audit, design-drift, rls-isolation-reviewer) | — (buiten de loop) | alle, voor lokaal testen | — | OPEN-206 | beschermd; PRP-223, PRP-224 vervallen voor de loop |
 | AGT-02 Socrates | requirements-clarification, paginalijst-en-paginabrieven, vragen-en-akkoordrondes | als geraadpleegde requirements-clarification (ACT-27.1) | vragen-en-akkoordrondes (Loop 1) | requirements-clarification, vragen-en-akkoordrondes (uitbreiden) | — | Loop 1 ongewijzigd (C7) |
 | AGT-09 Socrates-licht | requirements-clarification | als geraadpleegde (ACT-27.1) | — | requirements-clarification (uitbreiden) | — | — |
