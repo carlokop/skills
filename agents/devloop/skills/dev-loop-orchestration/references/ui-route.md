@@ -10,6 +10,6 @@ For a task with `ui_impact` minor or major. No backend work for a screen Carlo h
 6. **GOV-48** PASS: Carlo judges the working screen (link or screenshots per viewport, design review outcome). Approved → step 7. Not approved fewer than 3 times → step 3; 3 times → GOV-37 (extra round → step 3, counter restarts; stop).
 7. **ACT-36.7** AGT-32 removes `geblokkeerd` from the backend task (already In Progress) with a comment; the frontend task goes to ACT-31.7 (Tests).
 
-**Backend task after the akkoord.** It runs through PRC-31 as a normal task. It may adjust the approved screen a little. If its diff touches the screen, run steps 4-5 for it too before Tests; a design review FAIL sends it back to the builder (3 times: GOV-37).
+**Backend task after GOV-48.** `ui_impact: none` if its werkpakket does not change the screen. If it touches the screen (a small adjustment is allowed), the brief has `ui_impact: minor` marked "na akkoord frontend": no second frontend route (no mock data, no GOV-48); it runs through PRC-31 with `impeccable` in `Skills:`, and after the gate-runner gets steps 4-5 before Tests. A design review FAIL sends it back to the builder (3 times: GOV-37).
 
 The loop never changes the design system. Residual risk: Carlo's own design gets no independent check; only the built screen is checked.

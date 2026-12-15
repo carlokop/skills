@@ -1,28 +1,29 @@
 ---
 name: verification-before-completion
-description: Verbiedt "klaar", "geslaagd" of "werkt" zonder uitvoer uit een draaiende controle, en legt per acceptatiecriterium het bewijs vast (commando, resultaat, commit). Gebruik voor developers (Neo, Neo-licht, Neo-diep) vóór de oplevering en voor Trace bij het testrapport.
+description: Forbids "klaar", "geslaagd" or "werkt" without output from a check that ran, and records evidence per criterion. Use for Neo, Neo-licht and Neo-diep before delivery and for Trace in the test report.
 ---
 
-# Verificatie vóór "klaar"
+# Verification before "done"
 
-**Status:** concept in staging. **Taal:** Nederlands.
+**Status:** concept in staging.
+**Language:** reports, final messages and Jira text are Dutch.
 
-## Doel
-Elke bewering over werk heeft bewijs uit een controle die in deze sessie draaide. Wat niet draaide, meld je als niet gedraaid.
+## Purpose
+Every claim about work has evidence from a check that ran in this session. What did not run, you report as not run.
 
-## Regel
-Voordat je meldt dat iets af, geslaagd, opgelost of gecontroleerd is:
-1. Draai de controle: de tests van de taak, daarna build, lint en typecheck van het project (bestaande scripts of commando's, geen `--no-verify`).
-2. Lees de uitvoer, niet je verwachting. Eén mislukte of overgeslagen controle is geen "klaar".
-3. Leg vast: commando, resultaat (aantal geslaagd en mislukt, exitcode) en de commit waarop je draaide.
-4. Een controle die niet kon draaien (geen browser, omgevingsprobleem, ontbrekend script): zeg dat, met reden, en het gevolg. "Niet getest" is een toegestane uitslag en geen geslaagd.
+## Rule
+Before you report that something is done, passed, fixed or checked:
+1. Run the check: the task's tests, then the project's build, lint and type check (existing scripts or commands, never `--no-verify`).
+2. Read the output, not your expectation. One failed or skipped check is not "done".
+3. Record: command, result (passed and failed counts, exit code) and the commit you ran on.
+4. A check that could not run (no browser, environment problem, missing script): say so, with reason and consequence. "Niet getest" is an allowed result and not a pass.
 
-## Per rol
-- **Developer:** in `dev-report.md` per commando het resultaat; geen "tests slagen" zonder dat je ze draaide na de laatste wijziging. Een bestaande test aanpassen om groen te worden is geen verificatie.
-- **Trace:** in `test-report.md` per criterium geslaagd, mislukt of niet getest, met bewijs (testnaam, commando en uitvoer, of de handmatige stappen) en de commit. Het oordeel bovenaan volgt uit de rijen: één criterium niet getest of mislukt is geen PASS.
+## Per role
+- **Developer:** in your final message, per command the result, with branch and commit; no "tests pass" unless you ran them after the last change. Changing an existing test to make it green is not verification.
+- **Trace:** in the local report `.devloop/<epic>/<taak>/testrapport-r<n>.md` (outside git; header block and one section per criterion, as the caller's `local-files` reference describes): per criterion geslaagd, mislukt or niet getest, with evidence (test name, command and output, or the manual steps) and the commit. The verdict on top follows from the rows: one criterion not tested or failed is no PASS.
 
-## Beperkingen
-Draai geen controles met credentials of tegen staging of productie. Is een controle destructief of duur (volledige e2e), draai dan eerst de gerichte tests en meld dat de rest in CI draait.
+## Limits
+Run no checks with credentials or against staging or production. If a check is destructive or expensive (full e2e), run the targeted tests first and report that the rest runs in CI.
 
-## Validatie
-Elke bewering in het rapport heeft een verwijzing; geen bewering over een commit die niet de laatste is; "niet getest" staat expliciet waar iets niet draaide.
+## Validation
+Every claim in the report has a reference; no claim about a commit that is not the latest; "niet getest" is explicit where something did not run.

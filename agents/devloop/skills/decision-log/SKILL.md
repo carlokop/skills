@@ -1,19 +1,20 @@
 ---
 name: decision-log
-description: Legt een antwoord van de gebruiker of een aanname vast in het besluitenlogboek docs/besluiten.md, zodat niets twee keer wordt gevraagd. Gebruik in de hoofdsessie na elk antwoord op een vragenpakket, elke escalatiebeslissing en elke gemarkeerde aanname; ook vóór een nieuwe vraag om te zoeken of ze al beantwoord is.
+description: Records an answer from Carlo or an assumption in docs/besluiten.md. Use in the main session after every answer, escalation decision or marked assumption, and before asking a new question.
 ---
 
-# Besluitenlogboek
+# Decision log
 
-**Status:** concept in staging. **Taal:** Nederlands.
+**Status:** concept in staging.
+**Language:** the log is for Carlo: write entries in Dutch, with the template below verbatim.
 
-## Doel
-Eén door mensen leesbaar, versiebeheerd bestand `docs/besluiten.md` met alles wat besloten of aangenomen is (ADR-006). Alleen de hoofdsessie schrijft erin; agents lezen op taakbasis.
+## Purpose
+One human-readable, versioned file `docs/besluiten.md` with everything decided or assumed. Only the main session writes to it; agents read it when their task needs it.
 
-## Vóór een vraag
-Doorzoek het logboek op het onderwerp. Staat het besluit er, gebruik het en vraag niets. Staat er een aanname, noem die in plaats van opnieuw te vragen.
+## Before a question
+Search the log for the subject. Decision found: use it, ask nothing. Assumption found: name it instead of asking again.
 
-## Regel per besluit
+## Entry per decision
 ```
 ### BES-<nr>  <korte titel>  (<datum>)
 Vraag: Het gaat om …
@@ -23,15 +24,18 @@ Gevolg: <taak, document of plan dat ervan afhangt>
 Bron: <inbox-item, rapport of bestand>
 Status: besloten | aanname (open) | open (wacht) | vervallen
 ```
-Een aanname bestaat alleen voor een technische, omkeerbare keuze met standaardantwoord (besluit 8); een productkeuze zonder antwoord staat niet als aanname maar als `Status: open (wacht)`. Een aanname krijgt `Status: aanname (open)`, blijft zichtbaar in `STATUS.md` en wordt `besloten` zodra de gebruiker antwoordt. Een afwijkend antwoord dat een taak raakt: meld de taak aan de hoofdsessie, die de stap opnieuw plant.
+- An assumption exists only for a technical, reversible choice with a default answer. A product choice without an answer is not an assumption but `Status: open (wacht)`.
+- An assumption gets `Status: aanname (open)` and becomes `besloten` once Carlo answers.
+- An answer that differs from the assumption and affects a task: report the task to the main session, which replans the step.
+- Carlo's approval of criteria and packages (Ready gate) is recorded here as "AC en pakketten goedgekeurd <datum>", next to the Jira comment on the task.
 
-## Plek en commit (voorstel P2-9)
-`docs/besluiten.md` staat in de klantrepo. De hoofdsessie schrijft het in de hoofdcheckout (met een absoluut pad: zij werkt tijdens een feature vanuit de worktree) en commit niet (besluit 10, geen commit door de hoofdsessie). De hoofdcheckout is daardoor soms "dirty" op de default branch. Alternatief: de gebruiker commit het bij een merge. Dit is een keuze die in GOEDKEURING-PAKKET-2-bijlage.md staat; ADR-006 geeft alleen "schrijfrechten voor orchestratie".
+## Place and commit
+`docs/besluiten.md` lives in the client repo. The main session writes it in the hoofdworktree and does not commit it. Where the log lives when it differs per branch is still open in the model.
 
-## Grenzen
-- Wijzig een eerder besluit niet; voeg een nieuw besluit toe dat het vervangt (`Status: vervallen` op het oude).
-- Het logboek beslist niets en wijzigt geen plan of ontwerp; een ontwerpbesluit hoort ook als ADR bij Atlas.
-- Geen secrets, geen persoonsgegevens.
+## Limits
+- Never change an earlier decision; add a new one that replaces it (`Status: vervallen` on the old one).
+- The log decides nothing and changes no plan or design; a design decision also belongs in an ADR with Atlas.
+- No secrets, no personal data.
 
-## Validatie
-Elk besluit heeft een bron; geen dubbele vraag; elke aanname is gemarkeerd.
+## Validation
+Every decision has a source; no question asked twice; every assumption is marked.

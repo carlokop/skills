@@ -12,17 +12,20 @@ description: Turns the acceptance criteria of a taakbrief into a compact testpla
 Cover every criterion with as few new tests as possible. The testplan is the only thing about tests that reviewers read.
 
 ## When
-After the build: the task is in status Tests and you are on its taakbranch (ACT-32.2). Order: first the plan from the criteria, without reading the builder's code; then read code and tests; then write, run and commit the tests.
+After the build: the task is in status Tests and you are on its taakbranch (ACT-32.2). Order: steps A, then B, then write, run and commit the tests.
 
 ## Input
-`task-brief.md` (criteria AC-n, expected files, stack) and the **existing tests** in the repo, including the builder's tests on the taakbranch. No reasoning from the builder. Write the plan rows from the criteria; do not read production code to write the plan. Reading test code is allowed and needed to see what is covered.
+`task-brief-r<n>.md` (criteria AC-n, expected files, stack) and the **existing tests** in the repo, including the builder's tests on the taakbranch. No reasoning from the builder.
 
 ## Steps
+**A. Plan rows, from the criteria only.** Read no production code and no tests yet.
 1. One row per criterion. No criterion without a row.
-2. **Needed?** Is the criterion already covered by an existing test? Then SKIP, only with a reference to that test, and only if it exists and is green (run it).
-3. **Extend first.** If an existing test can take the criterion, choose UITBREIDEN (or AANPASSEN if the behaviour changes on purpose, with the reason). NIEUW only if neither works.
-4. **Level:** the lowest level that proves the criterion: unit, then integration, then e2e. E2e only when the criterion is about the chain.
-5. **Case type:** happy, grens, fout; only the boundary and error cases the criterion or a risk names.
+2. **Level:** the lowest level that proves the criterion: unit, then integration, then e2e. E2e only when the criterion is about the chain.
+3. **Case type:** happy, grens, fout; only the boundary and error cases the criterion or a risk names.
+
+**B. Action per row, after reading code and existing tests.** Reading test code is needed to see what is covered.
+4. **Needed?** Is the criterion already covered by an existing test? Then SKIP, only with a reference to that test, and only if it exists and is green (run it).
+5. **Extend first.** If an existing test can take the criterion, choose UITBREIDEN (or AANPASSEN if the behaviour changes on purpose, with the reason). NIEUW only if neither works.
 6. Target file and reason per row, one line.
 
 ## Format
@@ -36,4 +39,4 @@ Below the table the measure: count UITBREIDEN : NIEUW : AANPASSEN and the expect
 - A criterion that cannot be tested: stop and return the question to the caller.
 
 ## Validation
-Every criterion has a row; extending comes before new; no test that cannot fail; no production code read to write the plan; every SKIP points to an existing green test; plan made after the build, not before.
+Every criterion has a row; extending comes before new; no test that cannot fail; plan rows made before reading code or tests; every SKIP points to an existing green test; plan made after the build, not before.

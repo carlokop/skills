@@ -1,6 +1,7 @@
 # Start, pick-up, resume, pause and stop (PRC-30, PRC-25)
 
-## Cold start (GOV-32): ignore check
+## Cold start (GOV-32): ignore check and Sentinel app
+First cold start of a project: ask Carlo which Sentinel app the loop addresses (default `ck-sentinel`); AGT-32 stores it as `app_slug` in `.devloop/jira.json`.
 Before anything else, check with `git check-ignore -q .devloop/` that `.devloop/` is ignored (it holds `jira.json` and the local reports). If not, get the proposal with `worktree-lifecycle ignore-voorstel --repo <hoofdworktree>` and put the choice to Carlo: a line in `.gitignore` (that is a commit) or in `.git/info/exclude` (no commit). You change neither yourself; nothing starts until it is ignored. Do the same for `.worktrees/` before PRC-35.
 
 ## Pick up work (PRC-30)
@@ -10,10 +11,10 @@ Runs after the cold start, when the previous feature is on Klaar voor merge or D
 3. ACT-30.4: the first epic in To Do (Jira order) whose predecessors are Done. None: tell Carlo "niets te doen" and stop.
 4. X6: is another feature still waiting on merge? No: pick up. Yes: ACT-30.9, test independence as in `parallel.md` (Jira links and expected files; Atlas on doubt). Dependent: wait until that feature is Done.
 5. ACT-30.6: AGT-32 sets epic and tasks In Progress, on Carlo, `devloop`; a backend task waiting on its frontend task gets `geblokkeerd`.
-6. ACT-30.7: AGT-32 creates the featurebranch from main and pushes it; name and basis sha go into the epic. Plan and rules are read from that basis (`git show <basis>:<path>`), never from the working tree.
+6. ACT-30.7: AGT-32 creates the featurebranch from main without checking it out (`git branch`, plain push), or uses it if it exists; name and basis sha go into the epic. Plan and rules are read from that basis (`git show <basis>:<path>`), never from the working tree.
 7. X4: signal "laatste epic"? Then, in parallel with routing, start ACT-30.8: request the next slice in Loop 1 (PRC-02 of model 1.0, with GOV-07 and GOV-18; skills `regie`, `backlog-regie`).
 
-Branch names and the base branch follow the project; its push hook may refuse other patterns (pilot: `task/<digits>-<slug>`, base branch `slice_1`). If the featurebranch name does not fit the pattern, ask Carlo.
+Branch names and the base branch follow the project; its push hook may refuse other patterns (for example `task/<digits>-<slug>` with base branch `<base>`). If the featurebranch name does not fit the pattern, ask Carlo.
 
 Jira unreachable: wait, tell Carlo, try again; after 2 failed attempts GOV-37 (retry or stop).
 

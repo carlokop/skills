@@ -16,7 +16,7 @@
 | GOV-48 | frontend with mock data | approve; back to the build |
 
 ## Inbox item
-One item per decision with `decision-inbox` in `.devloop/`: type, context (what was tried, what fails), recommended choice, at least two options with consequences. Dutch. Only a red and blocking item interrupts Carlo actively. The Feature Brief and the message at Klaar voor merge are AGT-32's (`status-report`).
+One item per decision, written by AGT-32 with `decision-inbox` in `.devloop/` (`status-report`): type, context (what was tried, what fails), the recommended choice you give him, at least two options with consequences. Dutch. Only a red and blocking item interrupts Carlo actively. The question pack (ACT-27.3) you write yourself. The Feature Brief and the message at Klaar voor merge are AGT-32's.
 
 ## Questions (PRC-27)
 - First answer from approved sources yourself; then sort: product question to Carlo, requirement question to Socrates, technical to Atlas.

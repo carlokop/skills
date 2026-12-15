@@ -5,7 +5,7 @@ description: "Use as backlog-manager for git and GitHub in Loop 2: push, task PR
 
 # PR lifecycle (backlog-manager, AGT-32)
 
-Per feature one featurebranch and one feature PR to main; per task one taakbranch and one task PR to the featurebranch. "Main" is the project's base branch (pilot: `slice_1`). Creating the featurebranch (ACT-30.7) and taakbranches (ACT-31.2, ACT-32.1) and every Jira action: `jira-taakstroom`.
+Per feature one featurebranch and one feature PR to main; per task one taakbranch and one task PR to the featurebranch. "Main" is the project's base branch. Creating the featurebranch (ACT-30.7) and taakbranches (ACT-31.2, ACT-32.1) and every Jira action: `jira-taakstroom`.
 
 **Language:** PR titles, PR bodies, PR comments, merge and commit messages and messages to Carlo are Dutch. The review request line is a command and stays as written.
 
@@ -24,11 +24,11 @@ When: the task is tested, plan-checked, and does not wait for a predecessor outs
 4. Then the code review request.
 
 ## Review request (PRC-33)
-- **Types:** task PR `code`; risk task additionally `security`, only after the code review for this head passed or was deliberately skipped; feature PR `security`. A new commit invalidates earlier outcomes; after a security rejection and fix, code review first again.
+- **Types:** task PR `code`; risk task additionally `security`, only after the code review for this head passed or was deliberately skipped; feature PR `security`. A new commit invalidates earlier outcomes; after a security rejection and its hersteltaak, code review first again.
 - **One request at a time in the whole loop:** check `review-bezig` in Jira first (`jira-taakstroom`).
-- **Place it (ACT-33.15):** `gh pr comment <n> --body "@<APP_SLUG> <type> review"` (the main session gives `APP_SLUG`). Its own line, never in a quote or code block. After a GOV-37 (d) one-time override the line is `@<APP_SLUG> <type> review parts=<n>`. The id is the number after `#issuecomment-` in the returned URL; its time: `gh api repos/<owner>/<repo>/issues/comments/<id> --jq .created_at`; set `review-bezig` and the Reviewverzoek comment in Jira; return comment id and time of the first request.
+- **Place it (ACT-33.15):** `gh pr comment <n> --body "@<app_slug> <type> review"` (`app_slug` from `.devloop/jira.json`). Its own line, never in a quote or code block. After a GOV-37 (d) one-time override the line is `@<app_slug> <type> review parts=<n>`. The id is the number after `#issuecomment-` in the returned URL; its time: `gh api repos/<owner>/<repo>/issues/comments/<id> --jq .created_at`; set `review-bezig` and the Reviewverzoek comment in Jira; return comment id and time of the first request.
 - **Wait (ACT-33.2):** the poll subagent (AGT-33) runs `review-poll --verzoek-id <id> --eerste-verzoek <tijd van het eerste verzoek>`. It places nothing itself. Map its outcome with `references/review-poll-outcomes.md`.
-- **One new request (ACT-33.3):** at most one per review, placed by you the same way; the first-request time stays. Then the poll runs again with the new id.
+- **One new request (ACT-33.3):** at most one per review, placed by you the same way. Then the poll runs again: `review-poll --verzoek-id <new id> --eerste-verzoek <time of the first request> --na-nieuw-verzoek`.
 - **Stale request (ACT-33.18):** label `review-bezig` older than 180 min: look at the request comment on GitHub. Bot 👀 still there and no outcome or error from the bot: job still running, stop for GOV-37 (a). Otherwise the label can go.
 
 ## Task merge (ACT-33.10)
@@ -44,13 +44,13 @@ When the task has `review-geslaagd`:
 
 ## Feature PR (PRC-34)
 1. **All tasks in the featurebranch (ACT-34.1):** per task `git merge-base --is-ancestor <taakbranch> <featurebranch>`.
-2. **Main into the featurebranch (ACT-34.10):** check out the featurebranch, `git fetch origin && git merge --no-ff origin/<main> -m "<message>"`, push. Conflict: Neo resolves (ACT-34.2), then merge again. Trace then runs the feature test again.
-3. **Open (ACT-34.6)** after the feature test and Atlas' plan check: push, `gh pr create --base <main> --head <featurebranch>`, not as draft. Title `feat(<EPIC>): <korte omschrijving>`. Body: samenvatting, Feature Brief (`status-report`), traceerlink (epic, taken, branch, commits, tests), checklist (gates, reviews, Atlas, CI), merge-risico (omkeerbaar of niet, blast radius). No Definition of Done in the body.
+2. **Main into the featurebranch (ACT-34.10):** the featurebranch is not checked out while tasks are merged into it. Only now check it out, `git fetch origin && git merge --no-ff origin/<main> -m "<message>"`, push. Conflict: Neo resolves (ACT-34.2), then merge again. Trace then runs the feature test again on the checked-out featurebranch. Afterwards, before the next task merge or ACT-34.9, check out the base branch again (`git switch <main>`).
+3. **Open (ACT-34.6)** after the feature test and Atlas' plan check: push, `gh pr create --base <main> --head <featurebranch>`, not as draft. Title `feat(<epic>): <korte omschrijving>`. Body: samenvatting, Feature Brief (`status-report`), traceerlink (epic, taken, branch, commits, tests), checklist (gates, reviews, Atlas, CI), merge-risico (omkeerbaar of niet, blast radius). No Definition of Done in the body.
 4. **Security review** via the review request above (ACT-34.7).
 5. **CI (ACT-34.11):** `gh pr checks <n>`. Green: tasks to Klaar voor merge and message Carlo with the PR link via `notify` (ACT-34.8; quiet hours: only red notifies). Red: hersteltaak (ACT-34.4).
-6. **While the PR waits:** at every run of PRC-30 check `gh pr view <n> --json mergeable,mergeStateStatus`. Conflict with main: hersteltaak (ACT-34.4).
+6. **While the PR waits:** at every run of PRC-30 check `gh pr view <n> --json state,mergeable,mergeStateStatus`. Conflict with main: hersteltaak (ACT-34.4).
 7. **Change request from Carlo:** becomes a hersteltaak within the feature's scope (ACT-34.4). New work is not a hersteltaak: report it to the main session as a wish for Loop 1.
-8. **After Carlo's merge (ACT-34.9):** tasks and epic Done; delete task and feature branches (`git push origin --delete <branch>`, `git branch -d <branch>`); a worktree of this feature in `.worktrees/` is removed with `worktree-lifecycle`.
+8. **After Carlo's merge (ACT-34.9):** tasks and epic Done; check out the base branch (`git switch <main>`; a branch that is checked out cannot be deleted), then delete task and feature branches (`git push origin --delete <branch>`, `git branch -d <branch>`); a worktree of this feature in `.worktrees/<epic>` is removed with `worktree-lifecycle`.
 
 ## Resume and idempotency
 Every push and PR action gets a Jira comment (step, branch, commit). On resume: `git status --porcelain` (foreign changes: stop and report), remove `.git/index.lock` only when no git process runs, abort an unfinished merge, look up the PR by branch name, then repeat the step.

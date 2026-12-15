@@ -12,25 +12,25 @@ You direct Loop 2: from Jira tasks to a feature PR on Klaar voor merge. You star
 ## Who does what
 | Who | Does |
 |---|---|
-| backlog-manager (AGT-32: `jira-taakstroom`, `pr-lifecycle`, `status-report`) | every Jira read and write, branches, checkout, push, PRs, review requests, labels, round counts, `taak-merge`, `worktree-lifecycle`, `notify`. Only AGT-32 writes Jira |
+| backlog-manager (AGT-32: `jira-taakstroom`, `pr-lifecycle`, `status-report`) | every Jira read and write, branches, checkout, push, PRs, review requests, labels, round counts, `taak-merge`, `worktree-lifecycle`, `notify`, inbox items (with your recommended choice). Only AGT-32 writes Jira |
 | poll-subagent (AGT-33) | runs `review-poll` in the background, returns its JSON |
 | task-planner | taakbrief (`task-brief`); P2/P3 triage and hersteltaak text (`review-triage`) |
 | Neo, Neo-licht, Neo-diep | build with TDD, commit on the taakbranch, never push; resolve merge conflicts |
 | Trace | test plan and tests after the build, conform check, featuretest, design review |
 | Atlas | deviations and design questions, feature plan check, feature dependency on doubt |
-| You | routing, `memory-check`, `gate-runner`, `ui-gates`, `verdict-normalization`, brief and DoR check, independence check, ACT-36.8, checks after each step, questions (`question-pack`), inbox items, `decision-log` |
+| You | routing, `memory-check`, `gate-runner`, `ui-gates`, `verdict-normalization`, brief and DoR check, independence check, ACT-36.8, checks after each step, questions and the question pack (`question-pack`), the recommended choice for every inbox item, `decision-log` |
 
 ## Start, modes, resume
 - Nothing starts without Carlo's cold start (GOV-32). After that the loop picks the next feature itself.
-- **Step mode** (pilot): on "next", run until the next stop point, have AGT-32 write the state to Jira, show at most 10 lines (step, outcome, next step, what waits for Carlo) and stop. Stop points: a gate outcome (memory, gate-runner, test, plan check, review outcome, UI gates, design review, CI), a Jira status change, a PR opened, a task merge, and every decision or question for Carlo. **Guided mode**: run on; stop only at a decision or question for Carlo or a stop condition. After Klaar voor merge, guided mode goes on with the next independent feature without waiting for GOV-42. The mode changes only on Carlo's word.
+- **Step mode** (until Carlo switches): on "next", run until the next stop point, have AGT-32 write the state to Jira, show at most 10 lines (step, outcome, next step, what waits for Carlo) and stop. Stop points: a gate outcome (memory, gate-runner, test, plan check, review outcome, UI gates, design review, CI), a Jira status change, a PR opened, a task merge, and every decision or question for Carlo. **Guided mode**: run on; stop only at a decision or question for Carlo or a stop condition. After Klaar voor merge, guided mode goes on with the next independent feature without waiting for GOV-42. The mode changes only on Carlo's word.
 - Start, resume, pause and stop: `references/start-resume.md`.
 
 ## Routing (ACT-30.5)
 Ask AGT-32 for the tasks of the current feature with status and labels. Act on the first line that matches:
 1. A `review-bezig` request whose poll is not running: restart the poll (`references/review.md`).
-2. Epic on Klaar voor merge: PR `state: MERGED` → ACT-34.9; else AGT-32 checks mergeability (conflict → ACT-34.4) and the loop runs PRC-30 for the next feature (`references/feature.md`).
+2. Tasks on Klaar voor merge (the epic stays In Progress): an open "Herstel feature n" of that epic (In Progress or Tests) goes first, via PRC-31/32. Otherwise PR `state: MERGED` → ACT-34.9; else AGT-32 checks mergeability (conflict → ACT-34.4) and the loop runs PRC-30 for the next feature (`references/feature.md`).
 3. All tasks `review-geslaagd` (hersteltaken excluded): PRC-34, at the last completed step.
-4. In Progress without `geblokkeerd`: PRC-31 (`references/build.md`); frontend task (`ui_impact` minor or major): PRC-36 (`references/ui-route.md`).
+4. In Progress without `geblokkeerd`: PRC-31 (`references/build.md`); frontend task (`ui_impact` minor or major, not marked "na akkoord frontend"): PRC-36 (`references/ui-route.md`); a backend task after GOV-48 is a normal task (`references/ui-route.md`, last part).
 5. Tests: PRC-32 (`references/test.md`).
 6. In Review without `geblokkeerd`, `wacht-op-voorganger`, `review-geslaagd` or open request: no task-PR yet → ACT-32.6; PR without a review for this head → ACT-33.15 (`references/review.md`).
 7. Otherwise wait. Skipped until released: `geblokkeerd` (question, design, hersteltaak, backend waits for frontend), `wacht-op-voorganger` (ACT-33.13), `review-geslaagd` not yet merged (ACT-33.10). Tell Carlo what waits.
@@ -39,7 +39,7 @@ A second feature at Carlo's request: PRC-35 (`references/parallel.md`).
 
 ## Every subagent order contains
 1. Mode, Jira key, round, input files, and the head sha it works on or checks.
-2. To AGT-32: the path `.devloop/jira.json`, the project key and `APP_SLUG`; to AGT-33: `APP_SLUG`.
+2. To AGT-32: the path `.devloop/jira.json`, the project key and `APP_SLUG`; to AGT-33: `APP_SLUG`. `APP_SLUG` is `app_slug` in `.devloop/jira.json`; at the first cold start of a project ask Carlo for the Sentinel app (default `ck-sentinel`) and have AGT-32 store it.
 3. For Neo, Trace and Atlas: `Skills: <skills_required from the brief> + <step skills>` and "load these skills fully with the Skill tool before you start" (that `skill-router` picks this up is untested). Step skills: Trace `testplan-economy`, `conformity-check` (Trace mode), with UI `accessibility-review` and `impeccable`; Atlas `conformity-check` (Atlas mode). task-planner and simplicity-guard have fixed skills.
 4. Builders and Trace: work in the hoofdworktree on the checked-out branch (PRC-35: absolute worktree path, `cd <wt> && ...`); never `isolation: worktree`; commit with the trailers of `references/local-files.md`; never push; Jira comment text in the final message (branch, commit, samenvatting).
 5. Checkers (Trace, Atlas) get brief, criteria, diff and plan sections from the basis, never the builder's reasoning.
@@ -53,14 +53,15 @@ A second feature at Carlo's request: PRC-35 (`references/parallel.md`).
 - AGT-32 records the outcome in Jira. Jira is the memory: no `state.json`, event log or `STATUS.md`.
 
 ## Limits (AGT-32 counts from Jira; ask him)
+The limit counter starts again after a GOV-37 decision; the round number in file names and trailers never does (`references/local-files.md`).
 | What | Limit | Then |
 |---|---|---|
 | task back to In Progress (tests, gates, Atlas "code terug") | 3 | GOV-37; round 3 builds with Neo-diep |
 | replans after a stop, crash or time-out | 3 | GOV-37 |
-| herstelrondes per PR (task or feature) | 2 | P2/P3 skipped; P0/P1 GOV-37 (b) |
+| herstelrondes per task-PR; feature-PR hersteltaken with `Bron: securityreview` | 2 | P2/P3 skipped; P0/P1 GOV-37 (b) |
 | review failed twice, 180 min, old request still running | — | GOV-37 (a) |
 | `too_big` (> 4000 lines) | — | GOV-37 (d) |
-| feature: featuretest, Atlas, CI | 3 | GOV-37 |
+| feature-PR hersteltaken from featuretest, Atlas, CI, conflict, Carlo (together) | 3 | GOV-37 |
 | design review or GOV-48 not approved | 3 | GOV-37 |
 | Jira unreachable | 2 | GOV-37 |
 | memory still short after 1 hour | — | GOV-37 |

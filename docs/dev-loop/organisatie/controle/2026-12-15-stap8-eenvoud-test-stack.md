@@ -194,6 +194,16 @@ Uitkomst van de controleur: simplicity-review en testplan-economy gelijk; stack-
 
 Er staan geen open vragen meer voor Carlo uit deze groep.
 
+## Tweede herstelronde na hertoets (2026-12-15)
+| Skill | Wijziging | Bron |
+|---|---|---|
+| testplan-economy | Invoer heet `task-brief-r<n>.md` (rondenummer) | B10; orchestratie `local-files.md` |
+| testplan-economy | Stappen gesplitst: A (planrijen, niveau, case-type) alleen uit de criteria, zonder code of tests te lezen; B (SKIP, UITBREIDEN, AANPASSEN, NIEUW, doelbestand) pas na het lezen van code en bestaande tests. Oude stappen 1-6 zijn alle zes gebleven, in andere volgorde (1, 4, 5 in A; 2, 3, 6 in B). Validatie: "planrijen gemaakt vóór het lezen van code of tests" | B10, C6 |
+| stack-nextjs | "pilot" weg uit de versieregel; plaatshouders in het Engels: `[VERSION NOT YET KNOWN: …]` | B13, H22 |
+| stack-nextjs | Backendtaak na GOV-48: raakt hij het scherm niet, dan `ui_impact: none`; raakt hij het wel, dan `ui_impact: minor` met de markering "na akkoord frontend": geen tweede frontendroute (geen mockdata, geen GOV-48), wel `impeccable`, UI-gates en design review door Trace. De definitie van frontendtaak sluit die markering uit | H12, C5 |
+
+Grootte na deze ronde: testplan-economy 2629 bytes (beschrijving 193 tekens), stack-nextjs 6379 bytes (beschrijving 189 tekens). Oorspronkelijke maten vóór stap 8: 2132 en 5416 bytes.
+
 ## Wat niet getoetst is
 - De lichte controleur (socrates-licht of atlas-licht) moet oud en nieuw nog regel voor regel naast elkaar leggen (werkregel 7b, stap 3). Een gedragstoets is niet nodig: geen van de drie is een grote skill.
 - De skills zijn niet gedraaid; werking in een echte taak is onbekend (status concept).

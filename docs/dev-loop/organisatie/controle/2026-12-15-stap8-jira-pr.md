@@ -229,3 +229,22 @@ Verwerkt volgens de besluiten C1-C6 en H1-H8 en de nieuwe `TERMS.md`.
 **Nieuwe open vragen voor Carlo:**
 1. Is de taak-PR goed met alleen de Jira-sleutel en de titel als titel en "Jira: <sleutel>" als tekst? Het gaat om: het model zegt niets over de tekst van een taak-PR, en Sentinel leest van een PR alleen titel en beschrijving. Advies: ja, minimaal houden; de inhoud staat in Jira. Bij nee: de loop zet ook een korte samenvatting en de testuitkomst in de beschrijving.
 2. Mag de backlog-manager "het epic van deze map" afleiden uit de uitgecheckte branch? Het gaat om: de zoekvolgorde begint bij het epic van de werkmap, en het model zegt niet hoe de loop dat herkent. Advies: ja, via de featurebranch in het branchcommentaar van het epic, en in een tweede worktree via het pad. Bij nee: de hoofdsessie geeft het epic mee in elke opdracht aan de backlog-manager.
+
+## Tweede herstelronde (2026-12-15)
+
+Verwerkt volgens de hertoets en de besluiten H9-H22. `jira-taakstroom` was intussen door een andere schrijver aangepast (featurebranch zonder checkout); die tekst is gelijkgetrokken met H18 in plaats van overschreven.
+
+| Punt | Wat veranderd is | Waar |
+|---|---|---|
+| B1 | na het nieuwe verzoek pollt AGT-33 met `--verzoek-id <nieuw> --eerste-verzoek <eerste> --na-nieuw-verzoek`; `eyes_weg_herhaald` bij de tweede mislukking | pr-lifecycle "Review request"; references |
+| B2, H9 | routering op taken op Klaar voor merge; een open "Herstel feature n" (In Progress of Tests) van dat epic gaat voor; geen tweede "Herstel feature n" voor dezelfde bron zolang er één open is | jira-taakstroom "Finding work" 1 en "Hersteltaak" |
+| B3, H10 | eerste comment op elke hersteltaak `Bron: …`; tellen per bron: securityreview hoogstens 2, featuretest, atlas, ci, conflict en carlo samen hoogstens 3; review-triage telt voor de feature-PR alleen `Bron: securityreview` | jira-taakstroom "Hersteltaak"; review-triage "Fixed rules" |
+| B8, H18 | featurebranch zonder checkout aangemaakt en niet uitgecheckt zolang er taken in gemerged worden; PRC-34 checkt hem uit voor de merge van main en de featuretest, daarna weer de base branch; vóór `git branch -d` de base branch uitchecken | jira-taakstroom "Picking up a feature" 2; pr-lifecycle "Feature PR" 2 en 8 |
+| B9, H19 | bestaande taak- of featurebranch uitchecken of gebruiken in plaats van opnieuw maken, ook bij hervatten | jira-taakstroom "Picking up a feature" 2 en "Branches" |
+| B14 | `gh pr view --json state,mergeable,mergeStateStatus`; `<epic>` in paden en plaatshouders (`.worktrees/<epic>`, `{epic}`, `feat(<epic>)`); overal "hersteltaak" in plaats van "fix" | pr-lifecycle; jira-taakstroom; review-triage |
+| B15, H15 | veld `app_slug` in `.devloop/jira.json`, gevuld door de hoofdsessie bij de eerste koude start; pr-lifecycle leest het daaruit | jira-taakstroom "Project table"; pr-lifecycle "Review request" |
+| B13, H22 | "pilot" weg uit pr-lifecycle | pr-lifecycle inleiding |
+
+Grootte na deze ronde: jira-taakstroom 11171, review-triage 2842, pr-lifecycle 7863, references 1935 bytes.
+
+Eigen invulling in deze ronde: op taakniveau is het bron-comment `Bron: <codereview|securityreview>` (H10 noemt alleen de bronnen van de feature-PR). De twee open vragen van de eerste herstelronde (taak-PR minimaal; epic uit de werkmap) blijven staan.

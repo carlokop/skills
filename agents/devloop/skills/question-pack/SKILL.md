@@ -1,41 +1,47 @@
 ---
 name: question-pack
-description: Bundelt vragen van agents in de bouw tot één vragenpakket in de Decision Inbox, na eerst de route te bepalen (bedoeling van een eis, paginabrief, ontwerp of product), met "Het gaat om", waarom, standaardantwoord alleen bij technisch en omkeerbaar, blokkerend en risicovol. Gebruik in de hoofdsessie als een agent een vraag teruggeeft die niet uit code, docs of het besluitenlogboek te beantwoorden is.
+description: Routes and bundles questions from agents during the build into one question pack for Carlo. Use in the main session when an agent returns a question that code, docs or the decision log cannot answer.
 ---
 
-# Vragenpakket
+# Question pack
 
-**Status:** concept in staging. **Taal:** Nederlands, gewone taal. Elke vraag begint met "Het gaat om" (de afspraak van de gebruiker voor vragen).
+**Status:** concept in staging.
+**Language:** questions are for Carlo: Dutch, plain language. Every question starts with "Het gaat om".
 
-## Stap 1: eerst zelf beantwoorden
-Zoek het antwoord in de code, de docs en `docs/besluiten.md`. Is het gevonden: leg het vast met `decision-log`, vraag niets.
+## Step 1: answer it yourself
+Search code, docs and `docs/besluiten.md`. Found: record it with `decision-log`, ask nothing.
 
-## Stap 2: de route (besluit 5 en 6)
-De hoofdsessie deelt in naar het document waar het antwoord in hoort; bij twijfel is het een productvraag.
-| Vraag gaat over | Route |
+## Step 2: route
+Sort each question to the document where the answer belongs; in doubt it is a product question.
+
+| Question is about | Route |
 |---|---|
-| bedoeling van een eis, use case of bedrijfsregel | eerst Socrates-licht; lukt dat niet letterlijk uit het document, Socrates |
-| een paginabrief | Socrates |
-| ontwerp of implementatie (model, contract, plan) | Atlas |
-| productkeuze, of twijfel | de gebruiker, in het pakket |
-De hoofdsessie beslist nooit inhoudelijk (besluit 21).
+| intent of a requirement, use case or business rule | socrates-licht first; if it cannot answer literally from the document, Socrates |
+| a paginabrief | Socrates |
+| design or implementation (model, contract, plan) | Atlas |
+| product choice, or doubt | Carlo, in the pack |
 
-## Stap 3: het pakket
-Voor wat overblijft, één pakket per plan met maximaal 6 vragen. Per vraag:
-| Veld | Inhoud |
+The main session never decides on content.
+
+## Step 3: the pack
+For what remains: one pack per plan, at most 6 questions. Per question:
+
+| Field | Content |
 |---|---|
-| Vraag | "Het gaat om …", één zin, gewone taal |
-| Waarom | wat ervan afhangt |
-| Standaardantwoord | wat de loop doet zonder antwoord; alleen bij een technische, omkeerbare keuze (besluit 8); een keuze die een risico-trigger raakt blijft blokkeren (m07: risicovol of onomkeerbaar; de toets met `risk-triggers` is een aanscherping van dit pakket) |
-| Blokkerend | alleen de afhankelijke taak wacht |
-| Risicovol of onomkeerbaar | dan nooit doorgaan op de aanname; rood melden |
-Een productkeuze krijgt geen standaardantwoord: de taak blijft staan. Meer dan 6 vragen: prioriteer, de rest wacht of wordt een taakvraag in Loop 1.
+| Vraag | "Het gaat om …", one sentence, plain language |
+| Waarom | what depends on it |
+| Standaardantwoord | what the loop does without an answer; only for a technical, reversible choice. A choice that hits a risk trigger keeps blocking (check with `risk-triggers`) |
+| Blokkerend | only the dependent task waits |
+| Risicovol of onomkeerbaar | then never continue on the assumption; report red |
 
-## Stap 4: plaatsing
-In de inbox met het werkmiddel `decision-inbox`. Antwoorden en aannames gaan met `decision-log` in het besluitenlogboek. Alleen een open, niet-blokkerende **technische en omkeerbare** vraag met standaardantwoord wordt een gemarkeerde aanname en blijft zichtbaar in `STATUS.md`. Een productkeuze blijft een open vraag: alleen de afhankelijke taak wacht (besluit 8). Dat wijkt af van de algemene zin in 06 §5 ("een open niet-blokkerende vraag wordt een aanname") en volgt besluit 8.
+A product choice gets no default answer: the task stays put. More than 6 questions: prioritise; the rest waits or becomes a task question in Loop 1.
 
-## Grenzen
-Interactief grillen alleen als de gebruiker zelf een sessie start, nooit agent-tegen-agent. Productvragen en grill-vragen tijdens de voorbereiding van een slice in Loop 1 volgen besluit 33 en vallen buiten deze skill. Akkoorden op documenten blijven vragen in de sessie.
+## Step 4: placing
+Place the pack with the tool `decision-inbox` (ACT-27.3). Record answers and assumptions with `decision-log`. Only an open, non-blocking **technical and reversible** question with a default answer becomes a marked assumption (`Status: aanname (open)` in the log). A product choice stays an open question; only the dependent task waits (AGT-32 sets `geblokkeerd`).
 
-## Validatie
-Route bepaald vóór het pakket; elke vraag begint met "Het gaat om"; geen standaardantwoord op een productkeuze of risicovolle keuze; niet meer dan 6.
+## Limits
+- Interactive grilling only when Carlo starts a session himself, never agent against agent.
+- Product and grill questions while preparing a slice in Loop 1 follow `vragen-en-akkoordrondes`, not this skill. Approvals of documents stay questions in the session.
+
+## Validation
+Route set before the pack; every question starts with "Het gaat om"; no default answer on a product choice or risky choice; at most 6.

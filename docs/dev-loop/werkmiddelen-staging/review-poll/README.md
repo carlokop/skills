@@ -51,7 +51,7 @@ Dan geldt de regel van de skip-marker: geslaagd (exit 0) als er voor deze head a
 |---|---|
 | Geen 👀 binnen `--eyes-grens` (300 s) na het verzoek, geen uitkomst, geen fout | Met `--verzoek-id`: `geen_eyes`, exit 1 (niet met `--na-nieuw-verzoek`). Handmatig: eenmaal een nieuw verzoek. Daarna wacht het op uitkomst of fout, ook zonder 👀 |
 | 👀 gezien en weer weg, zonder uitkomst of fout | Met `--verzoek-id`: `eyes_weg` (met `--na-nieuw-verzoek`: `eyes_weg_herhaald`), exit 1. Handmatig: eenmaal een nieuw verzoek |
-| `incomplete` | Als een fout. Met `--verzoek-id`: `onvolledig` (met `--na-nieuw-verzoek`: `onvolledig_herhaald`), exit 1; handmatig eenmaal een nieuw verzoek, daarna `onvolledig_herhaald`. Beide met met `verdict`, `tellingen`, `parts`, `review_url`, `marker_ruw` |
+| `incomplete` | Als een fout. Met `--verzoek-id`: `onvolledig` (met `--na-nieuw-verzoek`: `onvolledig_herhaald`), exit 1; handmatig eenmaal een nieuw verzoek, daarna `onvolledig_herhaald`. Beide met `verdict`, `tellingen`, `parts`, `review_url`, `marker_ruw` |
 | Fout (niet `too_big`) | Eenmaal een nieuw verzoek (anders `fout` met de code; de aanroeper beslist) |
 | Tweede probleem (handmatig: fout, of 👀 weer weg na het nieuwe verzoek) | `fout_herhaald` met `reden: fout` of `eyes_weg`, exit 1 |
 | `too_big` | Direct `too_big`, exit 1, geen nieuw verzoek (ook na een eerste fout) |

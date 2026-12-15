@@ -56,7 +56,7 @@ Statussen: `gelijk` · `anders verwoord` · `gewijzigd door het model` (met bron
 |---|---|
 | Doel: één brief zonder het gesprek; verwijst, herhaalt niet; voegt alleen toe wat de bouw nodig heeft | gelijk (Jira-taak in plaats van taakbestand) |
 | De planner wijzigt het taakbestand niet | gewijzigd door het model: wijzigt niets in Jira of de repo (alleen AGT-32 schrijft in Jira, register Jira) |
-| Aflevering als eindbericht; de hoofdsessie bewaart hem letterlijk als `task-brief.md`; geen Write | gewijzigd door het model: plek `.devloop/<feature>/<task>/`, lokaal en buiten git (ACT-31.3; register `.devloop/`) |
+| Aflevering als eindbericht; de hoofdsessie bewaart hem letterlijk als `task-brief.md`; geen Write | gewijzigd door het model: plek `.devloop/<epic>/<taak>/`, lokaal en buiten git (ACT-31.3; register `.devloop/`) |
 | Invoer: taakbestand en `plan-uittreksel.md` | gewijzigd door het model: Jira-taak via AGT-32, subtaken als checklist, eerder commentaar, plan-uittreksel (register r.254; ACT-31.3; ASM-227) |
 | Inhoud van het uittreksel (werkpakket, plansecties, regelbestanden, conventiebestand, eisen, NFR's en ADR's, pakketlijst met versies) | gelijk; het pilotvoorbeeld F1-001 is weggelaten als herkomst |
 | Geen Bash, geen versies opzoeken; wat niet in het uittreksel staat, staat niet in de brief | gelijk |
@@ -102,7 +102,7 @@ Statussen: `gelijk` · `anders verwoord` · `gewijzigd door het model` (met bron
 - Trace schrijft na de bouw eerst het testplan uit de criteria, zonder de code van de bouwer te lezen; elk criterium moet dus op zichzelf staan (besluit C6).
 - Bij een open vraag stelt de hoofdsessie de vraag via de vragenstroom (ACT-31.4).
 
-**Grootte:** oud 9.140 bytes, nieuw 7.329 bytes. **Beschrijving:** oud 318 tekens, nieuw 191.
+**Grootte:** oud 9.140 bytes, nieuw 7.952 bytes. **Beschrijving:** oud 318 tekens, nieuw 191.
 
 ## 3. conformity-check
 
@@ -122,7 +122,7 @@ Statussen: `gelijk` · `anders verwoord` · `gewijzigd door het model` (met bron
 | Stap 3: verdicten CONFORM, DEVIATION_MINOR, DEVIATION_MAJOR, PLAN_GAP | gewijzigd door het model: Trace conform of afwijking; Atlas aanvaardbaar, code terug of GOV-38 (register r.259, uitvoer; PRC-32 X4). MINOR = aanvaardbaar; MAJOR en PLAN_GAP = GOV-38; codefout = code terug |
 | MAJOR en PLAN_GAP: de taak stopt, de gebruiker beslist | gelijk (GOV-38) |
 | Stap 4: elke bevinding verwijst naar een plansectie | gelijk |
-| Uitvoer `atlas-verdict-r<n>.md` onder `docs/architecture/verdicts/` | gewijzigd door het model: bij de lokale rapporten, buiten git (`.devloop/<feature>/<task>/`), met een samenvatting in Jira via AGT-32 (register r.259; FND-268) |
+| Uitvoer `atlas-verdict-r<n>.md` onder `docs/architecture/verdicts/` | gewijzigd door het model: bij de lokale rapporten, buiten git (`.devloop/<epic>/<taak>/`), met een samenvatting in Jira via AGT-32 (register r.259; FND-268) |
 | Inhoud: niveau, taak, verdict, plansectie, herkomst, opties en advies bij MAJOR of PLAN_GAP | gelijk; het verdictbestand is Nederlands (TERMS.md: lokale rapportbestanden zijn Nederlands) |
 | Een besluit over het plan neemt Atlas niet | gelijk |
 | Grens: Atlas heeft Write, Edit en Bash; in deze toets schrijft hij alleen het verdictbestand | gelijk (zonder de herkomst) |
@@ -140,7 +140,7 @@ Statussen: `gelijk` · `anders verwoord` · `gewijzigd door het model` (met bron
 - Atlas-modus met drie ingangen: na Trace (ACT-32.5), Open vragen of een ontwerpkwestie uit de review (ACT-33.11) en de feature (ACT-34.5).
 - Route bij een afwijking: code terug geeft In Progress (PRC-32 X4) of een hersteltaak (PRC-33 X9, PRC-34 X3); GOV-38 stopt de taak.
 
-**Grootte:** oud 3.996 bytes, nieuw 4.076 bytes. Licht gegroeid door de nieuwe Trace-modus. **Beschrijving:** oud 357 tekens, nieuw 181.
+**Grootte:** oud 3.996 bytes, nieuw 4.608 bytes. Licht gegroeid door de nieuwe Trace-modus. **Beschrijving:** oud 357 tekens, nieuw 181.
 
 ## 4. status-report
 
@@ -168,7 +168,7 @@ Statussen: `gelijk` · `anders verwoord` · `gewijzigd door het model` (met bron
 - De Feature Brief wordt na de securityreview en de CI bijgewerkt, vóór Klaar voor merge (PRC-34).
 - Wie schrijft: AGT-32 de Feature Brief en het bericht; de aanbeveling komt van de hoofdsessie, nooit van AGT-32 ("geen oordeel", AGT-32).
 
-**Grootte:** oud 2.781 bytes, nieuw 2.947 bytes. Licht gegroeid door de koppeling van de inboxtypen aan de GOV-momenten en het nieuwe bericht. **Beschrijving:** oud 321 tekens, nieuw 147 (tussen aanhalingstekens, geldige YAML).
+**Grootte:** oud 2.781 bytes, nieuw 3.363 bytes. Licht gegroeid door de koppeling van de inboxtypen aan de GOV-momenten en het nieuwe bericht. **Beschrijving:** oud 321 tekens, nieuw 147 (tussen aanhalingstekens, geldige YAML).
 
 ## Open vragen voor Carlo
 
@@ -182,7 +182,7 @@ Geen. De oude vraag 1 (omvang) is beantwoord met besluit C2. De oude vraag 2 (Im
 - Zolang Sentinel geen aparte gaten meldt, kan de loop een echt gat in de review niet mechanisch herkennen: elke beperking telt dan als notitie. Dat restrisico volgt uit ADR-007 (het onderscheid ligt in het uitvoerformaat).
 
 ## Wat ik niet kon toetsen
-- Gedrag in een echte run: de marker met `incomplete`, tellingen, skip en `too_big` (die wijzigingen aan Sentinel draaien nog niet), design-drift van Trace over plugins heen (FND-271), en de plek `.devloop/<feature>/<task>/` in een klantrepo.
+- Gedrag in een echte run: de marker met `incomplete`, tellingen, skip en `too_big` (die wijzigingen aan Sentinel draaien nog niet), design-drift van Trace over plugins heen (FND-271), en de plek `.devloop/<epic>/<taak>/` in een klantrepo.
 - Of de verwijzingen in de Feature Brief naar Jira-commentaar mechanisch te controleren zijn met de Atlassian-koppeling van AGT-32.
 
 ## Herstelronde na onafhankelijke toets (2026-12-15)
@@ -213,3 +213,35 @@ Verwerkt volgens de besluiten C1-C6 en H1-H8 en de nieuwe `TERMS.md`:
 | task-brief | 7.329 |
 | conformity-check | 4.076 |
 | status-report | 2.947 |
+
+## Tweede herstelronde na de hertoets (2026-12-15)
+
+Verwerkt volgens de besluiten H9-H22:
+- **task-brief:**
+  - De paden zijn `.devloop/<epic>/<taak>/` (H21); de brief wordt bewaard als `task-brief-r<n>.md`.
+  - De goedkeuring van criteria en pakketten zet de hoofdsessie als Jira-comment op de taak en in `docs/besluiten.md` met decision-log; de bewaarde taakbrief blijft letterlijk (H16).
+  - Nieuw is de backendtaak na het akkoord op de frontend (GOV-48): `ui_impact: none` als het scherm niet verandert. Anders `minor` met de markering "na akkoord frontend": geen tweede frontendroute, wel `impeccable`, UI-gates en de design review van Trace (H12). Daarvoor is er een nieuw kopveld `markering`.
+  - De regel voor `impeccable` luidt nu: bij elke taak met `ui_impact` minor of major (ook de backendtaak "na akkoord frontend"), nooit bij `none`. Dat laatste blijft een **eigen keuze**.
+- **conformity-check:**
+  - In de Trace-modus schrijft Trace `conformiteit-r<n>.md` in `.devloop/<epic>/<taak>/` (bij de feature in `_feature/`), in het Nederlands.
+  - Atlas schrijft `atlas-oordeel-r<n>.md`, volgens de namen in `dev-loop-orchestration/references/local-files.md`.
+  - "Hashes" is weg; alleen de basis-sha staat bovenaan `plan-uittreksel.md`.
+  - Nieuw is een sectie "Report header" met de verplichte kopvelden. Een rapport zonder een verplicht kopveld is ONVOLLEDIG: één keer opnieuw vragen, daarna GOV-37 (a) (H17). Die regel staat in conformity-check en niet in verdict-normalization, omdat verdict-normalization alleen de uitkomst van Sentinel leest.
+- **status-report:**
+  - Inbox-items komen van AGT-32; de hoofdsessie levert de aanbevolen keuze en de opties. Het vragenpakket is van de hoofdsessie (H11).
+  - Nieuw: de Feature Brief wordt altijd bijgewerkt na de securityreview (ACT-34.7) en de CI (ACT-34.11), vóór Klaar voor merge (ACT-34.8).
+  - Bij een overgeslagen securityreview staat in de PR "Securityreview overgeslagen (besluit Carlo)" en in het bericht aan Carlo "Securityreview overgeslagen op jouw besluit". De skill zegt welke tekst waarvoor is (H20).
+  - "Pilot" is weg (H22).
+
+**Signalen voor andere groepen:**
+- `dev-loop-orchestration/references/feature.md` stap 6 laat de Feature Brief alleen bijwerken als de securityreview is overgeslagen. Volgens B7 gebeurt dat altijd na de securityreview en de CI; de orchestratie moet dat overnemen.
+- `local-files.md` noemt geen `_feature/conformiteit-r<n>.md` voor Trace op featureniveau. conformity-check gebruikt die naam wel.
+
+**Bytes na de tweede herstelronde:**
+
+| Skill | Bytes |
+|---|---|
+| verdict-normalization | 4.662 |
+| task-brief | 7.952 |
+| conformity-check | 4.608 |
+| status-report | 3.363 |

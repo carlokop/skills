@@ -15,6 +15,7 @@
 | SKILL.md (kern) | 25.969 bytes | 6.452 | 7.498 |
 | references/ | — | 22.509 (8 bestanden) | 32.247 (9 bestanden): `start-resume` 3.594, `build` 4.484, `test` 2.713, `review` 6.784, `feature` 2.980, `parallel` 2.464, `ui-route` 2.145, `escalation` 2.818, `local-files` 2.265 |
 | Totaal | 25.969 | 28.961 | 39.745 |
+| Versie 3 (tweede herstelronde) | | kern 8.258 | references 32.097; totaal 40.355 |
 | Beschrijving | 442 tekens | 201 tekens | 201 tekens |
 
 Bij een stap leest de hoofdsessie de kern plus één of twee referenties: meestal 10 tot 15 KB in plaats van 26 KB.
@@ -87,7 +88,7 @@ Bronafkortingen: R = `register.yaml`, regel; C-nn = B-200 vraag Cnn; ADR-008 b =
 | O60 | Stop, crash, time-out, geheugen- of tokentekort is storing: herplannen, geen herstelronde | gelijk | build (ACT-31.10) |
 | O61 | Eerst de reden: schema, contract, dependency buiten het ontwerp = GOV-38, geen variantwissel | gelijk | build (X9) |
 | O62 | Neo-licht stopt: herplan met Neo | gelijk | build |
-| O63 | Neo stopt: herplan met Neo-diep binnen de modelgrens | gelijk (GOV-46 erbij) | build |
+| O63 | Neo stopt: herplan met Neo-diep binnen de modelgrens | gelijk (H14: direct Neo-diep na twee mislukte fixpogingen of bij een onduidelijke oorzaak; GOV-46 alleen boven de modelgrens; de tussenversie met GOV-46 is teruggedraaid) | build stap 9 |
 | O64 | Neo-diep stopt: escalatie met samenvatting | gelijk | build |
 | O65 | Opnieuw stop na een variantwissel, of na 3 herplanningen: escalatie | gewijzigd door het model | keten Neo-licht → Neo → Neo-diep; Neo-diep alleen binnen de grens (vier redenen uit `task-brief`, of ronde 3 volgens C1), anders eerst GOV-46; 3 herplanningen → GOV-37 (X10, ACT-31.10); build stap 9 |
 | O66 | Idempotent: trailer; PR's opzoeken op branchnaam, nooit blind aanmaken | gelijk | start-resume |
@@ -192,6 +193,46 @@ Verwerkt volgens de besluiten C1-C6 van Carlo en H1-H8 van de hoofdsessie, en de
   - Het zegt nog dat de plek van de statustabel open is; volgens H2 is dat `.devloop/jira.json`.
   - Het sjabloon "Reviewverzoek" mist comment-id en tijdstip (H1).
 - `conformity-check` noemt nog een "feature"-variant in Trace mode (ACT-34.3) en het pad van het oordeel zonder naam. Deze skill geeft `_feature/atlas-oordeel-r<n>.md`.
+
+## Tweede herstelronde (na de hertoets)
+
+Verwerkt volgens H9-H22.
+
+| Punt | Verwerkt | Waar |
+| --- | --- | --- |
+| B2, H9 | Routeringsregel 2 kijkt naar taken op Klaar voor merge; het epic blijft In Progress. Een open "Herstel feature n" (In Progress of Tests) gaat vóór | SKILL (Routing, regel 2) |
+| B3, H10 | Rondes van de feature-PR per bron, via het eerste comment `Bron: …`. Securityreview: max. 2. Featuretest, Atlas, CI, conflict en Carlo samen: max. 3. Geen tweede hersteltaak voor dezelfde bron zolang er één open is | SKILL (Limits); review (Rules, stap 8); feature stap 6 en 9 |
+| B4, H11 | Inbox-items schrijft AGT-32 en de hoofdsessie levert de aanbevolen keuze. Het vragenpakket schrijft de hoofdsessie zelf | SKILL (Who does what); escalation (Inbox item) |
+| B5, H12 | Backendtaak na GOV-48: `ui_impact: none`, of `minor` met "na akkoord frontend". Geen tweede frontendroute; wel `impeccable`, UI-gates en design review | SKILL (Routing, regel 4); build stap 7; ui-route (Backend task) |
+| B6, H13 | Twee tellers: het rondenummer loopt altijd op en `gates-r<n>` wordt nooit overschreven; de grensteller begint na GOV-37 opnieuw | `local-files` (Round); SKILL (Limits); build stap 10 |
+| B7 | Na de securityreview en de CI werkt AGT-32 de Feature Brief altijd bij, vóór Klaar voor merge | feature stap 7-8 |
+| B8, H18, H19 | De featurebranch wordt gemaakt zonder checkout en alleen voor ACT-34.10 en de featuretest uitgecheckt; daarna weer de base branch. Een bestaande branch wordt uitgecheckt, nooit opnieuw gemaakt. In parallel is de uitzondering weg | start-resume (ACT-30.7); feature (intro, stap 2-3); parallel stap 5 |
+| B12, H20 | PR-tekst: "Securityreview overgeslagen (besluit Carlo)". Bericht aan Carlo: "Securityreview overgeslagen op jouw besluit" | feature stap 7-8 |
+| B13, H22 | "Carlo's rule" en "pilot" zijn weg; plaatshouders in het Engels | build stap 4; SKILL (Start, modes); start-resume |
+| B14, H21 | `taak-merge` met `--bericht` (Nederlands, met trailers); `gh pr view --json state,mergeable,mergeStateStatus`; overal `.devloop/<epic>/<taak>/`; "hersteltaak" in plaats van "repair" | review stap 12; feature stap 8; alle bestanden |
+| B15, H15 | `APP_SLUG` komt uit `app_slug` in `.devloop/jira.json`; bij de eerste koude start vraagt de hoofdsessie het aan Carlo | SKILL (opdracht punt 2); start-resume (Cold start); `local-files` |
+| B16, H16 | Ready-goedkeuring als Jira-comment (AGT-32) en met `decision-log`; de brief blijft letterlijk | build stap 6 |
+| B17, H17 | Ontbreekt een verplicht kopveld in een lokaal rapport: ONVOLLEDIG, één keer opnieuw vragen, daarna GOV-37 (a) | `local-files` (Schema) |
+| Aanvulling conformity-check | `_feature/conformiteit-r<n>.md` in de namentabel; verplichte kopvelden: verwijzing naar "Report header" in `conformity-check`; feature stap 7 zegt nu letterlijk: Feature Brief altijd bijwerken na securityreview en CI, vóór Klaar voor merge (gelijk aan status-report) | `local-files` (Names, Schema); feature stap 7 |
+| O63, H14 | Direct Neo-diep na twee mislukte fixpogingen of bij een onduidelijke oorzaak; GOV-46 alleen boven de modelgrens | build stap 9; rij O63 rechtgezet |
+
+De kern is 8.258 bytes, iets boven de ~8 KB.
+
+**Korte hertoets S2-S4 met versie 3**
+- **S2 (test gezakt).** Elke nieuwe bouwpoging krijgt een hoger rondenummer: `task-brief-r2.md`, `gates-r2/` naast `gates-r1/`, trailer `Ronde: 2` (`local-files` Round; build stap 10). Bij ronde 3 bouwt Neo-diep (build stap 4). Na drie keer zakken volgt GOV-37. Bij een extra ronde begint de grensteller opnieuw, maar het volgende rondenummer is r4 (SKILL Limits). Stopt Neo na twee fixpogingen, dan volgt direct Neo-diep, zonder GOV-46 (build stap 9).
+- **S3 (review met P1).** Als in S3, met de taak-merge `--bericht "Merge <taakbranch> in <featurebranch>"` met trailers (review stap 12). Voor een feature-PR telt alleen `Bron: securityreview` voor de 2 rondes (review Rules).
+- **S4 (Klaar voor merge).**
+  1. AGT-32 checkt de featurebranch uit voor de merge van main en de featuretest, en daarna weer de base branch (feature intro, stap 2-3).
+  2. Na de securityreview en de groene CI werkt AGT-32 altijd de Feature Brief bij (feature stap 7).
+  3. Daarna zet AGT-32 de taken op Klaar voor merge; het epic blijft In Progress (feature stap 8).
+  4. Bij een volgende run (routeringsregel 2):
+     - Staat er een open "Herstel feature n", bijvoorbeeld `Bron: conflict`, dan gaat die vóór.
+     - Anders kijkt AGT-32 met `gh pr view --json state,mergeable,mergeStateStatus`: bij `MERGED` volgt ACT-34.9.
+
+**Nog af te stemmen met andere schrijvers:**
+- `jira-taakstroom` voor H9, H10, H15 en H18.
+- `status-report` voor H11 en H20.
+- `task-brief` (`task-brief-r<n>.md`, H12).
 
 ## Open vragen voor Carlo
 
