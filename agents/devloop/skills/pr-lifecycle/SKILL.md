@@ -18,7 +18,7 @@ Per feature one featurebranch and one feature PR to main; per task one taakbranc
 
 ## Task PR (ACT-32.6)
 When: the task is tested, plan-checked, and does not wait for a predecessor outside the featurebranch.
-1. If the task waited for a predecessor that is now in the featurebranch (ACT-32.8): check out the taakbranch, `git merge --no-ff <featurebranch> -m "<message>"`. Never `update-ref` on a checked-out branch. Conflict: `git merge --abort`, task back to In Progress ("mergeconflict"), Neo resolves (ACT-33.12), no test round. Then the main session runs the gate-runner on the merge sha; green: merge sha and gate result in Jira; red: back to In Progress (ACT-32.3).
+1. If the task waited for a predecessor that is now in the featurebranch (ACT-32.8): check out the taakbranch, `git merge --no-ff <featurebranch> -m "<message>"`. Never `update-ref` on a checked-out branch. Conflict: `git merge --abort`, task back to In Progress ("mergeconflict"), the builder of the task resolves (ACT-33.12; Neo for a Neo-licht task), no test round. Then the main session runs the gate-runner on the merge sha; green: merge sha and gate result in Jira; red: back to In Progress (ACT-32.3).
 2. Push the taakbranch. Create the PR, not as draft: `gh pr create --base <featurebranch> --head <taakbranch> --title "<KEY> <titel van de Jira-taak>" --body "Jira: <KEY>"`. A hersteltaak before the merge uses the existing PR of its original task: push only.
 3. If the project CI does not run on PRs to the featurebranch: comment the gate-runner result on the PR: `Gate-uitslag <sha>: <groen|rood>`. A trace for Carlo and Jira, not input for Sentinel.
 4. Then the code review request.
@@ -37,7 +37,7 @@ When the task has `review-geslaagd`:
 | `uitkomst` | Next |
 |---|---|
 | `gemerged`, `al_gemerged` | release waiting successors (ACT-33.13, `jira-taakstroom`), merge sha in Jira |
-| `conflict` | Neo resolves (ACT-33.12): featurebranch into taakbranch, then Tests again |
+| `conflict` | the builder of the task resolves (ACT-33.12): featurebranch into taakbranch, then Tests again |
 | `uitgecheckt` | stop for GOV-37 (c) |
 | `race` | run again once; second time GOV-37 (c) |
 | push `mislukt`, any other | stop and report |

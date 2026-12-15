@@ -37,7 +37,7 @@ Starts for a task-PR with type `code` (ACT-32.6, or routing: In Review without a
     - `gemerged` or `al_gemerged`: ACT-33.13, AGT-32 removes `wacht-op-voorganger` from successors now in the featurebranch; each goes to ACT-32.8 (`test.md`).
     - `race`: run once more; again `race`: GOV-37 (c).
     - `uitgecheckt`: GOV-37 (c) (retry after freeing → this step; stop).
-    - `conflict`: ACT-33.12, Neo merges the featurebranch into the taakbranch, resolves, commits; then ACT-31.7 (Tests), PRC-32 and a new review.
+    - `conflict`: ACT-33.12, the builder of the task (Neo for a Neo-licht task) merges the featurebranch into the taakbranch, resolves, commits; then ACT-31.7 (Tests), PRC-32 and a new review.
     - push `mislukt` or another refusal: stop, the local ref stays; GOV-37 with the error (plain push again, or stop).
 13. **X7** All tasks except hersteltaken `review-geslaagd`: PRC-34 (`feature.md`); otherwise wait for the others.
 
