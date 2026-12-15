@@ -15,7 +15,7 @@
 | PRP-073 | ronde 1 | sectie "Ronde 3" (keuze van de skill) | 12 | ja; doorgevoerd in CHG-076 |
 | PRP-074 | ronde 1, aangevuld via CHG-042 | sectie "Ronde 3" (nieuwe skill, aanvulling a t/m d) | 13 | ja, met bewust restrisico (FND-103); doorgevoerd in CHG-078 (`ontwerp-controle`, `atlas-licht.md`) |
 | PRP-075 | ronde 1 (kern bevestigd, B-43) | sectie "Ronde 3" (ASM-104) | 3, 4 | ja, ja |
-| PRP-076 | ronde 1 (kern bevestigd, B-43) | sectie "Ronde 3" (ASM-105) | 9 | ja |
+| PRP-076 | ronde 1 (kern bevestigd, B-43) | sectie "Ronde 3" (ASM-105) | 9 | ja; vervallen door B-59 (CHG-082): geen cron-taak en geen inhaalcheck meer |
 | PRP-077 | ronde 1, aangepast via CHG-042 | sectie "Ronde 3" (uitwerking, ASM-106) | 8, 10 | ja, ja |
 | PRP-078 | ronde 1 (kern bevestigd, B-43) | — | geen | kern bevestigd (B-43); doorgevoerd in CHG-076 |
 | PRP-079 | ronde 1 | — | 14 | ja; doorgevoerd in CHG-078 |
@@ -101,6 +101,7 @@ Deze voorstellen staan los van de huidige situatie (`situatie: to-be`). Er veran
 - **Ronde 3, uitwerking (ASM-104):** één bestand `docs/stand-van-de-keten.md`, dat alleen de hoofdsessie schrijft. Per akkoord staan daarin de datum, de letterlijke vragen en antwoorden en de versie van het document; dat vervangt de kaart-ID als bewijs (FND-093). Atlas houdt `STATUS.md` voor zijn eigen documenten. De vorm per sectie staat in `communicatiemodel.md` §3.
 
 ## PRP-076 cron herstellen en inhaalcheck bij openen
+**Vervallen door B-59 (CHG-082):** weekmoment, cron-taak en inhaalcheck bestaan niet meer; alleen de melding bij openen blijft (PRC-07).
 - **Probleem:** FND-013 (orchestrator zonder eigen ritme).
 - **Wijziging:** naast de cron-taak (ASM-85 – cron in de hoofdsessie) doet de hoofdsessie, volgens `regie`, bij elke nieuwe of hervatte sessie eerst twee dingen:
   1. Ze controleert of de cron-taken van het ritme er zijn. Ontbreken ze, dan zet ze ze opnieuw aan en meldt ze dat. Geplande taken komen alleen terug bij `--resume` of `--continue` (feiten §5), en bij `--resume` niet als ze verlopen of al voorbij zijn (feiten §4). Of een herhalende cron-taak verloopt, is open (OPEN-38 – verloopt een cron-taak?).
@@ -111,7 +112,7 @@ Deze voorstellen staan los van de huidige situatie (`situatie: to-be`). Er veran
 - **Capabilities en skills:** `regie` (uitbreiden), of de skill uit PRP-077.
 - **Gevolgen:** PRC-07.
 - **Risico's:** werkt alleen als Carlo de hoofdsessie van het project opent; zonder sessie gebeurt er niets (feiten §4, afleiding 3).
-- **Ronde 3:** dit komt in `backlog-regie` (ASM-105), samen met het weekmoment en de dagstart. De melding van een gemist weekmoment volgt B-44 (antwoord 10): alleen melden, Carlo beslist (G-07.3).
+- **Ronde 3:** dit komt in `backlog-regie` (ASM-105), samen met het weekmoment en de dagstart. De melding van een gemist weekmoment volgt B-44 (antwoord 10): alleen melden, Carlo beslist (G-07.3). (Achterhaald door B-59.)
 
 ## PRP-077 skill voor backlog-items en controles
 - **Probleem:** FND-094 (taken van Dr. Evil zonder skill), FND-088 (regie verbiedt backlog-items).
@@ -122,7 +123,7 @@ Deze voorstellen staan los van de huidige situatie (`situatie: to-be`). Er veran
   - de flowcheck doen: de taakbestanden van de lopende slice tellen die niet in `docs/backlog/done/` staan (ASM-89);
   - de statusmappen todo, in-progress en done aanmaken als ze ontbreken. Verplaatsen naar in-progress en done doet Carlo (ASM-89, ASM-100).
 
-  Bron: de Paperclip-skills `backlog-management`, `quality-gates`, `delivery-management` en `weekmoment` in `skills/`, zonder Paperclip-resten.
+  Bron: de Paperclip-skills `backlog-management`, `quality-gates`, `delivery-management` en `weekmoment` in `skills/`, zonder Paperclip-resten. (Flowcheck, weekmoment en dagstart achterhaald door B-59; de melding bij openen blijft, PRC-07.)
 - **Verbetering:** de taken die van Dr. Evil overgaan (B-30), krijgen een vaste werkwijze, en `regie` blijft klein.
 - **Capabilities en skills:** nieuwe skill (werknaam `backlog-regie`); ronde 3 legt input, output en validatie vast.
 - **Gevolgen:** PRC-02, PRC-07; de afbouwlijst van Paperclip (ronde 3).
@@ -131,7 +132,7 @@ Deze voorstellen staan los van de huidige situatie (`situatie: to-be`). Er veran
   - **Plek:** plugin socrates, naast `regie` (ASM-106). Het ritme komt ook in deze skill (ASM-105).
   - **Ondersteunt:** ACT-01.29, ACT-02.1, ACT-02.11, ACT-02.17, ACT-02.53, ACT-02.54 en ACT-07.1 t/m ACT-07.4 (CAP-13, CAP-14, CAP-20, CAP-37, CAP-38).
   - **Input:** het goedgekeurde bouwcontract en de werkpakketten, het sliceplan, de uitbreidingslijst, `docs/backlog/` en de stand.
-  - **Output:** taak- en epicbestanden in `docs/backlog/todo/` (ASM-101, ASM-102; sinds B-53 met werkpakket en pad van het plan, paginatype, "Opruimen vanaf" en "n.v.t."), met in de kop van elke taak verwijzingen naar CLAUDE.md, AGENTS.md, het conventiebestand en CONSTRAINTS.md (B-48, vraag 37); de uitkomst van de vaste controles en van "backlog gereed"; de bijgewerkte uitbreidingslijst; de telling voor de dagstart; de melding aan Carlo van wat op hem wacht; de cron-taak van het weekmoment.
+  - **Output:** taak- en epicbestanden in `docs/backlog/todo/` (ASM-101, ASM-102; sinds B-53 met werkpakket en pad van het plan, paginatype, "Opruimen vanaf" en "n.v.t."), met in de kop van elke taak verwijzingen naar CLAUDE.md, AGENTS.md, het conventiebestand en CONSTRAINTS.md (B-48, vraag 37); de uitkomst van de vaste controles en van "backlog gereed"; de bijgewerkte uitbreidingslijst; de telling voor de dagstart; de melding aan Carlo van wat op hem wacht; de cron-taak van het weekmoment. (Telling, dagstart en cron-taak achterhaald door B-59; de melding blijft als melding bij openen.)
   - **Validatie:** elk werkpakket is gedekt door taakbestanden met de velden van ASM-102; elke paginataak noemt een paginabrief en een paginatype, elke opruimtaak "Opruimen vanaf" (B-53, CHG-073); het epic noemt alle taken; de skill verplaatst niets naar in-progress of done (ASM-100); de telling volgt ASM-89; geen keuze namens Carlo.
   - **Wat uit de Paperclip-skills overgaat, en wat wegvalt:** zie `afbouwlijst-paperclip.md` stap C1.
 

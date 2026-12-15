@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 in §4 de rij voor de vraag van de hoofdsessie aan Atlas toegevoegd, die al in overdracht 24 stond (administratieve correctie, CHG-062); in 1.0.27 de vaste sessie Socrates–Atlas en de productvraag aan Carlo midden in de sessie (CHG-066, goedgekeurd in B-50; doorgevoerd in CHG-069), en de grondregel volgens de gecorrigeerde feiten §1; in 1.0.28 de rijen van §4 gesplitst (CHG-070). Model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). CHG-081 (B-58, 2026-12-11): het backlog in Jira, met kanaal K10, rij 27 en de rijen 14, 15, 17, 21 en 22, §3 tot en met §6 |
+| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 in §4 de rij voor de vraag van de hoofdsessie aan Atlas toegevoegd, die al in overdracht 24 stond (administratieve correctie, CHG-062); in 1.0.27 de vaste sessie Socrates–Atlas en de productvraag aan Carlo midden in de sessie (CHG-066, goedgekeurd in B-50; doorgevoerd in CHG-069), en de grondregel volgens de gecorrigeerde feiten §1; in 1.0.28 de rijen van §4 gesplitst (CHG-070). Model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). CHG-081 (B-58, 2026-12-11): het backlog in Jira, met kanaal K10, rij 27 en de rijen 14, 15, 17, 21 en 22, §3 tot en met §6. CHG-082 (B-59, 2026-12-15): K7 en rij 16 vervallen, K8, K10, rij 9, 14, 17, 22, nieuwe rij 28, §3, §5 en §6 |
 | Bron van waarheid | `register.yaml` (`raci`, `goedkeuringen_uitwerking`, ASM-104); procesbeschrijvingen in `processen/` |
 | Feiten over Claude Code | alleen uit `bronnen/claude-code-feiten.md` (2026-11-25), aangeduid als "feiten §n". Wat daar niet staat, is een open vraag. |
 | As-is | `bronnen/paperclip-0.18/paperclip-mapping.md` (de Paperclip-concepten per stap) |
@@ -22,12 +22,12 @@
 | K4 | Vragendialoog | De hoofdsessie stelt Carlo vragen met AskUserQuestion, hoogstens 4 per dialoog. Dit werkt niet in een subagent | feit (feiten §1); `regie` r.49 |
 | K5 | Bestand in de klantrepo | Documenten, de stand, het concept van de backlog-items (B-58), de uitbreidingslijst, het contextverslag, de ontwerp-export. Bestanden in de repo blijven bewaard | feit (feiten §5) |
 | K6 | Gesprek in de hoofdsessie | Carlo typt een opdracht, verzoek of antwoord; de hoofdsessie meldt wat op hem wacht | afleiding (feiten, afleiding 1: een vraag aan de gebruiker loopt altijd via de hoofdsessie); dat Carlo hier typt en hoe de skill `regie` hier geladen wordt, staat niet in de feiten (OPEN-45). Waarneming in deze sessie, geen bron: Carlo typt in de hoofdsessie, en `regie` is op zijn verzoek geladen met de Skill-tool |
-| K7 | Cron-taak | Een geplande taak in de hoofdsessie (CronCreate): vuurt alleen als Claude inactief is en de sessie open is, haalt niets in, komt terug bij `--resume` behalve als hij verlopen of al voorbij is | feit (feiten §4) |
+| K7 | Cron-taak | Vervallen (B-59): de keten gebruikt geen geplande taken meer. Was: een geplande taak in de hoofdsessie (CronCreate) voor het weekmoment; vuurt alleen als Claude inactief is en de sessie open is, haalt niets in, komt terug bij `--resume` behalve als hij verlopen of al voorbij is | feit (feiten §4); vervallen (B-59) |
 | K9 | Projectinstructies | `CLAUDE.md` in de root van de klantrepo wordt bij de start van elke sessie geladen, met zijn @-imports; `AGENTS.md` en `CONSTRAINTS.md` alleen via een import. Carlo koos dat `CLAUDE.md` niets importeert en de andere bestanden noemt met een leesmoment (B-47, vraag 32). De korte `CLAUDE.md` bereikt dus ook het voorwerk in die repo; de andere bestanden leest een sessie alleen als ze het leesmoment volgt (FND-105, ASM-117) | feit (feiten §8); dat subagents dezelfde `CLAUDE.md` krijgen, komt uit een samenvatting, en of het voor plugin-agents geldt, is niet gevonden (voorbehoud §8) |
-| K8 | Sessie openen of hervatten | `--resume` of `--continue` herstelt de sessie met de geplande taken; bij elke opening draait de dagstart (B-41) | feit (feiten §5); besloten (B-41) |
-| K10 | Jira | Het backlog per klantproject (B-58). De hoofdsessie maakt en leest items via een koppeling; Carlo en zijn bouwsessie werken er rechtstreeks in (de bouw valt buiten de scope). Socrates, Atlas en de lichte varianten hebben geen Jira-tool (FND-107); de keten gebruikt Jira alleen via de hoofdsessie | besloten (B-58); de koppeling van de hoofdsessie is open (OPEN-55) |
+| K8 | Sessie openen of hervatten | `--resume` of `--continue` herstelt de sessie; bij elke opening draait de melding bij openen (ACT-07.4; B-59; tot CHG-082 de dagstart, B-41) | feit (feiten §5); besloten (B-59) |
+| K10 | Jira | Het backlog per klantproject (B-58). De hoofdsessie maakt en leest items via een koppeling; Carlo en de dev-loop werken er rechtstreeks in; in de dev-loop alleen de backlog-manager (AGT-32, dev-loop). De bouw valt buiten de scope (B-29). Statussen en wie ze zet: ASM-100, ASM-126 (B-59). Socrates, Atlas en de lichte varianten hebben geen Jira-tool (FND-107); de keten gebruikt Jira alleen via de hoofdsessie | besloten (B-58); de koppeling van de hoofdsessie is open (OPEN-55) |
 
-Niet gebruikt: agent teams (experimenteel, feiten §3; B-38), geplande taken in de cloud (verse clone zonder lokale bestanden, feiten §4), berichten tussen sessies (feiten §4), hooks (niet nodig, PRP-076).
+Niet gebruikt: agent teams (experimenteel, feiten §3; B-38), lokale geplande taken (sinds B-59; K7 vervallen), geplande taken in de cloud (verse clone zonder lokale bestanden, feiten §4), berichten tussen sessies (feiten §4), hooks (niet nodig, PRP-076).
 
 ## 2. Overdrachten
 
@@ -41,23 +41,24 @@ Niet gebruikt: agent teams (experimenteel, feiten §3; B-38), geplande taken in 
 | 6 | Socrates → Atlas → Socrates | toets van use cases en brieven, als vaste sessie Socrates–Atlas met lopend contextverslag (B-50, ASM-124); een productkeuze midden in de sessie gaat K2 → K4 → K3 naar Carlo (ASM-123) | ACT-01.23, 02.13 (GS3, GS11) | K2 (verzoek aan de ander), K1 per toetsronde, K3 binnen een ronde | toets-issue met `blockedByIssueIds` (0.18 PRP-041) | automatisch wekken als de blocker klaar is; de hoofdsessie hervat Socrates zelf |
 | 7 | maker → Carlo → maker | akkoord op een document of pakket | PRC-03 | K2 (open vragen), K4 (dialoog), K3 (antwoorden letterlijk terug), K5 (status en stand) | goedkeuringskaart `request_item_verdicts` per document, gebonden aan de revisie | de kaart als object; het oordeel gebonden aan een revisie (stale bij een nieuwe revisie); bewijs volgt uit de stand (ASM-104, FND-093) |
 | 8 | agent → agent | vraag of grill-sessie tussen agents; tussen Socrates en Atlas als vaste sessie met lopend contextverslag (B-50, ASM-124); een productkeuze midden in de sessie gaat K2 → K4 → K3 naar Carlo (ASM-123) | PRC-04 | K2 → K1 of K3 (ontvanger) → K2 → K3 (vrager) | vraag-issue met comments per ronde en een blocker | rondes zichtbaar op het issue; nu in de stand (ASM-104) en het contextverslag |
-| 9 | agent → Carlo → agent | vraag of grill-sessie met Carlo | PRC-04 met Carlo als ontvanger (ASM-94) | K2 → K4 → K3 | vragenkaart `ask_user_questions` op het eigen issue | een open vraag die blijft staan als de sessie dicht is; nu noemt de dagstart open vragen |
+| 9 | agent → Carlo → agent | vraag of grill-sessie met Carlo | PRC-04 met Carlo als ontvanger (ASM-94) | K2 → K4 → K3 | vragenkaart `ask_user_questions` op het eigen issue | een open vraag die blijft staan als de sessie dicht is; nu noemt de melding bij openen open vragen (ACT-07.4) |
 | 10 | vrager → ontvanger | contextverslag en bevestiging | ACT-04.55, 04.56 | K5 (`contextverslag.md` op de documentlocatie), bevestiging via K3 of K4 | document `contextverslag` op het issue (0.18 M-16) | — |
 | 11 | Carlo → maker | afkeuring met reden | PRC-05 | K4 → K3; telling in K5 | afgewezen kaart of comment | — |
 | 12 | agent → hoofdsessie | blokkade | ACT-06.1 | K2 (status geblokkeerd) | status `blocked` met `blockedByIssueIds` | automatisch wekken bij oplossing; de hoofdsessie hervat de agent (ACT-06.6, K3) |
 | 13 | hoofdsessie → Carlo | escalatie met opties | ACT-03.10, 04.53, 05.4, 06.5 (GOV-08) | K4 | escalatie-issue aan Dr. Evil en een interactie | — |
-| 14 | hoofdsessie → klantrepo → Jira | backlog-items: concept, na GOV-18 in Jira (B-58) | ACT-02.11, 02.60, 02.61 | K5 (concept, `docs/backlog-concept-<slice>.md`, ASM-128), K10 (Jira) | epics en taken als issues met toewijzing | toewijzing; de status staat in Jira, alleen Carlo verandert hem (ASM-100) |
+| 14 | hoofdsessie → klantrepo → Jira | backlog-items: concept, na GOV-18 in Jira (B-58) | ACT-02.11, 02.60, 02.61 | K5 (concept, `docs/backlog-concept-<slice>.md`, ASM-128), K10 (Jira) | epics en taken als issues met toewijzing | toewijzing door de keten; de status staat in Jira; na To Do verandert alleen Carlo of de dev-loop hem (ASM-100) |
 | 15 | hoofdsessie → Atlas → hoofdsessie | toets van de backlog-items | ACT-03.6 bij GOV-18 | K1 (Atlas leest het concept in K5; hij heeft geen Jira-tool, FND-107), K2 | `review`-stage op het epic (0.18 M-10) | — |
-| 16 | cron → hoofdsessie | weekmoment, maandag 12:00 | ACT-07.1 | K7 | routine *Weekmoment klaarzetten* van Dr. Evil | draaien zonder open sessie (FND-013); het weekmoment-issue met afname, top 5, retro, focusdoel en limieten |
-| 17 | opening → hoofdsessie | dagstart | ACT-07.2 t/m 07.4 | K8; voor de telling K10 (B-58) | routine *Dagstart* en het herinneringsbericht als comment | een dagelijkse herinnering als Carlo de sessie niet opent (B-41) |
+| 16 | cron → hoofdsessie (vervallen, B-59) | weekmoment, maandag 12:00 | ACT-07.1 (vervallen) | K7 (vervallen) | routine *Weekmoment klaarzetten* van Dr. Evil | draaien zonder open sessie (FND-013); het weekmoment-issue met afname, top 5, retro, focusdoel en limieten |
+| 17 | opening → hoofdsessie | melding bij openen (tot CHG-082: dagstart) | ACT-07.4 | K8; K10 voor een doorloop die op Jira wacht (B-59) | routine *Dagstart* en het herinneringsbericht als comment | een dagelijkse herinnering als Carlo de sessie niet opent (B-41) |
 | 18 | hoofdsessie → Carlo | wat op hem wacht | ACT-07.4 | K6 (melding in de sessie) | herinneringsbericht op het weekmoment-issue | een bericht buiten de sessie |
 | 19 | Carlo → hoofdsessie | verzoek om een slice of wens | aanleiding PRC-02 | K6 | comment of issue voor Dr. Evil | — |
 | 20 | hoofdsessie → klantrepo | uitbreidingslijst | ACT-01.29, 02.17 | K5 (ASM-96) | issue per uitbreiding met status `backlog` (0.18 M-12) | prioriteit als veld; de volgorde staat in het bestand |
 | 21 | Jira → Carlo (buiten de scope) | backlog klaar voor de bouw | na GOV-18 | K10 (Carlo leest in Jira; B-58) | comment "gereed voor bouw" op het epic (0.18 PRC-10) | — |
-| 22 | Carlo → Jira (buiten de scope) | taak in uitvoering of klaar | na de keten | K10: Carlo of zijn bouwsessie zet de status op In Progress of Done (ASM-89, ASM-100, ASM-101; B-58) | merge-melding als comment; Dr. Evil zet `done` | een agent die na de merge opruimt |
+| 22 | dev-loop of Carlo → Jira (buiten de scope) | status, labels en hersteltaken na To Do | na de keten | K10: de dev-loop zet In Progress, Tests, In Review, Klaar voor merge en Done, met labels; Carlo de status bij eigen werk (ASM-89, ASM-100, ASM-101; B-59) | merge-melding als comment; Dr. Evil zet `done` | een agent die na de merge opruimt |
 | 23 | Atlas → hoofdsessie → Atlas | ontwerppagina publiceren als Artifact (optioneel) | ACT-01.13, 01.24, 01.59, 01.60, 02.8 (CAP-39); ACT-02.6 en 02.7 bij een gewijzigd document | **Open (OPEN-47).** Volgens de instructies (geen feiten over Claude Code): Atlas zet de HTML in K5 en meldt het pad in K2; de hoofdsessie publiceert als Carlo dat wil of het project het voorschrijft (`regie` r.56); de URL gaat terug naar Atlas via K3, en Atlas zet hem in `STATUS.md` (atlas.md r.46, r.75; `architect-api-contracts` r.46). Hoe het publiceren technisch gaat, staat niet in de feiten | document op het issue | — |
 | 24 | hoofdsessie → Atlas → hoofdsessie (ASM-109, bevestigd in B-46) | vraag over de werkpakketten tijdens het maken van de backlog-items | ACT-02.11 met PRC-04 | K1 of K3 → K2 | vraag van Dr. Evil aan Atlas over de opdeling (0.18 TL-08) | — |
-| 27 | hoofdsessie → Carlo | vraag naar het Jira-project (B-58, ASM-126); nummer 27 omdat voorstel CHG-080 (Concept) rij 25 en 26 gebruikt | ACT-01.2, ACT-02.59 | K4 | Paperclip-project aanmaken (0.18 M-14) | — |
+| 27 | hoofdsessie → Carlo | vraag naar het Jira-project (B-58, ASM-126); nummer 27 omdat voorstel CHG-080 (achterhaald door B-59; dev-loop: vervalt door besluit 4b) rij 25 en 26 gebruikte | ACT-01.2, ACT-02.59 | K4 | Paperclip-project aanmaken (0.18 M-14) | — |
+| 28 | dev-loop → hoofdsessie | signaal: laatste epic uit To Do opgepakt (ASM-129; B-59) | aanleiding PRC-02 (ACT-30.8, dev-loop) | geen kanaal: dezelfde hoofdsessie (AGT-08) draait de dev-loop en de keten (aanname, CHG-082) | — (nieuw) | — |
 
 ## 3. De stand van de keten (ASM-104, bevestigd in B-46)
 
@@ -70,8 +71,8 @@ Eén bestand, `docs/stand-van-de-keten.md`, tenzij de projectregels een andere p
 | Rondes | per controle of vragenloop: rondes, met of zonder voortgang (ASM-90) | de hoofdsessie en de vrager |
 | Afkeuringen | per document het aantal (PRC-05) | de maker |
 | Blokkades | reden, eigenaar, eerste of tweede melding (ASM-92) | de hoofdsessie |
-| Doorloop | lopende doorloop van PRC-02 (ASM-33), datum van het laatste weekmoment; sinds B-58 de sleutel van het epic van de slice en, als Jira niet bereikbaar is, "wacht op Jira" met datum en aantal pogingen | de dagstart en het weekmoment |
-| Project (B-58) | sleutel van het Jira-project (ASM-126) | de hoofdsessie bij ACT-02.11, 02.60, 02.61 en 07.4 |
+| Doorloop | lopende doorloop van PRC-02 (ASM-33); sinds B-58 de sleutel van het epic van de slice en, als Jira niet bereikbaar is, "wacht op Jira" met datum en aantal pogingen (tot CHG-082 ook de datum van het laatste weekmoment) | de melding bij openen (ACT-07.4); de hoofdsessie |
+| Project (B-58) | sleutel van het Jira-project (ASM-126) | de hoofdsessie bij ACT-02.11, 02.60, 02.61 en 07.4 (alleen voor een doorloop die op Jira wacht) |
 
 ## 4. Vragenlopen
 
@@ -86,10 +87,10 @@ Eén bestand, `docs/stand-van-de-keten.md`, tenzij de projectregels een andere p
 
 ## 5. Wat wegvalt, samengevat
 
-- **Wekken zonder sessie.** Paperclip wekte agents bij een toewijzing, een comment of een opgeloste blocker, ook als niemand ingelogd was. In Claude Code gebeurt niets zonder open sessie (feiten, afleiding 3). Het weekmoment hangt aan cron (K7), de rest aan het openen van de sessie (K8). Restrisico: FND-013.
+- **Wekken zonder sessie.** Paperclip wekte agents bij een toewijzing, een comment of een opgeloste blocker, ook als niemand ingelogd was. In Claude Code gebeurt niets zonder open sessie (feiten, afleiding 3). Er is geen weekmoment of cron meer (B-59); alles in de keten hangt aan een open sessie (K8) of een verzoek van Carlo. FND-013 is vervallen.
 - **De goedkeuringskaart.** Een akkoord is nu een antwoord in de vragendialoog, vastgelegd in de stand en als status in het document (feiten, afleiding 2). Er is geen object dat bij een nieuwe revisie vervalt.
 - **Het bord en de limieten.** Kolommen, WIP-limieten en het budget van `delivery-management` vallen weg; de flowlimiet vervalt (ASM-93).
-- **Het weekmoment-issue.** Afname, top 5, retro, focusdoel en limieten vallen weg. Het weekmoment van 1.0 gaat de volgorde na en start PRC-02 (ACT-07.1, goedgekeurd in ronde 2).
+- **Het weekmoment-issue.** Afname, top 5, retro, focusdoel en limieten vallen weg. Het weekmoment vervalt ook in 1.0 (B-59); tot CHG-082 ging het de volgorde na en startte het PRC-02 (ACT-07.1).
 - **Toewijzing en statussen.** De status staat in Jira (B-58); toewijzing gebruikt de keten niet. Tot CHG-081 was de map de status (B-44).
 - **Gedeelde takenlijst.** Een lijst over sessies en agents heen is er in Claude Code niet (feiten §5); het backlog staat in Jira (B-58), de stand in een bestand.
 
@@ -102,4 +103,4 @@ Eén bestand, `docs/stand-van-de-keten.md`, tenzij de projectregels een andere p
 - Of een agent skills uit een andere plugin kan gebruiken (OPEN-33).
 - Of memory de stand kan bewaren (OPEN-36); daarom staat de stand in een bestand.
 - Of en hoe de hoofdsessie Jira kan bedienen via een koppeling, en of een plugin-agent een Jira-tool kan krijgen of Jira via Bash kan lezen (OPEN-55; FND-107).
-- Of een herhalende cron-taak verloopt (OPEN-38), hoe lang het transcript van de hoofdsessie blijft (OPEN-39), of cron in de VS Code-extensie werkt (OPEN-40) en wat cron doet als Claude bezig is (OPEN-41).
+- Hoe lang het transcript van de hoofdsessie blijft (OPEN-39). De vragen over cron (OPEN-38, OPEN-40, OPEN-41) zijn vervallen met B-59.

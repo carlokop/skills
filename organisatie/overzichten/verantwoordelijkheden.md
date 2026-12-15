@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062: GOV-06, 11, 15, 17); ACT-04.4 met de eigenaar van het document als uitvoerder (CHG-070, goedgekeurd in B-51); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): ACT-01.2 (C), ACT-02.59 t/m 02.61, GOV-18, beslisser bij G-02.15 en G-02.16, R = AGT-08 nu 31 stappen |
+| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062: GOV-06, 11, 15, 17); ACT-04.4 met de eigenaar van het document als uitvoerder (CHG-070, goedgekeurd in B-51); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): ACT-01.2 (C), ACT-02.59 t/m 02.61, GOV-18, beslisser bij G-02.15 en G-02.16, R = AGT-08 nu 31 stappen; CHG-082 (B-59): PRC-07 is de melding bij openen (ACT-07.1 t/m 07.3 en G-07.1 t/m 07.3 vervallen), R = AGT-08 nu 28 stappen, ACT-02.9 skillstatus |
 | Afgeleid uit | `register.yaml` (`raci`, `beslissingen`, `goedkeuringen`, `goedkeuringen_uitwerking`, `rollen`, `agents`) |
 | Datum | 2026-11-25 |
 
@@ -135,14 +135,13 @@ Dit is de enige plek met de echte R en A per stap. De velden `uitvoerder` en `ro
 | ACT-06.5 blokkade escaleren | AGT-08 | ROL-02 | — | — | agent | ROL-01 |
 | ACT-06.7 besluit uitvoeren | AGT-08 | ROL-02 | ROL-01 (GOV-08) | — | — | agent |
 
-### PRC-07 ritme: weekmoment en dagstart
+### PRC-07 melding bij openen (tot CHG-082: ritme: weekmoment en dagstart)
 
 | ACT | R | A | Beslisser | Controleur | C | I |
 | --- | --- | --- | --- | --- | --- | --- |
-| ACT-07.1 weekmoment | AGT-08 | ROL-02 | ROL-01 (GOV-07, als het plan de volgorde niet bepaalt) | — | — | ROL-01 |
-| ACT-07.2 cron-taak controleren | AGT-08 | ROL-02 | — | — | — | ROL-01 (als hij opnieuw is aangezet) |
-| ACT-07.3 gemist weekmoment melden | AGT-08 | ROL-02 | ROL-01 (G-07.3) | — | — | ROL-01 |
-| ACT-07.4 dagstart | AGT-08 | ROL-02 | ROL-02 (G-07.2) | — | — | ROL-01 |
+| ACT-07.4 melding bij openen | AGT-08 | ROL-02 | — | — | — | ROL-01 |
+
+Vervallen met B-59: ACT-07.1 (weekmoment), ACT-07.2 (cron-taak controleren), ACT-07.3 (gemist weekmoment melden).
 
 Elke stap heeft één R en één A.
 
@@ -150,8 +149,8 @@ Elke stap heeft één R en één A.
 
 De beslisser per beslispunt staat in `register.yaml` (`beslissingen`, goedgekeurd in ronde 2).
 
-- **Carlo (ROL-01):** alle negen GOV-momenten, G-01.6 (profiel, binnen GOV-15), G-02.7 (ontwerp nodig, met het ontwerpniveau uit GOV-10), G-03.4 (uitkomst van de beoordeling), G-05.2 (doorgaan of stoppen) en G-07.3 (gemist weekmoment alsnog).
-- **Regie (ROL-02):** G-02.1, G-02.8, G-02.9, G-02.11, G-02.15, G-02.16 (CHG-081), G-03.3, G-03.6, G-06.2, G-06.3, G-07.1 en G-07.2. Dat zijn alleen beslissingen over volgorde, routering en tellen, nooit over inhoud (B-30: "beslist niets namens ROL-01").
+- **Carlo (ROL-01):** alle negen GOV-momenten, G-01.6 (profiel, binnen GOV-15), G-02.7 (ontwerp nodig, met het ontwerpniveau uit GOV-10), G-03.4 (uitkomst van de beoordeling), G-05.2 (doorgaan of stoppen). G-07.3 (gemist weekmoment alsnog) is vervallen met B-59.
+- **Regie (ROL-02):** G-02.1, G-02.8, G-02.9, G-02.11, G-02.15, G-02.16 (CHG-081), G-03.3, G-03.6, G-06.2 en G-06.3 (G-07.1 en G-07.2 vervallen met B-59). Dat zijn alleen beslissingen over volgorde, routering en tellen, nooit over inhoud (B-30: "beslist niets namens ROL-01").
 - **Business analist (ROL-03):** G-02.2, en welk document verandert bij G-01.4 en G-02.5.
 - **Systeemarchitect (ROL-04):** G-02.3, G-02.10, G-02.12, G-02.13, G-02.14, opmerkingen ja of nee bij G-01.4 en G-02.5, en bij GOV-18 G-03.2 en G-03.7. Op technische punten heeft hij het laatste woord (ASM-83).
 - **Controleur (ROL-09):** G-03.2 en G-03.7, alleen de uitslag; hij wijzigt niets en beslist niets over de inhoud.
@@ -170,7 +169,7 @@ Elke poort loopt via PRC-03. De volledige tekst staat in `register.yaml` (`goedk
 | GOV-17 voorlopig sliceplan | ROL-01 | inhoud van slice 1, volgorde, afhankelijkheden (nu nog zonder vragen uit de skill, FND-097) | alle vragen beantwoord; elk AC in één slice | einde PRC-01; slice 1 start (ASM-95); in PRC-02 naar G-02.12 | PRC-05: terug naar ACT-01.16 of ACT-02.5 | als GOV-10 |
 | GOV-06 bouwcontract | ROL-01 | contract; ontwerp per slice en plan bij een voorwaarde | alle vragen beantwoord; waar een OpenAPI-bestand is (P2, P3, of P1 met een echte API) noemt de leesbare versie de revisie | vaste controles (ACT-02.53) | PRC-05 voor wat meeging | als GOV-10; revisieverschil tweede keer: GOV-08 |
 | GOV-18 backlog | ROL-01 | het concept van epic, taken en subtaken met de toets van Atlas (B-58) | geen opmerkingen van Atlas; backlog gereed | items in Jira zetten en controleren (ACT-02.60, 02.61), stand bijwerken, doorloop af (ACT-02.17) | PRC-05 met de hoofdsessie als maker | 2 toetsrondes of niet-technisch conflict: GOV-08 |
-| GOV-07 volgende slice of wens | ROL-01 | kandidaten en de optie "niets" | een keuze | verder naar G-02.9; "niets": einde | n.v.t.; geen antwoord: wachten, dagstart meldt | geen |
+| GOV-07 volgende slice of wens | ROL-01 | kandidaten en de optie "niets" | een keuze | verder naar G-02.9; "niets": einde | n.v.t.; geen antwoord: wachten, de melding bij openen noemt de vraag | geen |
 | GOV-08 escalatiebesluit | ROL-01 | open punten, beide standpunten, advies | een besluit | doorgeven, telling op 0 (ASM-11) | n.v.t. | geen |
 | GOV-12 wijzigingsverzoek of productkeuze | ROL-01 | verzoek met gevolgen (bij Atlas breaking changes, ADR) | vooraf gecontroleerd; alle vragen beantwoord | eigenaar voert door; vrager krijgt antwoord | document blijft ongewijzigd; geen PRC-05 | als GOV-10 |
 
@@ -185,7 +184,7 @@ Regel: de controleur is nooit de uitvoerder (`bpmn-rollen-en-skillmodel` stap 6;
 | Conventiebestand (na CHG-056 ook kwaliteitslat en regelbestanden) | AGT-03 | geen (`architect-conventions` r.36); na PRP-074 (punt e) AGT-10, licht | pas onafhankelijk na PRP-074. Geen eigen akkoord: in het goedgekeurde PRC-02 gaat ACT-02.57 naar ACT-02.9 zonder GOV, en GOV-06 dekt volgens zijn opmerking in het register het contract, met ontwerp per slice en plan bij een voorwaarde, niet het conventiebestand |
 | Domeinmodel en sequenties (intern) | AGT-03 | AGT-10, mee bij GOV-11 | onafhankelijk; diagrammen in de keten maakt Atlas zelf (ASM-88) |
 | Backlog-items | AGT-08 | AGT-03 (toets, ASM-83) | onafhankelijk |
-| Vaste controles, uitbreidingslijst, stand, ritme | AGT-08 | geen | ASM-110 (bevestigd in B-46, vraag 2): de vaste controles zijn mechanisch, Carlo bepaalt de volgorde van de uitbreidingslijst (ASM-96), en hij ziet de stand en het ritme via de dagstart. 0.18 ASM-39 gold alleen voor de uitbreidingslijst |
+| Vaste controles, uitbreidingslijst, stand, melding bij openen | AGT-08 | geen | ASM-110 (bevestigd in B-46, vraag 2; bijgewerkt met B-59): de vaste controles zijn mechanisch, Carlo bepaalt de volgorde van de uitbreidingslijst (ASM-96), en hij ziet wat wacht via de melding bij openen (tot CHG-082: de stand en het ritme via de dagstart). 0.18 ASM-39 gold alleen voor de uitbreidingslijst |
 | Contextverslag | vrager | ontvanger (ASM-58) | onafhankelijk |
 | Akkoord | ROL-01 | — | Carlo beslist als laatste |
 
@@ -202,10 +201,10 @@ Elke stap is nagelopen op de acht punten van `bpmn-rollen-en-skillmodel` stap 7.
 | --- | --- | --- |
 | Geen geschikte uitvoerder | — | — |
 | Agent zonder afgebakende verantwoordelijkheid | — (elke agent heeft een rol: ROL-02, ROL-03, ROL-04, ROL-09) | — |
-| Ontbrekende skill | ACT-01.29, 02.1, 02.11, 02.17, 02.53, 02.54, 07.1 t/m 07.4 (`backlog-regie`); ACT-03.6 en 03.14 bij AGT-10 (`ontwerp-controle`); ACT-02.57, en bij bijwerken ACT-02.6 en 02.7 (`regelbestanden-en-kwaliteitslat`, B-47) | FND-094, FND-091, FND-104 |
+| Ontbrekende skill | ACT-01.29, 02.1, 02.11, 02.17, 02.53, 02.54, 07.4 (`backlog-regie`; 07.1 t/m 07.3 vervallen met B-59); ACT-03.6 en 03.14 bij AGT-10 (`ontwerp-controle`); ACT-02.57, en bij bijwerken ACT-02.6 en 02.7 (`regelbestanden-en-kwaliteitslat`, B-47; uitbreiden sinds CHG-082); ACT-02.7, 02.9, 03.6 en 03.14 (`architect-implementation-plan`, en bij 03.6 en 03.14 `ontwerp-controle`: uitbreiden sinds CHG-082, B-59) | FND-094, FND-091, FND-104 |
 | Skill die meer agents gebruiken | `kort`, `vragen-en-akkoordrondes`, `architectuurprofielen`, `documenten-bijwerken`, `overdracht` in twee kopieën, die samen worden bijgewerkt (PRP-083, B-47) | FND-100 |
 | Onnodige overlap | ACT-02.53 controle 3 (revisie) doet ook de bouwer (`architect-api-contracts` r.43); bewust dubbel (ASM-52) | — |
-| Afhankelijkheid van één agent | alle stappen met R = AGT-08 (31 stappen sinds CHG-081, plus de makerstappen bij GOV-18); alle stappen met R = AGT-03 na de analyse | FND-096, FND-018 |
+| Afhankelijkheid van één agent | alle stappen met R = AGT-08 (28 stappen sinds CHG-082, 31 tot dan, plus de makerstappen bij GOV-18); alle stappen met R = AGT-03 na de analyse | FND-096, FND-018 |
 | Onvoldoende verificatie | ACT-01.26, 01.27, 01.58, 02.15, 02.56 (geen criteria bij AGT-09); ACT-01.11, 01.16, 01.59, 01.60, 02.5, 02.7, 02.8, 02.9, 02.57 en een wijzigingsverzoek van Atlas in ACT-04.4 (geen criteria bij AGT-10); ACT-03.12 t/m 03.14 (nacontrole in geen skill); alle skills: werking niet getest (OPEN-11); skills uit een andere plugin: onbekend of de agent ze kan laden (OPEN-33) | FND-090, FND-091, FND-099 |
 | Conflicterende verantwoordelijkheden | ACT-02.11 en 03.6 bij GOV-18: `regie` verbiedt backlog-items (FND-088); ACT-01.16 en 02.8: slice 1 in twee akkoorden (FND-097); ACT-03.6 bij GOV-18: toets alleen op verzoek (FND-098); ACT-01.11, 01.12, 01.13, 02.6, 02.7 en 02.9: skills botsen met het model of met `atlas.md` (FND-101); ACT-02.57: de regelbestanden liggen buiten de grens van Atlas (FND-104, PRP-084). Opgelost: ACT-02.11, de hoofdsessie mag Atlas nu vragen stellen over de werkpakketten (ASM-109, CHG-052 doorgevoerd, B-46) | FND-088, FND-097, FND-098, FND-101, FND-104 |
 | Stap zonder skill | ACT-06.1 (instructie in de agentdefinitie) | OPEN-46 |

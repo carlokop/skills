@@ -1,5 +1,5 @@
 # PRC-03 – Akkoord-poort van de project owner
-Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43; start en einde gewijzigd met CHG-042, B-44); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11) · Versie: 1.0.10
+Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43; start en einde gewijzigd met CHG-042, B-44); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11) · Versie: 1.0.11
 
 **Legenda.** PRC = proces · ACT = stap · G = beslispunt · GOV = akkoordmoment van Carlo · ROL / AGT = rol / agent · ASM = aanname · OPEN = open vraag · FND = bevinding · B = besluit van Carlo · "de poort" = het akkoord waarvoor PRC-03 wordt aangeroepen.
 
@@ -79,7 +79,7 @@ Het akkoord zelf (GOV-06, 10, 11, 12, 15, 17 of 18) is de beslissing van Carlo i
 - **Vraag van Carlo:** ACT-03.4 → ACT-03.1. Dit is geen afkeuring en geen ronde.
 - **Nieuwe keuze na de antwoorden:** G-03.5 → ACT-03.1. Dit is geen afkeuring.
 - **Pakket met meer makers** (GOV-15): elke maker dient zijn eigen document in, met een eigen controleur en een eigen oordeel (ASM-26). Het pakket is pas akkoord als elk document een oordeel heeft.
-- **Carlo antwoordt niet:** de status blijft "wacht op antwoorden"; de dagstart noemt de open vragen (PRC-07).
+- **Carlo antwoordt niet:** de status blijft "wacht op antwoorden"; de melding bij openen noemt de open vragen (PRC-07, ACT-07.4).
 
 ## Tussendiagram
 
@@ -211,3 +211,4 @@ sequenceDiagram
 | 1.0.25 | 2026-11-25 | Interactiediagram: de stand en het herziene document als "Document:"-notities, en wat de controleur leest (CHG-067, alleen weergave). | AGT-02 |
 | 1.0 | 2026-11-25 | Model 1.0 Goedgekeurd (Carlo, B-51; CHG-071). | AGT-02 |
 | 1.0 (CHG-081) | 2026-12-11 | FND-107 bij de risico's (B-58); kop "K1 t/m K10". Stappen ongewijzigd. Opmerking, niet gewijzigd: ACT-03.6 verwijst voor de toets naar `architect-implementation-plan` r.194; de toets staat nu op r.196. | AGT-02 |
+| 1.0.11 (CHG-082) | 2026-12-15 | "Carlo antwoordt niet": de melding bij openen noemt de open vragen (B-59; de dagstart is vervallen). Stappen ongewijzigd. | AGT-02 |

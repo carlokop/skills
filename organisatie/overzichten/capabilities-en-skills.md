@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062); PRP-085 verwerkt (CHG-069, CHG-070); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): CAP-13, CAP-14, `backlog-regie` (uitbreiden), `dependency-management` |
+| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062); PRP-085 verwerkt (CHG-069, CHG-070); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): CAP-13, CAP-14, `backlog-regie` (uitbreiden), `dependency-management`; CHG-082 (B-59): CAP-12, CAP-20, CAP-37, CAP-38 (vervallen), `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle` (uitbreiden), `backlog-regie`, `weekmoment`, `delivery-management` |
 | Afgeleid uit | `register.yaml` (`capabilities`, `skills`, `skills_niet_in_1_0`, `raci`) |
 | Datum | 2026-11-25 |
 
@@ -34,7 +34,7 @@ Nummers uit 0.18 blijven (B-28). CAP-28 t/m CAP-34 gaan over de bouw en vallen b
 | CAP-09 | databaseontwerp | databasemodel | ACT-01.24, 01.59, 02.6 | `architect-database`, `architect-modeling`, `doubt-driven-development` |
 | CAP-10 | opdelen in slices | sliceplan met volgorde | ACT-01.16, 02.5 | `architect-vertical-slices`, `planning-and-task-breakdown` |
 | CAP-11 | bouwcontract ontwerpen | OpenAPI met leesbare versie, of templatecontract | ACT-02.8, 02.58 | `architect-api-contracts`, `api-and-interface-design`, `deprecation-and-migration`, `doubt-driven-development` |
-| CAP-12 | implementatieplanning | werkpakketten | ACT-02.9 | `architect-implementation-plan`, `planning-and-task-breakdown` |
+| CAP-12 | implementatieplanning | werkpakketten; per scherm frontend en backend apart (ASM-130), taken van circa 400 regels (ASM-131) | ACT-02.9 | `architect-implementation-plan`, `planning-and-task-breakdown` |
 | CAP-13 | backlog opbouwen | concept van epic, taken en subtaken, na GOV-18 in Jira (B-58); uitbreidingslijst | ACT-01.29, 02.11, 02.59, 02.60 | `backlog-regie` |
 | CAP-14 | poortcontrole | vaste controles, backlog gereed, controle van het backlog in Jira (B-58) | ACT-02.53, 02.54, 02.61 | `backlog-regie` |
 | CAP-15 | goedkeuring aanvragen en vastleggen | indienen, verwerken, status zetten | ACT-03.1, 03.3, 03.4, 03.7, 03.13, 05.2 | `vragen-en-akkoordrondes`, `documenten-bijwerken` |
@@ -42,7 +42,7 @@ Nummers uit 0.18 blijven (B-28). CAP-28 t/m CAP-34 gaan over de bouw en vallen b
 | CAP-17 | vragen en grill-sessies | vragen, antwoorden, wijzigingsverzoek, contextverslag | ACT-01.3, 02.3, 04.1 t/m 04.6, 04.55, 04.56 | `vragen-en-akkoordrondes`, `grilling`, `requirements-clarification`, `architect-clarification`, `api-and-interface-design`, `deprecation-and-migration` |
 | CAP-18 | escaleren | opties voorleggen, besluit uitvoeren | ACT-03.10, 03.11, 04.52 t/m 04.54, 05.3, 05.4, 05.6, 06.5, 06.7 | `regie`, `vragen-en-akkoordrondes` |
 | CAP-19 | blokkades bewaken | melden, vastleggen, oplossen | ACT-06.1, 06.4 | `regie`; ACT-06.1: geen skill, instructie in de agentdefinitie (OPEN-46) |
-| CAP-20 | volgorde en flow bewaken | volgende slice of wens, weekmoment, dagstart | ACT-01.29, 02.1, 02.17, 07.1, 07.3, 07.4 | `backlog-regie` |
+| CAP-20 | volgorde en flow bewaken | volgende slice of wens, melding bij openen (tot CHG-082: weekmoment, dagstart) | ACT-01.29, 02.1, 02.17, 07.4 | `backlog-regie` |
 | CAP-21 | ontwerpbesluiten vastleggen | ADR's | ACT-01.11, 01.24, 02.9, 02.55, 04.4 | `documentation-and-adrs` |
 | CAP-22 | ontwikkelafspraken vastleggen | conventiebestand; in slice 1 ook kwaliteitslat en regelbestanden (B-46; stap volgens voorstel CHG-056) | ACT-02.57; ACT-02.6 en 02.7 bij bijwerken | `regelbestanden-en-kwaliteitslat`, `architect-conventions`, `constraint-driven-development`, `context-engineering` |
 | CAP-23 | rondes tellen en begrenzen | rondes en afkeuringen in de stand | ACT-03.5, 03.11, 04.51, 04.52, 05.1 | `vragen-en-akkoordrondes`, `regie` |
@@ -52,8 +52,8 @@ Nummers uit 0.18 blijven (B-28). CAP-28 t/m CAP-34 gaan over de bouw en vallen b
 | CAP-27 | componenten-, route- en dataontwerp (P2) | | ACT-01.59, 02.7 | `architect-componentontwerp` |
 | CAP-35 | controle vóór het akkoord | controle, nacontrole, toets van backlog-items | ACT-03.6, 03.14 | `requirements-validation`, `ontwerp-controle`, `architect-implementation-plan` |
 | CAP-36 | vragendialoog met de project owner | vragen stellen, antwoorden letterlijk teruggeven | ACT-01.2, 02.59, 03.8, 03.9, 04.57 | `regie`, `backlog-regie` (Jira-project vragen, B-58) |
-| CAP-37 | stand van de keten bijhouden | stand in de klantrepo (ASM-80, ASM-104) | ACT-01.2, 02.17, 03.5, 03.13, 06.4, 07.1, 07.4 | `regie`, `backlog-regie` |
-| CAP-38 | wekmechanisme beheren | cron-taak van het weekmoment | ACT-07.2 | `backlog-regie` |
+| CAP-37 | stand van de keten bijhouden | stand in de klantrepo (ASM-80, ASM-104) | ACT-01.2, 02.17, 03.5, 03.13, 06.4, 07.4 | `regie`, `backlog-regie` |
+| CAP-38 | wekmechanisme beheren (vervallen, B-59) | was: cron-taak van het weekmoment | — (ACT-07.2 vervallen) | — |
 | CAP-39 | ontwerppagina maken | HTML-pagina van een ontwerpdocument met akkoord; publiceren als Artifact optioneel | ACT-01.13, 01.24, 01.59, 01.60, 02.8; 02.6 en 02.7 bij een wijziging | `ontwerppagina` |
 
 ## 2. Skills
@@ -84,12 +84,12 @@ Nummers uit 0.18 blijven (B-28). CAP-28 t/m CAP-34 gaan over de bouw en vallen b
 | `architect-vertical-slices` | atlas | bestaat | CAP-10 | AGT-03 | — (PRP-079 doorgevoerd in CHG-078: akkoord op het sliceplan) |
 | `architect-api-contracts` | atlas | bestaat | CAP-11 | AGT-03 | — (PRP-079 en PRP-074 doorgevoerd in CHG-078: r.41, r.63) |
 | `architect-conventions` | atlas | bestaat | CAP-22 | AGT-03 | — (PRP-074 en PRP-084 deel A doorgevoerd in CHG-078: lichte controle, definition of done in CONSTRAINTS.md, bijwerken) |
-| `regelbestanden-en-kwaliteitslat` | atlas | bestaat | CAP-22 | AGT-03 | — (nieuw in fase 3, CHG-078: CONSTRAINTS.md, CLAUDE.md met de kop "Voor de bouw" en AGENTS.md met de zes werkregels; B-55) |
-| `architect-implementation-plan` | atlas | bestaat | CAP-12, 07, 08, 35 | AGT-03 | — (PRP-080, PRP-081 deel A en PRP-082 doorgevoerd in CHG-078: toets altijd, nacontrole, werkpakketten) |
+| `regelbestanden-en-kwaliteitslat` | atlas | uitbreiden | CAP-22 | AGT-03 | werkregel 1 in AGENTS.md (r.34) volgens ASM-118 (CHG-081, CHG-082); doorvoeren samen met de dev-loop. Eerder: nieuw in fase 3, CHG-078 (CONSTRAINTS.md, CLAUDE.md met de kop "Voor de bouw" en AGENTS.md met de zes werkregels; B-55) |
+| `architect-implementation-plan` | atlas | uitbreiden | CAP-12, 07, 08, 35 | AGT-03 | per scherm met backendwerk een frontendpakket met mockdata en een backendpakket dat erop wacht (ASM-130); taken van circa 400 regels (ASM-131); r.150-159, r.171, r.196, r.199, r.200 (CHG-082, B-59); doorvoeren samen met de dev-loop. Eerder: PRP-080, PRP-081 deel A en PRP-082 doorgevoerd in CHG-078 |
 | `architect-clarification` | atlas | bestaat | CAP-17 | AGT-03, AGT-10 | — |
 | `ontwerppagina` | atlas | bestaat | CAP-39 | AGT-03 | — |
-| `ontwerp-controle` | atlas | bestaat | CAP-35 | AGT-10 (voorgeladen) | — (nieuw in fase 2, CHG-078: controlelijst voor al het werk van Atlas, met nacontrole; PRP-074) |
-| `backlog-regie` | socrates | uitbreiden | CAP-13, 14, 20, 36, 37, 38 | AGT-08 | het backlog staat in Jira (B-58): Jira-project vragen, concept, in Jira zetten en controleren, dagstart telt in Jira; doorvoeren samen met de dev-loop (B-58 vraag 13; register `meta.openstaand_chg081`). Eerder: PRP-077 doorgevoerd in fase 1 |
+| `ontwerp-controle` | atlas | uitbreiden | CAP-35 | AGT-10 (voorgeladen) | rij Implementatieplan: splitsing per scherm en afhankelijkheid van het backendpakket (ASM-130; CHG-082). Eerder: nieuw in fase 2, CHG-078 (controlelijst voor al het werk van Atlas, met nacontrole; PRP-074) |
+| `backlog-regie` | socrates | uitbreiden | CAP-13, 14, 20, 36, 37 | AGT-08 | het backlog staat in Jira (B-58): Jira-project vragen, concept, in Jira zetten en controleren; doorvoeren samen met de dev-loop (B-58 vraag 13; register `meta.openstaand_chg081`). Sinds CHG-082 (B-59): weekmoment, cron-taak, inhaalcheck en dagstart eruit, melding bij openen, statussen en koppeltype van ASM-126, aanleiding van PRC-02 (ASM-129; `meta.openstaand_chg082`). Eerder: PRP-077 doorgevoerd in fase 1 |
 | `grilling` | mattpocock-skills | onbekend | CAP-02, 03, 05, 17 | AGT-02, AGT-03 | — (OPEN-33) |
 | `domain-modeling` | mattpocock-skills | onbekend | CAP-02, 06, 21 | AGT-02, AGT-03 | — (OPEN-33) |
 | `research` | mattpocock-skills | onbekend | geen vaste stap | AGT-03, AGT-10 | — (OPEN-33) |
@@ -103,7 +103,7 @@ Nummers uit 0.18 blijven (B-28). CAP-28 t/m CAP-34 gaan over de bouw en vallen b
 | `constraint-driven-development` | agent-skills | onbekend | CAP-22 (kwaliteitslat, B-46) | AGT-03 | — (OPEN-33) |
 | `context-engineering` | agent-skills | onbekend | CAP-22 (regelbestanden, B-47 vraag 36) | AGT-03 | — (`atlas.md` r.61 noemt hem, PRP-084 deel B doorgevoerd in CHG-078) (OPEN-33) |
 
-**Telling:** 42 skills: 29 bestaat, 1 uitbreiden (`backlog-regie`, sinds CHG-081, B-58), 0 nieuw en 12 onbekend (sinds 1.0.27: `architect-use-case-review` naar uitbreiden, PRP-085, B-50; sinds CHG-076: `requirements-analysis` en `requirements-validation` naar bestaat; sinds CHG-077: `regie`, `vragen-en-akkoordrondes` en `backlog-regie` naar bestaat na fase 1; sinds CHG-078: de acht uitbreidingen en de twee nieuwe skills van Atlas naar bestaat na fase 2 en 3). De 12 onbekend zijn de skills uit andere plugins (OPEN-33). Niet in de keten en niet meegeteld: de zes `bpmn-*`-skills van Socrates (alleen PRC-08, op verzoek) en `improve-codebase-architecture` en `codebase-design` van Atlas (bestaande code beoordelen; status onbekend).
+**Telling:** 42 skills: 26 bestaat, 4 uitbreiden (`backlog-regie`, sinds CHG-081, B-58; `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle`, sinds CHG-082, B-59), 0 nieuw en 12 onbekend (sinds 1.0.27: `architect-use-case-review` naar uitbreiden, PRP-085, B-50; sinds CHG-076: `requirements-analysis` en `requirements-validation` naar bestaat; sinds CHG-077: `regie`, `vragen-en-akkoordrondes` en `backlog-regie` naar bestaat na fase 1; sinds CHG-078: de acht uitbreidingen en de twee nieuwe skills van Atlas naar bestaat na fase 2 en 3). De 12 onbekend zijn de skills uit andere plugins (OPEN-33). Niet in de keten en niet meegeteld: de zes `bpmn-*`-skills van Socrates (alleen PRC-08, op verzoek) en `improve-codebase-architecture` en `codebase-design` van Atlas (bestaande code beoordelen; status onbekend).
 
 ## 3. Skills die in 1.0 niet meer gebruikt worden
 
@@ -112,9 +112,9 @@ Ze stonden in `skills/` (weggehaald na B-55, afbouwlijst C1; de git-geschiedenis
 | Skill | Paperclip-resten | Wat in 1.0 overgaat |
 | --- | --- | --- |
 | `backlog-management` | backlog in Paperclip-issues (r.8), issue per uitbreiding (r.33) | uitbreidingslijst en "klaar om op te pakken" naar `backlog-regie` |
-| `weekmoment` | weekmoment-issue met kaarten, routine maandag 04:00, `para-memory-files` | het weekmoment naar `backlog-regie`; afname, top 5, retro, focusdoel en limieten vallen weg |
+| `weekmoment` | weekmoment-issue met kaarten, routine maandag 04:00, `para-memory-files` | het weekmoment vervalt ook in 1.0 (B-59); afname, top 5, retro, focusdoel en limieten vallen weg |
 | `quality-gates` | bewijs op het issue, kaarten, vervallen GOV's | revisiecontrole en "backlog gereed" naar `backlog-regie` |
-| `delivery-management` | bord met statussen en toewijzing, limieten, budget, herinnering als comment | telling voor de dagstart naar `backlog-regie` |
+| `delivery-management` | bord met statussen en toewijzing, limieten, budget, herinnering als comment | telling voor de dagstart vervalt (B-59); bord, limieten en budget vallen weg |
 | `escalation-management` | issue op geblokkeerd, budget 80% | escalatie via `regie`; GOV-07-vraag via `backlog-regie` |
 | `agent-orchestration` | comment op het bovenliggende issue | vervangen door `regie` |
 | `requirements-orchestration` | wens als issue, Paperclip-project | vervangen door `regie` |

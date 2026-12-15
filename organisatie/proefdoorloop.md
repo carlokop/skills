@@ -21,7 +21,7 @@ Onderweg zoeken we deze punten uit. Noteer per punt wat je ziet (waarneming, met
 |---|---|
 | OPEN-33 | Kan een agent uit socrates skills van atlas gebruiken, en omgekeerd? |
 | OPEN-45 | Hoe komt `regie` in de hoofdsessie: met de Skill-tool of via de beschrijving? |
-| OPEN-31, 38, 40, 41 | Het weekmoment (cron, maandag 12:00): werkt het ook in VS Code, verloopt het, en wat gebeurt er als Claude bezig is? |
+| OPEN-31, 38, 40, 41 | Vervallen: het weekmoment bestaat niet meer (B-59, CHG-082). |
 | OPEN-46 | Volstaat het eindbericht met status geblokkeerd om een blokkade te melden, of hoort dat in een skill? |
 
 ## Na de proef
