@@ -67,46 +67,111 @@ def default_branch(repo, opgegeven):
 
 
 def vuil(worktree):
-    """Alles in git status --porcelain --ignored -uall behalve .devloop/."""
+    """Alles in git status --porcelain --ignored -uall behalve .devloop/ en een genegeerde .env in de wortel."""
     rc, o, _ = git(worktree, "status", "--porcelain", "--ignored", "-uall")
     regels = [r for r in o.splitlines() if r]
-    return [r for r in regels if not (r[3:].strip('"') == ".devloop" or r[3:].strip('"').startswith(".devloop/"))]
+    return [r for r in regels if not (r[3:].strip('"') == ".devloop" or r[3:].strip('"').startswith(".devloop/")
+                                      or r == "!! .env")]
+
+
+REF_NAAM = r"[A-Za-z0-9][A-Za-z0-9._/-]*"
+EPIC_NAAM = r"[A-Za-z0-9][A-Za-z0-9._-]*"
+WORKTREES = ".worktrees"
+
+
+def kopieer_env(repo, bron):
+    """Controles vooraf (geen worktree aanmaken bij een afwijzing); geeft het opgeloste bronpad terug."""
+    b = os.path.abspath(bron)
+    if os.path.islink(b):
+        uit({"uitslag": "GEWEIGERD", "reden": f"--env-van is een symlink: {b}"}, 1)
+    wortel = os.path.realpath(repo)
+    echt = os.path.realpath(b)  # ook een symlinkmap of '..' die naar buiten wijst
+    if not (echt + os.sep).startswith(wortel + os.sep) or echt == wortel:
+        uit({"uitslag": "GEWEIGERD", "reden": f"--env-van ligt niet binnen de hoofdrepo: {b}"}, 1)
+    if not os.path.isfile(echt):
+        uit({"uitslag": "GEWEIGERD", "reden": f"--env-van is geen bestaand bestand: {b}"}, 1)
+    return b, echt
 
 
 def cmd_maak(a):
     weiger_bij_risico(a.repo)
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", a.branch) or a.branch.endswith("/"):
+    if not re.fullmatch(REF_NAAM, a.branch) or a.branch.endswith("/"):
         uit({"uitslag": "GEWEIGERD", "reden": "ongeldige branchnaam"}, 2)
-    if a.default is not None and (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", a.default) or ".." in a.default):
+    if a.default is not None and (not re.fullmatch(REF_NAAM, a.default) or ".." in a.default):
         uit({"uitslag": "GEWEIGERD", "reden": "ongeldige default branch (geen '-' vooraan, geen '..')"}, 2)  # niet als git-optie lezen (P3)
+    if a.van is not None and (not re.fullmatch(REF_NAAM, a.van) or ".." in a.van or a.van.endswith("/")):
+        uit({"uitslag": "GEWEIGERD", "reden": "ongeldige --van (geen '-' vooraan, geen '..')"}, 2)
+    if (a.epic is None) == (a.pad is None):
+        uit({"uitslag": "GEWEIGERD", "reden": "geef precies een van --epic of --pad"}, 2)
+    if a.epic is not None:
+        if not re.fullmatch(EPIC_NAAM, a.epic) or ".." in a.epic:
+            uit({"uitslag": "GEWEIGERD", "reden": "ongeldige epicnaam (alleen A-Z a-z 0-9 . _ -, niet beginnen met . of -, geen '..')"}, 2)
+        pad = os.path.join(os.path.abspath(a.repo), WORKTREES, a.epic)
+    else:
+        pad = os.path.abspath(a.pad)
     basis = default_branch(a.repo, a.default)
     if a.branch == basis:
         uit({"uitslag": "GEWEIGERD", "reden": "de featurebranch is de default branch"}, 1)
-    if os.path.exists(a.pad):
-        uit({"uitslag": "GEWEIGERD", "reden": f"pad bestaat al: {a.pad}"}, 1)
+    if a.epic is not None and git(a.repo, "check-ignore", "-q", WORKTREES + "/x")[0] != 0:
+        uit({"uitslag": "GEWEIGERD", "reden": ".worktrees/ wordt niet genegeerd; voer ignore-voorstel uit en kies een regel "
+             "(dit script schrijft .gitignore nooit zelf)"}, 1)
+    start = basis
+    if a.van is not None:
+        if a.van in ("main", "master", basis):
+            uit({"uitslag": "GEWEIGERD", "reden": f"--van mag niet main, master of de default branch zijn: {a.van}"}, 1)
+        if git(a.repo, "rev-parse", "--verify", "-q", "refs/heads/" + a.van)[0] != 0:
+            uit({"uitslag": "GEWEIGERD", "reden": f"--van bestaat niet als lokale branch: {a.van}"}, 1)
+        start = a.van
+    env = None
+    if a.env_van is not None:
+        env = kopieer_env(a.repo, a.env_van)
+        if git(a.repo, "cat-file", "-e", f"refs/heads/{start}:.env")[0] == 0:
+            uit({"uitslag": "GEWEIGERD", "reden": ".env bestaat al in de worktree (staat in git op het startpunt): niet overschrijven"}, 1)
+    if os.path.exists(pad):
+        uit({"uitslag": "GEWEIGERD", "reden": f"pad bestaat al: {pad}"}, 1)
     if git(a.repo, "rev-parse", "--verify", "-q", "refs/heads/" + a.branch)[0] == 0:
         uit({"uitslag": "GEWEIGERD", "reden": f"branch bestaat al: {a.branch}"}, 1)
-    rc, sha, err = git(a.repo, "rev-parse", "refs/heads/" + basis)
+    rc, sha, err = git(a.repo, "rev-parse", "refs/heads/" + start)
     if rc != 0:
-        uit({"uitslag": "GEWEIGERD", "reden": f"default branch {basis} bestaat niet lokaal"}, 1)
-    rc, _, err = git(a.repo, "worktree", "add", "-b", a.branch, os.path.abspath(a.pad), basis)
+        uit({"uitslag": "GEWEIGERD", "reden": f"startpunt {start} bestaat niet lokaal"}, 1)
+    rc, _, err = git(a.repo, "worktree", "add", "-b", a.branch, pad, start)
     if rc != 0:
         uit({"uitslag": "MISLUKT", "reden": err}, 1)
-    uit({"uitslag": "OK", "worktree": os.path.abspath(a.pad), "branch": a.branch, "default": basis,
-         "basis": sha, "volgende": "voer ignore-voorstel uit; leg basis vast in state.json"}, 0)
+    if env is not None and git(pad, "check-ignore", "-q", ".env")[0] != 0:
+        # nog niets gekopieerd; de net gemaakte, schone worktree en branch weer weghalen
+        git(a.repo, "worktree", "remove", pad)
+        git(a.repo, "branch", "-D", a.branch)
+        uit({"uitslag": "GEWEIGERD", "uitkomst": "env_niet_genegeerd", "reden": "env_niet_genegeerd",
+             "uitleg": ".env wordt in de worktree niet genegeerd: niet gekopieerd; worktree en branch zijn weer verwijderd "
+             "(voer ignore-voorstel uit en kies een regel voor .env)"}, 1)
+    uit_obj = {"uitslag": "OK", "worktree": pad, "branch": a.branch, "default": basis, "van": a.van,
+               "basis": sha, "volgende": "voer ignore-voorstel uit; leg basis vast in Jira",
+               "nog_te_doen": ["poorten", "testdatabase"]}
+    if env is not None:
+        doel = os.path.join(pad, ".env")
+        try:  # O_EXCL: nooit over een bestaand bestand heen; inhoud wordt niet gelezen naar de uitvoer
+            fd = os.open(doel, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as uitf, open(env[1], "rb") as inf:
+                shutil.copyfileobj(inf, uitf)
+            uit_obj["env"] = {"bron": env[0], "doel": doel, "gekopieerd": True}
+        except OSError as e:
+            uit_obj["env"] = {"bron": env[0], "doel": doel, "gekopieerd": False, "reden": e.strerror}
+    uit(uit_obj, 0)
 
 
 def cmd_ignore(a):
     # check-ignore met een voorbeeldpad: dekt .gitignore, info/exclude en globale regels
-    rc, _, _ = git(a.repo, "check-ignore", "-q", ".devloop/x")
-    if rc == 0:
-        uit({"uitslag": "OK", "al_genegeerd": True, "voorstel": []}, 0)
+    devloop = git(a.repo, "check-ignore", "-q", ".devloop/x")[0] == 0
+    worktrees = git(a.repo, "check-ignore", "-q", WORKTREES + "/x")[0] == 0
+    if devloop and worktrees:
+        uit({"uitslag": "OK", "al_genegeerd": True, "worktrees_genegeerd": True, "voorstel": []}, 0)
+    regels = ([] if devloop else [".devloop/"]) + ([] if worktrees else [WORKTREES + "/"])
     gitdir = git(a.repo, "rev-parse", "--git-common-dir")[1]
-    uit({"uitslag": "OK", "al_genegeerd": False, "voorstel": [
-        {"optie": "gitignore", "bestand": ".gitignore", "regel": ".devloop/",
+    uit({"uitslag": "OK", "al_genegeerd": devloop, "worktrees_genegeerd": worktrees, "voorstel": [
+        {"optie": "gitignore", "bestand": ".gitignore", "regels": regels,
          "let_op": "dit is een commit in de klantrepo (keuze voor Carlo of de aanroeper)"},
         {"optie": "info-exclude", "bestand": os.path.join(os.path.abspath(a.repo), gitdir, "info", "exclude"),
-         "regel": ".devloop/", "let_op": "zonder commit; geldt voor alle worktrees van deze repo (aanname, getest in deze test)"}],
+         "regels": regels, "let_op": "zonder commit; geldt voor alle worktrees van deze repo (aanname, getest in deze test)"}],
         "toegepast": False}, 0)
 
 
@@ -133,19 +198,25 @@ def cmd_opruim(a):
             archief = None
     if archief:
         shutil.copytree(bron, archief, symlinks=True)  # symlinks blijven symlinks: nooit de inhoud van het doel kopieren
+    env_verwijderd = False
+    envpad = os.path.join(wt, ".env")
+    if os.path.lexists(envpad) and git(wt, "check-ignore", "-q", ".env")[0] == 0:
+        os.remove(envpad)  # kopie van de .env uit de hoofdrepo; bij een weigering hieronder blijft ze weg
+        env_verwijderd = True
     rc, _, err = git(a.repo, "worktree", "remove", wt)  # zonder --force
     if rc != 0:
         if archief:
             shutil.rmtree(archief, ignore_errors=True)  # geen archief laten staan bij een geweigerde verwijdering
-        uit({"uitslag": "GEWEIGERD", "reden": "git weigert te verwijderen: " + err, "archief": None}, 1)
+        uit({"uitslag": "GEWEIGERD", "reden": "git weigert te verwijderen: " + err, "archief": None, "env_verwijderd": env_verwijderd}, 1)
     verwijderd = False
     if a.branch_verwijderen:
         rc, _, err = git(a.repo, "branch", "-d", branch)  # -d: alleen als gemerged
         if rc != 0:
             uit({"uitslag": "OK", "worktree_verwijderd": True, "branch_verwijderd": False, "reden_branch": err,
-                 "archief": archief}, 0)
+                 "archief": archief, "env_verwijderd": env_verwijderd}, 0)
         verwijderd = True
-    uit({"uitslag": "OK", "worktree_verwijderd": True, "branch_verwijderd": verwijderd, "archief": archief}, 0)
+    uit({"uitslag": "OK", "worktree_verwijderd": True, "branch_verwijderd": verwijderd, "archief": archief,
+         "env_verwijderd": env_verwijderd}, 0)
 
 
 def cmd_installeer(a):
@@ -175,8 +246,11 @@ def main():
     s = sub.add_parser("maak")
     s.add_argument("--repo", required=True)
     s.add_argument("--branch", required=True)
-    s.add_argument("--pad", required=True)
+    s.add_argument("--epic", help="epicnaam; pad wordt <repo>/.worktrees/<epic> (.worktrees/ moet genegeerd zijn)")
+    s.add_argument("--pad", help="expliciet pad (alternatief voor --epic)")
     s.add_argument("--default")
+    s.add_argument("--van", help="featurebranch waarvan de nieuwe taakbranch vertrekt (default: de default branch)")
+    s.add_argument("--env-van", help=".env binnen de hoofdrepo (geen symlink) die naar de worktree wordt gekopieerd")
     s.set_defaults(f=cmd_maak)
     s = sub.add_parser("ignore-voorstel")
     s.add_argument("--repo", required=True)

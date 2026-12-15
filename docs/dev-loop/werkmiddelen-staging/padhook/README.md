@@ -1,5 +1,7 @@
 # padhook: de padcontrole-hook en zijn testharnas (BOUWPLAN B2 en B3)
 
+> **Niet activeren (CHG-208, doorvoerstap 7).** Op 2026-12-15 bleek de hook toch actief in `~/.claude/settings.json`; op besluit van Carlo (open-vragen E3) is de PreToolUse-regel die dag verwijderd. De bestanden in `~/.config/devloop/` staan er nog.
+
 **Status: concept, NIET geactiveerd.** Niets hiervan staat in `~/.claude`, in een `settings*.json` of in een project. Niet gecommit.
 
 ## Wat

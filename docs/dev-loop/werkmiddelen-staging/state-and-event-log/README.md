@@ -1,5 +1,7 @@
 # state-and-event-log (B8)
 
+> **Vervallen (CHG-208, doorvoerstap 7, 2026-12-15).** De stand en het geheugen van de loop staan nu in Jira (comment per taak); `state.json`, `events.jsonl` en STATUS.md vervallen. Niet activeren; de map blijft als archief.
+
 **Status: CONCEPT, niet geactiveerd, niet geinstalleerd.** Bron: 02-agents.md par. 3.1 en 4 (schema `state.json`, `events.jsonl`), 04 par. 4 en 7 (STATUS.md, hervatten, rondes, herplanningen), skill `status-report`.
 
 Python 3, alleen standaardbibliotheek. `python3 -I state-and-event-log.py --dir <hoofdcheckout>/.devloop [--bestand state.json] <opdracht> ...`. Schrijft binnen `--dir`: `--bestand` moet een kale naam `.json` zijn en elk pad waarvan de realpath buiten `--dir` valt geeft exit 2 (gecontroleerd op het moment van de aanroep, geen slot tegen TOCTOU). Bestanden worden via een nieuw tijdelijk bestand (`mkstemp`) en `os.replace` geschreven, `events.jsonl` met `O_NOFOLLOW`: een symlink wordt vervangen of geweigerd, niet doorgeschreven. Git (`hervat`, `trailer-gevonden`) draait met `--no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null`; het worktreepad in `state.json` is door agents wijzigbaar. `hervat` draait geen `git status` als de config van de worktree riskante sleutels heeft (`filter.*`, ...; zie `git.riskante_config` in de uitvoer). Alleen de hoofdsessie hoort dit aan te roepen (de hook en de afspraken in 02 par. 3.2 regelen dat; dit script dwingt het niet af).

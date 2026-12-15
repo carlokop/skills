@@ -1,5 +1,7 @@
 # rebase-push (B8)
 
+> **Vervallen (CHG-208, ADR-008, doorvoerstap 7, 2026-12-15).** Taken gaan met merge-commits (`--no-ff`) in de featurebranch, nooit rebase of force-push; zie het werkmiddel `taak-merge`. Niet activeren; de map blijft als archief.
+
 **Status: CONCEPT, niet geactiveerd, niet geinstalleerd. Pre-push-modus (B8b) gebouwd; Sentinel-review met opmerkingen verwerkt, wacht op een nieuwe controle.** Bron: skill `pr-lifecycle` regel 4, 04 par. 5 (geen merge, niets direct op `main`, de eerste push zonder lease; de oude push met `--force-with-lease` alleen met `--met-lease`), ADR-003, register `rebase-push`.
 
 Python 3, alleen standaardbibliotheek, `python3 -I rebase-push.py rebase|push-eerste|rebase-push|push --worktree W --branch B [--default main] [--remote origin] [--onto REF] [--fetch] [--droog] [--vaste-remote R] [--branch-patroon REGEX] [--met-lease (alleen bij push)]`. Git via subprocess. **Geen netwerk, tenzij `--fetch` wordt meegegeven of de remote zelf een netwerk-url is.** De PR aanmaken, CI starten en `ready` zetten (`gh`) zijn bewust niet gebouwd.

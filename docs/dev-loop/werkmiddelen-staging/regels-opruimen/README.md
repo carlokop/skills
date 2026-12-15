@@ -1,5 +1,7 @@
 # regels-opruimen (BOUWPLAN B8, de opruimstap voor regelbestanden)
 
+> **Niet activeren (CHG-208, doorvoerstap 7, 2026-12-15).** Ruimt regelbestanden van de padhook op, die niet in de loop zit.
+
 **Status: CONCEPT, niet geactiveerd, niet geinstalleerd, niet in Claude Code getest.** Bron: 02-agents.md par. 3.2 (regelbestand per feature in `~/.config/devloop/regels/<project>/<feature>.json`, schema in par. 4 en `padhook/regels.voorbeeld.json`), BOUWPLAN B8 en de risicotabel ("een regelbestand van een afgeronde feature blijft staan").
 
 **Waarom:** een oud regelbestand laat de padhook Neo, Trace en de planner ook in andere projecten weigeren. Tot nu ruimde de hoofdsessie dat met de hand op. Dit script doet het veilig en herstelbaar.

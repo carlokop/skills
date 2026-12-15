@@ -1,5 +1,7 @@
 # integrity-check (B7)
 
+> **Niet activeren (CHG-208, doorvoerstap 7, 2026-12-15).** De integriteitsketen hoort bij de padhook, die niet in de loop zit.
+
 **Status: CONCEPT, niet geactiveerd, niet geinstalleerd.** Beoogde plek na akkoord: `~/.config/devloop/bin/` (buiten de repo en buiten `~/.claude`; Carlo past dat toe). Bron: 02-agents.md par. 3.1 (integriteitsketen), BOUWPLAN B7.
 
 Python 3, alleen standaardbibliotheek, aanroepen met `python3 -I integrity-check.py <opdracht> ...`. Git alleen via subprocess (`status`, `rev-parse`, `config`), altijd met `--no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null -c protocol.ext.allow=never` (de repo is van de bouwer). Dat dekt `core.fsmonitor`, hooks en `ext::`, **niet** `filter.*.clean` in `.git/config` (dat draait bij `git status`): `schoon` weigert daarom met AFWIJKING als de lokale of worktree-config riskante sleutels heeft (`filter.*`, `core.fsmonitor`, `core.sshCommand`, `credential.*`, `protocol.*`, `include.path`, `remote.*.url` met `::`, `diff.external`, ...) en draait dan geen `git status`. Een repo met Git LFS in de lokale config wordt dus geweigerd. De config zelf wordt zonder onze overschrijvingen gelezen (anders gaf `core.hooksPath` altijd `/dev/null`: de map van bv. husky werd niet gehasht; dat is nu hersteld). Geen netwerk, geen installatie, schrijft alleen het bestand dat je met `--uit` of `--events` opgeeft.
