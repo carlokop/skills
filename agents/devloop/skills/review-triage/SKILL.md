@@ -44,4 +44,6 @@ Op te lossen:
 - [P2] ...
 Niet in deze hersteltaak: <P2/P3 onterecht of bewust, met reden>
 ```
+**"code terug" from Atlas (ACT-33.6):** no triage and no table; write only the hersteltaak text from Atlas' items, with `Bron: atlas` (feature PR: "Herstel feature n" linked to the epic; it counts with featuretest, ci, conflict and carlo, together at most 3).
+
 Scope stays within the task. The backlog-manager creates it as "Herstel n" (or "Herstel feature n") with the link `Herstel`.

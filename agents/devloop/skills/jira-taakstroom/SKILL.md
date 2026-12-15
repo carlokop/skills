@@ -93,6 +93,8 @@ Volgende stap: <ACT-id of wat er nu gebeurt>
 ```
 Leave out a line that does not apply. On the epic at pick-up add `Basis: <sha>`.
 
+**Besluit** (decision log, C9): the main session gives a `### BES-<nr> …` entry (`decision-log`); post it verbatim on the epic, without the agent-name prefix. On request, return all `BES-` comments of an epic.
+
 **Reviewverzoek** (ACT-33.15, ACT-33.3):
 ```
 [backlog-manager] Reviewverzoek
