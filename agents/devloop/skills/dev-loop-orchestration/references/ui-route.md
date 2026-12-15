@@ -1,6 +1,6 @@
 # UI route: frontend first with mock data (PRC-36)
 
-For a task with `ui_impact` minor or major. No backend work for a screen Carlo has not seen as a working frontend with mock data. The backend task is linked "wordt geblokkeerd door" its frontend task and waits with `geblokkeerd`. Impeccable only for frontend tasks.
+For a task with `ui_impact` minor or major. No backend work for a screen Carlo has not seen as a working frontend with mock data. The backend task is linked "wordt geblokkeerd door" its frontend task and waits with `geblokkeerd`. Impeccable for every task with `ui_impact` minor or major (frontend tasks and backend tasks marked "na akkoord frontend"), never for `none`.
 
 1. **ACT-36.8** You compare: design system and design delivered, or does the screen resemble an approved screen (same kind of page, same parts, other content)? Yes → step 3. No or doubt (doubt counts as no) → step 2.
 2. **ACT-36.1** Ask Carlo for the design (PRC-27, `escalation.md`); AGT-32 sets `geblokkeerd` and removes it when design system, prototype or pages arrive (ACT-36.2); then step 1.

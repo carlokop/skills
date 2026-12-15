@@ -38,7 +38,7 @@ No finding is rejected without a concrete case. A finding that is really a desig
 2. Hersteltaak text (only if something to fix), Dutch:
 ```
 Herstel van <KEY>: <korte titel>
-Bron: <type>review van PR <nummer>, head <sha>
+Bron: <codereview|securityreview> (PR <nummer>, head <sha>)
 Op te lossen:
 - [P1] <bevinding> — <bestand:regel> — <wat er moet gebeuren>
 - [P2] ...

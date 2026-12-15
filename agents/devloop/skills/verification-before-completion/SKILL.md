@@ -20,10 +20,10 @@ Before you report that something is done, passed, fixed or checked:
 
 ## Per role
 - **Developer:** in your final message, per command the result, with branch and commit; no "tests pass" unless you ran them after the last change. Changing an existing test to make it green is not verification.
-- **Trace:** in the local report `.devloop/<epic>/<taak>/testrapport-r<n>.md` (outside git; header block and one section per criterion, as the caller's `local-files` reference describes): per criterion geslaagd, mislukt or niet getest, with evidence (test name, command and output, or the manual steps) and the commit. The verdict on top follows from the rows: one criterion not tested or failed is no PASS.
+- **Trace:** in the local report `.devloop/<epic>/<taak>/testrapport-r<n>.md` (outside git; header block and one section per criterion, as the caller's `local-files` reference describes): per criterion PASS, FAIL, SKIP (only with a reference to an existing, green test) or NIET GETEST, with evidence (test name, command and output, or the manual steps) and the commit. The verdict on top follows from the rows: one criterion not tested or failed is no PASS.
 
 ## Limits
 Run no checks with credentials or against staging or production. If a check is destructive or expensive (full e2e), run the targeted tests first and report that the rest runs in CI.
 
 ## Validation
-Every claim in the report has a reference; no claim about a commit that is not the latest; "niet getest" is explicit where something did not run.
+Every claim in the report has a reference; no claim about a commit that is not the latest; NIET GETEST is explicit where something did not run, and counts as failed.

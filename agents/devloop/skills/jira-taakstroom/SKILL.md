@@ -23,7 +23,7 @@ Search and transition by **id**, never by status name (names can be translated).
  "transition": {"To Do": "", "In Progress": "", "Tests": "", "In Review": "", "Klaar voor merge": "", "Done": ""}}
 ```
 
-**First time (file missing):** get the cloud id and Carlo's account id; take one issue of the project and get its transitions: each gives its id and target status id. Match each target to a model status; a model status that is missing or ambiguous: stop and ask the main session. Get the id of link type `Herstel` (outward "is herstel van", inward "wordt hersteld door"); missing: stop and report. `app_slug` is filled by the main session at the first cold start (it asks Carlo; default `ck-sentinel`); you only read it. Write the file, then check `git check-ignore -q .devloop/jira.json`; not ignored: stop and report (an untracked file would stop the loop).
+**First time (file missing):** get the cloud id and Carlo's account id; take one issue of the project and get its transitions: each gives its id and target status id. Match each target to a model status; a model status that is missing or ambiguous: stop and ask the main session. Get the id of link type `Herstel` (outward "is herstel van", inward "wordt hersteld door"); missing: stop and report. `app_slug`: the main session gives it in the order (it asked Carlo; default `ck-sentinel`); you write it into the file. Later you only read it. Write the file, then check `git check-ignore -q .devloop/jira.json`; not ignored: stop and report (an untracked file would stop the loop).
 
 ## Finding work (PRC-30, in this order)
 `{X}` = id from the table, `{P}` = project key. The Jira connection runs under Carlo's account, so `currentUser()` is Carlo.

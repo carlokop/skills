@@ -17,7 +17,7 @@ Trace only establishes "conform"; Trace never classifies a deviation.
 1. **Input:** the taakbrief, plan sections from the base, the diff (task: taakbranch against the branch it started from; feature: featurebranch against main), and your own `design-drift` run: classes and modules outside the test folders, packages in all manifests. Not the builder's reasoning.
 2. Check per werkpakket in the brief that the expected parts exist and nothing outside the plan was added.
 3. **Outcome:**
-   Write the result, in Dutch, to `.devloop/<epic>/<task>/conformiteit-r<n>.md` (feature: `.devloop/<epic>/_feature/conformiteit-r<n>.md`), per werkpakket conform or afwijking with evidence.
+   Write the result, in Dutch, to `.devloop/<epic>/<taak>/conformiteit-r<n>.md` (feature: `.devloop/<epic>/_feature/conformiteit-r<n>.md`), per werkpakket conform or afwijking with evidence.
    - **conform:** no deviation at all. Task: give the Jira comment text in your final message (the backlog-manager posts it). Feature: the comment goes on the epic, and the design-drift output goes to Atlas for ACT-34.5.
    - **afwijking:** any deviation or any doubt. List each with plan section, file and what deviates; Atlas judges (Atlas mode). A package or project that you added yourself (test packages included) is always an afwijking for Atlas.
 

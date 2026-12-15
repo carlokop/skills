@@ -22,7 +22,7 @@ Starts for a task-PR with type `code` (ACT-32.6, or routing: In Review without a
 | `too_big` | close (te groot) → GOV-37 (d) |
 | `tijd_op` (180 min after the first request) | close (tijd op) → GOV-37 (a) |
 | `skip_geslaagd` (earlier `approved` for this head) | close (geslaagd) → step 9 |
-| outcome `approved` or `changes` | ACT-33.4, close (geslaagd or afgekeurd) → step 6 |
+| `ontvangen` with verdict `approved` or `changes` | ACT-33.4, close (geslaagd or afgekeurd) → step 6 |
 | `gh_fout` | label stays; treat as GitHub unreachable: wait, tell Carlo, poll again; second time GOV-37 (a) |
 | `INVOERFOUT` | fix the call; nothing was placed |
 

@@ -13,7 +13,7 @@ Two counters. The **round number** `r<n>` of a task starts at 1 and goes up with
 | `jira-taak-r<n>.md` | you, from AGT-32 | task, subtasks, comments as AGT-32 returned them |
 | `task-brief-r<n>.md` | you, verbatim from task-planner | taakbrief of that round |
 | `gates-r<n>/` | `gate-runner` | logs and JSON result; `gates-merge-r<n>/` for the merge sha |
-| `testrapport-r<n>.md` | Trace | test plan, then per criterion PASS/FAIL/SKIP with evidence |
+| `testrapport-r<n>.md` | Trace | test plan, then per criterion PASS/FAIL/SKIP/NIET GETEST with evidence |
 | `conformiteit-r<n>.md` | Trace | conform or afwijking per werkpakket |
 | `atlas-oordeel-r<n>.md` | Atlas | aanvaardbaar, code terug or planafwijking per item |
 | `ui-gates-r<n>/` | `ui-gates` | a11y, viewports, console, budget |

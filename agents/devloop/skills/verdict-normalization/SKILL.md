@@ -44,7 +44,7 @@ Severity: critical = P0, high = P1, medium = P2, low and info = P3.
 | fewer than 2 herstelrondes on this PR | P0/P1 always into the fix; P2/P3 to `review-triage` (ACT-33.5) |
 | 2 rounds done, only P2/P3 | skip them with the fixed reason "niet hersteld: maximum van 2 herstelrondes bereikt" (no judgement), record in Jira (ACT-33.9) |
 | 2 rounds done, P0 or P1 | GOV-37 (b) |
-Round counter = hersteltaken linked `Herstel` ("is herstel van") to this PR, counted by the backlog-manager; it restarts after a GOV-37 decision. A new request after ONVOLLEDIG adds no round.
+Round counter = hersteltaken linked `Herstel` ("is herstel van") whose first comment is `Bron: codereview` or `Bron: securityreview` for this PR (feature PR: only `Bron: securityreview`), counted by the backlog-manager; it restarts after a GOV-37 decision. A new request after ONVOLLEDIG adds no round.
 
 Order when several apply: ONVOLLEDIG first, then open questions, then findings. The first that applies decides; name the others in the summary.
 

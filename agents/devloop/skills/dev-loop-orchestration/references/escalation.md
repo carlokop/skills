@@ -4,7 +4,7 @@
 | Decision | When | Options and next step |
 |---|---|---|
 | GOV-32 | cold start | start, or nothing starts |
-| GOV-37 | a limit in `SKILL.md` reached; non-technical disagreement | extra round or ask again (counter restarts; round 3 and later with Neo-diep); stop or plan change: as GOV-38 "plan change" |
+| GOV-37 | a limit in `SKILL.md` reached; non-technical disagreement | extra round or ask again (limit counter restarts; the extra round after (b) goes via step 3 of `build.md` with a new taakbrief and Neo-diep); stop or plan change: as GOV-38 "plan change" |
 | GOV-37 (a) | review failed twice, 180 min, old request still running | ask again; stop (or wait for the running job) |
 | GOV-37 (b) | P0/P1 after 2 herstelrondes | extra round (Neo-diep); stop; keep a security risk: GOV-47 |
 | GOV-37 (c) | featurebranch checked out at task merge | retry after freeing; stop |
