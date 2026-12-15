@@ -398,24 +398,30 @@ class T(unittest.TestCase):
 
     def test_env_van_weigert_bron_buiten_de_repo(self):
         self.negeer_worktrees()
+        self.negeer_env()
         buiten = os.path.join(self.d, "buiten.env")
         schrijf(buiten, "X=1")
         rc, o = self.maak_epic("E-1", "--env-van", buiten)
         self.assertEqual(rc, 1, o)
+        self.assertIn("niet binnen de hoofdrepo", o["reden"])
         self.assertFalse(os.path.exists(os.path.join(self.main, ".worktrees", "E-1")))
         rc, o = self.maak_epic("E-1", "--env-van", os.path.join(self.main, "..", "buiten.env"))
         self.assertEqual(rc, 1, o)  # '..' telt mee
+        self.assertIn("niet binnen de hoofdrepo", o["reden"])
 
     def test_env_van_weigert_bron_in_een_symlinkmap_naar_buiten(self):
         self.negeer_worktrees()
+        self.negeer_env()
         schrijf(os.path.join(self.d, "elders", ".env"), "X=1")
         os.symlink(os.path.join(self.d, "elders"), os.path.join(self.main, "schakel"))
         rc, o = self.maak_epic("E-1", "--env-van", os.path.join(self.main, "schakel", ".env"))
         self.assertEqual(rc, 1, o)
+        self.assertIn("niet binnen de hoofdrepo", o["reden"])
         self.assertFalse(os.path.exists(os.path.join(self.main, ".worktrees", "E-1")))
 
     def test_env_van_weigert_symlink_ook_naar_een_bestand_binnen_de_repo(self):
         self.negeer_worktrees()
+        self.negeer_env()
         echt = self.env_bron(".env.echt")
         link = os.path.join(self.main, ".env")
         os.symlink(echt, link)
@@ -426,13 +432,16 @@ class T(unittest.TestCase):
 
     def test_env_van_weigert_bron_die_geen_bestand_is_of_ontbreekt(self):
         self.negeer_worktrees()
+        self.negeer_env()
         for bron in (os.path.join(self.main, "ontbreekt.env"), self.main):
             rc, o = self.maak_epic("E-1", "--env-van", bron)
             self.assertEqual(rc, 1, (bron, o))
+            self.assertIn("geen bestaand bestand" if bron != self.main else "niet binnen", o["reden"])
             self.assertFalse(os.path.exists(os.path.join(self.main, ".worktrees", "E-1")))
 
     def test_env_van_overschrijft_nooit_een_bestaand_doel(self):
         self.negeer_worktrees()
+        self.negeer_env()
         schrijf(os.path.join(self.main, ".env"), "VAN_GIT=1\n")  # .env staat in git: komt mee in de worktree
         git(self.main, "add", "-f", ".env")
         git(self.main, "commit", "-qm", "env")
@@ -472,6 +481,37 @@ class T(unittest.TestCase):
         self.assertFalse(os.path.exists(wt))
         self.assertTrue(os.path.exists(os.path.join(arch, "task_1001-eerste", "r.md")))
 
+
+    def test_env_kopie_gebruikt_o_excl_ook_als_het_doel_na_de_voorcontrole_verschijnt(self):
+        import importlib.util
+        import contextlib
+        import io
+        self.negeer_worktrees()
+        self.negeer_env()
+        bron = self.env_bron(".env.lokaal", "LOKAAL=2\n")
+        spec = importlib.util.spec_from_file_location("wtl", SCRIPT)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        echte_git = m.git
+
+        # het doelpad is <repo>/.worktrees/E-1; cwd van de git-aanroep is de repo
+        def git_race(cwd, *a):
+            r = echte_git(cwd, *a)
+            if a[:2] == ("worktree", "add"):
+                with open(os.path.join(a[-2], ".env"), "w") as f:
+                    f.write("ANDER=1\n")
+            return r
+        m.git = git_race
+        sys.argv = ["x"]
+        args = m.argparse.Namespace(repo=self.main, branch="task/1", epic="E-1", pad=None, default=None, van=None,
+                                    env_van=bron)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), self.assertRaises(SystemExit) as c:
+            m.cmd_maak(args)
+        o = json.loads(buf.getvalue())
+        self.assertEqual(c.exception.code, 0, o)
+        self.assertFalse(o["env"]["gekopieerd"])
+        self.assertEqual(open(os.path.join(o["worktree"], ".env")).read(), "ANDER=1\n")  # niet overschreven
 
     # ---- .env genegeerd (maak) en opruim met .env
 
@@ -538,13 +578,64 @@ class T(unittest.TestCase):
         self.assertEqual(rc, 1, o)
         self.assertTrue(os.path.exists(os.path.join(wt, ".env")))
 
-    def test_opruim_env_is_al_weg_als_git_weigert(self):
+    def test_opruim_laat_env_staan_als_git_weigert(self):
         wt = self.maak_met_env()
         git(self.main, "worktree", "lock", wt)
         rc, o = run("opruim", "--repo", self.main, "--pad", wt)
         self.assertEqual(rc, 1, o)
         self.assertTrue(os.path.isdir(wt))
-        self.assertFalse(os.path.exists(os.path.join(wt, ".env")))  # kopie is weg (aanvaard)
+        self.assertTrue(os.path.exists(os.path.join(wt, ".env")))  # niets handmatig gewist
+        self.assertFalse(o["env_verwijderd"])
+
+    # ---- review: opruim alleen voor een gekoppelde worktree van --repo; push/mirror-config
+
+    def test_opruim_weigert_de_hoofdrepo_en_laat_env_staan(self):
+        self.negeer_env()
+        schrijf(os.path.join(self.main, ".env"), "ECHT=1\n")
+        rc, o = run("opruim", "--repo", self.main, "--pad", self.main)
+        self.assertEqual(rc, 1, o)
+        self.assertIn("gekoppelde worktree", o["reden"])
+        self.assertEqual(open(os.path.join(self.main, ".env")).read(), "ECHT=1\n")
+        self.assertTrue(os.path.isdir(os.path.join(self.main, ".git")))
+
+    def test_opruim_weigert_een_pad_in_een_andere_repo_en_laat_alles_staan(self):
+        self.negeer_env()
+        schrijf(os.path.join(self.main, ".env"), "ECHT=1\n")
+        ander = os.path.join(self.d, "ander")
+        os.makedirs(ander)
+        git(ander, "init", "-q", "-b", "main")
+        schrijf(os.path.join(ander, "b.txt"), "b")
+        git(ander, "add", ".")
+        git(ander, "commit", "-qm", "i")
+        with open(os.path.join(ander, ".git", "info", "exclude"), "a") as f:
+            f.write(".env\n.devloop/\n")
+        schrijf(os.path.join(ander, ".env"), "ANDER=1\n")
+        schrijf(os.path.join(ander, ".devloop", "r.md"), "rapport")
+        arch = os.path.join(self.d, "arch")
+        rc, o = run("opruim", "--repo", self.main, "--pad", ander, "--archief", arch)
+        self.assertEqual(rc, 1, o)
+        self.assertIn("gekoppelde worktree", o["reden"])
+        self.assertEqual(open(os.path.join(ander, ".env")).read(), "ANDER=1\n")
+        self.assertEqual(open(os.path.join(self.main, ".env")).read(), "ECHT=1\n")
+        self.assertFalse(os.path.exists(arch))  # ook niet gearchiveerd
+        self.assertTrue(os.path.exists(os.path.join(ander, ".devloop", "r.md")))
+
+    def test_opruim_weigert_een_submap_van_een_worktree(self):
+        self.maak()
+        schrijf(os.path.join(self.wt, "sub", "x.txt"), "x")
+        rc, o = run("opruim", "--repo", self.main, "--pad", os.path.join(self.wt, "sub"))
+        self.assertEqual(rc, 1, o)
+        self.assertTrue(os.path.exists(self.wt))
+
+    def test_remote_push_en_mirror_config_wordt_geweigerd(self):
+        for sleutel in ("remote.origin.push", "remote.origin.mirror"):
+            git(self.main, "config", sleutel, "refs/heads/*:refs/heads/*" if sleutel.endswith("push") else "true")
+            rc, o = self.maak()
+            self.assertEqual(rc, 1, (sleutel, o))
+            self.assertIn(sleutel, o["sleutels"])
+            self.assertFalse(os.path.exists(self.wt))
+            git(self.main, "config", "--unset", sleutel)
+        self.assertEqual(self.maak()[0], 0)
 
 if __name__ == "__main__":
     unittest.main(warnings="ignore")

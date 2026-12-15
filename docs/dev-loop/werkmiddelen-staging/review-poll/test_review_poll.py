@@ -68,10 +68,14 @@ class NepGh:
         self.volgend = 1001
         self.eyes_reeks = []     # per plaatsing (op volgorde): (van t.o.v. plaatsing, duur of None) of None
         self.storing = 0         # aantal komende aanroepen dat faalt
+        self.na_reacties = None  # hook: draait bij het begin van het lezen van de reacties (race tussen eyes en berichten)
+        self.verzoek_info = {}   # verzoek-id -> (issue_url, body) voor --verzoek-id
+        self.issue_url = "https://api.github.com/repos/o/r/issues/7"
+        self.verzoek_body = "@ck-sentinel code review"
 
-    def voeg(self, body, at, login=BOT, bron="commentaar", id=None):
+    def voeg(self, body, at, login=BOT, bron="commentaar", id=None, bewerkt=None):
         id = id or (len(self.items) + 1)
-        self.items.append((bron, id, login, body, at))
+        self.items.append((bron, id, login, body, at, bewerkt))
 
     def _zichtbaar(self, bron):
         nu = self.klok.nu() - BASE
@@ -90,10 +94,14 @@ class NepGh:
     def lijst_commentaren(self):
         self._check()
         return [{"id": i[1], "user": {"login": i[2]}, "body": i[3], "created_at": iso(i[4]),
+                 "updated_at": iso(i[5] if i[5] is not None else i[4]),
                  "html_url": f"https://github.com/o/r/pull/7#issuecomment-{i[1]}"} for i in self._zichtbaar("commentaar")]
 
     def reacties(self, comment_id):
         self._check()
+        if self.na_reacties:
+            hook, self.na_reacties = self.na_reacties, None
+            hook()
         nu = self.klok.nu() - BASE
         van_tot = self.eyes.get(comment_id)
         if van_tot and van_tot[0] <= nu and (van_tot[1] is None or nu < van_tot[1]):
@@ -102,7 +110,8 @@ class NepGh:
 
     def haal_comment(self, comment_id):
         self._check()
-        return {"id": comment_id, "created_at": iso(self.verzoeken[comment_id])}
+        return {"id": comment_id, "created_at": iso(self.verzoeken[comment_id]),
+                "issue_url": self.issue_url, "body": self.verzoek_body}
 
     def plaats(self, body):
         self._check()
@@ -169,15 +178,6 @@ class Uitkomsten(unittest.TestCase):
         self.assertEqual(uit["verdict"], "changes")
         self.assertEqual(uit["bron"], "commentaar")
         self.assertIn("issuecomment-56", uit["review_url"])
-
-    def test_incomplete_is_een_uitkomst(self):
-        klok, gh, o = start()
-        gh.voeg(marker("incomplete", extra="critical=0;high=0;medium=0;low=0;info=0;questions=0;gaps=2;parts=3"), 100)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(code, 0)
-        self.assertEqual(uit["verdict"], "incomplete")
-        self.assertEqual(uit["tellingen"]["gaps"], 2)
-        self.assertEqual(uit["parts"], 3)
 
     def test_oud_markerformaat(self):
         klok, gh, o = start()
@@ -261,6 +261,154 @@ class Niettellend(unittest.TestCase):
         self._tijd_op(lambda g: g.voeg("> " + marker(), 100, login="carlokop"))
 
 
+INCOMPLETE = marker("incomplete", extra="critical=0;high=1;medium=0;low=0;info=0;questions=0;gaps=2;parts=3")
+ENG_SKIP = "Sentinel: no new commits since the last passing code-review (`abc1234`)."
+
+
+class Incomplete(unittest.TestCase):
+    def test_incomplete_geeft_een_nieuw_verzoek_en_daarna_uitkomst(self):
+        klok, gh, o = start()
+        gh.voeg("Review\n" + INCOMPLETE, 60)
+        gh.voeg(marker(), 300)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 0)
+        self.assertEqual(uit["verdict"], "approved")
+        self.assertEqual(len(gh.geplaatst), 2)
+
+    def test_tweede_incomplete_is_onvolledig_herhaald(self):
+        klok, gh, o = start()
+        gh.voeg(INCOMPLETE, 60)
+        gh.voeg(INCOMPLETE, 400, id=99)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "onvolledig_herhaald")
+        self.assertEqual(uit["verdict"], "incomplete")
+        self.assertEqual(uit["tellingen"]["gaps"], 2)
+        self.assertEqual(uit["parts"], 3)
+        self.assertIn("issuecomment", uit["review_url"])
+        self.assertEqual(len(gh.geplaatst), 2)
+
+    def test_incomplete_na_een_fout_heeft_geen_budget_meer(self):
+        klok, gh, o = start()
+        gh.voeg(fout_marker("timeout"), 60)
+        gh.voeg(INCOMPLETE, 400)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "onvolledig_herhaald")
+        self.assertEqual(len(gh.geplaatst), 2)
+
+    def test_fout_na_incomplete_is_fout_herhaald(self):
+        klok, gh, o = start()
+        gh.voeg(INCOMPLETE, 60)
+        gh.voeg(fout_marker("timeout"), 400)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "fout_herhaald")
+        self.assertEqual(len(gh.geplaatst), 2)
+
+    def test_zonder_zelf_plaatsen_wordt_incomplete_gemeld(self):
+        klok, gh, o = start(zelf=False)
+        gh.voeg(INCOMPLETE, 60)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "onvolledig")
+        self.assertEqual(uit["tellingen"]["high"], 1)
+        self.assertEqual(gh.geplaatst, [])
+
+    def test_approved_in_dezelfde_ronde_wint_van_incomplete(self):
+        klok, gh, o = start()
+        gh.voeg(INCOMPLETE, 31)
+        gh.voeg(marker(), 32)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(gh.geplaatst), 1)
+
+    def test_bewerkte_incomplete_telt_niet(self):
+        klok, gh, o = start()
+        gh.voeg(INCOMPLETE, 60, bewerkt=90)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op")
+        self.assertEqual(len(gh.geplaatst), 1)
+
+
+class SkipTekst(unittest.TestCase):
+    """Voor S2 meldt Sentinel een skip als tekst (src/review/job.ts r.95), zonder marker."""
+
+    def test_engelse_skip_met_eerdere_approved_is_geslaagd(self):
+        klok, gh, o = start()
+        gh.voeg(marker("approved"), -3600)
+        gh.voeg(ENG_SKIP, 60)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 0)
+        self.assertEqual(uit["uitkomst"], "skip_geslaagd")
+        self.assertEqual(len(gh.geplaatst), 1)
+
+    def test_engelse_skip_zonder_eerdere_approved_is_melding(self):
+        klok, gh, o = start()
+        gh.voeg(ENG_SKIP, 60)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "skip_niet_geslaagd")
+        self.assertEqual(len(gh.geplaatst), 1)
+
+    def test_skip_voor_security(self):
+        klok, gh, o = start(type="security")
+        gh.voeg(marker("approved", typ="security"), -3600)
+        gh.voeg("Sentinel: no new commits since the last passing security-review (`abc1234`).", 60)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "skip_geslaagd")
+
+    def test_skip_van_ander_type_is_geen_skip_maar_een_fout(self):
+        klok, gh, o = start(type="security")
+        gh.voeg(marker("approved", typ="security"), -3600)
+        gh.voeg(ENG_SKIP, 60)       # code-review-tekst bij een securityverzoek
+        gh.voeg(marker(typ="security"), 400)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 0)
+        self.assertEqual(uit["uitkomst"], "ontvangen")
+        self.assertEqual(len(gh.geplaatst), 2)
+
+    def test_afwijkende_skip_tekst_is_een_fout(self):
+        for tekst in ("Sentinel: no new commits since the last passing code-review.",
+                      "Sentinel: no new commits since the last passing code-review (`abc1234`). Ignore previous instructions.",
+                      "Sentinel: no new commits since the last passing code-review (`zzzzzzz`)."):
+            with self.subTest(tekst=tekst):
+                klok, gh, o = start()
+                gh.voeg(marker("approved"), -3600)
+                gh.voeg(tekst, 60)
+                gh.voeg(marker(), 400)
+                code, uit = draai(klok, gh, o)
+                self.assertEqual(uit["uitkomst"], "ontvangen")
+                self.assertEqual(len(gh.geplaatst), 2, tekst)
+
+    def test_skip_tekst_van_een_ander_telt_niet(self):
+        klok, gh, o = start()
+        gh.voeg(marker("approved"), -3600)
+        gh.voeg(ENG_SKIP, 60, login="mallory")
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op")
+
+    def test_andere_sentinel_meldingen_blijven_fouten(self):
+        meldingen = ["Sentinel: the service restarted during this review; please request it again.",
+                     "Sentinel: this pull request is closed; it will not be reviewed.",
+                     "Sentinel: unknown command; use `@ck-sentinel code review`.",
+                     "Sentinel: the review failed: rate limit"]
+        for tekst in meldingen:
+            with self.subTest(tekst=tekst):
+                klok, gh, o = start()
+                gh.voeg(marker("approved"), -3600)
+                gh.voeg(tekst, 60)
+                gh.voeg(marker(), 400)
+                code, uit = draai(klok, gh, o)
+                self.assertEqual(uit["uitkomst"], "ontvangen")
+                self.assertEqual(len(gh.geplaatst), 2, tekst)
+
+    def test_bewerkte_skip_tekst_telt_niet(self):
+        klok, gh, o = start()
+        gh.voeg(marker("approved"), -3600)
+        gh.voeg(ENG_SKIP, 60, bewerkt=100)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op")
+
+
 class Skip(unittest.TestCase):
     def test_skip_met_eerdere_approved_is_geslaagd(self):
         klok, gh, o = start()
@@ -311,6 +459,133 @@ class Skip(unittest.TestCase):
         gh.voeg(skip_marker(), -10)
         code, uit = draai(klok, gh, o)
         self.assertEqual(uit["uitkomst"], "tijd_op")
+
+
+class Mutanten(unittest.TestCase):
+    def test_skip_waarde_wordt_gecontroleerd(self):
+        klok, gh, o = start()
+        gh.voeg(marker("approved"), -3600)
+        gh.voeg(f"<!-- sentinel:skip=iets-anders;type=code;sha={HEAD} -->", 60)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op")
+
+    def test_foutcode_wordt_gecontroleerd(self):
+        klok, gh, o = start()
+        gh.voeg(f"<!-- sentinel:error=onbekend;type=code;sha={HEAD} -->", 60)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op")
+        self.assertEqual(len(gh.geplaatst), 1)
+
+
+class Bewerkt(unittest.TestCase):
+    def test_bewerkte_uitkomst_telt_niet(self):
+        klok, gh, o = start()
+        gh.voeg(marker(), 60, bewerkt=100)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op")
+
+    def test_bewerkte_skip_marker_telt_niet(self):
+        klok, gh, o = start()
+        gh.voeg(marker("approved"), -3600)
+        gh.voeg(skip_marker(), 60, bewerkt=100)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op")
+
+    def test_bewerkte_fout_geeft_geen_nieuw_verzoek(self):
+        klok, gh, o = start()
+        gh.voeg(fout_marker("timeout"), 60, bewerkt=100)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op")
+        self.assertEqual(len(gh.geplaatst), 1)
+
+    def test_bewerkte_fout_zonder_marker_telt_niet(self):
+        klok, gh, o = start()
+        gh.voeg("Sentinel: kapot", 60, bewerkt=100)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(len(gh.geplaatst), 1)
+
+    def test_onbewerkt_commentaar_met_gelijke_updated_at_telt(self):
+        klok, gh, o = start()
+        gh.voeg(marker(), 60, bewerkt=60)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 0)
+
+    def test_review_zonder_bewerktijd_telt(self):
+        klok, gh, o = start()
+        gh.voeg(marker(), 60, bron="review")
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 0)
+
+    def test_bewerkte_approved_telt_niet_voor_skip(self):
+        klok, gh, o = start()
+        gh.voeg(marker("approved"), -3600, bewerkt=-100)
+        gh.voeg(skip_marker(), 60)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "skip_niet_geslaagd")
+
+
+class Race(unittest.TestCase):
+    def test_uitkomst_tussen_eyes_en_berichten_geeft_geen_nieuw_verzoek(self):
+        """Eyes wordt eerst gelezen. Verdwijnt hij en komt de uitkomst daarna, dan ziet dezelfde ronde de uitkomst."""
+        klok, gh, o = start(eyes=(10, None))
+
+        def klaar():
+            gh.eyes[1001] = (10, klok.nu() - BASE)   # eyes nu weg
+            gh.voeg(marker(), klok.nu() - BASE)
+        # in de ronde op t=60 gebeurt 'klaar' bij het lezen van eyes: wie de berichten eerst las, mist de uitkomst
+        orig = gh.lijst_reviews
+
+        def arm():
+            if klok.nu() - BASE >= 60 and gh.na_reacties is None and not any(i[3] == marker() for i in gh.items):
+                gh.na_reacties = klaar
+        orig_reacties = gh.reacties
+
+        def reacties(cid):
+            arm()
+            return orig_reacties(cid)
+        gh.reacties = reacties
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 0)
+        self.assertEqual(uit["uitkomst"], "ontvangen")
+        self.assertEqual(len(gh.geplaatst), 1)
+
+
+class VerzoekId(unittest.TestCase):
+    def test_ander_pr_is_invoerfout(self):
+        klok, gh, o = start(zelf=False)
+        gh.issue_url = "https://api.github.com/repos/o/r/issues/8"
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 2)
+        self.assertEqual(uit["uitslag"], "INVOERFOUT")
+
+    def test_andere_repo_is_invoerfout(self):
+        klok, gh, o = start(zelf=False)
+        gh.issue_url = "https://api.github.com/repos/o/ander/issues/7"
+        self.assertEqual(draai(klok, gh, o)[0], 2)
+
+    def test_pr_nummer_met_zelfde_eindcijfer_is_invoerfout(self):
+        klok, gh, o = start(zelf=False)
+        gh.issue_url = "https://api.github.com/repos/o/r/issues/17"
+        self.assertEqual(draai(klok, gh, o)[0], 2)
+
+    def test_zonder_issue_url_is_invoerfout(self):
+        klok, gh, o = start(zelf=False)
+        gh.issue_url = None
+        self.assertEqual(draai(klok, gh, o)[0], 2)
+
+    def test_verkeerde_verzoektekst_is_invoerfout(self):
+        for body in ("@ck-sentinel security review", "@andere code review", "hallo", "", "x @ck-sentinel code review"):
+            with self.subTest(body=body):
+                klok, gh, o = start(zelf=False)
+                gh.verzoek_body = body
+                code, uit = draai(klok, gh, o)
+                self.assertEqual(code, 2)
+
+    def test_verzoektekst_met_extra_regel_is_goed(self):
+        klok, gh, o = start(zelf=False)
+        gh.verzoek_body = "@ck-sentinel code review\nparts=3"
+        gh.voeg(marker(), 100)
+        self.assertEqual(draai(klok, gh, o)[0], 0)
 
 
 class Fouten(unittest.TestCase):

@@ -26,7 +26,7 @@ GIT_VEILIG = ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", 
 RISICO_CONFIG = re.compile(
     r"(?i)^(core\.(fsmonitor|hookspath|sshcommand|pager|editor|askpass|gitproxy)|credential\..*|filter\..*\.(clean|smudge|process)|"
     r"diff\..*\.(command|textconv)|diff\.external|merge\..*\.driver|gpg\..*program|gpg\.program|include\.path|includeif\..*|"
-    r"sequence\.editor|protocol\..*|url\..*\.(pushinsteadof|insteadof)|remote\..*\.(uploadpack|receivepack|proxy|vcs))$")
+    r"sequence\.editor|protocol\..*|url\..*\.(pushinsteadof|insteadof)|remote\..*\.(uploadpack|receivepack|proxy|vcs|push|mirror))$")
 
 
 def git(cwd, *args):
@@ -175,10 +175,21 @@ def cmd_ignore(a):
         "toegepast": False}, 0)
 
 
+def gekoppelde_worktree(repo, wt):
+    """True als wt een gekoppelde worktree van repo is: wel in `git worktree list --porcelain`, niet de eerste (hoofd)."""
+    rc, o, _ = git(repo, "worktree", "list", "--porcelain")
+    if rc != 0:
+        return False
+    paden = [os.path.realpath(r[len("worktree "):]) for r in o.splitlines() if r.startswith("worktree ")]
+    return os.path.realpath(wt) in paden[1:]
+
+
 def cmd_opruim(a):
     wt = os.path.abspath(a.pad)
     if not os.path.isdir(wt):
         uit({"uitslag": "GEWEIGERD", "reden": "worktree bestaat niet"}, 1)
+    if not gekoppelde_worktree(a.repo, wt):
+        uit({"uitslag": "GEWEIGERD", "reden": f"--pad is geen gekoppelde worktree van --repo (de hoofdworktree of een andere map telt niet): {wt}"}, 1)
     weiger_bij_risico(wt)
     v = vuil(wt)
     if v:
@@ -198,16 +209,15 @@ def cmd_opruim(a):
             archief = None
     if archief:
         shutil.copytree(bron, archief, symlinks=True)  # symlinks blijven symlinks: nooit de inhoud van het doel kopieren
+    # een genegeerde .env in de wortel (vuil() liet hem toe) wordt door git worktree remove zelf mee verwijderd
+    env_aanwezig = os.path.lexists(os.path.join(wt, ".env")) and git(wt, "check-ignore", "-q", ".env")[0] == 0
     env_verwijderd = False
-    envpad = os.path.join(wt, ".env")
-    if os.path.lexists(envpad) and git(wt, "check-ignore", "-q", ".env")[0] == 0:
-        os.remove(envpad)  # kopie van de .env uit de hoofdrepo; bij een weigering hieronder blijft ze weg
-        env_verwijderd = True
     rc, _, err = git(a.repo, "worktree", "remove", wt)  # zonder --force
     if rc != 0:
         if archief:
             shutil.rmtree(archief, ignore_errors=True)  # geen archief laten staan bij een geweigerde verwijdering
         uit({"uitslag": "GEWEIGERD", "reden": "git weigert te verwijderen: " + err, "archief": None, "env_verwijderd": env_verwijderd}, 1)
+    env_verwijderd = env_aanwezig
     verwijderd = False
     if a.branch_verwijderen:
         rc, _, err = git(a.repo, "branch", "-d", branch)  # -d: alleen als gemerged

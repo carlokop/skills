@@ -20,6 +20,9 @@ VERDICTEN = ("approved", "changes", "incomplete")
 TELLINGEN = ("critical", "high", "medium", "low", "info", "questions", "gaps")
 MARKER_EIND = re.compile(r"<!--\s*sentinel:([^<>]*?)\s*-->\Z")
 MAX_GH_STORINGEN = 5
+# Sentinel vóór S2 (src/review/job.ts r.95): een skip als tekst zonder marker. Strikt, per type.
+SKIP_TEKST = {t: re.compile(r"Sentinel: no new commits since the last passing %s-review \(`[0-9a-f]{7}`\)\." % t)
+              for t in ("code", "security")}
 
 
 class GhFout(Exception):
@@ -92,10 +95,21 @@ def berichten(gh, bot):
         for i in items:
             if (i.get("user") or {}).get("login") != bot or not i.get(veld):
                 continue
+            if i.get("updated_at") and i["updated_at"] != i.get(veld):
+                continue    # bewerkt commentaar telt niet (reviews hebben geen bewerktijd: restrisico)
             lijst.append({"sleutel": (bron, i.get("id")), "bron": bron, "tijd": tijd(i[veld]),
                           "tekst": i.get("body") or "", "url": i.get("html_url")})
     lijst.sort(key=lambda b: b["tijd"])
     return lijst
+
+
+def controleer_verzoek(c, o):
+    """None als het commentaar bij deze PR hoort en de verzoektekst bevat, anders de reden."""
+    if not re.search(r"/repos/%s/issues/%d\Z" % (re.escape(o["repo"]), o["pr"]), c.get("issue_url") or "", re.I):
+        return "--verzoek-id hoort niet bij deze PR (issue_url komt niet overeen)"
+    if not re.search(r"(?m)^@%s %s review[ \t]*$" % (re.escape(o["app_slug"]), o["type"]), (c.get("body") or "").replace("\r", "")):
+        return "--verzoek-id bevat niet de verzoektekst '@%s %s review'" % (o["app_slug"], o["type"])
+    return None
 
 
 def eyes_aanwezig(gh, bot, verzoek_ids):
@@ -126,7 +140,11 @@ def draai(o, gh, klok):
             t0 = tijd(nieuw["created_at"])
         else:
             verzoeken.append(o["verzoek_id"])
-            t0 = tijd(gh.haal_comment(o["verzoek_id"])["created_at"])
+            c = gh.haal_comment(o["verzoek_id"])
+            reden = controleer_verzoek(c, o)
+            if reden:
+                return 2, {"uitslag": "INVOERFOUT", "reden": reden}
+            t0 = tijd(c["created_at"])
     except GhFout as e:
         return gemeld("gh_fout", f"gh faalde bij het verzoek: {e}; het verzoek is mogelijk niet geplaatst")
 
@@ -138,8 +156,8 @@ def draai(o, gh, klok):
     while True:
         nu = klok.nu()
         try:
+            eyes = eyes_aanwezig(gh, bot, verzoeken)   # eerst eyes, dan de berichten (anders race bij het einde van de job)
             alle = berichten(gh, bot)
-            eyes = eyes_aanwezig(gh, bot, verzoeken)
             storingen = 0
         except GhFout as e:
             storingen += 1
@@ -153,18 +171,23 @@ def draai(o, gh, klok):
         for b in nieuwe:
             m = lees_marker(b["tekst"])
             if m is None:
-                if b["tekst"].lstrip().startswith("Sentinel:") and b["sleutel"] not in afgehandeld:
-                    fouten.append((b, "zonder_marker", m))
+                if SKIP_TEKST[typ].fullmatch(b["tekst"].strip()):
+                    skips.append((b, None))
+                elif b["tekst"].lstrip().startswith("Sentinel:") and b["sleutel"] not in afgehandeld:
+                    fouten.append((b, "zonder_marker", m, None))
                 continue
             s = soort(m, typ, head)
             if s is None:
                 continue
-            if s[0] == "uitkomst":
+            if s[0] == "uitkomst" and s[1]["verdict"] == "incomplete":
+                if b["sleutel"] not in afgehandeld:
+                    fouten.append((b, "incomplete", m, s[1]))
+            elif s[0] == "uitkomst":
                 uitkomsten.append((b, s[1], m))
             elif s[0] == "skip":
                 skips.append((b, m))
             elif b["sleutel"] not in afgehandeld:
-                fouten.append((b, s[1]["fout"], m))
+                fouten.append((b, s[1]["fout"], m, None))
 
         # 1. uitkomst, 2. skip, 3. fout; pas daarna eyes (ADR-007 besluit 3)
         if uitkomsten:
@@ -182,13 +205,21 @@ def draai(o, gh, klok):
                                "review_url": e["url"], "marker_ruw": em["ruw"], "skip_url": b["url"],
                                "verzoeken": len(verzoeken)}
             return gemeld("skip_niet_geslaagd", "geen nieuwe commits, maar voor deze head is geen approved-marker van dit type",
-                          skip_url=b["url"], marker_ruw=m["ruw"])
-        for b, code, m in fouten:
+                          skip_url=b["url"], marker_ruw=m["ruw"] if m else None)
+        for b, code, m, d in fouten:
             if code == "too_big":
                 return gemeld("too_big", "de PR is te groot voor de review; geen nieuw verzoek", fout=code, review_url=b["url"])
-        for b, code, m in fouten:
+        for b, code, m, d in fouten:
             afgehandeld.add(b["sleutel"])
-            if not zelf:
+            if code == "incomplete":
+                if zelf and not herhaald:
+                    pass    # eerste mislukking: een nieuw verzoek, hieronder
+                else:
+                    naam = "onvolledig_herhaald" if zelf else "onvolledig"
+                    return gemeld(naam, "de review is onvolledig (incomplete)" + (" na het nieuwe verzoek" if zelf else "; de aanroeper bepaalt het vervolg"),
+                                  verdict="incomplete", tellingen=d["tellingen"], parts=d["parts"], review_url=b["url"],
+                                  marker_ruw=m["ruw"])
+            elif not zelf:
                 return gemeld("fout", f"fout van Sentinel ({code}); de aanroeper bepaalt of er een nieuw verzoek komt",
                               fout=code, review_url=b["url"])
             if herhaald:

@@ -27,7 +27,7 @@ GIT_VEILIG = ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", 
 RISICO_CONFIG = re.compile(
     r"(?i)^(core\.(fsmonitor|hookspath|sshcommand|pager|editor|askpass|gitproxy)|credential\..*|filter\..*\.(clean|smudge|process)|"
     r"diff\..*\.(command|textconv)|diff\.external|merge\..*\.driver|gpg\..*program|gpg\.program|include\.path|includeif\..*|"
-    r"sequence\.editor|protocol\..*|url\..*\.(pushinsteadof|insteadof)|remote\..*\.(uploadpack|receivepack|proxy|vcs))$")
+    r"sequence\.editor|protocol\..*|url\..*\.(pushinsteadof|insteadof)|remote\..*\.(uploadpack|receivepack|proxy|vcs|push|mirror))$")
 
 
 def git(cwd, *args):
@@ -72,18 +72,21 @@ def bestaat(repo, branch):
     return git(repo, "rev-parse", "--verify", "-q", "refs/heads/" + branch + "^{commit}")[0] == 0
 
 
-def beschermde_branches(repo):
-    """main, master en de default branch (origin/HEAD)."""
+def beschermde_branches(repo, remote):
+    """main, master en de default branch van de gekozen remote (<remote>/HEAD)."""
     namen = {"main", "master"}
-    rc, o, _ = git(repo, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")
+    rc, o, _ = git(repo, "symbolic-ref", "--short", f"refs/remotes/{remote}/HEAD")
     if rc == 0 and "/" in o:
         namen.add(o.split("/", 1)[1])
     return namen
 
 
 def uitgecheckt_pad(repo, branch):
-    """Pad van de worktree waarin de branch staat (hoofdworktree inbegrepen), anders None."""
-    _, o, _ = git(repo, "worktree", "list", "--porcelain")
+    """Pad van de worktree waarin de branch staat (hoofdworktree inbegrepen), anders None.
+    Geeft False terug als git worktree list faalt (fail-closed)."""
+    rc, o, _ = git(repo, "worktree", "list", "--porcelain")
+    if rc != 0:
+        return False
     pad = None
     for regel in o.splitlines():
         if regel.startswith("worktree "):
@@ -109,9 +112,12 @@ def cmd_merge(a):
             uit({"uitslag": "GEWEIGERD", "uitkomst": "onbekende_branch", "reden": f"branch bestaat niet lokaal: {naam}"}, 1)
     if a.feature == a.taak:
         uit({"uitslag": "GEWEIGERD", "uitkomst": "geweigerd", "reden": "taakbranch en featurebranch zijn dezelfde branch"}, 1)
-    if a.feature in beschermde_branches(a.repo):
+    if a.feature in beschermde_branches(a.repo, a.remote):
         uit({"uitslag": "GEWEIGERD", "uitkomst": "geweigerd", "reden": f"{a.feature} is main, master of de default branch; alleen Carlo merget daarheen"}, 1)
     pad = uitgecheckt_pad(a.repo, a.feature)
+    if pad is False:
+        uit({"uitslag": "GEWEIGERD", "uitkomst": "worktree_onbekend",
+             "reden": "git worktree list faalt; niet te bepalen of de featurebranch uitgecheckt staat (escaleer)"}, 1)
     if pad:
         uit({"uitslag": "GEWEIGERD", "uitkomst": "uitgecheckt", "pad": pad,
              "reden": "featurebranch staat uitgecheckt; update-ref zou index en werkmap laten staan (escaleer, GOV-37)"}, 1)
@@ -149,8 +155,8 @@ def cmd_merge(a):
                  "feature_oud": oud, "feature_nieuw": nieuw, "taak_sha": taak_sha, "push": "niet_gevraagd"}
     code = 0
     if a.push:
-        # gewone push, nooit --force, geen refspec met '+', nooit main/master (hierboven al geweigerd)
-        rc, _, err = git(a.repo, "push", a.remote, a.feature)
+        # gewone push, nooit --force, expliciete refspec zonder '+' (negeert remote.<r>.push), nooit main/master (hierboven al geweigerd)
+        rc, _, err = git(a.repo, "push", a.remote, f"refs/heads/{a.feature}:refs/heads/{a.feature}")
         if rc == 0:
             resultaat["push"] = "ok"
         else:

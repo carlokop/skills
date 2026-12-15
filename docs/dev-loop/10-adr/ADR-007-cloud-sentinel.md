@@ -146,6 +146,13 @@ Antwoord 3, 4 en 7 weken af van het advies; de vervolgantwoorden volgden het adv
 9. Beantwoord door Carlo op 2026-12-14, volgens het advies: de loop wacht zolang Sentinel laat zien dat hij bezig is (👀), met hoogstens 3 uur vanaf het verzoek; daarna escalatie (GOV-37 (a)). Verdwijnt 👀 zonder uitkomst, dan stuurt de loop één nieuw verzoek (besluit 3). De vaste 15 minuten uit vr. 18 vervallen; de grens voor het verschijnen van 👀 wordt 5 minuten (zie 10).
 
 
+## Aanvulling 2026-12-15
+
+- **Taal.** Carlo heeft de Sentinel-repo naar het Engels vertaald (commit `e01b3af`) en besloot: alle communicatie van Sentinel mag in het Engels (PR-commentaar, reviews, meldingen). De loop vat de uitkomst in het Nederlands samen in Jira; alles wat Carlo verder leest blijft Nederlands. De Nederlandse meldingen en regelnummers van de Sentinel-code in deze ADR zijn van vóór `e01b3af`; het voorvoegsel `Sentinel:` is gebleven. De skill `secrets-detectie` heet in de cloud-Sentinel nu `secrets-detection` (raakt S6).
+- **Stand S0-S9 op `e01b3af`:** geen van de wijzigingen is nog doorgevoerd (S0 `src/github/client.ts` r.20 ongewijzigd; marker alleen `approved|changes`; geen fout- of skip-marker; geen delen).
+- **Tot S2 draait** herkent `review-poll` de Engelse melding "Sentinel: no new commits since the last passing <type>-review" als skip (besluit 4) en elk ander `Sentinel:`-bericht zonder marker als fout.
+- **Restrisico vervalsen (review van `review-poll`, 2026-12-15).** Wie schrijfrechten heeft, kan een commentaar van de bot bewerken. `review-poll` negeert daarom bewerkte commentaren (`updated_at` ≠ `created_at`). Voor PR-reviews (alleen vóór S4) is dat via REST niet te zien; dat restrisico vervalt met S4. "Niet te vervalsen" bij Gevolgen geldt met die kanttekening.
+
 ## Voorstel voor Sentinel (wijzigingslijst voor Carlo)
 Map: `/home/carlo/Development/docker/sentinel`. Carlo voert de wijzigingen door; Atlas schrijft daar niets.
 

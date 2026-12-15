@@ -277,6 +277,71 @@ class T(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertEqual(u["uitslag"], "GEWEIGERD")
 
+    # --- review-herstel ---
+    def test_remote_push_config_naar_main_wordt_geweigerd(self):
+        bare = self.maak_remote()
+        git(self.r, "push", "-q", "origin", "main")
+        main_remote = git(bare, "rev-parse", "main")
+        git(self.r, "config", "remote.origin.push", "refs/heads/feature/x:refs/heads/main")
+        rc, u = self.merge("--push")
+        self.assertEqual(rc, 1)
+        self.assertEqual(u["uitslag"], "GEWEIGERD")
+        self.assertIn("remote.origin.push", u["sleutels"])
+        self.assertEqual(git(bare, "rev-parse", "main"), main_remote)
+
+    def test_remote_mirror_config_wordt_geweigerd(self):
+        git(self.r, "config", "remote.origin.mirror", "true")
+        rc, u = self.merge("--push")
+        self.assertEqual(rc, 1)
+        self.assertIn("remote.origin.mirror", u["sleutels"])
+
+    def test_push_gebruikt_expliciete_refspec(self):
+        m = laad_module()
+        echt = m.git
+        gezien = []
+
+        def spoor(cwd, *args):
+            if args and args[0] == "push":
+                gezien.append(args)
+            return echt(cwd, *args)
+        m.git = spoor
+        self.maak_remote()
+        import io, contextlib
+        buf = io.StringIO()
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stdout(buf):
+            m.cmd_merge(m.parser().parse_args(["merge", "--repo", self.r, "--taak", "task/1-a", "--feature", "feature/x", "--push"]))
+        self.assertEqual(cm.exception.code, 0)
+        self.assertEqual(gezien, [("push", "origin", "refs/heads/feature/x:refs/heads/feature/x")])
+
+    def test_worktree_list_faalt_weigert(self):
+        m = laad_module()
+        echt = m.git
+
+        def kapot(cwd, *args):
+            if args[:2] == ("worktree", "list"):
+                return 128, "", "fatal: kapot"
+            return echt(cwd, *args)
+        m.git = kapot
+        oud = git(self.r, "rev-parse", "feature/x")
+        import io, contextlib
+        buf = io.StringIO()
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stdout(buf):
+            m.cmd_merge(m.parser().parse_args(["merge", "--repo", self.r, "--taak", "task/1-a", "--feature", "feature/x"]))
+        self.assertEqual(cm.exception.code, 1)
+        self.assertEqual(json.loads(buf.getvalue())["uitkomst"], "worktree_onbekend")
+        self.assertEqual(git(self.r, "rev-parse", "feature/x"), oud)
+
+    def test_default_van_gekozen_remote_is_beschermd(self):
+        git(self.r, "branch", "trunk")
+        git(self.r, "update-ref", "refs/remotes/upstream/trunk", "trunk")
+        git(self.r, "symbolic-ref", "refs/remotes/upstream/HEAD", "refs/remotes/upstream/trunk")
+        rc, u = self.merge("--remote", "upstream", feature="trunk")
+        self.assertEqual(rc, 1)
+        self.assertEqual(u["uitkomst"], "geweigerd")
+        # zonder --remote upstream is trunk niet beschermd
+        rc, u = self.merge(feature="trunk")
+        self.assertEqual(rc, 0, u)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
