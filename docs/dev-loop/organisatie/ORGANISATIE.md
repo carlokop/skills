@@ -2,6 +2,7 @@
 
 **Status:** Goedgekeurd (2026-12-14, Carlo), versie 0.9, door Socrates (AGT-02). Wijziging CHG-209 (besluit B-201): rechtzetting volgens ADR-007 (cloud-Sentinel) en ADR-008 (branch- en PR-model); F1 beantwoord. Daarvoor CHG-208 (besluit B-200, versie 0.8): Jira als backlog en geheugen, taakbranches in de hoofdworktree, featurebranch vanaf het oppakken, Sentinel in de cloud, backlog-manager. Versie 0.7 (2026-12-10): vragen 1-38 beantwoord (afwijkend: 4b, 11, 23, 32). Doorvoeren in agents, skills, plugins, ADR's en `.bpmn` alleen na een aparte go van Carlo. **Bron van waarheid:** [register.yaml](register.yaml). **Besluiten:** [open-vragen.md](open-vragen.md). **Doorvoeren:** [doorvoerlijst.md](doorvoerlijst.md). **Procesmodellen CHG-208:** [processen/](processen/).
 **Legenda:** D doel · PRC proces · ACT activiteit · ROL rol · AGT agent · CAP capability · GOV goedkeuringsmoment van Carlo · ASM aanname · OPEN open vraag · FND bevinding · PRP voorstel · CHG wijziging · B besluit · G-xx gate uit pakket 1 · m01..m09 procesmodel uit pakket 1 · epic = groep taken in Jira van één feature (slice).
+**Eindontwerp:** `eindontwerp.html`, gepubliceerd als privé-artifact op 2026-12-15: https://claude.ai/artifact/DTbDxxFURq8DK3CuzPKC8m (Loop 1 en de dev-loop, klikbaar BPMN, per agent RACI en taken).
 **Labels:** *feit* (met bron) · *pakket 1* (ontwerp, door Carlo bevestigd als basis, vraag 3) · *besluit* (vraagnummer, of C1..C37 bij B-200) · *aanname* (ASM) · *open* (OPEN).
 
 ## Plek en nummering
