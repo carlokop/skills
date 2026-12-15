@@ -43,7 +43,7 @@ Use the project's commands (scripts, `CONSTRAINTS.md`). If there are none: `dotn
 - A performance claim without a measurement is a guess; report it as such.
 
 **Dependencies and safety**
-- No new NuGet package without approval (risk trigger 4). No package installs via scripts or tools (`dotnet tool install`) without the main session's approval.
+- No new NuGet package without approval (risk trigger 4). Install nothing yourself (no `dotnet add package`, no `dotnet tool install`): the main session installs the approved `pakketten`; you commit the changed project files and lockfile.
 - No secrets in code, tests or log output; do not read `.env`.
 - Refactoring does not change behaviour: do not mix structure and behaviour in one task.
 
