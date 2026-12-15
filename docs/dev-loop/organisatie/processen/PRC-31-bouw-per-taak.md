@@ -1,5 +1,5 @@
 # PRC-31 – Bouw per taak
-Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-203) · Versie: 1.1
+Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-203, B-205) · Versie: 1.2
 
 **Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). AGT-22 taakplanner · AGT-30 Neo (AGT-20 Neo-licht, AGT-21 Neo-diep). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.3; [voorstel-chg-211.md](../voorstel-chg-211.md) v0.3.
 
@@ -21,13 +21,13 @@ Na PRC-30; frontendtaken via PRC-36; een backendtaak die na GOV-48 het scherm ra
 ## Activiteiten
 | ID | Activiteit | Rol of agent | Input | Resultaat | Vervolg |
 | --- | --- | --- | --- | --- | --- |
-| ACT-31.1 | Volgende taak kiezen en geheugen controleren | AGT-08 (memory-check) | taken In Progress, Jira-volgorde, labels (ASM-213, ASM-228) | volgende taak, of alle bouwbare taken gebouwd | X1 |
-| ACT-31.2 | Taakbranch maken en in Jira zetten | AGT-32 | featurebranch of branch van de voorganger (ASM-225) | taakbranch uitgecheckt; naam in Jira; hersteltaak vóór merge: branch van de oorspronkelijke taak (ASM-223) | ACT-31.3 |
+| ACT-31.1 | Volgende taak kiezen | AGT-08 | taken In Progress, Jira-volgorde, labels (ASM-213) | volgende taak, of alle bouwbare taken gebouwd | X1 |
+| ACT-31.2 | Taakbranch maken en in Jira zetten | AGT-32 | featurebranch of branch van de voorganger (ASM-225) | taakbranch uitgecheckt; naam en startpunt-sha in Jira (basis voor de gate-runner); hersteltaak vóór merge: branch en startpunt van de oorspronkelijke taak (ASM-223); bestaande taakbranch zonder startpunt-sha: één keer afgeleid met `git merge-base`, gemarkeerd "afgeleid" | ACT-31.3 |
 | ACT-31.3 | Taakbrief schrijven | AGT-22 | Jira-taak via AGT-32, subtaken, commentaar, plan-uittreksel | `task-brief-r<n>.md` (lokaal), per ronde een nieuwe; in ronde 3 en in de extra ronde na GOV-37 (b) kiest de taakplanner Neo-diep (C1) | X2 |
 | ACT-31.4 | Vraag via vragenstroom | AGT-08 | open punt | antwoord (PRC-27); label `geblokkeerd` zolang hij wacht; AGT-32 haalt het weg zodra het antwoord er is | ACT-31.3 |
 | ACT-31.11 | Goedgekeurde pakketten installeren | AGT-08 | lijst `pakketten` uit de taakbrief, goedgekeurd door Carlo bij de Ready-poort | precies die pakketten, met `--ignore-scripts` en lockfile; manifest en lockfile ongecommit, de bouwer commit ze | X13 |
 | ACT-31.5 | Bouwen met TDD en committen | AGT-30/20/21 | taakbrief | commits op de taakbranch, niet gepusht; commentaartekst in het eindbericht | X9 |
-| ACT-31.6 | Gate-runner draaien | AGT-08 (gate-runner) | taakbranch | groen of rood | X3 |
+| ACT-31.6 | Gate-runner draaien | AGT-08 (gate-runner) | taakbranch, schone werkmap, startpunt-sha (ACT-31.2) | uitslag uit de JSON en HEAD-sha: groen of rood; storing (INFRASTRUCTUUR, rood met een geheugen- of crashmelding, exit 1 zonder JSON) naar ACT-31.10; exit 2 naar GOV-37 | X3 |
 | ACT-31.7 | Status Tests zetten met commentaar | AGT-32 | eindbericht Neo, gates | Tests, op Carlo, commentaar (branch, commit, samenvatting) | ACT-31.1 |
 | ACT-31.8 | Trace melden dat taken klaarstaan | AGT-08 | alle bouwbare taken gebouwd | start PRC-32 | einde |
 | ACT-31.10 | Herplannen met andere variant | AGT-08 | stop, crash of time-out (storing, 19c) | Neo-licht → Neo → Neo-diep; Neo-diep stopt → GOV-37; boven de modelgrens → GOV-46 | X10 |
@@ -42,7 +42,7 @@ Na PRC-30; frontendtaken via PRC-36; een backendtaak die na GOV-48 het scherm ra
 | X8 | Frontendtaak (`ui_impact` minor of major, niet gemarkeerd "na akkoord frontend")? | ja → PRC-36, daarna ACT-31.7; nee → ACT-31.5 | — |
 | X9 | Gestopt? | schema, contract of pakket buiten het plan → GOV-38; andere reden → ACT-31.10; nee → ACT-31.6 | — |
 | X10 | 3 keer herpland? | ja → GOV-37; nee → ACT-31.3, nieuwe taakbrief met de andere variant | — |
-| X3 | Gates groen? | groen → X11; rood (minder dan 3 keer) → ACT-31.3, nieuwe taakbrief voor de volgende ronde; rood 3 keer → GOV-37 | — |
+| X3 | Gates groen? | groen → X11; rood (minder dan 3 keer) → ACT-31.3, nieuwe taakbrief voor de volgende ronde; rood 3 keer → GOV-37; storing → ACT-31.10 (geen ronde); exit 2 of een vondst van de secret-scan → GOV-37 (geen ronde) | — |
 | X11 | Backendtaak "na akkoord frontend" die het scherm raakt (een kleine aanpassing van het goedgekeurde scherm mag, C5)? | ja → PRC-36 (ACT-36.5 en ACT-36.6), daarna ACT-31.7 of terug naar ACT-31.5; nee → ACT-31.7 | — |
 | GOV-37 | Escalatie | extra ronde → ACT-31.3, nieuwe taakbrief (teller opnieuw; Neo-diep alleen in ronde 3 en in de extra ronde na GOV-37 (b), C1); stoppen of planwijziging → einde | — |
 | GOV-38 | Planafwijking | aanvaard of code terug → ACT-31.5; planwijziging of stoppen → einde | — |
@@ -58,7 +58,7 @@ flowchart TB
     G38{{"GOV-38 Planafwijking beslissen"}}
   end
   subgraph hs["AGT-08 Hoofdsessie"]
-    A1["ACT-31.1 Volgende taak kiezen en geheugen controleren"]
+    A1["ACT-31.1 Volgende taak kiezen"]
     X1{"taak In Progress zonder label geblokkeerd?"}
     X2{"DoR in orde?"}
     A4["ACT-31.4 Vraag via vragenstroom (PRC-27)"]
@@ -106,6 +106,8 @@ flowchart TB
   X11 -->|"ja"| E7(["PRC-36: UI-gates en design review, daarna ACT-31.7 of terug naar ACT-31.5"])
   X3 -.->|"rood, minder dan 3 keer"| A3
   X3 -->|"rood, 3 keer"| G37
+  X3 -.->|"storing"| A10
+  X3 -->|"exit 2 (geweigerd, afwijking, fout)"| G37
   G37 -.->|"extra ronde"| A3
   G37 -->|"stoppen of planwijziging"| E2(["Taak gestopt, plan via Loop 1"])
   G38 -.->|"afwijking aanvaard"| A5
@@ -121,3 +123,4 @@ ASM-213, ASM-223, ASM-225, ASM-227, ASM-228, ASM-230.
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-14 | Opgenomen uit voorstel CHG-208 v0.4 na akkoord (B-200) | Socrates (AGT-02) |
 | 1.1 | 2026-12-15 | C1 Neo-diep in ronde 3; C2 terug naar Atlas (X2); C5 backendtaak die het scherm raakt (X11); nieuwe taakbrief na rode gates, een andere variant en een extra ronde; brief per ronde; ACT-31.11 pakketten installeren (X12, X13) (CHG-211, B-203) | Socrates (AGT-02) |
+| 1.2 | 2026-12-15 | ACT-31.1 zonder geheugencheck (CHG-213, B-205); nazorg CHG-213a: ACT-31.2 startpunt-sha, ACT-31.6 uitslag uit de JSON, X3 storing en exit 2, gelijk aan register 0.13 | Socrates (AGT-02) |

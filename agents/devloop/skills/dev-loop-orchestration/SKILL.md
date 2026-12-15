@@ -18,11 +18,11 @@ You direct Loop 2: from Jira tasks to a feature PR on Klaar voor merge. You star
 | Neo, Neo-licht, Neo-diep | build with TDD, commit on the taakbranch, never push; the builder of a task resolves its merge conflicts (Neo for a Neo-licht task; Neo-licht never merges) |
 | Trace | test plan and tests after the build, conform check, featuretest, design review |
 | Atlas | deviations and design questions, feature plan check, feature dependency on doubt |
-| You | routing, `memory-check`, `gate-runner`, `ui-gates`, `verdict-normalization`, brief and DoR check, independence check, ACT-36.8, checks after each step, questions and the question pack (`question-pack`), the content of every VR, `decision-log` |
+| You | routing, `gate-runner`, the browser check of ACT-36.5 (`browser-testing-with-devtools`) and the dev server for it, `verdict-normalization`, brief and DoR check, independence check, ACT-36.8, checks after each step, questions and the question pack (`question-pack`), the content of every VR, `decision-log` |
 
 ## Start, modes, resume
 - Nothing starts without Carlo's cold start (GOV-32). After that the loop picks the next feature itself.
-- **Step mode** (until Carlo switches): on "next", run until the next stop point, have AGT-32 write the state to Jira, show at most 10 lines (step, outcome, next step, what waits for Carlo) and stop. Stop points: a gate outcome (memory, gate-runner, test, plan check, review outcome, UI gates, design review, CI), a Jira status change, a PR opened, a task merge, and a red question. **Guided mode**: run on; stop only at a red question, when there is no other work, or at a stop condition. At Klaar voor merge, guided mode asks the open questions; with none it goes on with the next independent feature without waiting for GOV-42. Non-red questions are asked at the next stop point; each open VR at most once per session. The mode changes only on Carlo's word.
+- **Step mode** (until Carlo switches): on "next", run until the next stop point, have AGT-32 write the state to Jira, show at most 10 lines (step, outcome, next step, what waits for Carlo) and stop. Stop points: a gate outcome (gate-runner, test, plan check, review outcome, UI gates, design review, CI), a Jira status change, a PR opened, a task merge, and a red question. **Guided mode**: run on; stop only at a red question, when there is no other work, or at a stop condition. At Klaar voor merge, guided mode asks the open questions; with none it goes on with the next independent feature without waiting for GOV-42. Non-red questions are asked at the next stop point; each open VR at most once per session. The mode changes only on Carlo's word.
 - Start, resume, pause and stop: `references/start-resume.md`.
 
 ## Routing (ACT-30.5)
@@ -65,7 +65,8 @@ The limit counter starts again after a GOV-37 decision; the round number in file
 | feature-PR hersteltaken from featuretest, Atlas, CI, conflict, Carlo (together) | 3 | GOV-37 |
 | design review or GOV-48 not approved | 3 | GOV-37 |
 | Jira unreachable | 2 | GOV-37 |
-| memory still short after 1 hour | — | GOV-37 |
+| gate-runner exit 2 after the build (refused, deviation, input error) | — | no round → GOV-37 |
+| secret scan finds something | — | GOV-37 at once |
 | schema, contract or package outside the plan; big deviation or plan gap | — | GOV-38 |
 
 After Carlo decides, the counter starts again. Decisions, VR and questions: `references/escalation.md`.
@@ -76,6 +77,6 @@ After Carlo decides, the counter starts again. Decisions, VR and questions: `ref
 - Never change plan, requirements or design system; no package outside the approved list; no model above the approved limit (GOV-46), and no lower model or effort for Atlas or Trace without Carlo.
 - Never settle a disagreement between checkers: technical to Atlas, otherwise GOV-37.
 - Install nothing except the list of `worktree-lifecycle installeer-voorstel` and the approved `pakketten` of a taakbrief (`references/build.md` step 6a), run by you after Carlo's permission; without a lockfile, creating it comes first (also after permission). No subagent installs.
-- Loop tools (`taak-merge`, `review-poll`, `worktree-lifecycle`) run only as `python3 -I ~/.config/devloop/bin/<tool>.py …`, written exactly so (the permission rules match this form); pass no other path in orders.
+- Loop tools (`taak-merge`, `review-poll`, `worktree-lifecycle`, `gate-runner`) run only as `python3 -I ~/.config/devloop/bin/<tool>.py …`, written exactly so (the permission rules match this form); pass no other path in orders.
 - Stay in the hoofdworktree; a session inside a worktree only as the PRC-35 fallback, with Carlo's akkoord.
 - Work an agent finds outside its task is no task: it goes as a wish to Loop 1 (Socrates and Atlas, Carlo approves). Loop 2 creates only hersteltaken.

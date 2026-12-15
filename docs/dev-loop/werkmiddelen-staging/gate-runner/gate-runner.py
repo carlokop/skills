@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""gate-runner (B8, CONCEPT, niet geactiveerd). Zie README.md.
+"""gate-runner (B8). Zie README.md.
+Status: In gebruik (CHG-213, 2026-12-15): Sentinel-review en herreview (REVIEW-CHG-213.md), vast pad ~/.config/devloop/bin/gate-runner.py, gebruikt in ACT-31.6 en ACT-32.8 met --worktree = hoofdworktree.
 
 Voert de project-commando's (G-05) uit na validatie tegen een allowlist, zonder shell,
 met een kleine omgeving, een time-out en een logbestand per commando.
@@ -11,6 +12,7 @@ import argparse
 import hashlib
 import json
 import os
+import pwd
 import re
 import shlex
 import signal
@@ -175,6 +177,32 @@ def draai(argv, cwd, log, timeout, env):
     return ("pass" if rc == 0 else "fail"), rc, "", time.time() - start
 
 
+# Grens voor --allowlist: de echte home uit de wachtwoordendatabase, nooit uit $HOME of een optie.
+def devloop_map():
+    return os.path.join(pwd.getpwuid(os.getuid()).pw_dir, ".config", "devloop")
+
+
+def allowlist_weigering(allowlist, worktree):
+    """(echt pad, reden). Reden is None als het echte pad (symlinks opgelost) onder devloop_map() ligt
+    en allowlist-<basename van het echte pad van --worktree>.json heet. Lees daarna alleen het echte pad."""
+    echt = os.path.realpath(allowlist)
+    try:
+        map_ = os.path.realpath(devloop_map())
+    except KeyError as e:
+        uit({"uitslag": "FOUT", "reden": f"geen passwd-regel voor deze gebruiker: {e}"}, 2)
+    if os.path.commonpath([echt, map_]) != map_:
+        return echt, f"allowlist ligt niet onder {map_}"
+    verwacht = f"allowlist-{os.path.basename(os.path.realpath(worktree))}.json"
+    if os.path.basename(echt) != verwacht:
+        return echt, f"allowlist moet {verwacht} heten (naam van het project)"
+    return echt, None
+
+
+def lees_allowlist(echt):
+    with os.fdopen(os.open(echt, os.O_RDONLY | os.O_NOFOLLOW)) as f:
+        return set(json.load(f)["exact"])
+
+
 def main():
     p = argparse.ArgumentParser(prog="gate-runner")
     p.add_argument("opdracht", choices=("run", "valideer"))
@@ -183,7 +211,7 @@ def main():
     p.add_argument("--gate", action="append", default=[], help="label=commando")
     p.add_argument("--brief", help="task-brief.md met controlecommando")
     p.add_argument("--basis", help="sha van de basis; package.json-scripts worden daaruit gelezen")
-    p.add_argument("--allowlist", help="JSON {\"exact\": [commando, ...]}; buiten de worktree bewaren")
+    p.add_argument("--allowlist", help="JSON {\"exact\": [commando, ...]}; alleen onder ~/.config/devloop/ (allowlist-<project>.json)")
     p.add_argument("--timeout", type=int, default=1800)
     p.add_argument("--home", help="andere HOME voor het project-commando (bv. lege map)")
     p.add_argument("--env-behoud", action="append", default=[])
@@ -193,11 +221,16 @@ def main():
     for g in a.gate:
         label, _, c = g.partition("=")
         gates.append((label, c))
+    echt = None
+    if a.allowlist:
+        echt, reden = allowlist_weigering(a.allowlist, a.worktree)
+        if reden:
+            uit({"uitslag": "GEWEIGERD", "reden": reden, "uitgevoerd": False}, 2)
     try:
         if a.brief:
             gates += [(f"controle{i + 1}", c) for i, c in enumerate(commando_uit_brief(a.brief))]
-        exact = set(json.load(open(a.allowlist))["exact"]) if a.allowlist else set()
-    except (OSError, ValueError, KeyError) as e:
+        exact = lees_allowlist(echt) if echt else set()
+    except (OSError, ValueError, KeyError, TypeError) as e:
         uit({"uitslag": "FOUT", "reden": str(e)}, 2)
     if not gates:
         uit({"uitslag": "FOUT", "reden": "geen commando's opgegeven"}, 2)

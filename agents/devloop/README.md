@@ -16,7 +16,7 @@ Bewust **niet** aanwezig: `hooks/`, `hooks.json`, `bin/`, `.mcp.json`. Een `bin/
 
 ## De werkmiddelen (verwijzing, geen kopie)
 
-De loop gebruikt `taak-merge`, `review-poll` en `worktree-lifecycle` uit `docs/dev-loop/werkmiddelen-staging/`. Ze zijn geen onderdeel van de plugin. Vast installatiepad (besluit Carlo, 2026-12-15): `~/.config/devloop/bin/<naam>.py`, aangeroepen als `python3 -I ~/.config/devloop/bin/<naam>.py …`. Installeren en de toestemmingsregels: `docs/dev-loop/werkmiddelen-staging/stap6-toestemmingen/README.md`.
+De loop gebruikt `taak-merge`, `review-poll`, `worktree-lifecycle` en `gate-runner` uit `docs/dev-loop/werkmiddelen-staging/`. Ze zijn geen onderdeel van de plugin. Vast installatiepad (besluit Carlo, 2026-12-15): `~/.config/devloop/bin/<naam>.py`, aangeroepen als `python3 -I ~/.config/devloop/bin/<naam>.py …`. Installeren en de toestemmingsregels: `docs/dev-loop/werkmiddelen-staging/stap6-toestemmingen/README.md`.
 
 De padhook is vervallen (besluit Carlo, 2026-12-15).
 

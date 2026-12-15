@@ -28,6 +28,7 @@
       "Bash(python3 -I ~/.config/devloop/bin/taak-merge.py:*)",
       "Bash(python3 -I ~/.config/devloop/bin/review-poll.py:*)",
       "Bash(python3 -I ~/.config/devloop/bin/worktree-lifecycle.py:*)",
+      "Bash(python3 -I ~/.config/devloop/bin/gate-runner.py:*)",
       "mcp__plugin_engineering_atlassian__atlassianUserInfo",
       "mcp__plugin_engineering_atlassian__getAccessibleAtlassianResources",
       "mcp__plugin_engineering_atlassian__getJiraIssue",

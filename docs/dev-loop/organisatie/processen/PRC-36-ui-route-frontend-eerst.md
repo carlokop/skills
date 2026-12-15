@@ -1,5 +1,5 @@
 # PRC-36 – UI-route: frontend eerst met mockdata
-Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-203) · Versie: 1.1
+Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-203, B-205) · Versie: 1.2
 
 **Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.8; [voorstel-chg-211.md](../voorstel-chg-211.md) v0.3.
 
@@ -25,7 +25,7 @@ Vanuit PRC-31; de frontendtaak gaat daarna door PRC-32 en PRC-33; de backendtaak
 | ACT-36.1 | Ontwerp vragen | AGT-08 | taak zonder ontwerp | label `geblokkeerd`; vraag aan Carlo (PRC-27); AGT-32 haalt het label weg zodra het ontwerp er is | ACT-36.2 |
 | ACT-36.2 | Design system en paginaontwerp aanleveren | ROL-01 | vraag | design system, prototype of pagina's | ACT-36.8 |
 | ACT-36.4 | Frontend bouwen met mockdata | AGT-30 | taakbrief, paginabrief, ontwerp of gelijkend scherm, design system | frontend met mockdata, commits; Impeccable verplicht | ACT-36.5 |
-| ACT-36.5 | UI-gates draaien | AGT-08 (ui-gates) | gebouwd scherm | a11y, 3 viewports, console, budget | ACT-36.6 |
+| ACT-36.5 | UI-gates draaien | AGT-08 (browser-testing-with-devtools, `--isolated`, alleen localhost) | gebouwd scherm, paginabrief, CONSTRAINTS.md; dev-server met het goedgekeurde commando uit de allowlist van het project | screenshots per viewport (3), consolefouten, a11y via toegankelijkheidsboom en Lighthouse-a11y; budget alleen bij een grens in CONSTRAINTS.md, anders 'niet gemeten' | ACT-36.6 |
 | ACT-36.6 | Design review | AGT-31 | paginabrief, ontwerp, design system, screenshots | PASS of FAIL | X3 |
 | ACT-36.7 | Backendtaak vrijgeven | AGT-32 | akkoord GOV-48 | label `geblokkeerd` weg bij de backendtaak (al In Progress), commentaar | PRC-31 |
 
@@ -94,3 +94,4 @@ ASM-224 (labels); FND-230 (restrisico), FND-258.
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-14 | Opgenomen uit voorstel CHG-208 v0.4 na akkoord (B-200) | Socrates (AGT-02) |
 | 1.1 | 2026-12-15 | C5 backendtaak die het scherm raakt: UI-gates en design review zonder tweede GOV-48 (X3, X4; CHG-211, B-203) | Socrates (AGT-02) |
+| 1.2 | 2026-12-15 | ACT-36.5 zonder werkmiddel ui-gates: browsercontrole door de hoofdsessie (CHG-213, B-205) | Socrates (AGT-02) |

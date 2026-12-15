@@ -12,11 +12,11 @@ Two counters. The **round number** `r<n>` of a task starts at 1 and goes up with
 | `plan-uittreksel.md` | you | plan sections and rule files from the basis, basis sha on top |
 | `jira-taak-r<n>.md` | you, from AGT-32 | task, subtasks, comments as AGT-32 returned them |
 | `task-brief-r<n>.md` | you, verbatim from task-planner | taakbrief of that round |
-| `gates-r<n>/` | `gate-runner` | logs and JSON result; `gates-merge-r<n>/` for the merge sha |
+| `gates-r<n>-<k>/` | `gate-runner` | logs and JSON result, per attempt; `gates-merge-<sha7>/` for a merge; never reuse a folder |
 | `testrapport-r<n>.md` | Trace | test plan, then per criterion PASS/FAIL/SKIP/NIET GETEST with evidence |
 | `conformiteit-r<n>.md` | Trace | conform or afwijking per werkpakket |
 | `atlas-oordeel-r<n>.md` | Atlas | aanvaardbaar, code terug or planafwijking per item |
-| `ui-gates-r<n>/` | `ui-gates` | a11y, viewports, console, budget |
+| `ui-gates-r<n>/` | you (ACT-36.5) | a11y, viewports, console, budget, screenshots per viewport |
 | `ontwerpreview-r<n>.md` | Trace | design review PASS/FAIL |
 | `_feature/featuretest-r<n>.md`, `_feature/conformiteit-r<n>.md`, `_feature/atlas-oordeel-r<n>.md` | Trace, Trace, Atlas | the same for the feature |
 

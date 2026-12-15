@@ -1,5 +1,5 @@
 # PRC-32 – Test en toets aan het plan per taak
-Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203) · Versie: 1.2
+Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203, B-205) · Versie: 1.3
 
 **Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). AGT-31 Trace. Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.4; [voorstel-chg-211.md](../voorstel-chg-211.md) v0.3.
 
@@ -21,7 +21,7 @@ Na PRC-31; start PRC-33 per taak; ontvangt opvolgers van ACT-33.13; conflict naa
 ## Activiteiten
 | ID | Activiteit | Rol of agent | Input | Resultaat | Vervolg |
 | --- | --- | --- | --- | --- | --- |
-| ACT-32.1 | Volgende taak in Tests ophalen | AGT-32, met memory-check door AGT-08 | Jira: Tests, op Carlo, `devloop`, lopende epic | taak, branch uitgecheckt | X1 |
+| ACT-32.1 | Volgende taak in Tests ophalen | AGT-32 | Jira: Tests, op Carlo, `devloop`, lopende epic | taak, branch uitgecheckt | X1 |
 | ACT-32.2 | Tests schrijven, draaien en committen | AGT-31 | taakbrief (criteria), geen redenering van Neo; eerst de rijen van het testplan uit de criteria, zonder de code van Neo te lezen; daarna de actie per rij, na het lezen van de code en de bestaande tests (C6) | testplan; testcommits; per criterium PASS, FAIL, SKIP (alleen met verwijzing naar een bestaande, groene test, C6) of NIET GETEST (telt als gezakt, besluit 12c van 0.7), met bewijs; commentaartekst | X2 |
 | ACT-32.3 | Terugzetten naar In Progress met commentaar | AGT-32 | uitkomst | In Progress, commentaar met wat faalt en de ronde | X5 |
 | ACT-32.7 | In Review zetten met testcommentaar | AGT-32 | geslaagde tests | In Review, commentaar met de testuitkomst | ACT-32.4 |
@@ -110,3 +110,4 @@ ASM-222, ASM-223, ASM-225, ASM-228; FND-267, FND-271 (design-drift over plugins 
 | 1.0 | 2026-12-14 | Opgenomen uit voorstel CHG-208 v0.4 na akkoord (B-200) | Socrates (AGT-02) |
 | 1.1 | 2026-12-14 | ACT-32.6 opent alleen de PR; het reviewverzoek plaatst PRC-33 (CHG-209, B-201) | Socrates (AGT-02) |
 | 1.2 | 2026-12-15 | C6 testplan in twee fasen, SKIP en NIET GETEST; C7 titel en tekst van de taak-PR (CHG-211, B-203) | Socrates (AGT-02) |
+| 1.3 | 2026-12-15 | ACT-32.1 zonder geheugencheck (CHG-213, B-205) | Socrates (AGT-02) |

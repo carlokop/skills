@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Goedgekeurd (2026-12-15, Carlo), versie 0.3: vraag 1-4 volgens advies |
+| Status | Goedgekeurd (2026-12-15, Carlo), versie 0.3: vraag 1-4 volgens advies. Verwerkt in register.yaml v0.13 (B-205), PRC-31 1.2, PRC-32 1.3, PRC-36 1.2, doorvoerlijst 0.13 (2026-12-15); §5-6 bij de hoofdsessie (doorvoerstap 11b, bezig) |
 | Verwerkt in 0.3 | Nacontroles van Atlas en socrates-licht op 0.2: Neo erft de browsertools net als Trace (A4, vraag 4); opruimen eerlijk onderbouwd; `instellingen-asp-facturen.json` met controle; vraag 1 en 3 scherper; vaste aanroep met `--allowlist` en `--gate secret-scan` indien aanwezig; basis bij ACT-32.8 na een goedgekeurde scriptwijziging; secret-scan via het label `secret-scan`; route zonder startpunt-sha; vangnet `<project>` in het script; "alleen localhost" is een afspraak |
 | Verwerkt in 0.2 | Toets van Atlas (basis per aanroep, schone werkmap, logmap per poging, uitslag uit JSON, `valideer` bij de DoR, AFWIJKING, secret-scan, storing bij geheugentekort, ADR-008, stap 11c, Trace en de browser) en controle van socrates-licht op 0.1 (allowlist alleen uit `~/.config/devloop/`, akkoord van Carlo per allowlist, schermcontrole lichter, doorvoerlijst, X9, "Niet geraakt") |
 | Rust op | `register.yaml` 0.12 (Goedgekeurd 2026-12-15, B-204); `processen/PRC-31` 1.1, `PRC-32` 1.2, `PRC-36` 1.1; `doorvoerlijst.md` 0.12; skills en README's in `agents/devloop/` op commit e06e06a; `agents/trace/agents/trace.md`; `agents/neo/agents/neo.md`, `neo-licht.md`, `neo-diep.md`; `10-adr/ADR-008-branch-en-pr-model.md`; `werkmiddelen-staging/stap6-toestemmingen/README.md` en `instellingen-loop.json` (Goedgekeurd 2026-12-15) |

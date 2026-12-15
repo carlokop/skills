@@ -1,6 +1,6 @@
 # ADR-008: Branch- en PR-model van Loop 2
 
-**Status:** geaccepteerd (2026-12-14, Carlo; nacontrole atlas-licht). Vervangt [ADR-002](ADR-002-parallelle-eenheid.md) en [ADR-003](ADR-003-start-draft-pr.md). Rust op CHG-208 (besluit B-200, voorstel v0.4 §4.2, register v0.8, `organisatie/processen/PRC-30..35`).
+**Status:** geaccepteerd (2026-12-14, Carlo; nacontrole atlas-licht). Vervangt [ADR-002](ADR-002-parallelle-eenheid.md) en [ADR-003](ADR-003-start-draft-pr.md). Rust op CHG-208 (besluit B-200, voorstel v0.4 §4.2, register v0.8, `organisatie/processen/PRC-30..35`). Geheugencheck gewijzigd door CHG-213 (2026-12-15).
 
 **Context:** CHG-208 vervangt "één feature = één worktree buiten de repo = één branch = één draft-PR" (ADR-002) door taakbranches in de hoofdworktree, een taak-PR per taak en één feature-PR (wensen 2, 6, 10 en 11; vr. 10 = A, vr. 12, 34-37). ADR-003 (draft-PR na de eerste taak, rebase met `--force-with-lease` vóór ready) botst met "geen rebase en geen force-push na de eerste push" (`pr-lifecycle` r.17).
 
@@ -23,7 +23,7 @@
 7. **Pushen.** Alleen een gewone push van taak- en featurebranches. Nooit force, nooit een refspec naar een andere branch, nooit naar main (verduidelijkt door Carlo, 2026-12-15: een expliciete refspec naar dezelfde branchnaam, `refs/heads/<b>:refs/heads/<b>`, mag en is verplicht in `taak-merge`, omdat die een lokale `remote.*.push`-instelling omzeilt); mergen naar main doet alleen Carlo (GOV-42). De loop gebruikt `gh pr merge` niet; GitHub zet een taak-PR op "merged" zodra zijn commits gepusht in de featurebranch staan (ASM-218, aanname). Tegen force-push op taak- en featurebranches gelden alleen de lokale weigerregels; er komt geen GitHub-regel (bewuste keuze van Carlo, 2026-12-14). Risico: de lokale weigerregels zijn te omzeilen (`09-pilot-en-bediening.md` r.81).
 8. **Feature-PR.** AGT-32 opent hem na de featuretest en de plantoets van Atlas, met de Feature Brief, niet als draft (ACT-34.6); daarna review (zie "Verhouding tot ADR-007"), CI en Klaar voor merge (G-11). Een wijzigingsverzoek van Carlo wordt een hersteltaak (ACT-34.4). Gaat main verder terwijl de PR wacht, dan kijkt AGT-32 bij elke run van PRC-30 of de PR nog te mergen is; een conflict wordt een hersteltaak (ACT-30.5, ACT-34.4). Na de merge ruimt AGT-32 taak- en featurebranches op (ACT-34.9).
 9. **Volgende feature terwijl er één wacht (vr. 34).** Wacht een feature-PR op Carlo, dan mag de loop in de hoofdworktree de volgende feature oppakken als die niet van de wachtende afhangt. De onafhankelijkheid wordt getoetst zoals in PRC-35 (ASM-226: Jira-koppelingen en verwachte bestanden, Atlas bij twijfel).
-10. **Tweede feature tegelijk (PRC-35).** Alleen op verzoek van Carlo, na een geslaagde proef, hoogstens twee tegelijk (vr. 35-37), en na de onafhankelijkheidstoets van PRC-35 (ASM-226). De worktree staat in `.worktrees/<epic>` (in `.gitignore`) en start op de eerste taakbranch, niet op de featurebranch (ACT-35.4, regel 3), met eigen `.env`, poorten en testdatabase. Vóór de start draait memory-check (ASM-228). De hoofdsessie blijft in de hoofdworktree en geeft agents het absolute pad. Na elke stap controleert ze per map de branch, de nieuwe commits en `git status` (vr. 37), want niets dwingt de juiste map af (OPEN-229).
+10. **Tweede feature tegelijk (PRC-35).** Alleen op verzoek van Carlo, na een geslaagde proef, hoogstens twee tegelijk (vr. 35-37), en na de onafhankelijkheidstoets van PRC-35 (ASM-226). De worktree staat in `.worktrees/<epic>` (in `.gitignore`) en start op de eerste taakbranch, niet op de featurebranch (ACT-35.4, regel 3), met eigen `.env`, poorten en testdatabase. Vóór de start een geheugencheck, in de vorm die de proef bepaalt (ASM-228, OPEN-231). De hoofdsessie blijft in de hoofdworktree en geeft agents het absolute pad. Na elke stap controleert ze per map de branch, de nieuwe commits en `git status` (vr. 37), want niets dwingt de juiste map af (OPEN-229).
 
 ## Wat vervalt
 - **Uit ADR-002:**
@@ -31,7 +31,7 @@
   - "begin met 1 feature, daarna 2" en "opschalen alleen op gemeten pieken": vervangen door besluit 10 (op verzoek van Carlo, na een proef, hoogstens twee; vr. 35-37);
   - "onafhankelijke stappen (tester ∥ reviewers) en meerdere instanties van dezelfde agent mogen parallel": vervalt, want in één hoofdworktree werken Neo en Trace na elkaar (vr. 12), en de review loopt buiten de sessie (ADR-007); alleen de review van een taak-PR loopt naast het testen van de volgende taak;
   - de strengere regel "geen voorspelde bestands- of migratieoverlap": vervangen door de toets van ASM-226;
-  - de OOM-waarschuwing als regel in de ADR: het geheugenrisico vóór een tweede feature dekt memory-check (ASM-228).
+  - de OOM-waarschuwing als regel in de ADR: het geheugenrisico vóór een tweede feature dekt de geheugencheck vóór een tweede feature (ASM-228, OPEN-231).
 - **Uit ADR-003:**
   - de draft-PR na de eerste goedgekeurde taak, rebase met `--force-with-lease` vóór ready, "terug naar draft" na een wijzigingsverzoek: vervangen door besluit 7 en 8;
   - de gelabelde rework-taak: wordt een hersteltaak in Jira (besluit 6, ACT-34.4).
