@@ -1,5 +1,7 @@
 # Wie praat met wie, en wie doet wat (RACI)
 
+> **Historisch (2026-12-15), niet meer bijgewerkt.** Vervangen door [organisatie/](../organisatie/) (model 0.11, PRC-30..36), [ADR-007/008](../10-adr/) en de plugin `agents/devloop`. Zie [00-samenvatting.md](../00-samenvatting.md).
+
 **Doel:** vastleggen wat tussen wie wordt doorgegeven, en wie nooit rechtstreeks met wie praat.
 Alles loopt via bestanden in `.devloop/<feature>/<task>/` en de orchestratie; geen agent praat rechtstreeks met een andere agent. Hieronder staat per rij de afzender, per kolom de ontvanger.
 

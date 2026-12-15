@@ -1,5 +1,7 @@
 # Bouwplan voor de dev-loop (versie 2.0)
 
+> **Historisch (2026-12-15), niet meer bijgewerkt.** Vervangen door [organisatie/](organisatie/) (model 0.11, PRC-30..36), [ADR-007/008](10-adr/) en de plugin `agents/devloop`. Zie [00-samenvatting.md](00-samenvatting.md).
+
 **Status:** voorstel ter beoordeling door Carlo, 2026-12-10. Dit plan werkt de acht stappen van [VERVOLG-NA-AKKOORD.md](VERVOLG-NA-AKKOORD.md) §1 uit (koppeling in §2), met de besluiten in [GOEDKEURING-PAKKET-2.md](GOEDKEURING-PAKKET-2.md) en de voorwaarden V1 t/m V13 en V22 in [09 §3](09-pilot-en-bediening.md#3-wat-nodig-is-voordat-de-pilot-kan-starten) en de pilotvoorwaarden V14 t/m V21 in 09 §10. Tijden zijn grove schattingen van mij, niet gemeten.
 
 ## Stand

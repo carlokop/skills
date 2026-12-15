@@ -1,5 +1,7 @@
 # Procesmodellen Loop 2: het verhaal in gewone taal
 
+> **Historisch (2026-12-15), niet meer bijgewerkt.** Vervangen door [organisatie/](../organisatie/) (model 0.11, PRC-30..36), [ADR-007/008](../10-adr/) en de plugin `agents/devloop`. Zie [00-samenvatting.md](../00-samenvatting.md).
+
 **Doel:** laten zien hoe Loop 2 werkt, zodat Carlo kan goedkeuren zonder BPMN te kennen.
 **Beslissingen:** zie `../GOEDKEURING-PROCES.md`. **Open punten:** staan per model onderaan.
 Elk model is een `.bpmn`-bestand (opent in bpmn.io of Camunda Modeler) met een `.svg`-plaatje ernaast. Een snelle tekstversie staat in [mermaid-preview.md](mermaid-preview.md). Gele blokken met een U zijn jouw touchpoints, groene met een S zijn scripts, blauwe zijn agentwerk, dikke randen zijn deelprocessen die een eigen model hebben. Regelverwijzingen (G-01 enz.) staan in [../04-gates-rapportage-veiligheid.md](../04-gates-rapportage-veiligheid.md).

@@ -1,5 +1,7 @@
 # Pilot en bediening (pakket 2)
 
+> **Historisch (2026-12-15), niet meer bijgewerkt.** Vervangen door [organisatie/](organisatie/) (model 0.11, PRC-30..36), [ADR-007/008](10-adr/) en de plugin `agents/devloop`. Zie [00-samenvatting.md](00-samenvatting.md).
+
 **Versie 1.17.** Akkoord van Carlo op de vragen 1 t/m 11 (2026-12-10); vraag 12 tot en met 14 zijn beantwoord (2026-12-10); invulplek deels open (pilot: de Next.js-versie, pas relevant voor F1-003). Wie wat getoetst heeft staat in [CONTROLE-PAKKET-2.md](CONTROLE-PAKKET-2.md), de stand van de bouw en de tests in [BOUWPLAN.md §Stand](BOUWPLAN.md#stand) (enige plek). Doorvoeren volgt pas na de voorwaarden in [VERVOLG-NA-AKKOORD.md](VERVOLG-NA-AKKOORD.md). Er is niets geactiveerd en geen bestaand agentbestand gewijzigd.
 
 **Grondslag:** 04 §6 en §7 (modi, hervatten, open punten), ADR-001 (meetpunten), 06, besluit 4 tot 24 uit [open-vragen.md](organisatie/open-vragen.md), register `agents`, `werkmiddelen`, ASM-208, FND-236, FND-239; de agentdefinities in `agents/`.

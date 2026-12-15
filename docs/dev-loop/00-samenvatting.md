@@ -1,5 +1,7 @@
 # Loop 2 (development-loop): samenvatting bij Checkpoint 1
 
+> **Historisch (2026-12-15).** Dit is pakket 1 van de dev-loop. Wat nu geldt: [organisatie/](organisatie/) (model 0.11, `register.yaml`), [ADR-007](10-adr/ADR-007-cloud-sentinel.md), [ADR-008](10-adr/ADR-008-branch-en-pr-model.md) en de plugin `agents/devloop`. De doorvoer staat in [organisatie/doorvoerlijst.md](organisatie/doorvoerlijst.md).
+
 Status: **Pakket 1 klaar, wacht op jouw goedkeuring** (zie `GOEDKEURING-PROCES.md`). Checkpoint 1 was beantwoord (4 van 6 vragen; 2 aannames). Pakket 2 (agentbestanden, skills, modelkeuzes, pilot) is niet gemaakt en komt pas na jouw goedkeuring.
 
 ## Wat ik las (Fase 0)

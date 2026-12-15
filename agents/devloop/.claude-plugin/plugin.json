@@ -1,7 +1,7 @@
 {
   "name": "devloop",
-  "version": "0.2.0",
-  "description": "Dev-loop (Loop 2): agents task-planner en simplicity-guard en 14 skills voor het bouwen van Ready backlog-items.",
+  "version": "0.3.0",
+  "description": "Dev-loop (Loop 2): agents and skills for building Ready Jira tasks.",
   "author": {
     "name": "Carlo Kop"
   },

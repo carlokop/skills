@@ -1,5 +1,7 @@
 # m10 Backlogtaak tot gemergde PR
 
+> **Historisch (2026-12-15), niet meer bijgewerkt.** Vervangen door [organisatie/](../organisatie/) (model 0.11, PRC-30..36), [ADR-007/008](../10-adr/) en de plugin `agents/devloop`. Zie [00-samenvatting.md](../00-samenvatting.md).
+
 Geschreven voor: Carlo, als basis om het proces goed te keuren en om te zien wie waarvoor verantwoordelijk is.
 
 **Bestanden:** [m10-backlogtaak-tot-merge.bpmn](m10-backlogtaak-tot-merge.bpmn) (opent in bpmn.io of Camunda Modeler), [m10-backlogtaak-tot-merge.svg](m10-backlogtaak-tot-merge.svg) (plaatje), bron [bron/m10-backlogtaak-tot-merge.model.mjs](bron/m10-backlogtaak-tot-merge.model.mjs).
