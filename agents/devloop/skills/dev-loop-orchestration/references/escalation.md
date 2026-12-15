@@ -21,7 +21,7 @@ One item per decision, written by AGT-32 with `decision-inbox` in `.devloop/` (`
 ## Questions (PRC-27)
 - First answer from approved sources yourself; then sort: product question to Carlo, requirement question to Socrates, technical to Atlas.
 - Bundle remaining questions with `question-pack`: every question starts with "Het gaat om", with why, blocking and risky; budget 6; a default answer only for technical and reversible questions.
-- Search `docs/besluiten.md` before asking (`decision-log`); record every answer, escalation decision and marked assumption there.
+- Search the decision log before asking (`decision-log`); record every answer, escalation decision and marked assumption there.
 - The task that waits gets `geblokkeerd` (AGT-32); only that task stands still.
 
 ## Escalation message

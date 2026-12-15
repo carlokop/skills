@@ -1,6 +1,6 @@
 ---
 name: decision-log
-description: Records an answer from Carlo or an assumption in docs/besluiten.md. Use in the main session after every answer, escalation decision or marked assumption, and before asking a new question.
+description: Records an answer from Carlo or an assumption as a Jira comment on the epic and in .devloop/besluiten.md. Use in the main session after every answer, escalation decision or marked assumption, and before asking a new question.
 ---
 
 # Decision log
@@ -9,10 +9,10 @@ description: Records an answer from Carlo or an assumption in docs/besluiten.md.
 **Language:** the log is for Carlo: write entries in Dutch, with the template below verbatim.
 
 ## Purpose
-One human-readable, versioned file `docs/besluiten.md` with everything decided or assumed. Only the main session writes to it; agents read it when their task needs it.
+Everything decided or assumed, in two places: a Jira comment on the epic (the durable record; Jira is the loop's memory) and the local file `.devloop/besluiten.md` in the hoofdworktree (outside git, for quick search). Only the main session writes entries; AGT-32 posts the Jira comment. Agents get the relevant entries in their order.
 
 ## Before a question
-Search the log for the subject. Decision found: use it, ask nothing. Assumption found: name it instead of asking again.
+Search `.devloop/besluiten.md` for the subject; missing or incomplete (new machine, other worktree): ask AGT-32 for the `BES-` comments of the epic. Decision found: use it, ask nothing. Assumption found: name it instead of asking again.
 
 ## Entry per decision
 ```
@@ -29,8 +29,8 @@ Status: besloten | aanname (open) | open (wacht) | vervallen
 - An answer that differs from the assumption and affects a task: report the task to the main session, which replans the step.
 - Carlo's approval of criteria and packages (Ready gate) is recorded here as "AC en pakketten goedgekeurd <datum>", next to the Jira comment on the task.
 
-## Place and commit
-`docs/besluiten.md` lives in the client repo. The main session writes it in the hoofdworktree and does not commit it. Where the log lives when it differs per branch is still open (question to Carlo).
+## Place
+Jira comment on the epic, starting with `BES-<nr>`, plus `.devloop/besluiten.md`. Never in a file under git: the hoofdworktree switches between taakbranches, and an uncommitted log would end up in a commit of Neo or Trace. A decision that outlives the feature (design, convention) also goes to Atlas for an ADR or the conventions file.
 
 ## Limits
 - Never change an earlier decision; add a new one that replaces it (`Status: vervallen` on the old one).

@@ -10,6 +10,11 @@ Vastgelegd tijdens de herstelrondes van stap 8. C = besluit van Carlo (ROL-01), 
 - **C5 Backendtaak na het akkoord op de frontend** mag het goedgekeurde scherm een beetje aanpassen; de design review van Trace vangt afwijkingen.
 - **C6 Trace na de bouw:** eerst het testplan uit de acceptatiecriteria zonder de code van de bouwer te lezen; SKIP alleen met verwijzing naar een bestaande, groene test.
 
+- **C7 Taak-PR minimaal:** titel `<Jira-sleutel> <titel>`, tekst `Jira: <sleutel>`, commentaar met de gate-uitslag.
+- **C8 Epic van de werkmap:** de backlog-manager leidt het af uit de uitgecheckte branch (featurebranch als commentaar op het epic), in een tweede worktree uit het pad.
+- **C9 Besluitenlogboek:** elk besluit als Jira-commentaar op het epic (`BES-<nr>`) en lokaal in `.devloop/besluiten.md`, buiten git; geen `docs/besluiten.md` tijdens de loop.
+- **Akkoord op stap 8:** Carlo, 2026-12-15.
+
 ## Keuzes van de hoofdsessie
 - **H1 Reviewverzoek:** AGT-32 plaatst het verzoek (ACT-33.15) en het ene nieuwe verzoek (ACT-33.3) en geeft comment-id en tijdstip terug; AGT-33 pollt met `review-poll --verzoek-id --eerste-verzoek` (na een nieuw verzoek ook `--na-nieuw-verzoek`). `parts=<n>` staat in de verzoekregel van AGT-32.
 - **H2 Statustabel Jira:** `.devloop/jira.json` in de hoofdworktree, buiten git; AGT-32 maakt hem de eerste keer, de hoofdsessie geeft het pad mee.

@@ -9,7 +9,7 @@ description: Routes and bundles questions from agents during the build into one 
 **Language:** questions are for Carlo: Dutch, plain language. Every question starts with "Het gaat om".
 
 ## Step 1: answer it yourself
-Search code, docs and `docs/besluiten.md`. Found: record it with `decision-log`, ask nothing.
+Search code, docs and the decision log (`decision-log`: `.devloop/besluiten.md`, else the `BES-` comments on the epic). Found: record it with `decision-log`, ask nothing.
 
 ## Step 2: route
 Sort each question to the document where the answer belongs; in doubt it is a product question.
