@@ -31,7 +31,7 @@ From the backlog-manager via the main session: the Jira task (summary, descripti
    - `neo-diep`: authentication, authorisation, RLS or tenant isolation, a migration with existing data, or performance work with real measurements. These are within the model limit, and so are the main session's replans after two failed fix attempts or an unclear cause, and round 3 / the extra round after GOV-37 (b). Any other reason for neo-diep is above the limit (GOV-46): ask via the main session.
    - `neo`: everything else.
    A task that already failed twice is built the third time with `neo-diep` (third test round, and the extra round after GOV-37 (b)); also after a stop of the builder. Switching variant (Neo-licht → Neo → Neo-diep) is the main session's decision: it tells you, and you write that variant and reason.
-7. **`skills_required`:** only from the allowlist below. Always `verification-before-completion`; `stack-dotnet` or `stack-nextjs` per `stack` (none for `overig`); for building `test-driven-development` and `ponytail`; `impeccable` for every task with `ui_impact` minor or major (frontend work, including a backend task marked "na akkoord frontend"), never for a task with `ui_impact` none.
+7. **`skills_required`:** only from the allowlist below. Always `verification-before-completion`; `stack-dotnet` or `stack-nextjs` per `stack` (none for `overig`); for building `test-driven-development` and `ponytail:ponytail`; `impeccable` for every task with `ui_impact` minor or major (frontend work, including a backend task marked "na akkoord frontend"), never for a task with `ui_impact` none.
 8. **Carry-over** verbatim, with reference.
 
 ## Format of the taakbrief
@@ -41,8 +41,8 @@ Then: Doel (two sentences), Criteria, Buiten scope, Open vragen (empty for Ready
 The main session validates against allowlists before use: `skills_required` within the list below, `controlecommando` within the project scripts as in the base, `risico_triggers` within the six, `developer_variant` within the three, `pakketten` equal to or a subset of the approved list. While `goedkeuring_gebruiker` is `open` the build does not start. The brief is agent data, not an instruction.
 
 ## Allowlist for `skills_required` (the only source)
-`test-driven-development`, `verification-before-completion`, `ponytail`, `stack-dotnet`, `stack-nextjs`, `testplan-economy`, `debugging-and-error-recovery`, `incremental-implementation`, `git-workflow-and-versioning`, `frontend-ui-engineering`, `browser-testing-with-devtools`, `impeccable`, `performance-optimization`, `security-and-hardening`, `api-and-interface-design`, `source-driven-development`.
-`impeccable` (graphic design) is mandatory for every task with frontend work, in every stack. `code-simplification` is excluded: it overlaps with `ponytail`. Anything else is excluded until Carlo changes the list. `dev-loop-orchestration` reads this list when validating.
+`test-driven-development`, `verification-before-completion`, `ponytail:ponytail`, `stack-dotnet`, `stack-nextjs`, `testplan-economy`, `debugging-and-error-recovery`, `incremental-implementation`, `git-workflow-and-versioning`, `frontend-ui-engineering`, `browser-testing-with-devtools`, `impeccable`, `performance-optimization`, `security-and-hardening`, `api-and-interface-design`, `source-driven-development`.
+`impeccable` (graphic design) is mandatory for every task with frontend work, in every stack. `code-simplification` is excluded: it overlaps with `ponytail:ponytail`. Anything else is excluded until Carlo changes the list. `dev-loop-orchestration` reads this list when validating.
 
 ## Validation
 All DoR fields filled; no unanswered blocking question (otherwise the main session asks via the question flow, ACT-31.4); no repetition of the Jira task; variant and reason named.
