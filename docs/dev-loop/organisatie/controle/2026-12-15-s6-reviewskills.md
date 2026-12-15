@@ -316,3 +316,12 @@ De cloudversies zijn ongeveer 45% groter dan eerst. De oude versies misten lokal
 | 5 | vraag 4 te smal | — | uitgebreid met webhooks, import/export, actor/autorisatie, schema/entiteiten en "alleen bij security" |
 | 6 | vraag 6: rls en `.claude/rules/` ontbraken | — | toegevoegd |
 | 7 | vragen niet zelfstandig leesbaar | — | alle vragen herschreven in gewone woorden, met de codes tussen haakjes |
+
+## Besluiten van Carlo (2026-12-15)
+
+- Vraag 1, 2 en 3: volgens advies.
+- Vraag 4: patronen uitbreiden en de controle ook bij een codereview laten draaien, als nieuwe Sentinel-wijziging S10 met test.
+- Vraag 5: nee. De DoD gaat niet in de PR-beschrijving; de toets aan de Definition of Done blijft bij Trace en de conformiteitstoets van Atlas.
+- Vraag 6: de service kopieert ook `docs/architecture/` en `.claude/rules/` uit de basisbranch (S5 uitgebreid). Daarna kan de omweg uit `design-drift` en `rls-isolation-reviewer`.
+
+Vastgelegd in ADR-007 (aanvulling 2026-12-15) en de doorvoerlijst (stap 3a en 14).

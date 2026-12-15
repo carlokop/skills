@@ -153,6 +153,12 @@ Antwoord 3, 4 en 7 weken af van het advies; de vervolgantwoorden volgden het adv
 - **Tot S2 draait** herkent `review-poll` de Engelse melding "Sentinel: no new commits since the last passing <type>-review" als skip (besluit 4) en elk ander `Sentinel:`-bericht zonder marker als fout.
 - **Restrisico vervalsen (review van `review-poll`, 2026-12-15).** Wie schrijfrechten heeft, kan een commentaar van de bot bewerken. `review-poll` negeert daarom bewerkte commentaren (`updated_at` ≠ `created_at`). Voor PR-reviews (alleen vóór S4) is dat via REST niet te zien; dat restrisico vervalt met S4. "Niet te vervalsen" bij Gevolgen geldt met die kanttekening. **Geaccepteerd door Carlo (eigenaar) op 2026-12-15, tot S4 draait.**
 
+- **S6 uitgevoerd (2026-12-15).** De vier reviewskills in `config/skills` volgen de lokale bron (gelijkheidsrapport `organisatie/controle/2026-12-15-s6-reviewskills.md`, onafhankelijk getoetst door socrates-licht). Besluiten van Carlo op de zes vragen:
+  - 1-3 volgens advies: vaste meldingen blijven in `limitations` tot S8; een bekende kwetsbaarheid uit eigen kennis blokkeert in de cloud niet (hoogstens `medium`, advisorycontrole via CI of Dependabot); "opvallende versiesprong" en "ongebruikt nieuw package" gaan naar de lokale `dependency-audit` bij doorvoerstap 14.
+  - 4: **S10 (nieuw)**: de bestandspatronen van `rls-isolation-reviewer` (`src/config/skills.ts`) uitbreiden met controllers, handlers, use cases, webhooks, import en export, actor en autorisatie, en schema- of entiteitsbestanden; de controle draait ook bij een codereview. Met test.
+  - 5: nee. De loop zet de DoD niet in de PR-beschrijving; de toets aan de Definition of Done blijft bij Trace en de conformiteitstoets van Atlas. De DoD-stap in `design-drift` draait in de cloud alleen als het taakitem in de repo staat.
+  - 6: **S5 uitgebreid**: naast `docs/architecture/` ook `.claude/rules/` uit de basisbranch naar de norm kopiëren. Daarna kan de omweg via de oude kant van de diff uit `design-drift` en `rls-isolation-reviewer`.
+
 ## Voorstel voor Sentinel (wijzigingslijst voor Carlo)
 Map: `/home/carlo/Development/docker/sentinel`. Carlo voert de wijzigingen door; Atlas schrijft daar niets.
 
