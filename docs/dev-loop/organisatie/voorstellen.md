@@ -1,6 +1,6 @@
 # Voorstellen gewenste inrichting dev-loop (Loop 2)
 
-**Status:** Goedgekeurd (2026-12-15, Carlo), versie 0.11 (CHG-211, B-203: geen voorstel gewijzigd; de besluiten van stap 8 staan in het register en de besluitenlijst). Versie 0.10 (CHG-210, B-202: stand van PRP-225). Versie 0.9 (CHG-209, B-201: PRP-248 nieuw; PRP-230, 233, 237, 243 bijgewerkt; onderaan). Versie 0.8 (CHG-208, B-200: PRP-227..247 nieuw; geraakte eerdere voorstellen idem). Versie 0.7 (2026-12-10): Alle voorstellen zijn door Carlo (ROL-01) beslist op 2026-12-09 (besluitenlijst: [open-vragen.md](open-vragen.md)); ASM-210 is bevestigd. "Aangenomen, nog door te voeren" betekent: besloten, maar nog niets veranderd in pakket 1, model 1.0, agentdefinities of skills. Wie wat doorvoert: [doorvoerlijst.md](doorvoerlijst.md).
+**Status:** Goedgekeurd (2026-12-15, Carlo), versie 0.12 (CHG-212, B-204: PRP-214 vervallen). Versie 0.11 (CHG-211, B-203: geen voorstel gewijzigd; de besluiten van stap 8 staan in het register en de besluitenlijst). Versie 0.10 (CHG-210, B-202: stand van PRP-225). Versie 0.9 (CHG-209, B-201: PRP-248 nieuw; PRP-230, 233, 237, 243 bijgewerkt; onderaan). Versie 0.8 (CHG-208, B-200: PRP-227..247 nieuw; geraakte eerdere voorstellen idem). Versie 0.7 (2026-12-10): Alle voorstellen zijn door Carlo (ROL-01) beslist op 2026-12-09 (besluitenlijst: [open-vragen.md](open-vragen.md)); ASM-210 is bevestigd. "Aangenomen, nog door te voeren" betekent: besloten, maar nog niets veranderd in pakket 1, model 1.0, agentdefinities of skills. Wie wat doorvoert: [doorvoerlijst.md](doorvoerlijst.md).
 **Legenda:** PRP voorstel · FND bevinding · ACT activiteit · ROL rol · AGT agent · CAP capability · GOV goedkeuringsmoment van Carlo · OPEN open vraag · ASM aanname · G-xx gate uit pakket 1 · m01..m09 procesmodel uit pakket 1. Nummers volgens de hernummering van vraag 2.
 **Grens:** dit document wijzigt niets. Wijzigingen van agentdefinities (Sentinel, Atlas, Neo, Trace) en van de skill sentinel-review zijn beschermd: alleen na een apart akkoord van Carlo.
 
@@ -22,7 +22,7 @@
 | PRP-211 | pilot zonder UI- en release-agents | vraag 22a-c, 24a-b ja | aangenomen, nog door te voeren | ja: 00-samenvatting.md (roster); MATRICES.md r.22, RACI G-09, G-13; m08, m09 (uitvoerders in de pilot); GOEDKEURING-PROCES.md vraag 5, 6 |
 | PRP-212 | commitverdeling | vraag 10 ja | aangenomen, nog door te voeren | ja: m02 en bron (T_pr, T_dev); PROCES.md m02; MATRICES.md matrix 1 |
 | PRP-213 | hoofdsessie beslist niets inhoudelijks | vraag 21 ja | aangenomen, nog door te voeren | ja: 04 §1 r.28, G-04; MATRICES.md RACI |
-| PRP-214 | plek van inbox en status | vraag 26 ja | aangenomen, nog door te voeren (detail pakket 2) | ja: 04 §4 |
+| PRP-214 | plek van inbox en status | vraag 26 ja | vervallen (CHG-212): geen inbox; vragen in de sessie en VR op het epic | ja: 04 §4 |
 | PRP-215 | developer-variant in de taakbrief | vraag 19a-c ja | aangenomen, nog door te voeren | ja: m04 (T_fix); 04 §1, §3; 00-samenvatting.md (roster) |
 | PRP-216 | weergave van de diagrammen | vraag 28 ja | aangenomen, nog door te voeren | ja: m02, m03, m04, m08, m09 (.model.mjs, .bpmn, .svg); mermaid-preview.md |
 | PRP-217 | Feature Brief alleen uit rapporten | vraag 25 ja | aangenomen, nog door te voeren | ja: 04 §4; m03 T_rdy |
@@ -66,7 +66,7 @@
 
 **PRP-213 De hoofdsessie beslist niets inhoudelijks** (FND-218). Technische punten naar Atlas, de rest naar Carlo (GOV-37).
 
-**PRP-214 Plek van inbox en status** (FND-214). In `.devloop/` van de klantrepo; detail in pakket 2.
+**PRP-214 Plek van inbox en status** (FND-214). In `.devloop/` van de klantrepo; detail in pakket 2. Vervallen (CHG-212): geen inbox; vragen in de sessie en VR op het epic.
 
 **PRP-215 Developer-variant in de taakbrief** (FND-219). De task-planner kiest Neo-licht, Neo of Neo-diep (19a); ronde 3 naar Neo-diep (19b); een stop van de developer telt als storing, niet als herstelronde (19c); binnen de modelgrens van pakket 2, anders GOV-46.
 

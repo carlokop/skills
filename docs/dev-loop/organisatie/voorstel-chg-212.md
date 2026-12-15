@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Goedgekeurd (2026-12-15, Carlo), versie 0.3: vraag 1-4 volgens advies |
+| Status | Goedgekeurd (2026-12-15, Carlo), versie 0.3: vraag 1-4 volgens advies. Verwerkt in register.yaml v0.12 (B-204), PRC-30 1.2, PRC-34 1.3 (2026-12-15); §5-6 bij de hoofdsessie (doorvoerstap 11a) |
 | Verwerkt in 0.3 | Nacontrole socrates-licht op 0.2: Klaar voor merge is in begeleide modus geen stoppunt (r.25 blijft); vraag 3 per modus; vragen korter; "Bij nee" nauwkeuriger; hervatten toont ook open aannames; `decision-log` loopt vóór een vraag ook de open VR na |
 | Verwerkt in 0.2 | Toets van Atlas (technische invulling: label `wacht-op-carlo`, nummering, veld `Antwoord op`, vraag zonder epic) en controle van socrates-licht op 0.1 (stoppunt per modus, één definitie van rood, `open (wacht)`, vragen in gewone woorden, waarschuwingen) |
 | Rust op | `register.yaml` 0.11 (Goedgekeurd 2026-12-15, B-203); `processen/PRC-30` 1.1, `PRC-34` 1.2; `voorstellen.md`, `ORGANISATIE.md`, `doorvoerlijst.md` 0.11 (stand CHG-211); skills en agents in `agents/devloop/` op commit bbc07df; `10-adr/ADR-004-notificatie.md`; `werkmiddelen-staging/stap6-toestemmingen/README.md` (Goedgekeurd 2026-12-15) |

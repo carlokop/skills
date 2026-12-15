@@ -12,18 +12,20 @@ description: Records an answer from Carlo or an assumption as a Jira comment on 
 Everything decided or assumed, in two places: a Jira comment on the epic (the durable record; Jira is the loop's memory) and the local file `.devloop/besluiten.md` in the hoofdworktree (outside git, for quick search). Only the main session writes entries; AGT-32 posts the Jira comment. Agents get the relevant entries in their order.
 
 ## Before a question
-Search `.devloop/besluiten.md` for the subject; missing or incomplete (new machine, other worktree): ask AGT-32 for the `BES-` comments of the epic. Decision found: use it, ask nothing. Assumption found: name it instead of asking again.
+Search `.devloop/besluiten.md` for the subject; missing or incomplete (new machine, other worktree): ask AGT-32 for the `BES-` comments of the epic. Also check the open VR on the epic (via AGT-32). Decision found: use it, ask nothing. Assumption found: name it instead of asking again. The same question already open: ask no new one.
 
 ## Entry per decision
 ```
 ### BES-<nr>  <korte titel>  (<datum>)
 Vraag: Het gaat om …
+Antwoord op: VR-<nr> op <epic>[, …]
 Antwoord: <letterlijk, of "aanname: …">
 Door: <gebruiker | aanname (standaardantwoord)>
 Gevolg: <taak, document of plan dat ervan afhangt>
-Bron: <inbox-item, rapport of bestand>
+Bron: <VR-<nr> op <epic>, rapport of bestand>
 Status: besloten | aanname (open) | open (wacht) | vervallen
 ```
+- `Antwoord op` only for an answer to a question, and only with `besloten`, `aanname (open)` or `vervallen`, never with `open (wacht)`. An unanswered question with a VR gets no BES. `open (wacht)` only for a question without a VR (ASM-236), only in `.devloop/besluiten.md`.
 - An assumption exists only for a technical, reversible choice with a default answer. A product choice without an answer is not an assumption but `Status: open (wacht)`.
 - An assumption gets `Status: aanname (open)` and becomes `besloten` once Carlo answers.
 - An answer that differs from the assumption and affects a task: report the task to the main session, which replans the step.

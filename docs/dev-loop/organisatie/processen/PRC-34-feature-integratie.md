@@ -1,5 +1,5 @@
 # PRC-34 – Feature-integratie en securityreview tot Klaar voor merge
-Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203) · Versie: 1.2
+Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203, B-204) · Versie: 1.3
 
 **Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.6; [voorstel-chg-211.md](../voorstel-chg-211.md) v0.3.
 
@@ -30,7 +30,7 @@ Na PRC-33; ACT-34.7 is deelproces PRC-33; hersteltaken via PRC-31..33; na merge 
 | ACT-34.6 | Feature-PR openen | AGT-32 | geslaagde feature | push, PR naar main met Feature Brief | ACT-34.7 |
 | ACT-34.7 | Securityreview afhandelen | AGT-08, deelproces PRC-33 met type security (verzoek via X15 en ACT-33.15) | feature-PR | geslaagd, bewust overgeslagen (GOV-37 d) of hersteltaak | ACT-34.11 |
 | ACT-34.11 | CI van het project lezen | AGT-32 | feature-PR | groen of rood (G-11, ASM-222) | X6 |
-| ACT-34.8 | Klaar voor merge zetten en Carlo melden | AGT-32 (notify) | groene CI | taken op Klaar voor merge; bericht met PR-link | GOV-42 |
+| ACT-34.8 | Klaar voor merge zetten en Carlo melden | AGT-32 (Jira-commentaar), AGT-08 (bericht in de sessie) | groene CI | taken op Klaar voor merge; vaste tekst met PR-link als commentaar op het epic en als bericht in de sessie | GOV-42 |
 | ACT-34.9 | Done zetten en opruimen | AGT-32 | merge door Carlo | taken en epic Done; branches weg; worktree opgeruimd (PRC-35) | PRC-30 |
 
 ## Beslissingen en goedkeuringen
@@ -111,3 +111,4 @@ ASM-219 (agent-account, V8 niet geverifieerd), ASM-222, ASM-223; FND-264.
 | 1.0 | 2026-12-14 | Opgenomen uit voorstel CHG-208 v0.4 na akkoord (B-200) | Socrates (AGT-02) |
 | 1.1 | 2026-12-14 | ACT-34.6 opent alleen de PR; securityreview via PRC-33 met type security; te grote feature naar GOV-37 (d) (CHG-209, B-201) | Socrates (AGT-02) |
 | 1.2 | 2026-12-15 | C3 koppeling naar het epic; telling per bron; de bouwer lost het conflict met main op, daarna push en featuretest (CHG-211, B-203) | Socrates (AGT-02) |
+| 1.3 | 2026-12-15 | ACT-34.8 zonder notify: Jira-commentaar en bericht in de sessie (CHG-212, B-204) | Socrates (AGT-02) |

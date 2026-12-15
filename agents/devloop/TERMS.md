@@ -32,4 +32,4 @@ Keep these Dutch terms verbatim in skills and output; do not translate them:
 Commit and merge messages of the loop are Dutch: `Merge <taakbranch> in <featurebranch>`, with trailers `Jira: <KEY>`, `Stap: <stap>`, `Ronde: <n>`.
 
 Jira statuses (model names): To Do, In Progress, Tests, In Review, Klaar voor merge, Done. Search and transition by status id per project, never by (translated) status name. The table per project lives in `.devloop/jira.json` in the hoofdworktree (outside git).
-Jira labels: `devloop`, `geblokkeerd`, `wacht-op-voorganger`, `review-geslaagd`, `review-bezig`. Link type `Herstel`: outward "is herstel van", inward "wordt hersteld door".
+Jira labels: `devloop`, `geblokkeerd`, `wacht-op-voorganger`, `review-geslaagd`, `review-bezig`, `wacht-op-carlo` (epic, CHG-212). Link type `Herstel`: outward "is herstel van", inward "wordt hersteld door".

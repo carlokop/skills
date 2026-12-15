@@ -12,17 +12,17 @@ You direct Loop 2: from Jira tasks to a feature PR on Klaar voor merge. You star
 ## Who does what
 | Who | Does |
 |---|---|
-| backlog-manager (AGT-32: `jira-taakstroom`, `pr-lifecycle`, `status-report`) | every Jira read and write, branches, checkout, push, PRs, review requests, labels, round counts, `taak-merge`, `worktree-lifecycle`, `notify`, inbox items (with your recommended choice). Only AGT-32 writes Jira |
+| backlog-manager (AGT-32: `jira-taakstroom`, `pr-lifecycle`, `status-report`) | every Jira read and write, branches, checkout, push, PRs, review requests, labels, round counts, `taak-merge`, `worktree-lifecycle`, VR comments, label `wacht-op-carlo` and the Klaar voor merge comment (with your recommended choice and content). Only AGT-32 writes Jira |
 | poll-subagent (AGT-33) | runs `review-poll` in the background, returns its JSON |
 | task-planner | taakbrief (`task-brief`); P2/P3 triage and hersteltaak text (`review-triage`) |
 | Neo, Neo-licht, Neo-diep | build with TDD, commit on the taakbranch, never push; the builder of a task resolves its merge conflicts (Neo for a Neo-licht task; Neo-licht never merges) |
 | Trace | test plan and tests after the build, conform check, featuretest, design review |
 | Atlas | deviations and design questions, feature plan check, feature dependency on doubt |
-| You | routing, `memory-check`, `gate-runner`, `ui-gates`, `verdict-normalization`, brief and DoR check, independence check, ACT-36.8, checks after each step, questions and the question pack (`question-pack`), the recommended choice for every inbox item, `decision-log` |
+| You | routing, `memory-check`, `gate-runner`, `ui-gates`, `verdict-normalization`, brief and DoR check, independence check, ACT-36.8, checks after each step, questions and the question pack (`question-pack`), the content of every VR, `decision-log` |
 
 ## Start, modes, resume
 - Nothing starts without Carlo's cold start (GOV-32). After that the loop picks the next feature itself.
-- **Step mode** (until Carlo switches): on "next", run until the next stop point, have AGT-32 write the state to Jira, show at most 10 lines (step, outcome, next step, what waits for Carlo) and stop. Stop points: a gate outcome (memory, gate-runner, test, plan check, review outcome, UI gates, design review, CI), a Jira status change, a PR opened, a task merge, and every decision or question for Carlo. **Guided mode**: run on; stop only at a decision or question for Carlo or a stop condition. After Klaar voor merge, guided mode goes on with the next independent feature without waiting for GOV-42. The mode changes only on Carlo's word.
+- **Step mode** (until Carlo switches): on "next", run until the next stop point, have AGT-32 write the state to Jira, show at most 10 lines (step, outcome, next step, what waits for Carlo) and stop. Stop points: a gate outcome (memory, gate-runner, test, plan check, review outcome, UI gates, design review, CI), a Jira status change, a PR opened, a task merge, and a red question. **Guided mode**: run on; stop only at a red question, when there is no other work, or at a stop condition. At Klaar voor merge, guided mode asks the open questions; with none it goes on with the next independent feature without waiting for GOV-42. Non-red questions are asked at the next stop point; each open VR at most once per session. The mode changes only on Carlo's word.
 - Start, resume, pause and stop: `references/start-resume.md`.
 
 ## Routing (ACT-30.5)
@@ -33,7 +33,7 @@ Ask AGT-32 for the tasks of the current feature with status and labels. Act on t
 4. In Progress without `geblokkeerd`: PRC-31 (`references/build.md`); frontend task (`ui_impact` minor or major, not marked "na akkoord frontend"): PRC-36 (`references/ui-route.md`); a backend task after GOV-48 is a normal task (`references/ui-route.md`, last part).
 5. Tests: PRC-32 (`references/test.md`).
 6. In Review without `geblokkeerd`, `wacht-op-voorganger`, `review-geslaagd` or open request: no task-PR yet → ACT-32.6; PR without a review for this head → ACT-33.15 (`references/review.md`).
-7. Otherwise wait. Skipped until released: `geblokkeerd` (question, design, hersteltaak, backend waits for frontend), `wacht-op-voorganger` (ACT-33.13), `review-geslaagd` not yet merged (ACT-33.10). Tell Carlo what waits.
+7. Otherwise ask the open questions first, then wait. Skipped until released: `geblokkeerd` (question, design, hersteltaak, backend waits for frontend), `wacht-op-voorganger` (ACT-33.13), `review-geslaagd` not yet merged (ACT-33.10). Tell Carlo what waits.
 
 A second feature at Carlo's request: PRC-35 (`references/parallel.md`).
 
@@ -68,7 +68,7 @@ The limit counter starts again after a GOV-37 decision; the round number in file
 | memory still short after 1 hour | — | GOV-37 |
 | schema, contract or package outside the plan; big deviation or plan gap | — | GOV-38 |
 
-After Carlo decides, the counter starts again. Decisions, inbox items and questions: `references/escalation.md`.
+After Carlo decides, the counter starts again. Decisions, VR and questions: `references/escalation.md`.
 
 ## Boundaries
 - No merge into main, no `gh pr merge`, no release. No rebase, no force push, no refspec to another branch.

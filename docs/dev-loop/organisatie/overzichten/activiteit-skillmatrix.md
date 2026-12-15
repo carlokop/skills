@@ -1,6 +1,6 @@
 # Activiteit-skillmatrix dev-loop
 
-**Afgeleid uit:** [../register.yaml](../register.yaml) (`activiteiten`, `raci`), versie 0.11, Goedgekeurd (2026-12-15, Carlo; CHG-208, CHG-209, CHG-210, CHG-211). Sinds CHG-211 staan de devloop-skills op bestaat of koppelen (stap 8 doorgevoerd); in de vervallen rijen staat nog de stand van toen. De rijen van PRC-22, 23, 24, 26, 28 en ACT-25.3-25.6 hieronder zijn vervallen (historisch); de geldende rijen van PRC-30..36 staan onderaan. Versie 0.7 (2026-12-10): Besloten inrichting in de pilot. Elke activiteit is nagelopen op: geen geschikte uitvoerder, agent zonder afgebakende verantwoordelijkheid, ontbrekende skill, skill bij meerdere agents, onnodige overlap, één agent, onvoldoende verificatie, conflicterende verantwoordelijkheid. Elke skill met status nieuw valt ook onder FND-227.
+**Afgeleid uit:** [../register.yaml](../register.yaml) (`activiteiten`, `raci`), versie 0.12, Goedgekeurd (2026-12-15, Carlo; CHG-208, CHG-209, CHG-210, CHG-211, CHG-212). Sinds CHG-212 geen werkmiddelen notify en decision-inbox; de vijf geraakte devloop-skills zijn doorgevoerd en staan op bestaat (CHG-212a). Sinds CHG-211 staan de devloop-skills op bestaat of koppelen (stap 8 doorgevoerd); in de vervallen rijen staat nog de stand van toen. De rijen van PRC-22, 23, 24, 26, 28 en ACT-25.3-25.6 hieronder zijn vervallen (historisch); de geldende rijen van PRC-30..36 staan onderaan. Versie 0.7 (2026-12-10): Besloten inrichting in de pilot. Elke activiteit is nagelopen op: geen geschikte uitvoerder, agent zonder afgebakende verantwoordelijkheid, ontbrekende skill, skill bij meerdere agents, onnodige overlap, één agent, onvoldoende verificatie, conflicterende verantwoordelijkheid. Elke skill met status nieuw valt ook onder FND-227.
 **Legenda:** ACT activiteit · CAP capability · AGT agent · ROL rol · FND bevinding. SENTINEL-SET = sentinel-review, code-review-and-quality, security-and-hardening, secrets-detectie, dependency-audit, design-drift (bestaat), rls-isolation-reviewer (bestaat, bij multi-tenant).
 
 | ACT | Naam | R | CAP | Skills | Werkmiddel | Hiaten |
@@ -10,7 +10,7 @@
 | ACT-21.3 | slice-plan goedkeuren | ROL-01 | CAP-75 | n.v.t. (mens) | — | — |
 | ACT-21.4 | development starten | ROL-01 | CAP-75 | n.v.t. (mens) | — | — |
 | ACT-21.5 | features bouwen | AGT-08 | CAP-60 | dev-loop-orchestration (bestaat) | — | FND-200 |
-| ACT-21.6 | besluit nemen (inbox) | ROL-01 | CAP-75 | n.v.t. (mens) | — | — |
+| ACT-21.6 | besluit nemen (vraag in de sessie) | ROL-01 | CAP-75 | n.v.t. (mens) | — | — |
 | ACT-21.7 | PR beoordelen en mergen | ROL-01 | CAP-75 | n.v.t. (mens) | — | — |
 | ACT-21.8 | releasen | ROL-01 | CAP-72, 73 | n.v.t. in de pilot; later release-readiness (nieuw) | — | — |
 | ACT-22.1 | taakbrief schrijven | AGT-22 | CAP-61, 69 | task-brief, risk-triggers (nieuw), planning-and-task-breakdown (onbekend) | — | FND-216 |
@@ -43,7 +43,7 @@
 | ACT-24.5 | opnieuw testen en reviewen | AGT-31, AGT-29, AGT-23 | CAP-84, 85, 86, 62 | SENTINEL-SET, verification-before-completion, simplicity-review, verdict-normalization (nieuw) | — | FND-236 |
 | ACT-24.6 | samenvatting en aanbeveling | AGT-08 | CAP-76 | dev-loop-orchestration (nieuw) | — | — |
 | ACT-24.7 | escalatie beslissen (herstel) | ROL-01 | CAP-75 | n.v.t. (mens) | — | — |
-| ACT-25.1 | stand lezen | AGT-08 | CAP-60 | dev-loop-orchestration (bestaat) | state-and-event-log | FND-200 |
+| ACT-25.1 | stand lezen, open vragen | AGT-08 | CAP-60 | dev-loop-orchestration (bestaat) | — | FND-200 |
 | ACT-25.2 | laatste stap bepalen | AGT-08 | CAP-60 | dev-loop-orchestration (bestaat) | state-and-event-log | — |
 | ACT-25.3 | Ready-features kiezen | AGT-08 | CAP-60 | dev-loop-orchestration (nieuw) | admission-queue | — |
 | ACT-25.4 | in wachtrij zetten | AGT-08 | CAP-60 | dev-loop-orchestration (nieuw) | admission-queue | — |
@@ -59,7 +59,7 @@
 | ACT-26.6 | beslissen backlog-drempel | ROL-01 | CAP-75 | n.v.t. (mens) | — | — |
 | ACT-27.1 | zelf beantwoorden | vragende agent | CAP-81 | geen eigen skill; bij doorverwijzen requirements-clarification (uitbreiden), architect-clarification (bestaat) | — | FND-233 |
 | ACT-27.2 | vragenpakket maken | AGT-08 | CAP-68 | question-pack (bestaat) | — | — |
-| ACT-27.3 | in inbox plaatsen | AGT-08 | CAP-66, 68 | question-pack (bestaat) | decision-inbox | alleen het vragenpakket; inbox-items voor besluiten schrijft AGT-32 (CHG-211) |
+| ACT-27.3 | vragenpakket aan Carlo stellen | AGT-08 | CAP-66, 68, 87 | question-pack (bestaat), status-report (bestaat; AGT-32), jira-taakstroom (bestaat; AGT-32) | — | vragenpakket en besluiten op dezelfde manier: AGT-32 plaatst VR (CHG-212) |
 | ACT-27.4 | vragenpakket beantwoorden | ROL-01 | CAP-75 | n.v.t. (mens) | — | — |
 | ACT-27.5 | doorgaan op standaardantwoord | AGT-08 | CAP-68, 69 | question-pack, risk-triggers (bestaat) | — | — |
 | ACT-27.6 | besluit vastleggen | AGT-08 (Jira via AGT-32) | CAP-68 | decision-log (bestaat), domain-modeling (onbekend) | — | — |
@@ -99,7 +99,7 @@ Hiaten per activiteit nagelopen op dezelfde punten als hierboven. Gewijzigd in P
 | ACT-31.1 | volgende taak, geheugen | AGT-08 | CAP-60, 74 | dev-loop-orchestration (bestaat) | memory-check | — |
 | ACT-31.2 | taakbranch maken | AGT-32 | CAP-65, 87 | pr-lifecycle (bestaat), jira-taakstroom (bestaat) | — | — |
 | ACT-31.3 | taakbrief schrijven | AGT-22 | CAP-61, 69 | task-brief (bestaat), risk-triggers (bestaat), planning-and-task-breakdown (onbekend) | — | FND-254 |
-| ACT-31.4 | vraag via vragenstroom | AGT-08 | CAP-68 | question-pack (bestaat) | decision-inbox | — |
+| ACT-31.4 | vraag via vragenstroom | AGT-08 | CAP-68 | question-pack (bestaat) | — | — |
 | ACT-31.5 | bouwen met TDD | AGT-30/20/21 | CAP-82 | test-driven-development (bestaat), ponytail (nieuw), incremental-implementation, debugging-and-error-recovery (onbekend), stack-dotnet (koppelen), stack-nextjs (bestaat), impeccable (koppelen; alleen backendtaak na akkoord frontend die het scherm raakt), verification-before-completion (koppelen), skill-router (koppelen) | — | FND-262 |
 | ACT-31.6 | gate-runner | AGT-08 | CAP-64 | dev-loop-orchestration (bestaat) | gate-runner | — |
 | ACT-31.7 | status Tests | AGT-32 | CAP-87 | jira-taakstroom (bestaat) | — | — |
@@ -140,7 +140,7 @@ Hiaten per activiteit nagelopen op dezelfde punten als hierboven. Gewijzigd in P
 | ACT-34.5 | feature aan het plan toetsen | AGT-03 | CAP-63 | conformity-check (bestaat), architect-clarification (bestaat) | — | — |
 | ACT-34.6 | feature-PR openen | AGT-32 | CAP-65 | pr-lifecycle, status-report (bestaat) | — | — |
 | ACT-34.7 | securityreview afhandelen | AGT-08 | CAP-60 | dev-loop-orchestration (bestaat) | — | deelproces PRC-33 |
-| ACT-34.8 | Klaar voor merge, melden | AGT-32 | CAP-66, 87 | status-report (bestaat), jira-taakstroom (bestaat) | notify | — |
+| ACT-34.8 | Klaar voor merge, melden | AGT-32 (+ AGT-08 in de sessie) | CAP-66, 87 | status-report (bestaat), jira-taakstroom (bestaat) | — | — |
 | ACT-34.9 | Done, opruimen | AGT-32 | CAP-87, 78 | jira-taakstroom (bestaat), pr-lifecycle (bestaat) | — | — |
 | ACT-34.10 | main in featurebranch | AGT-32 | CAP-90 | pr-lifecycle (bestaat) | — | — |
 | ACT-34.11 | CI lezen | AGT-32 | CAP-64 | pr-lifecycle (bestaat) | — | FND-263 |

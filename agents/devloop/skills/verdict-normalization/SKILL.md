@@ -52,4 +52,4 @@ Order when several apply: ONVOLLEDIG first, then open questions, then findings. 
 Same tables for type `security`. Never accept an open security risk yourself: that is GOV-47 (Carlo).
 
 ## Output
-One block for the backlog-manager and, on escalation, for the inbox item: verdict, findings per severity with references to the blocking ones, open questions per route, skipped P2/P3 with reason, notes, parts. The backlog-manager posts it with the one Jira template "Reviewuitkomst" in `jira-taakstroom` (ACT-33.9, ACT-33.17); values: geslaagd, afgekeurd, onvolledig, overgeslagen, mislukt, tijd op, te groot. Do not write your own template.
+One block for the backlog-manager and, on escalation, for the escalation question (VR): verdict, findings per severity with references to the blocking ones, open questions per route, skipped P2/P3 with reason, notes, parts. The backlog-manager posts it with the one Jira template "Reviewuitkomst" in `jira-taakstroom` (ACT-33.9, ACT-33.17); values: geslaagd, afgekeurd, onvolledig, overgeslagen, mislukt, tijd op, te groot. Do not write your own template.

@@ -1,4 +1,4 @@
-# Decisions, inbox items and questions
+# Decisions, questions and VR
 
 ## Carlo decides
 | Decision | When | Options and next step |
@@ -15,8 +15,8 @@
 | GOV-47 | a security finding of Sentinel that stays open (cannot be fixed in the feature, or Carlo keeps it at GOV-37 b) | accept: logged with `decision-log`, the review counts as overgeslagen with that reason; reject: fix (hersteltaak) |
 | GOV-48 | frontend with mock data | approve; back to the build |
 
-## Inbox item
-One item per decision, written by AGT-32 with `decision-inbox` in `.devloop/` (`status-report`): type, context (what was tried, what fails), the recommended choice you give him, at least two options with consequences. Dutch. Only a red and blocking item interrupts Carlo actively. The question pack (ACT-27.3) you write yourself. The Feature Brief and the message at Klaar voor merge are AGT-32's.
+## Question for Carlo
+One VR per decision: AGT-32 places it (`status-report`) with the content and recommended choice you give him; you ask the question in the session. Dutch; at least two options with consequences. Red at once, the rest at the next stop point. Without an epic, or with Jira unreachable: ASM-236 (session and `.devloop/besluiten.md` only; AGT-32 places the VR as soon as there is an epic and Jira works again). A question about a Done epic gets a VR on that epic. The Feature Brief and the message at Klaar voor merge are AGT-32's.
 
 ## Questions (PRC-27)
 - First answer from approved sources yourself; then sort: product question to Carlo, requirement question to Socrates, technical to Atlas.

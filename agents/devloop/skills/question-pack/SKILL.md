@@ -32,12 +32,12 @@ For what remains: one pack per plan, at most 6 questions. Per question:
 | Waarom | what depends on it |
 | Standaardantwoord | what the loop does without an answer; only for a technical, reversible choice. A choice that hits a risk trigger keeps blocking (check with `risk-triggers`) |
 | Blokkerend | only the dependent task waits |
-| Risicovol of onomkeerbaar | then never continue on the assumption; report red |
+| Risicovol of onomkeerbaar | then never continue on the assumption. Red = blocking and (risky or irreversible); red only when also blocking |
 
 A product choice gets no default answer: the task stays put. More than 6 questions: prioritise; the rest waits or becomes a task question in Loop 1.
 
 ## Step 4: placing
-Place the pack with the tool `decision-inbox` (ACT-27.3). Record answers and assumptions with `decision-log`. Only an open, non-blocking **technical and reversible** question with a default answer becomes a marked assumption (`Status: aanname (open)` in the log). A product choice stays an open question; only the dependent task waits (AGT-32 sets `geblokkeerd`).
+AGT-32 places each question as `VR-<nr> op <epic>` (`status-report`). You ask the questions in the session in the fixed form: at most 6 per pack, in at most two question dialogs of at most 4; red at once, the rest at the next stop point. Record answers and assumptions with `decision-log` (`Antwoord op:`). Only an open, non-blocking **technical and reversible** question with a default answer becomes a marked assumption (`Status: aanname (open)` in the log). A product choice stays an open question; only the dependent task waits (AGT-32 sets `geblokkeerd`).
 
 ## Limits
 - Interactive grilling only when Carlo starts a session himself, never agent against agent.

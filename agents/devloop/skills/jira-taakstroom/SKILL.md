@@ -60,6 +60,7 @@ Only these statuses and labels. Each change gets a comment.
 | Featurebranch merged into the taakbranch, gates green (ACT-32.8) | comment with merge sha and gate result |
 | Merge conflict featurebranch into taakbranch (ACT-32.8) | In Progress, comment "mergeconflict" |
 | Waits for Carlo, a design, a hersteltaak, a requirement question, or backend for frontend; stopped or waiting for a plan change (GOV-37/38) | `geblokkeerd` with the reason in a comment; remove it as soon as the reason is gone (ACT-31.4, 33.16, 33.19, 36.1, 36.7) |
+| VR placed on the epic (`status-report`) | `wacht-op-carlo` on the epic; VR number = highest VR on that epic + 1, read just before placing (report a duplicate number); remove the label when, after reading all comments of the epic (complete, with pagination), no open VR is left. A VR is closed by a BES on the same epic with it in `Antwoord op:` and status besloten, aanname (open) or vervallen; otherwise it is open |
 | Review request placed (ACT-33.15) | `review-bezig` on the task (task PR) or epic (feature PR) + request comment |
 | New request within the same review (ACT-33.3) | keep `review-bezig`, new request comment |
 | Request ended on any path (ACT-33.17) | remove `review-bezig`, review outcome comment |
@@ -124,4 +125,4 @@ Volgende stap: <...>
 After 2 rounds every remaining P2/P3 gets the fixed reason "niet hersteld: maximum van 2 herstelrondes bereikt"; you add no judgment.
 
 ## Validation
-Searched in the order above with label `devloop`; only listed statuses and labels; status by id from `.devloop/jira.json`; each change commented with the template; one `review-bezig` in the whole project; round counter from `Herstel` links; subtask statuses untouched.
+Searched in the order above with label `devloop`; only listed statuses and labels; status by id from `.devloop/jira.json`; each change commented with the template; one `review-bezig` in the whole project; round counter from `Herstel` links; subtask statuses untouched; no JQL on comment text; on resume `labels = wacht-op-carlo` in the whole project, then always read the comments and return the open VR.

@@ -34,3 +34,5 @@ Wat **wel om toestemming blijft vragen:** alles wat niet in de lijst staat. Dat 
 ## Open vóór stap 12
 
 - `notify` bestaat niet als werkmiddel, terwijl `feature.md` en `status-report` het noemen voor het bericht bij Klaar voor merge. `decision-inbox` bestaat wel, maar kent nog de vervallen inbox-soorten en STATUS.md. Geen van beide staat in de toestemmingen. Te beslissen: bijwerken, of vervangen door een Jira-comment en de chat.
+
+Besloten in CHG-212 (2026-12-15): beide vervallen; Jira-commentaar en de sessie.

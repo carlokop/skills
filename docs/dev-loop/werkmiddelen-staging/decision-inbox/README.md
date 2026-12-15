@@ -1,3 +1,5 @@
+**Vervallen (CHG-212, 2026-12-15).** Vragen en besluiten voor Carlo lopen via de sessie en een Jira-commentaar VR-<nr>. Niet activeren; de map blijft als archief.
+
 # decision-inbox (B8)
 
 **Status: CONCEPT, niet geactiveerd, niet geinstalleerd.** Bron: 04 par. 4 (Decision Inbox-item, typen), 06 par. 5 (vragenpakket, budget 6), skills `status-report` en `question-pack`, register `decision-inbox`.

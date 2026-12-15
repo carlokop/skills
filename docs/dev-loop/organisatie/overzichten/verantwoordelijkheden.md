@@ -1,6 +1,6 @@
 # Verantwoordelijkheden dev-loop: RACI, goedkeuringen, conflicten
 
-**Afgeleid uit:** [../register.yaml](../register.yaml) (`raci`, `goedkeuringen`), versie 0.11, Goedgekeurd (2026-12-15, Carlo; CHG-208, CHG-209, CHG-210, CHG-211). In "RACI per activiteit" zijn de rijen van PRC-22, 23, 24, 26, 28 en ACT-25.3-25.6 vervallen (historisch); de geldende RACI van PRC-30..36 staat in "RACI CHG-208". Versie 0.7 (2026-12-10): Dit is de besloten inrichting in de pilot (besluiten 2026-12-09). Kolom "Pakket 1 / later" noemt wat pakket 1 nu nog zegt, of wat na de pilot geldt; doorvoeren: [../doorvoerlijst.md](../doorvoerlijst.md).
+**Afgeleid uit:** [../register.yaml](../register.yaml) (`raci`, `goedkeuringen`), versie 0.12, Goedgekeurd (2026-12-15, Carlo; CHG-208, CHG-209, CHG-210, CHG-211, CHG-212). Sinds CHG-212 geen werkmiddelen notify en decision-inbox: vragen en besluiten voor Carlo in de sessie en als VR-commentaar op het epic. In "RACI per activiteit" zijn de rijen van PRC-22, 23, 24, 26, 28 en ACT-25.3-25.6 vervallen (historisch); de geldende RACI van PRC-30..36 staat in "RACI CHG-208". Versie 0.7 (2026-12-10): Dit is de besloten inrichting in de pilot (besluiten 2026-12-09). Kolom "Pakket 1 / later" noemt wat pakket 1 nu nog zegt, of wat na de pilot geldt; doorvoeren: [../doorvoerlijst.md](../doorvoerlijst.md).
 **Legenda:** R uitvoerder · A één verantwoordelijke rol · Besl beslisser · Ctl controleur (niet de uitvoerder) · C geraadpleegd · I geïnformeerd · ACT activiteit · ROL rol · AGT agent · GOV goedkeuringsmoment van Carlo (ROL-01) · FND bevinding · PRP voorstel · "werkmiddel" = script van de agent die de stap doet (ASM-203). Korte namen: register `korte_namen`.
 **Regels voor A:** de rol die instaat voor de output (ASM-207, bevestigd); Carlo is eindverantwoordelijk via de GOV-momenten (ASM-202).
 
@@ -13,7 +13,7 @@
 | ACT-21.3 | slice-plan goedkeuren | ROL-01 | ROL-01 | ROL-01 (GOV-31 = GOV-18) | AGT-03 toetst de backlog-items tegen de werkpakketten vóór GOV-18 (1.0 ASM-83); AGT-23 levert de eenvoudscheck | — | AGT-08 | pakket 1: apart akkoord (PRP-208); daarna verplaatst AGT-08 draft/ naar todo/ (besluit 36a) |
 | ACT-21.4 | development starten | ROL-01 | ROL-01 | ROL-01 (GOV-32) | — | — | AGT-08 | — |
 | ACT-21.5 | features bouwen | AGT-08 | ROL-02 | — | PRC-22, PRC-23 | — | ROL-01 | — |
-| ACT-21.6 | besluit nemen (inbox) | ROL-01 | ROL-01 | ROL-01 (GOV-37, 38, 46, 47) | — | AGT-03 | AGT-08 | — |
+| ACT-21.6 | besluit nemen (vraag in de sessie) | ROL-01 | ROL-01 | ROL-01 (GOV-37, 38, 46, 47) | — | AGT-03 | AGT-08 | — |
 | ACT-21.7 | PR beoordelen en mergen | ROL-01 | ROL-01 | ROL-01 (GOV-42) | — | — | AGT-08 | — |
 | ACT-21.8 | releasen | ROL-01 | ROL-01 | ROL-01 (GOV-43) | — | — | AGT-08 | later: R AGT-28, A ROL-26 (PRP-211) |
 | ACT-22.1 | taakbrief schrijven | AGT-22 | ROL-20 | ROL-02 (DoR) | AGT-03 bij twijfel | AGT-03 | AGT-30 | — |
@@ -46,8 +46,8 @@
 | ACT-24.5 | opnieuw testen en reviewen | AGT-31, AGT-29, AGT-23 | ROL-02 | elke toetser eigen verdict; ROL-02 voegt samen | n.v.t. | — | — | — |
 | ACT-24.6 | samenvatting en aanbeveling | AGT-08 | ROL-02 | — | — | — | ROL-01 | — |
 | ACT-24.7 | escalatie beslissen (herstel) | ROL-01 | ROL-01 | ROL-01 (GOV-37) | — | — | AGT-08 | — |
-| ACT-25.1 | stand lezen | AGT-08 (werkmiddel state-and-event-log) | ROL-02 | — | n.v.t. | — | — | — |
-| ACT-25.2 | laatste stap bepalen | AGT-08 (werkmiddel state-and-event-log) | ROL-02 | — | n.v.t. | — | — | — |
+| ACT-25.1 | stand lezen, open vragen | AGT-08 (Jira via AGT-32) | ROL-02 | — | n.v.t. | — | — | — |
+| ACT-25.2 | laatste stap bepalen | AGT-08 | ROL-02 | — | n.v.t. | — | — | — |
 | ACT-25.3 | Ready-features kiezen | AGT-08 (werkmiddel admission-queue) | ROL-02 | ROL-01 (binnen GOV-32) | n.v.t. | — | — | — |
 | ACT-25.4 | in wachtrij zetten | AGT-08 (werkmiddel admission-queue) | ROL-02 | script | n.v.t. | — | — | — |
 | ACT-25.5 | geheugen controleren (toelating) | AGT-08 (werkmiddel memory-check) | ROL-02 | script; na 1 uur ROL-01 | n.v.t. | — | — | — |
@@ -62,7 +62,7 @@
 | ACT-26.6 | beslissen backlog-drempel | ROL-01 | ROL-01 | ROL-01 (GOV-44) | — | AGT-03, AGT-22 | AGT-08 | — |
 | ACT-27.1 | zelf beantwoorden | vragende agent (AGT-29 geeft terug) | ROL-02 | ROL-02 deelt in (besluit 6) | — | AGT-09 of AGT-02; AGT-02; AGT-03 | — | pakket 1: rest naar het pakket (PRP-205) |
 | ACT-27.2 | vragenpakket maken | AGT-08 | ROL-02 | — | — | — | — | pakket 1: met reporter (PRP-201) |
-| ACT-27.3 | in inbox plaatsen | AGT-08 (werkmiddel decision-inbox) | ROL-02 | — | n.v.t. | — | ROL-01 | — |
+| ACT-27.3 | vragenpakket aan Carlo stellen | AGT-08 (vragen in de sessie); VR en labels via AGT-32 | ROL-02 | — | n.v.t. | — | ROL-01 | — |
 | ACT-27.4 | vragenpakket beantwoorden | ROL-01 | ROL-01 | ROL-01 (GOV-45) | — | — | AGT-08 | — |
 | ACT-27.5 | doorgaan op standaardantwoord | AGT-08 | ROL-02 | — (X_risk ervoor; nooit bij productkeuze) | — | — | ROL-01 | PRP-205 |
 | ACT-27.6 | besluit vastleggen | AGT-08 (Jira via AGT-32) | ROL-02 | — | — | — | alle agents | — |
@@ -115,7 +115,7 @@ Besl = beslisser; Ctl = controleur. Bron: register `raci` (CHG-208).
 | ACT-33.10 | AGT-32 (taak-merge) | ROL-30 | script; uitgecheckt of twee keer race: GOV-37 (c) | review ervoor | — | AGT-08 |
 | ACT-33.12, 34.2 | bouwer van de taak (AGT-30 of AGT-21; bij Neo-licht AGT-30) | ROL-27 | — | AGT-31, AGT-34 | — | AGT-08 |
 | ACT-34.7 | AGT-08 (PRC-33) | ROL-02 | zie PRC-33 | zie PRC-33 | — | ROL-01 |
-| ACT-34.8 | AGT-32 (notify) | ROL-23 | — | — | — | ROL-01 |
+| ACT-34.8 | AGT-32 (Jira-commentaar); AGT-08 toont het bericht in de sessie | ROL-23 | — | — | — | ROL-01 |
 | ACT-35.1, 35.5, 35.6 | AGT-08 | ROL-02 | ROL-01 (verzoek, 35.1) | ACT-35.8 | — | ROL-01 |
 | ACT-35.3 | AGT-03 | ROL-04 | ROL-04 | — | — | AGT-08 |
 | ACT-35.4, 35.7 | AGT-32 (worktree-lifecycle) | ROL-30 | — | ACT-35.8 | — | AGT-08 |
@@ -138,7 +138,7 @@ Besl = beslisser; Ctl = controleur. Bron: register `raci` (CHG-208).
 | GOV-43 | G-13 | release-go | ROL-01 | release-plan, smoke, monitorcriterium | uitrol | no-go | laatste trap | in de pilot maakt ROL-01 ook het plan (besluit 24b) |
 | GOV-44 | G-14 | backlog-drempel beslissen | — | — | — | — | — | vervallen (C7): signaal ACT-30.8 |
 | GOV-48 | nieuw | frontend met mockdata goedkeuren | ROL-01 | werkend scherm per viewport, design review | backendtaak vrij | terug naar ACT-36.4 | na 3 keer GOV-37 | nieuw (C32) |
-| GOV-45 | G-15 | vragenpakket beantwoorden | ROL-01 | pakket met standaardantwoord | antwoord in logboek | aanname alleen technisch en omkeerbaar | rood bij blokkerend en risicovol | besluit 8 |
+| GOV-45 | G-15 | vragenpakket beantwoorden | ROL-01 | pakket met standaardantwoord | antwoord in logboek | aanname alleen technisch en omkeerbaar | rood (blokkerend én risicovol of onomkeerbaar): meteen gevraagd in de sessie | besluit 8; CHG-212 |
 | GOV-46 | — | model boven grens | ROL-01 | taak, reden, kosten | zwaarder model | standaardmodel | GOV-37 | aangenomen, nog door te voeren |
 | GOV-47 | — | securityrisico accepteren | ROL-01 | bevinding met ernst (niet te herstellen in de feature, of keuze bij GOV-37 b) | vastgelegd met decision-log; review telt voor die head als overgeslagen | herstel verplicht | — | aangenomen, nog door te voeren; aangevuld (CHG-211) |
 

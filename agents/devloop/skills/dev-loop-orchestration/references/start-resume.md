@@ -23,7 +23,8 @@ Jira unreachable: wait, tell Carlo, try again; after 2 failed attempts GOV-37 (r
 2. Clean up an interrupted git operation: remove a leftover `index.lock` (only when no git process runs), abort an unfinished rebase or merge.
 3. Last completed step: the trailers (`Jira`, `Stap`, `Ronde`) in `git log` and the last Jira comment. A step whose trailers exist is skipped; an existing branch is checked out, not created; PRs are looked up by branch name, never created blindly; local files of a round are never overwritten.
 4. An open review request (`review-bezig`): AGT-32 returns comment id, first time and whether a re-request was made; restart the poll (`review.md`).
-5. Route (`SKILL.md`).
+5. Open questions: AGT-32 first searches `labels = wacht-op-carlo` and then always reads all comments of those epics; you read the `open (wacht)` lines in `.devloop/besluiten.md`. Ask the open questions first and show the BES with `aanname (open)`.
+6. Route (`SKILL.md`).
 
 ## Pause and stop (ACT-25.7, ACT-25.8)
 - Pause (Carlo): finish the current step, have AGT-32 record the state in Jira, stop.
