@@ -1,65 +1,55 @@
 ---
 name: verdict-normalization
-description: Vertaalt de rapporten van Sentinel en Trace (en de bevindingen van simplicity-guard en de design review) mechanisch naar één G-06-verdict per taak, met vaste regels voor ernst, herhalen bij onvolledigheid en "niet getest". Gebruik in de hoofdsessie na de toetsers van een taak of feature, en na een herstelronde.
+description: Use in the main session when a cloud-Sentinel review outcome (code or security) arrives, to turn its marker and text into one verdict, P0-P3 findings, routed open questions and Jira notes.
 ---
 
-# Verdict-normalisatie (hoofdsessie)
+# Verdict normalization (main session, ACT-33.4)
 
-**Status:** concept in staging. P2-n verwijst naar de tabel "Eigen keuzes" in GOEDKEURING-PAKKET-2-bijlage.md. **Taal:** Nederlands.
+**Status:** concept, not activated. **Language:** this skill is English. Everything the loop writes for Carlo, in Jira or on GitHub is Dutch; terms from `TERMS.md` stay verbatim.
 
-## Doel
-Eén verdict per taak (G-06) uit rapporten die elk hun eigen woorden gebruiken. De hoofdsessie **leest velden en past de tabel toe; hij oordeelt niet** (besluit 21). Er staat daarom geen "wezenlijke onzekerheid" of "twijfel" als test voor de hoofdsessie in: de toetser heeft dat al gemeld in zijn besluit (ONVOLLEDIG of OPMERKINGEN). Is een rapport zelf onduidelijk of mist een verplicht veld, dan geldt de regel voor ONVOLLEDIG.
+## Rule
+Read fields and apply the tables. Do not judge: the reviewer already did. A field you cannot read mechanically means ONVOLLEDIG.
 
-## Invoer
-Alleen de rapportbestanden (`test-report.md`, `review-report.md`) en de bevindingen van simplicity-guard uit de event-log, met de hash-controle uit `dev-loop-orchestration`. Nooit de redenering van de bouwer.
+## Input
+Only the outcome that review-poll delivered for this review: marker and text of the cloud-Sentinel (AGT-34). Never the builder's reasoning, never the local Sentinel. A valid marker is the last line `<!-- sentinel:... -->` of an outcome by `<APP_SLUG>[bot]`, posted after the first request of this review, with the requested `type` and `sha` = head (review-poll checks this).
 
-## Sentinel (besluit 12a-c; sentinel-review §7)
-Sentinel kent vier besluiten. OPMERKINGEN betekent "alle andere gevallen" (§7) en dekt dus ook een falende of ontbrekende verplichte CI, een open ontwerpvraag, een open specvraag en een niet uitgevoerde controle. Daarom is OPMERKINGEN alleen carry-over als **alle** punten hieronder gelden; anders volgt de andere kolom. Alle rijen voor OPMERKINGEN zijn mijn invulling (voorstel P2-23): besluit 12 zegt er niets over.
-
-| Sentinel-besluit | Veld-test door de hoofdsessie | Wordt | Gevolg |
-|---|---|---|---|
-| WIJZIGINGEN GEVRAAGD | (P0 of P1 aanwezig) | REQUEST_CHANGES | herstelronde |
-| GOEDGEKEURD | geen bevindingen | APPROVE | |
-| GOEDGEKEURD | alleen P2 en P3 | APPROVE_WITH_REMARKS (P2 = MINOR, P3 = NIT) | carry-over; in de laatste taak van de feature ook oplossen en herreviewen |
-| OPMERKINGEN | alleen P2 en P3, en `ci` staat als geslaagd (of "ontbreekt en gemeld"), en de lijsten `ontwerpvragen`, `specvragen` en `niet_uitgevoerde_controles` in het rapport zijn leeg | APPROVE_WITH_REMARKS | carry-over |
-| OPMERKINGEN | `hoogste_ernst` is P0 of P1 (een niet-geverifieerd of potentieel risico, sentinel-review §7) | niet beslist | betreft het security (open securityrisico): GOV-47, de gebruiker beslist; anders één keer opnieuw reviewen om het risico te verifiëren, daarna GOV-37 |
-| OPMERKINGEN | `ci` staat als mislukt | REQUEST_CHANGES na onderscheid infrastructuur (storing, herplan) of code | herstelronde of herplanning |
-| OPMERKINGEN | een ontwerpvraag is open | niet beslist | de hoofdsessie legt de vraag bij Atlas (besluit 5c, 21); de taak wacht |
-| OPMERKINGEN | een specvraag is open | niet beslist | vraagroute van `question-pack` (besluit 5) |
-| OPMERKINGEN met een niet uitgevoerde controle; ONVOLLEDIG | | niet beslist | één keer opnieuw laten reviewen; weer onvolledig: GOV-37 (besluit 12b) |
-
-De velden `hoogste_ernst` (P0, P1, P2, P3 of geen), `ci`, `ontwerpvragen`, `specvragen` en `niet_uitgevoerde_controles` zijn de velden van het rapportformat (schema in 02-agents.md §3.2; voorgesteld in het Sentinel-voorstel van GOEDKEURING-PAKKET-2.md). **Sentinel en tests (besluit vraag 9):** Sentinel draait zelf geen projectcode. De tekst "niet zelf uitgevoerd, uitslag gate-runner" in zijn rapport is **geen** niet uitgevoerde controle; `ci` komt uit de uitslag van de `gate-runner` die de hoofdsessie meegaf. Ontbreekt die uitslag, dan is `ci` "ontbreekt en gemeld" (carry-over als de rest dat toelaat). Alleen een controle die Sentinel wel zou moeten doen en niet deed (bv. het lezen van het hele bereik) is een niet uitgevoerde controle. Volgorde bij meerdere open punten: eerst ONVOLLEDIG/niet uitgevoerde controle, dan mislukte `ci`, dan open ontwerp- of specvraag (gaat naar de gebruiker), dan de hoogste ernst; de eerste rij die past bepaalt de uitkomst en de overige worden in de samenvatting genoemd. Zonder die velden kan de hoofdsessie deze test niet mechanisch doen en geldt ONVOLLEDIG.
-
-## Trace
-| Bron | Wordt | Gevolg |
+## 1. Verdict (from the marker only; never recompute it from the findings)
+| Outcome | Verdict | Next |
 |---|---|---|
-| PASS met bewijs per criterium | PASS | |
-| FAIL, of een criterium mislukt | FAIL | herstelronde |
-| een criterium "niet getest" | FAIL | "niet getest" is niet geslaagd (12c) |
-| design review van het gebouwde scherm (ACT-28.6), uitkomst PASS of FAIL van Trace | PASS wordt APPROVE (G-09) | |
-| design review: FAIL | REQUEST_CHANGES (G-09) | herstelronde, hoogstens 3 rondes voor de UI-route |
+| `verdict=approved` | approved (Jira: geslaagd) | close request (ACT-33.17), then step 3 |
+| `verdict=changes` | changes (Jira: afgekeurd) | close request, then step 3 |
+| `verdict=incomplete`, or no valid marker | ONVOLLEDIG | no new request yet in this review: one new request (ACT-33.3); already one: close, GOV-37 (a) |
+| skip "no new commits", previous marker for this head `approved` | passed for this head | close, record (ACT-33.9) |
+| skip, previous marker for this head not `approved` | ONVOLLEDIG | as above |
+| error marker `too_big` | none | close, GOV-37 (d); no new request |
 
-## simplicity-guard (voorstel P2-4: geen besluit bepaalt wat zijn uitkomst betekent)
-| Modus | Bron | Wordt | Gevolg |
-|---|---|---|---|
-| taak (G-06) | SCHRAPPEN met een concreet geval | REQUEST_CHANGES | herstelronde |
-| taak | VEREENVOUDIGEN of RECHTVAARDIGEN | APPROVE_WITH_REMARKS | carry-over; bouwer rechtvaardigt in `dev-report.md` of vereenvoudigt |
-| taak | `onderengineering: ja` (een criterium zonder test of een onaantastbare eis ontbreekt) | REQUEST_CHANGES | herstelronde (voorstel P2-24; zonder deze rij zou het als APPROVE eindigen) |
-| taak | alleen OK en `onderengineering: nee` | APPROVE | |
-| testplan (G-04) | SCHRAPPEN | afgewezen: Trace schrijft het plan opnieuw | maximaal 2 rondes, dan GOV-37 (04 G-04: "dan orchestratie"; besluit 21) |
-| testplan | `onderengineering: ja` | afgewezen | Trace vult het testplan aan; telt mee in de 2 rondes |
-| testplan | VEREENVOUDIGEN of RECHTVAARDIGEN | goedgekeurd met opmerkingen | opmerkingen gaan mee naar de bouwer |
-| plan (G-01) | elke uitkomst | geen verdict: de totaalregel gaat letterlijk in het inbox-item "eenvoudscheck"; de gebruiker beslist (GOV-31) | |
+Other errors (an error marker, or, as long as Sentinel writes no error marker, a bot comment starting `Sentinel:` without marker) are failures on the review-poll path: one new request, then GOV-37 (a). A failure or ONVOLLEDIG is never a herstelronde. As long as Sentinel reports no `incomplete`, the marker only knows `approved|changes`.
 
-## Samenvoegen en herhalen
-Het taakverdict is het strengste van de toetsers: één REQUEST_CHANGES of FAIL geeft herstelronde. Alle toetsers blijven verantwoordelijk voor hun deel (ASM-207). Geen verdict zonder bewijs: een bevinding zonder bestand:regel, testnaam of loguitvoer telt als ONVOLLEDIG.
-**Voorstel P2-11:** de herhaalde review na ONVOLLEDIG telt niet als herstelronde (buiten de teller). Besluit 12b zegt "één keer herhalen, dan naar jou" maar niet hoe het telt; dit is de lezing van PRP-203. Alternatief: het telt mee.
+## 2. Notes and gaps
+- **Notes** are fixed, expected limitations (no CI, tests not run, no scanner, no advisory lookup, more findings than the maximum, excluded built files, skill not applicable). They never block and never make ONVOLLEDIG; the loop covers them itself (gate-runner, Trace, CI). They always go into the Jira comment.
+- **Gaps** ("Niet gereviewd (blokkeert)": unreadable file, truncated context, part not reviewed, pass failed) give `incomplete`, so ONVOLLEDIG. The distinction comes from the output format, never from free text: as long as Sentinel reports no separate gaps, every limitation line is a note.
+- **Parts:** a review in parts states "K parts" and the boundaries; both go into Jira.
 
-## Ook voor de security-reviewer
-Bij een risico-trigger is er één aanroep van Sentinel als securityreview (besluit 18); dezelfde tabel geldt. Een open securityrisico accepteert de hoofdsessie niet: dat is GOV-47.
+## 3. Open questions (X8), before the findings
+Split the "Open vragen" section of the outcome per question:
+- design deviation, or changed rule or design files → Atlas (ACT-33.11);
+- requirements or acceptance criteria → Socrates via the question flow (ACT-33.16, `question-pack`); the task waits with label `geblokkeerd`; after the answer, any design questions go to Atlas (X19).
+Classify with the route rule of `question-pack`. A deviation from a criterium confirmed by Socrates becomes a finding that is always fixed, like P0/P1.
 
-## Uitvoer
-Eén blok in de event-log en in het inbox-item bij escalatie: `taak | ronde | commit | verdict | per toetser: bron en waarde | blokkerend: verwijzing | carry-over: verwijzingen`.
+## 4. Findings (X2)
+Severity: critical = P0, high = P1, medium = P2, low and info = P3.
+| Case | Route |
+|---|---|
+| no findings | record (ACT-33.9) |
+| fewer than 2 herstelrondes on this PR | P0/P1 always into the fix; P2/P3 to `review-triage` (ACT-33.5) |
+| 2 rounds done, only P2/P3 | skip them with the fixed reason "niet hersteld: maximum van 2 herstelrondes bereikt" (no judgement), record in Jira (ACT-33.9) |
+| 2 rounds done, P0 or P1 | GOV-37 (b) |
+Round counter = hersteltaken linked `Herstel` ("is herstel van") to this PR, counted by the backlog-manager; it restarts after a GOV-37 decision. A new request after ONVOLLEDIG adds no round.
 
-## Infrastructuur
-Een crash, time-out of tekort aan geheugen of tokens van een toetser is geen verdict maar een storing: herplan, geen herstelronde.
+Order when several apply: ONVOLLEDIG first, then open questions, then findings. The first that applies decides; name the others in the summary.
+
+## Security review
+Same tables for type `security`. Never accept an open security risk yourself: that is GOV-47 (Carlo).
+
+## Output
+One block for the backlog-manager and, on escalation, for the inbox item: verdict, findings per severity with references to the blocking ones, open questions per route, skipped P2/P3 with reason, notes, parts. The backlog-manager posts it with the one Jira template "Reviewuitkomst" in `jira-taakstroom` (ACT-33.9, ACT-33.17); values: geslaagd, afgekeurd, onvolledig, overgeslagen, mislukt, tijd op, te groot. Do not write your own template.

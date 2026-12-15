@@ -1,30 +1,62 @@
 ---
 name: pr-lifecycle
-description: "Beheert in de pilot de pull request van een feature vanuit de hoofdsessie: pushen, draft-PR aanmaken na de eerste goedgekeurde taak, PR bijwerken, rebasen alleen vóór de eerste push, CI lezen en op ready zetten als de lokale gates groen zijn (en de project-CI groen, als die op een draft draait). Gebruik na een goedgekeurde taak en aan het einde van een feature. Commit niet zelf en merge nooit."
+description: "Use as backlog-manager for git and GitHub in Loop 2: push, task PR and feature PR, review request to the cloud Sentinel, merges into task and feature branches, and CI."
 ---
 
-# PR-levenscyclus (hoofdsessie, pilot)
+# PR lifecycle (backlog-manager, AGT-32)
 
-**Status:** concept in staging. **Taal:** Nederlands.
+Per feature one featurebranch and one feature PR to main; per task one taakbranch and one task PR to the featurebranch. "Main" is the project's base branch (pilot: `slice_1`). Creating the featurebranch (ACT-30.7) and taakbranches (ACT-31.2, ACT-32.1) and every Jira action: `jira-taakstroom`.
 
-## Doel
-De PR volgt de voortgang van de feature zonder dubbele PR's of commits. De hoofdsessie doet dit in de pilot (besluit 14); de rol ROL-22 kan later naar AGT-24 pr-manager als de meetpunten dat vragen.
+**Language:** PR titles, PR bodies, PR comments, merge and commit messages and messages to Carlo are Dutch. The review request line is a command and stays as written.
 
-## Regels
-1. **Geen commit.** Developers en Trace committen zelf (besluit 10). De hoofdsessie pusht, werkt de PR bij en rebaset.
-2. **Draft** na de eerste goedgekeurde taak (ADR-003). Voor het aanmaken: zoek de PR op **branchnaam** (`gh pr list --head <branch>`); bestaat hij, werk hem bij. Maak de PR met `gh pr create --draft --base <basisbranch>` (pilot: `slice_1`).
-3. **Titel** `feat(<id>): <korte omschrijving>`; **tekst** met samenvatting, Feature Brief (zie `status-report`), traceerlink (backlog-id, branch, commits, tests), checklist (gates, review, Atlas, CI) en merge-risico (omkeerbaar of niet, blast radius).
-4. **Rebase alleen vóór de eerste push**: lokaal, op de basisbranch van de feature (pilot: `slice_1`); push daarna met een gewone `git push -u origin <branch>`. Na de eerste push **geen rebase en geen force-push meer**: alleen gewone commits en gewone pushes (besloten door Carlo, 2026-12-10: de push-hook van het pilotproject blokkeert `--force-with-lease`, een refspec en een andere remote). Is de basisbranch intussen verder gegaan, meld dat dan aan de gebruiker in plaats van te rebasen. Nooit een gewone `--force`, nooit op `main`. Het werkmiddel `rebase-push` pusht nu altijd met `--force-with-lease` en past daarom niet bij zo'n project (BOUWPLAN, nog te doen).
-5. **Ready voor review** (besloten, A12, 2026-12-10: de loop zet de draft-PR zelf op ready met `gh pr ready`; de gebruiker keurt goed en merget; de toestemming voor `gh pr ready` en `gh pr edit` is niet getest) alleen als: feature-review goedgekeurd zonder open P2/P3 uit de laatste taak, Atlas CONFORM of DEVIATION_MINOR, de branch schoon gerebaset vóór de eerste push (daarna geen rebase, regel 4), de **lokale gates groen** (uitslag van `gate-runner`: build met waarschuwingen als fout, tests met een dekking van minstens 80 procent op gewijzigde regels, `format`; plus de secret-scan van de hoofdsessie), Feature Brief in de PR (alle beweringen met verwijzing). **Project-CI:** draait de CI van het project niet op een draft-PR (pilot asp-facturen: de verzamelcheck `CI` draait pas na goedkeuring van de PR, niet op een draft; besluit A9, 2026-12-10), dan is "CI groen" geen voorwaarde om op ready te zetten maar volgt daarna: zet in de Feature Brief "CI nog niet gedraaid (draft)", laat de gebruiker de PR goedkeuren, lees dan de CI-uitslag en meld een rode CI direct; de gebruiker merget pas bij groene CI. Draait de CI van het project wel op een draft, dan blijft "CI groen" een voorwaarde voor ready. Niet technisch af te dwingen op GitHub: het is jouw procedure.
-6. **Merge doet alleen de gebruiker** (GOV-42). Geen auto-merge instellen.
-   **Na een wijzigingsverzoek van de gebruiker** op de PR: zet de PR **terug op draft** tot de gelabelde rework-taak klaar is (ADR-003; de procedure staat niet getekend in het model). Nieuw werk dat de gebruiker noemt is een voorstel in `docs/backlog/proposals/`, geen uitbreiding van de feature.
-7. **Notificatie** bij ready via GitHub; de gebruiker als reviewer aanvragen is een **aanname** (04 r.90: GitHub staat geen review-aanvraag toe aan de auteur van de PR; werkt alleen met een aparte agent-identiteit, niet geverifieerd). Fallback: lokale push-melding (`notify`). Rustige uren: alleen rood meldt actief.
+## Hard limits
+- **No content commits.** Developers and Trace commit. You only make the merge commits described below.
+- **Plain pushes only:** `git push -u origin <branch>` the first time, then `git push`. Never force (`--force`, `--force-with-lease`), never a refspec to another branch, never to main. `taak-merge` pushes with an explicit refspec to the same branch name; that is allowed. Never rebase a pushed branch; integrate with merges.
+- **Always merge commits** (`--no-ff`); never squash or rebase. Message: `Merge <taakbranch> in <featurebranch>` (or `Merge <main> in <featurebranch>`, `Merge <featurebranch> in <taakbranch>`), then a blank line and the trailers `Jira: <KEY>`, `Stap: <ACT-id>`, `Ronde: <n>`.
+- **Carlo merges to main (GOV-42).** Never `gh pr merge`, no auto-merge, never approve a PR. GitHub should mark a task PR merged once its commits are in the featurebranch (assumption, unverified).
+- **One PR per branch.** Before creating, look it up: `gh pr list --head <branch> --state all --json number,state,url`. Exists: update it.
 
-## Idempotentie
-Elke push en elke PR-actie krijgt een eventregel met taak-id en stap. Bij hervatten: eerst `git status`, `index.lock` opruimen, onvoltooide rebase afbreken, dan pas de stap herhalen.
+## Task PR (ACT-32.6)
+When: the task is tested, plan-checked, and does not wait for a predecessor outside the featurebranch.
+1. If the task waited for a predecessor that is now in the featurebranch (ACT-32.8): check out the taakbranch, `git merge --no-ff <featurebranch> -m "<message>"`. Never `update-ref` on a checked-out branch. Conflict: `git merge --abort`, task back to In Progress ("mergeconflict"), Neo resolves (ACT-33.12), no test round. Then the main session runs the gate-runner on the merge sha; green: merge sha and gate result in Jira; red: back to In Progress (ACT-32.3).
+2. Push the taakbranch. Create the PR, not as draft: `gh pr create --base <featurebranch> --head <taakbranch> --title "<KEY> <titel van de Jira-taak>" --body "Jira: <KEY>"`. A hersteltaak before the merge uses the existing PR of its original task: push only.
+3. If the project CI does not run on PRs to the featurebranch: comment the gate-runner result on the PR: `Gate-uitslag <sha>: <groen|rood>`. A trace for Carlo and Jira, not input for Sentinel.
+4. Then the code review request.
 
-## Aannames die nog niet geverifieerd zijn
-Branch protection op de repo, en een aparte agent-identiteit zonder merge-rechten (04 §5). Zonder dat is "geen merge" alleen een afspraak.
+## Review request (PRC-33)
+- **Types:** task PR `code`; risk task additionally `security`, only after the code review for this head passed or was deliberately skipped; feature PR `security`. A new commit invalidates earlier outcomes; after a security rejection and fix, code review first again.
+- **One request at a time in the whole loop:** check `review-bezig` in Jira first (`jira-taakstroom`).
+- **Place it (ACT-33.15):** `gh pr comment <n> --body "@<APP_SLUG> <type> review"` (the main session gives `APP_SLUG`). Its own line, never in a quote or code block. After a GOV-37 (d) one-time override the line is `@<APP_SLUG> <type> review parts=<n>`. The id is the number after `#issuecomment-` in the returned URL; its time: `gh api repos/<owner>/<repo>/issues/comments/<id> --jq .created_at`; set `review-bezig` and the Reviewverzoek comment in Jira; return comment id and time of the first request.
+- **Wait (ACT-33.2):** the poll subagent (AGT-33) runs `review-poll --verzoek-id <id> --eerste-verzoek <tijd van het eerste verzoek>`. It places nothing itself. Map its outcome with `references/review-poll-outcomes.md`.
+- **One new request (ACT-33.3):** at most one per review, placed by you the same way; the first-request time stays. Then the poll runs again with the new id.
+- **Stale request (ACT-33.18):** label `review-bezig` older than 180 min: look at the request comment on GitHub. Bot 👀 still there and no outcome or error from the bot: job still running, stop for GOV-37 (a). Otherwise the label can go.
 
-## Validatie
-Geen tweede PR voor dezelfde branch; geen force-push; ready alleen met groene lokale gates (en groene CI als het project die op een draft draait); geen commit door de hoofdsessie.
+## Task merge (ACT-33.10)
+When the task has `review-geslaagd`:
+`python3 -I taak-merge.py merge --repo <repo> --taak <taakbranch> --feature <featurebranch> --bericht "<message>" --push`
+| `uitkomst` | Next |
+|---|---|
+| `gemerged`, `al_gemerged` | release waiting successors (ACT-33.13, `jira-taakstroom`), merge sha in Jira |
+| `conflict` | Neo resolves (ACT-33.12): featurebranch into taakbranch, then Tests again |
+| `uitgecheckt` | stop for GOV-37 (c) |
+| `race` | run again |
+| push `mislukt`, any other | stop and report |
+
+## Feature PR (PRC-34)
+1. **All tasks in the featurebranch (ACT-34.1):** per task `git merge-base --is-ancestor <taakbranch> <featurebranch>`.
+2. **Main into the featurebranch (ACT-34.10):** check out the featurebranch, `git fetch origin && git merge --no-ff origin/<main> -m "<message>"`, push. Conflict: Neo resolves (ACT-34.2), then merge again. Trace then runs the feature test again.
+3. **Open (ACT-34.6)** after the feature test and Atlas' plan check: push, `gh pr create --base <main> --head <featurebranch>`, not as draft. Title `feat(<EPIC>): <korte omschrijving>`. Body: samenvatting, Feature Brief (`status-report`), traceerlink (epic, taken, branch, commits, tests), checklist (gates, reviews, Atlas, CI), merge-risico (omkeerbaar of niet, blast radius). No Definition of Done in the body.
+4. **Security review** via the review request above (ACT-34.7).
+5. **CI (ACT-34.11):** `gh pr checks <n>`. Green: tasks to Klaar voor merge and message Carlo with the PR link via `notify` (ACT-34.8; quiet hours: only red notifies). Red: hersteltaak (ACT-34.4).
+6. **While the PR waits:** at every run of PRC-30 check `gh pr view <n> --json mergeable,mergeStateStatus`. Conflict with main: hersteltaak (ACT-34.4).
+7. **Change request from Carlo:** becomes a hersteltaak within the feature's scope (ACT-34.4). New work is not a hersteltaak: report it to the main session as a wish for Loop 1.
+8. **After Carlo's merge (ACT-34.9):** tasks and epic Done; delete task and feature branches (`git push origin --delete <branch>`, `git branch -d <branch>`); a worktree of this feature in `.worktrees/` is removed with `worktree-lifecycle`.
+
+## Resume and idempotency
+Every push and PR action gets a Jira comment (step, branch, commit). On resume: `git status --porcelain` (foreign changes: stop and report), remove `.git/index.lock` only when no git process runs, abort an unfinished merge, look up the PR by branch name, then repeat the step.
+
+## Unverified
+Branch protection on the repo; a loop account that may push and is collaborator for Sentinel but has no merge rights. Without it "no merge" is only an agreement. Requesting Carlo as reviewer only works with such a separate account.
+
+## Validation
+No second PR per branch; no force push, rebase after push, refspec to another branch or push to main; merge commits only, with Dutch message and trailers; no content commit; review request only with no other open; task merge only when the featurebranch is checked out nowhere; main merged before the feature PR; Klaar voor merge only with security review passed (or skipped by Carlo) and green CI.

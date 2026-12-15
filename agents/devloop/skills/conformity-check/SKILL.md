@@ -1,41 +1,42 @@
 ---
 name: conformity-check
-description: Toetst een taak of feature aan het goedgekeurde implementatieplan op basis van de taakbrief, de plansecties en het design-drift-rapport van Sentinel, en geeft een verdict (CONFORM, DEVIATION_MINOR, DEVIATION_MAJOR, PLAN_GAP) met verwijzing naar de plansectie. Geen code-review. Gebruik door Atlas alleen als de opdracht van de hoofdsessie deze skill noemt.
+description: Use for Trace after the tests of a task or feature to establish conformity with the plan, and for Atlas when asked to judge a deviation, design question or feature against the plan.
 ---
 
-# Conformiteitstoets op het plan
+# Conformity with the plan
 
-**Status:** concept in staging. **Taal:** Nederlands.
+**Status:** concept, not activated. **Language:** this skill is English. Everything for Carlo, Jira or GitHub is Dutch; terms from `TERMS.md` stay verbatim.
 
-## Doel
-Vaststellen of wat gebouwd is nog volgt wat de gebruiker goedkeurde. Atlas beoordeelt; hij leest **geen code om te reviewen** (besluit 16). Code lees je alleen om een afwijking te beoordelen die het design-drift-rapport meldt.
+## Purpose
+Establish whether what was built still follows what Carlo approved. This is not a code review (that is the cloud-Sentinel). Every outcome refers to a plan section (file and heading); no plan section, no finding.
 
-## Invoer (alleen deze)
-1. `task-brief.md` (of bij feature: de briefs en de lijst taken).
-2. De plansecties uit het implementatieplan, het globale ontwerp en het bouwcontract waarnaar de brief verwijst, **gelezen uit de basis** (de merge-base met de default branch, vastgelegd bij de start van de feature; `git show <basis>:<pad>`; de basis-sha en hashes staan bovenin `plan-uittreksel.md`), niet uit de werkmap: de bouwer kan in de featurebranch documenten hebben gewijzigd.
-3. Het design-drift-rapport van Sentinel uit het review-rapport van die ronde (`review-report-code-r<n>.md`, of `_feature/review-report-feature-r<n>.md` op feature-niveau; namen in dev-loop-orchestration). Ontbreekt het bij een trigger of op feature-niveau: stop en vraag de hoofdsessie eerst de review te laten doen (volgorde: eerst feature-review, dan Atlas, besluit 17).
-4. Niet de redenering van de bouwer.
+**Plan sources:** implementation plan, global design and build contract, always **read from the base** (the base sha recorded in the epic when the feature started; `git show <base>:<path>`; base sha and hashes are at the top of `plan-uittreksel.md`), never from the working tree: the builder may have changed documents on the branch.
 
-## Niveaus
-- **Taak** (bij trigger: planafwijking, architectuurraakvlak, twijfel, risico-trigger).
-- **Feature** (altijd, na de feature-review van Sentinel). Bij REQUEST_CHANGES van de feature-review toets je pas na herstel.
+## Trace mode (task ACT-32.4, feature ACT-34.3)
+Trace only establishes "conform"; Trace never classifies a deviation.
+1. **Input:** the taakbrief, plan sections from the base, the diff (task: taakbranch against the branch it started from; feature: featurebranch against main), and your own `design-drift` run: classes and modules outside the test folders, packages in all manifests. Not the builder's reasoning.
+2. Check per werkpakket in the brief that the expected parts exist and nothing outside the plan was added.
+3. **Outcome:**
+   - **conform:** no deviation at all. Task: give the Jira comment text in your final message (the backlog-manager posts it). Feature: the comment goes on the epic, and the design-drift output goes to Atlas for ACT-34.5.
+   - **afwijking:** any deviation or any doubt. List each with plan section, file and what deviates; Atlas judges (Atlas mode). A package or project that you added yourself (test packages included) is always an afwijking for Atlas.
 
-## Stappen
-1. Loop elke melding in het design-drift-rapport langs: is het een afwijking van het plan, een fout in de code, of een gat in het plan? Lees voor die melding de code die het rapport noemt, niet meer.
-2. Controleer per werkpakket in de brief dat de verwachte onderdelen aanwezig zijn volgens het rapport en de brief.
-3. Bepaal het verdict:
-   - **CONFORM:** geen afwijking.
-   - **DEVIATION_MINOR:** kleine afwijking die het plan niet raakt; benoem hem.
-   - **DEVIATION_MAJOR:** afwijking van ontwerp, contract of volgorde die het plan raakt; de taak stopt, de gebruiker beslist (GOV-38).
-   - **PLAN_GAP:** het plan dekt iets niet dat nodig is; de taak stopt, de gebruiker beslist.
-4. Elke bevinding verwijst naar een plansectie (bestand en kopje). Geen plansectie, geen bevinding.
+## Atlas mode (ACT-32.5, ACT-33.11, ACT-34.5)
+1. **Input (only these):** Trace's deviations, the review's "Open vragen" about design or changed rule and design files, or a design question from the triage of P2/P3; for a feature the feature diff and Trace's design-drift; plan sections from the base. Not the builder's reasoning. Input missing: stop and ask the main session; give no verdict without it.
+2. For each reported item: is it a deviation from the plan, an error in the code, or a gap in the plan? Read only the code the item names, nothing more.
+3. **Outcome:**
+   - **aanvaardbaar:** no deviation, or a small one within the plan; name it.
+   - **code terug:** the code must follow the plan; a fix follows (task: back to In Progress; review: hersteltaak; feature: hersteltaak).
+   - **planafwijking (GOV-38):** a large deviation of design, contract or order, or a gap in the plan. The task stops; Carlo decides. Give the options (change code or change plan) with your advice.
+4. **Write** the verdict, in Dutch, only to the path the main session gives, under `.devloop/<feature>/<task or _feature>/` (local, outside git): level, task or feature, outcome, per item plan section and case, origin (Trace, review, triage), and for GOV-38 options and advice. Give a Dutch summary of at most three lines in your final message; the backlog-manager posts it in Jira.
 
-## Uitvoer
-`atlas-verdict-r<n>.md` op het pad dat de aanroeper noemt (besluit vraag 3: onder `docs/architecture/verdicts/<feature>/<taak of _feature>/`, `atlas.md` blijft ongewijzigd), met: niveau, taak of feature, verdict, per bevinding plansectie en geval, de herkomst (design-drift-rapport of brief), en bij MAJOR of PLAN_GAP de opties (code of plan aanpassen) met je advies. Een besluit over het plan zelf neem je niet: dat is van de gebruiker.
+## After GOV-38
+If Carlo accepts the deviation, a change request for the plan follows outside the loop, under your own rules. In the loop you only report it in the verdict; you write no change request or ADR there.
 
-## Grenzen
-Atlas heeft in zijn definitie Write, Edit en Bash; 04 §5 vraagt voor Atlas alleen lezen. In deze toets schrijf je alleen het verdictbestand en lees je de rest; de afwijking van 04 §5 staat als keuze in GOEDKEURING-PAKKET-2.md.
-Geen code-review (dat is Sentinel), geen plan wijzigen, geen taken maken. Vragen over de bedoeling van een eis: naar Socrates via de aanroeper. Vraagt een bevinding een wijziging van het ontwerp, dan **meld je dat alleen** in je verdict (met opties en advies); een wijzigingsverzoek of ADR schrijf je in de loop niet, want je schrijft alleen het verdictbestand en de padcontrole staat niets anders toe. De gebruiker beslist, en pas daarna volgt buiten de loop een wijzigingsverzoek volgens je eigen regels.
+## Boundaries
+- In this check Atlas writes only the verdict file and reads the rest; no code review, no plan change, no tasks.
+- Trace writes no verdict file and judges no deviation.
+- Questions about the intent of a requirement go to Socrates via the main session.
+- Carlo decides about the plan itself, never Trace or Atlas.
 
-## Validatie
-Elk verdict verwijst naar een plansectie; geen codebevindingen die niet via het rapport kwamen; MAJOR en PLAN_GAP noemen de gebruiker als beslisser.
+## Validation
+Every outcome cites a plan section; no code findings that did not come from Trace, the review or the triage; GOV-38 names Carlo as decider; Trace output is only "conform" or "afwijking".

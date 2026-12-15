@@ -1,40 +1,41 @@
 ---
 name: simplicity-review
-description: Toetst een plan, testplan of taak (brief en diff, inclusief testcode) op overengineering en scope, met per bevinding SCHRAPPEN, VEREENVOUDIGEN, RECHTVAARDIGEN of OK en een lijst onaantastbare eisen die nooit geschrapt worden. Gebruik voor de simplicity-guard in plan-modus, testplan-modus en taak-modus.
+description: Checks a slice plan, extension or architecture choice for overengineering and scope before Carlo's approval of the plan. Use for simplicity-guard in plan mode (Loop 1, ACT-21.2).
 ---
 
-# Eenvoudstoets
+# Simplicity review (plan mode)
 
-**Status:** concept in staging. **Taal:** Nederlands.
+**Status:** concept in staging.
+**Language:** findings and the summary line go to Carlo in the approval of the plan (GOV-31): write them in Dutch. Keep the verdict labels SCHRAPPEN, VEREENVOUDIGEN, RECHTVAARDIGEN, OK verbatim.
 
-## Doel
-Overengineering vroeg vinden, zonder kwaliteit te slopen. Geen geval, geen bevinding: elke bevinding noemt het concrete geval (bestand:regel of plan-element) en waarom het niet nodig is. De toets is onafhankelijk: de opsteller of bouwer legt niets uit; je krijgt alleen de stukken.
+## Purpose
+Find overengineering early without damaging quality. No case, no finding: every finding names the concrete case (plan element, or file:line) and why it is not needed. The review is independent: the author explains nothing; you only get the documents.
 
-## Modi en invoer
-| Modus | Wanneer | Invoer |
-|---|---|---|
-| plan | slice-plan, uitbreiding, architectuurkeuze (ACT-21.2) | plan, eisen, "eenvoudigste alternatief", complexiteitsbudget |
-| testplan | vóór de bouw (ACT-22.3) | testplan in `test-report.md`, brief, bestaande tests |
-| taak | na de bouw en na herstel (ACT-22.8, 24.5) | brief, `diff.patch`, criteria |
+Plan mode is the only mode. There is no testplan review and no per-task review.
 
-## Vragen per modus
-**Plan:** is elk plan-element te herleiden naar een eis of risico? Bestaat het al (ponytail-ladder: bestaat het al, kan het kleiner, kan het later)? Speculatieve algemeenheid, te vroege onomkeerbare keuze, slice-kwaliteit, hergebruik, complexiteitsbudget (nieuwe dependencies, services, tabellen, lagen; standaard nul).
-**Testplan:** nodig, al gedekt elders, eerst uitbreiden dan nieuw; criteria zonder test; tests zonder aanleiding, zonder faalmogelijkheid, dubbel, overmatig mocken.
-**Taak:** code of tests zonder criterium; abstractie zonder tweede gebruiker; extra opties, lagen of bestanden; bestaande helper niet gebruikt; scope buiten de brief.
+## When and input
+- When: a slice plan, an extension or an architecture choice, before GOV-31 (ACT-21.2).
+- Input: the plan, the requirements, the "simplest alternative", the complexity budget.
 
-## Uitkomst per bevinding
-- **SCHRAPPEN:** hoort er niet; geef het geval.
-- **VEREENVOUDIGEN:** het kan met minder; zeg hoe in één zin.
-- **RECHTVAARDIGEN:** onduidelijk waarom; de opsteller moet het onderbouwen.
-- **OK:** alleen de totale regel, niet per element.
+## Questions
+- Can every plan element be traced to a requirement or a risk?
+- Ladder: does it already exist, can it be smaller, can it wait?
+- Speculative generality; an irreversible choice made too early; slice quality; reuse.
+- Complexity budget: new dependencies, services, tables, layers. Default zero.
 
-Sluit af met één regel: `eenvoudscheck: n schrappen, n vereenvoudigen, n te rechtvaardigen`. Noteer ook `onderengineering: ja of nee` met het geval: een criterium zonder test of een onaantastbare eis die ontbreekt (06 §7: ook onderengineering wordt gemeten).
+## Verdict per finding
+- **SCHRAPPEN:** does not belong; give the case.
+- **VEREENVOUDIGEN:** can be done with less; say how in one sentence.
+- **RECHTVAARDIGEN:** unclear why; the author must justify it.
+- **OK:** only in the summary line, not per element.
 
-## Onaantastbaar (nooit schrappen)
-Beveiliging, toegankelijkheid, back-up en rollback, minimale observability, de Definition of Done, en tests voor acceptatiecriteria. Onder het aantal tests dat de criteria vragen wordt nooit geminimaliseerd. Ponytail geldt voor productiecode, niet voor tests onder de criteria (01 §7 regel 4).
+End with one line: `eenvoudscheck: n schrappen, n vereenvoudigen, n te rechtvaardigen`. Also write `onderengineering: ja of nee` with the case: an acceptance criterion the plan leaves without a test, or a missing untouchable requirement. Underengineering is measured too.
 
-## Grenzen
-Alleen lezen, niets wijzigen. Bij onenigheid met de opsteller beslist niemand van beiden: dat is een escalatie naar de gebruiker (GOV-31 bij een plan, GOV-37 bij een taak).
+## Untouchable (never remove)
+Security, accessibility, backup and rollback, minimal observability, the Definition of Done, and tests for acceptance criteria. Never minimise below the number of tests the criteria require. The ladder applies to production code, not to tests the criteria require.
 
-## Validatie
-Elke bevinding heeft een geval met verwijzing; geen enkele bevinding raakt een onaantastbare eis; de totaalregel staat erin.
+## Limits
+Read only; change nothing. If you and the author disagree, neither decides: Carlo decides in the plan approval (GOV-31).
+
+## Validation
+Every finding has a case with a reference; no finding touches an untouchable requirement; the summary line is present; no testplan or task findings.

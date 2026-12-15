@@ -1,22 +1,20 @@
 ---
 name: status-report
-description: "Maakt de statusrapportage van Loop 2 voor de gebruiker: STATUS.md op één scherm, inbox-items met aanbevolen keuze, en de Feature Brief waarin elke bewering naar een rapport verwijst. Gebruik in de hoofdsessie na elke stap in stap-modus, bij een beslissing die de gebruiker nodig heeft en bij ready zetten van een PR."
+description: "Use when the loop must tell Carlo something: the Feature Brief in the feature-PR, the message at Klaar voor merge, or an inbox item for a decision."
 ---
 
-# Statusrapportage (hoofdsessie, pilot)
+# Status report (backlog-manager)
 
-**Status:** concept in staging. **Taal:** Nederlands, gewone taal voor wat de gebruiker leest.
+**Status:** concept, not activated. **Language:** this skill is English. All output is for Carlo and is Dutch, in plain language; templates below are verbatim.
 
-## Doel
-De gebruiker weet in één blik wat er speelt en wat op hem wacht, zonder rapporten te lezen. De hoofdsessie doet dit in de pilot (besluit 14); later kan AGT-25 status-reporter het overnemen.
+## Purpose
+Carlo sees at a glance what is going on and what waits for him, without reading reports. The state lives in Jira: status and short outcome per step (`jira-taakstroom`). There is no STATUS.md, state file or event log.
 
-## Plek
-`STATUS.md`, de inbox en de event-log staan in `.devloop/` in de hoofdcheckout van de klantrepo (besluit 26; plek volgens 02-agents.md, FND-239). De hoofdsessie schrijft ze (met absolute paden: zij werkt tijdens een feature vanuit de worktree); agents lezen ze niet.
+## Who
+The backlog-manager (AGT-32) writes the inbox items, the Feature Brief (ACT-34.6) and the Klaar voor merge message (ACT-34.8). Recommendation and options of an inbox item come from the main session; the backlog-manager never judges. Agents do not read the inbox.
 
-## STATUS.md (één scherm)
-Kop: `Wacht op jou: N | Bijgewerkt: <tijd> | Modus: stap / begeleid`. Daaronder per feature: status (🟢🟡🔴), taken klaar van totaal, huidige stap, wat op de gebruiker wacht, PR, rondes, kosten (zodra gemeten). Maximaal 25 regels (mijn keuze, P2-21); ouder werk valt weg.
-
-## Inbox-item
+## Inbox item
+In `.devloop/` of the hoofdworktree, via the `decision-inbox` tool. Template:
 ```
 [type] korte titel                    urgentie 🟡/🔴
 Context (één regel):
@@ -24,16 +22,21 @@ Aanbevolen keuze: …
 Opties en gevolgen: A … / B … / C …
 Standaardantwoord als je niet reageert: … (alleen bij niet-risicovol)
 ```
-Typen (04 §4; "modelkeuze" omvat ook een lager model voor Sentinel, Atlas of Trace): development starten, batch starten, escalatie, planafwijking, PR klaar, release-go, backlog bijna leeg, vragenpakket, design system, ontwerp goedkeuren, modelkeuze (GOV-46), open securityrisico (GOV-47). Eén item per beslissing; één open verzoek tegelijk voor de backlog-drempel. Alleen 🔴 en echt blokkerend onderbreekt; de rest wacht.
+Types and their decision: development starten (start gate, once: GOV-32), escalatie (GOV-37), planafwijking (GOV-38), modelkeuze (GOV-46; also a lower model for a reviewer, Atlas or Trace), open securityrisico (GOV-47), vragenpakket (GOV-45), design system (design request, ACT-36.1), ontwerp goedkeuren (frontend with mock data, GOV-48), PR klaar (Klaar voor merge, GOV-42), release-go (GOV-43; outside the pilot). One item per decision. Only 🔴 and truly blocking interrupts; the rest waits.
 
-## Feature Brief (maximaal één pagina, ook in de PR)
-Wat is er veranderd · criteria met bewijs · afwijkingen · bewuste shortcuts · risico's · diff-omvang · tests (+X regels, Y uitgebreid, Z nieuw) · rework en kosten. **Elke bewering eindigt met een verwijzing** `[→ test-report.md#AC-2]` naar een rapport (besluit 25). Bouw hem alleen uit rapporten, niet uit je geheugen.
+## Feature Brief (at most one page, in the feature-PR)
+Wat is er veranderd · criteria met bewijs · afwijkingen · bewuste shortcuts · risico's · diff-omvang · tests (+X regels, Y uitgebreid, Z nieuw) · rework en kosten. **Every claim ends with a reference** to its source, for example `[→ PROJ-12 commentaar Trace]`, `[→ PR #34 review code]` or `[→ .devloop/<feature>/<task>/<rapport>#AC-2]`. Build it only from those sources (Jira comments, review outcomes, local reports), never from memory.
+Write it when the feature-PR is opened; update it after the security review and the CI, before Klaar voor merge.
 
-## Mechanische controle vóór ready
-Voor elke zin met een bewering: eindigt hij met een verwijzing, en bestaat het bestand en de sectie waarnaar hij verwijst? Zo niet: de bewering weg of het rapport opvragen. Er is geen tweede lezer (FND-217).
+## Mechanical check (when writing and after each update)
+For every sentence with a claim: does it end with a reference, and does the comment, review or file and section it names exist? If not: drop the claim or request the report. There is no second reader.
 
-## Meetpunt pilot
-Noteer per stap hoeveel regels en tijd statusrapportage kost; zie 09-pilot-en-bediening.md.
+## Message at Klaar voor merge (via `notify`)
+```
+<epic> <titel> staat op Klaar voor merge: <PR-link>
+Securityreview geslaagd | Securityreview overgeslagen op jouw besluit; CI groen. Feature Brief staat in de PR.
+```
+Choose one of the two security phrases.
 
-## Validatie
-Eén scherm; geen item zonder aanbeveling; geen bewering zonder verwijzing.
+## Validation
+No inbox item without recommendation; no claim without reference; the message fits one screen.

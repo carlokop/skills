@@ -28,6 +28,6 @@
 - Zoek in JQL op **status-id of `statusCategory`**, niet op een (vertaalde) statusnaam: `status = "Gereed"` en `status = "Nog doen"` gaven 0 resultaten, `status = "To Do"`, `status = 10005` en `statusCategory = Done` werkten. Per project een kleine tabel model-status → status-id en transitie-id.
 - Taken onder een epic: `parent = <epic>` (werkt; `"Epic Link"` werkt nu ook, maar is verouderd).
 - Branchnaam: er is geen apart veld; de loop zet hem in een comment (`Branch: …`).
-- Koppeltype **"herstel van" ontbreekt**: Carlo maakt het aan; tot dan "Relates".
+- Koppeltype "herstel van": door Carlo aangemaakt op 2026-12-15 (naam `Herstel`, id 10075; uitgaand "is herstel van", inkomend "wordt hersteld door").
 
 **Voor Carlo:** koppeltype "herstel van" aanmaken; eventueel de statusnamen gelijk maken aan het model (In Progress, In Review; niet nodig als de loop op id zoekt); Atlassian-connector naar het v2-endpoint (v1 stopt 2027-03-01).

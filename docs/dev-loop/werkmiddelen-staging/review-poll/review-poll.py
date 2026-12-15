@@ -107,7 +107,7 @@ def controleer_verzoek(c, o):
     """None als het commentaar bij deze PR hoort en de verzoektekst bevat, anders de reden."""
     if not re.search(r"/repos/%s/issues/%d\Z" % (re.escape(o["repo"]), o["pr"]), c.get("issue_url") or "", re.I):
         return "--verzoek-id hoort niet bij deze PR (issue_url komt niet overeen)"
-    if not re.search(r"(?m)^@%s %s review[ \t]*$" % (re.escape(o["app_slug"]), o["type"]), (c.get("body") or "").replace("\r", "")):
+    if not re.search(r"(?m)^@%s %s review(?: parts=\d+)?[ \t]*$" % (re.escape(o["app_slug"]), o["type"]), (c.get("body") or "").replace("\r", "")):
         return "--verzoek-id bevat niet de verzoektekst '@%s %s review'" % (o["app_slug"], o["type"])
     return None
 
@@ -148,7 +148,9 @@ def draai(o, gh, klok):
     except GhFout as e:
         return gemeld("gh_fout", f"gh faalde bij het verzoek: {e}; het verzoek is mogelijk niet geplaatst")
 
-    herhaald = False        # al een nieuw verzoek gedaan
+    # t0 = tijdstip van het (laatste) verzoek; t_eerste = het eerste verzoek van deze review (180 min, uitkomsten)
+    t_eerste = o.get("eerste_verzoek") if o.get("eerste_verzoek") is not None else t0
+    herhaald = bool(o.get("na_nieuw"))   # al een nieuw verzoek gedaan (door het script, of door de aanroeper)
     eyes_gezien = False
     afgehandeld = set()     # fouten die al geteld zijn
     storingen = 0
@@ -166,27 +168,27 @@ def draai(o, gh, klok):
             klok.slaap(o["interval"])
             continue
 
-        nieuwe = [b for b in alle if b["tijd"] > t0]
+        nieuwe = [b for b in alle if b["tijd"] > t_eerste]
         uitkomsten, skips, fouten = [], [], []
         for b in nieuwe:
             m = lees_marker(b["tekst"])
             if m is None:
                 if SKIP_TEKST[typ].fullmatch(b["tekst"].strip()):
                     skips.append((b, None))
-                elif b["tekst"].lstrip().startswith("Sentinel:") and b["sleutel"] not in afgehandeld:
+                elif b["tekst"].lstrip().startswith("Sentinel:") and b["sleutel"] not in afgehandeld and b["tijd"] > t0:
                     fouten.append((b, "zonder_marker", m, None))
                 continue
             s = soort(m, typ, head)
             if s is None:
                 continue
             if s[0] == "uitkomst" and s[1]["verdict"] == "incomplete":
-                if b["sleutel"] not in afgehandeld:
+                if b["sleutel"] not in afgehandeld and b["tijd"] > t0:
                     fouten.append((b, "incomplete", m, s[1]))
             elif s[0] == "uitkomst":
                 uitkomsten.append((b, s[1], m))
             elif s[0] == "skip":
                 skips.append((b, m))
-            elif b["sleutel"] not in afgehandeld:
+            elif b["sleutel"] not in afgehandeld and b["tijd"] > t0:
                 fouten.append((b, s[1]["fout"], m, None))
 
         # 1. uitkomst, 2. skip, 3. fout; pas daarna eyes (ADR-007 besluit 3)
@@ -215,11 +217,11 @@ def draai(o, gh, klok):
                 if zelf and not herhaald:
                     pass    # eerste mislukking: een nieuw verzoek, hieronder
                 else:
-                    naam = "onvolledig_herhaald" if zelf else "onvolledig"
-                    return gemeld(naam, "de review is onvolledig (incomplete)" + (" na het nieuwe verzoek" if zelf else "; de aanroeper bepaalt het vervolg"),
+                    naam = "onvolledig_herhaald" if herhaald else "onvolledig"
+                    return gemeld(naam, "de review is onvolledig (incomplete)" + (" na het nieuwe verzoek" if herhaald else "; de aanroeper bepaalt het vervolg"),
                                   verdict="incomplete", tellingen=d["tellingen"], parts=d["parts"], review_url=b["url"],
                                   marker_ruw=m["ruw"])
-            elif not zelf:
+            elif not zelf and not herhaald:
                 return gemeld("fout", f"fout van Sentinel ({code}); de aanroeper bepaalt of er een nieuw verzoek komt",
                               fout=code, review_url=b["url"])
             if herhaald:
@@ -237,6 +239,8 @@ def draai(o, gh, klok):
             eyes_gezien = True
         elif eyes_gezien:
             if not zelf:
+                if herhaald:
+                    return gemeld("eyes_weg_herhaald", "eyes is weer weggehaald zonder uitkomst of fout, na het nieuwe verzoek")
                 return gemeld("eyes_weg", "eyes is weggehaald zonder uitkomst of fout")
             if herhaald:
                 return gemeld("fout_herhaald", "eyes is weer weggehaald zonder uitkomst of fout, na het nieuwe verzoek",
@@ -257,7 +261,7 @@ def draai(o, gh, klok):
             verzoeken.append(nieuw["id"])
             herhaald = True
 
-        if nu - t0 >= o["max"]:
+        if nu - t_eerste >= o["max"]:
             return gemeld("tijd_op", f"geen uitkomst {o['max']} s na het eerste verzoek")
         klok.slaap(o["interval"])
 
@@ -361,6 +365,9 @@ def maak_parser():
     q.add_argument("--eyes-grens", type=positief, default=300, dest="eyes_grens")
     q.add_argument("--max", type=positief, default=10800)
     q.add_argument("--verzoek-id", type=positief, default=None, dest="verzoek_id")
+    q.add_argument("--eerste-verzoek", default=None, dest="eerste_verzoek", help="ISO-tijdstip van het eerste verzoek van deze review")
+    q.add_argument("--na-nieuw-verzoek", action="store_true", dest="na_nieuw",
+                   help="--verzoek-id is het nieuwe verzoek: geen 5-minutengrens voor eyes; een tweede probleem is *_herhaald")
     return p
 
 
@@ -372,7 +379,18 @@ def main(argv=None):
         uit({"uitslag": "INVOERFOUT", "reden": "--head moet een volledige sha van 40 hexadecimale tekens zijn"}, 2)
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*", a.app_slug):
         uit({"uitslag": "INVOERFOUT", "reden": "--app-slug bevat ongeldige tekens"}, 2)
-    o = {k: getattr(a, k) for k in ("repo", "pr", "type", "head", "app_slug", "interval", "eyes_grens", "max", "verzoek_id")}
+    if (a.eerste_verzoek or a.na_nieuw) and a.verzoek_id is None:
+        uit({"uitslag": "INVOERFOUT", "reden": "--eerste-verzoek en --na-nieuw-verzoek vragen --verzoek-id"}, 2)
+    eerste = None
+    if a.eerste_verzoek is not None:
+        try:
+            if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)", a.eerste_verzoek):
+                raise ValueError
+            eerste = tijd(a.eerste_verzoek)
+        except ValueError:
+            uit({"uitslag": "INVOERFOUT", "reden": "--eerste-verzoek moet een ISO-tijdstip zijn, bijvoorbeeld 2026-12-15T10:00:00Z"}, 2)
+    o = {k: getattr(a, k) for k in ("repo", "pr", "type", "head", "app_slug", "interval", "eyes_grens", "max", "verzoek_id", "na_nieuw")}
+    o["eerste_verzoek"] = eerste
     code, resultaat = draai(o, GhCli(a.repo, a.pr), Klok())
     uit(resultaat, code)
 

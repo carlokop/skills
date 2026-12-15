@@ -588,6 +588,114 @@ class VerzoekId(unittest.TestCase):
         self.assertEqual(draai(klok, gh, o)[0], 0)
 
 
+class NaNieuwVerzoek(unittest.TestCase):
+    """De loop plaatst het verzoek zelf (AGT-32) en roept poll aan met --verzoek-id, --eerste-verzoek en --na-nieuw-verzoek."""
+
+    def _start(self, nieuw_om=100, eyes=None, **kw):
+        klok, gh, o = start(zelf=False, eyes=eyes, **kw)
+        gh.verzoeken[500] = nieuw_om
+        klok.t = BASE + nieuw_om
+        o["eerste_verzoek"] = BASE
+        o["na_nieuw"] = True
+        return klok, gh, o
+
+    def test_180_minuten_tellen_vanaf_het_eerste_verzoek(self):
+        klok, gh, o = self._start(nieuw_om=1000)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op")
+        self.assertGreaterEqual(klok.t - BASE, 10800)
+        self.assertLessEqual(klok.t - BASE, 10800 + 30)
+
+    def test_zonder_eerste_verzoek_telt_het_tijdstip_van_het_verzoekcommentaar(self):
+        klok, gh, o = self._start(nieuw_om=1000)
+        del o["eerste_verzoek"]
+        code, uit = draai(klok, gh, o)
+        self.assertGreaterEqual(klok.t - BASE, 1000 + 10800)
+
+    def test_geen_eyes_grens_na_een_nieuw_verzoek(self):
+        klok, gh, o = self._start(eyes=None)
+        gh.voeg(marker(), 3000)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 0)
+        self.assertEqual(uit["uitkomst"], "ontvangen")
+        self.assertEqual(gh.geplaatst, [])
+
+    def test_zonder_uitkomst_en_zonder_eyes_is_het_tijd_op_geen_geen_eyes(self):
+        klok, gh, o = self._start(eyes=None)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op")
+
+    def test_fout_van_voor_het_nieuwe_verzoek_telt_niet_opnieuw(self):
+        klok, gh, o = self._start(nieuw_om=100)
+        gh.voeg(fout_marker("timeout"), 60)
+        gh.voeg(marker(), 500)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 0)
+
+    def test_tweede_fout_is_fout_herhaald(self):
+        klok, gh, o = self._start(nieuw_om=100)
+        gh.voeg(fout_marker("timeout"), 60)
+        gh.voeg(fout_marker("internal"), 400)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "fout_herhaald")
+        self.assertEqual(uit["fout"], "internal")
+        self.assertEqual(gh.geplaatst, [])
+
+    def test_tweede_incomplete_is_onvolledig_herhaald(self):
+        klok, gh, o = self._start(nieuw_om=100)
+        gh.voeg(INCOMPLETE, 400)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "onvolledig_herhaald")
+        self.assertEqual(uit["tellingen"]["gaps"], 2)
+
+    def test_eyes_weg_na_een_nieuw_verzoek_is_eyes_weg_herhaald(self):
+        klok, gh, o = self._start(nieuw_om=100, eyes=(110, 400))
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "eyes_weg_herhaald")
+        self.assertEqual(gh.geplaatst, [])
+
+    def test_too_big_blijft_too_big(self):
+        klok, gh, o = self._start(nieuw_om=100)
+        gh.voeg(fout_marker("too_big"), 400)
+        self.assertEqual(draai(klok, gh, o)[1]["uitkomst"], "too_big")
+
+    def test_uitkomst_tussen_eerste_en_nieuw_verzoek_telt(self):
+        klok, gh, o = self._start(nieuw_om=100)
+        gh.voeg(marker(), 50)
+        self.assertEqual(draai(klok, gh, o)[0], 0)
+
+    def test_uitkomst_voor_het_eerste_verzoek_telt_niet(self):
+        klok, gh, o = self._start(nieuw_om=100)
+        gh.voeg(marker(), -50)
+        self.assertEqual(draai(klok, gh, o)[1]["uitkomst"], "tijd_op")
+
+    def test_skip_met_approved_blijft_geslaagd(self):
+        klok, gh, o = self._start(nieuw_om=100)
+        gh.voeg(marker(), -3600)
+        gh.voeg(skip_marker(), 200)
+        self.assertEqual(draai(klok, gh, o)[1]["uitkomst"], "skip_geslaagd")
+
+
+class Verzoekregel(unittest.TestCase):
+    def test_parts_in_de_verzoekregel_is_goed(self):
+        for body in ("@ck-sentinel code review parts=3", "@ck-sentinel code review parts=12\nrest"):
+            with self.subTest(body=body):
+                klok, gh, o = start(zelf=False)
+                gh.verzoek_body = body
+                gh.voeg(marker(), 100)
+                self.assertEqual(draai(klok, gh, o)[0], 0)
+
+    def test_andere_toevoegingen_zijn_invoerfout(self):
+        for body in ("@ck-sentinel code review parts=", "@ck-sentinel code review parts=x", "@ck-sentinel code review extra",
+                     "@ck-sentinel code review parts=3 parts=4"):
+            with self.subTest(body=body):
+                klok, gh, o = start(zelf=False)
+                gh.verzoek_body = body
+                self.assertEqual(draai(klok, gh, o)[0], 2)
+
+
 class Fouten(unittest.TestCase):
     def test_elke_fout_geeft_een_nieuw_verzoek_en_daarna_uitkomst(self):
         for code_naam in ("timeout", "limit", "refusal", "restart", "closed", "invalid", "internal"):
@@ -881,7 +989,7 @@ class Cli(unittest.TestCase):
                     "u = [x for x in a if x.startswith('repos/')][0].split('?')[0]\n"
                     "if u.endswith('/pulls/7/reviews'): print(json.dumps(sc['reviews'])); sys.exit(0)\n"
                     "if u.endswith('/issues/7/comments'): print(json.dumps(sc['commentaren'])); sys.exit(0)\n"
-                    "if u.endswith('/issues/comments/900'): print(json.dumps({'id': 900, 'created_at': '2000-01-01T00:00:00Z'})); sys.exit(0)\n"
+                    "if u.endswith('/issues/comments/900'): print(json.dumps({'id': 900, 'created_at': '2000-01-02T00:00:00Z', 'issue_url': 'https://api.github.com/repos/o/r/issues/7', 'body': '@ck-sentinel code review parts=3'})); sys.exit(0)\n"
                     "if u.endswith('/reactions'): print(json.dumps(sc['reacties'])); sys.exit(0)\n"
                     "sys.exit(3)\n")
         os.chmod(pad, os.stat(pad).st_mode | stat.S_IEXEC)
@@ -922,6 +1030,33 @@ class Cli(unittest.TestCase):
                     else:
                         args += extra
                     code, uit, _ = self._run(d, *args)
+                    self.assertEqual(code, 2)
+                    self.assertEqual(uit["uitslag"], "INVOERFOUT")
+
+    def test_verzoek_id_met_eerste_verzoek_en_na_nieuw_verzoek_plaatst_niets(self):
+        with tempfile.TemporaryDirectory() as d:
+            bericht = {"id": 1, "user": {"login": BOT}, "body": "ok\n" + marker(),
+                       "created_at": "2999-01-01T00:00:00Z", "updated_at": "2999-01-01T00:00:00Z", "html_url": "https://x/1"}
+            self._nep_gh(d, {"reviews": [], "commentaren": [bericht], "reacties": []})
+            code, uit, r = self._run(d, "poll", "--repo", "o/r", "--pr", "7", "--type", "code", "--head", HEAD,
+                                     "--app-slug", "ck-sentinel", "--interval", "1", "--verzoek-id", "900",
+                                     "--eerste-verzoek", "2000-01-01T00:00:00Z", "--na-nieuw-verzoek")
+            self.assertEqual(code, 0, r.stderr)
+            with open(os.path.join(d, "aanroepen.log")) as f:
+                regels = [json.loads(x) for x in f]
+            self.assertEqual([x for x in regels if x[:2] == ["pr", "comment"]], [])
+
+    def test_nieuwe_opties_invoerfouten(self):
+        basis = ["poll", "--repo", "o/r", "--pr", "7", "--type", "code", "--head", HEAD, "--app-slug", "ck-sentinel"]
+        gevallen = {
+            "na-nieuw zonder verzoek-id": ["--na-nieuw-verzoek"],
+            "eerste-verzoek zonder verzoek-id": ["--eerste-verzoek", "2000-01-01T00:00:00Z"],
+            "eerste-verzoek onleesbaar": ["--verzoek-id", "900", "--eerste-verzoek", "gisteren"],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            for naam, extra in gevallen.items():
+                with self.subTest(naam):
+                    code, uit, _ = self._run(d, *basis, *extra)
                     self.assertEqual(code, 2)
                     self.assertEqual(uit["uitslag"], "INVOERFOUT")
 
