@@ -31,3 +31,11 @@
 - Koppeltype "herstel van": door Carlo aangemaakt op 2026-12-15 (naam `Herstel`, id 10075; uitgaand "is herstel van", inkomend "wordt hersteld door").
 
 **Voor Carlo:** koppeltype "herstel van" aanmaken; eventueel de statusnamen gelijk maken aan het model (In Progress, In Review; niet nodig als de loop op id zoekt); Atlassian-connector naar het v2-endpoint (v1 stopt 2027-03-01).
+
+## Aanvulling: vaste tools-lijst (stap 9), 2026-12-15
+
+De agent `devloop:backlog-manager` (Haiku, `tools: Bash, Read, ToolSearch, mcp__plugin_engineering_atlassian__*, mcp__atlassian__*, mcp__claude_ai_Atlassian__*`) is in deze sessie gestart met een leesopdracht op TEST-3.
+- De agent start zonder fout, ook al bestaan twee van de drie servernamen niet in deze sessie.
+- ToolSearch ("jira issue") vond de Atlassian-tools onder `mcp__plugin_engineering_atlassian__`; laden met `select:` ging zonder fout.
+- `getJiraIssue` (TEST-3: status-id 10004, labels, parent TEST-1, comments) en `searchJiraIssuesUsingJql` (`parent = TEST-1`: 2) werkten.
+- Geen toestemmingsvragen. Daarmee is het open punt "vaste tools-lijst" van stap 4 afgedekt; de servernaam in een klantsessie blijft te toetsen bij stap 12.
