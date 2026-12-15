@@ -31,3 +31,7 @@
 ## Oordeel
 
 Kan worden ingediend: geen blokkerende bevindingen. Niet getoetst: of de pagina laadt en werkt (headless door de hoofdsessie), de stromen van PRC-21, 25, 27, 29 tegen de `.bpmn` van pakket 1, en de teksten van bevindingen (FND) en capabilities (CAP), die niet op de pagina staan.
+
+## Akkoord
+
+2026-12-15: Carlo (ROL-01) keurt het eindontwerp goed. FND-W1 en FND-W2 aanvaard volgens advies; FND-W3 en FND-W4 gaan naar voorstel CHG-210 vóór doorvoerstap 7; FND-W5 is rechtgezet in de doorvoerlijst.
