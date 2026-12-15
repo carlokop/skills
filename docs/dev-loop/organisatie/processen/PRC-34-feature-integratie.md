@@ -1,7 +1,7 @@
 # PRC-34 – Feature-integratie en securityreview tot Klaar voor merge
-Status: Goedgekeurd (2026-12-14, Carlo; B-200, B-201) · Versie: 1.1
+Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203) · Versie: 1.2
 
-**Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.6.
+**Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.6; [voorstel-chg-211.md](../voorstel-chg-211.md) v0.3.
 
 ## Doel en uitkomst
 Een geteste, getoetste en op security gereviewde feature-PR met groene CI bij Carlo; na zijn merge Done.
@@ -23,9 +23,9 @@ Na PRC-33; ACT-34.7 is deelproces PRC-33; hersteltaken via PRC-31..33; na merge 
 | --- | --- | --- | --- | --- | --- |
 | ACT-34.1 | Featurebranch controleren | AGT-32 | taken met `review-geslaagd` | alle taken in de featurebranch | ACT-34.10 |
 | ACT-34.10 | Main in de featurebranch mergen | AGT-32 (`git merge --no-ff` in de uitgecheckte featurebranch) | main | merge-commit, gepusht | X1 |
-| ACT-34.2 | Mergeconflict oplossen | AGT-30 | conflict | opgeloste merge | ACT-34.10 |
+| ACT-34.2 | Mergeconflict oplossen | bouwer van de taak waarvan de code in het conflict zit (AGT-30 of AGT-21; bij een taak van Neo-licht AGT-30) | conflict met main; AGT-32 brak de merge af | de bouwer herhaalt de merge van `origin/<main>` op de featurebranch, lost op en commit; AGT-32 pusht | ACT-34.3 |
 | ACT-34.3 | Feature testen en design-drift draaien | AGT-31 | featurebranch (alleen hier uitgecheckt), criteria van alle taken | featuretest met bewijs; design-drift voor Atlas; commentaar op het epic | X2 |
-| ACT-34.4 | Hersteltaak in Jira zetten | AGT-32 | bevinding (test, Atlas, CI, conflict met main, Carlo) | "Herstel feature n" onder het epic, eigen branch van de featurebranch, PR naar de featurebranch (ASM-223) | X5 |
+| ACT-34.4 | Hersteltaak in Jira zetten | AGT-32 | bevinding (test, Atlas, CI, conflict met main, Carlo) | "Herstel feature n" onder het epic, koppeltype `Herstel` naar het epic (C3), eigen branch van de featurebranch, PR naar de featurebranch (ASM-223); eerste commentaar `Bron: <…>`; geen tweede voor dezelfde bron zolang er één open is | X5 |
 | ACT-34.5 | Feature aan het plan toetsen | AGT-03 | featurediff, design-drift van Trace, plansecties uit de basis | aanvaardbaar, code terug, of GOV-38 | X3 |
 | ACT-34.6 | Feature-PR openen | AGT-32 | geslaagde feature | push, PR naar main met Feature Brief | ACT-34.7 |
 | ACT-34.7 | Securityreview afhandelen | AGT-08, deelproces PRC-33 met type security (verzoek via X15 en ACT-33.15) | feature-PR | geslaagd, bewust overgeslagen (GOV-37 d) of hersteltaak | ACT-34.11 |
@@ -40,13 +40,13 @@ Na PRC-33; ACT-34.7 is deelproces PRC-33; hersteltaken via PRC-31..33; na merge 
 | X2 | Featuretest geslaagd? | ja → ACT-34.5; nee → ACT-34.4 | — |
 | X3 | Uitkomst Atlas | aanvaardbaar → ACT-34.6; code terug → ACT-34.4; grote afwijking of gat → GOV-38 | — |
 | X6 | CI groen? | ja → ACT-34.8; nee → ACT-34.4 | — |
-| X5 | 3 keer gezakt? | nee → hersteltaak via PRC-31..33, daarna ACT-34.1; ja → GOV-37 | — |
+| X5 | 3 keer gezakt (hersteltaken uit featuretest, Atlas, CI, conflict met main en Carlo samen, geteld uit `Bron:`)? | nee → hersteltaak via PRC-31..33, daarna ACT-34.1; ja → GOV-37 | — |
 | GOV-42 | Feature-PR mergen | gemerged → ACT-34.9 | wijzigingen → ACT-34.4 |
 | GOV-37 | Escalatie | extra ronde → hersteltaak (teller opnieuw); stoppen → einde | — |
 | GOV-38 | Planafwijking | aanvaard → ACT-34.6; code terug → ACT-34.4; planwijziging of stoppen → einde | — |
 
 ## Uitzonderingen en loops
-Gaat main verder terwijl de PR wacht: bij elke run van PRC-30 kijkt AGT-32 of de PR nog te mergen is (ACT-30.5); een conflict wordt een hersteltaak via ACT-34.4. Een feature boven 4000 gewijzigde regels is te groot voor de securityreview: GOV-37 (d) in PRC-33, met de keuzes opsplitsen, eenmalige override of doorgaan zonder deze review. Na het akkoord bij GOV-38 volgt buiten de loop een wijzigingsverzoek van Atlas voor het plan.
+Gaat main verder terwijl de PR wacht: bij elke run van PRC-30 kijkt AGT-32 of de PR nog te mergen is (ACT-30.5); een conflict wordt een hersteltaak via ACT-34.4. Een feature boven 4000 gewijzigde regels is te groot voor de securityreview: GOV-37 (d) in PRC-33, met de keuzes opsplitsen, eenmalige override of doorgaan zonder deze review. Na het akkoord bij GOV-38 volgt buiten de loop een wijzigingsverzoek van Atlas voor het plan. Hersteltaken uit de securityreview van de feature-PR tellen apart (hoogstens 2, PRC-33 X2). Een open "Herstel feature n" gaat bij de volgende run vóór het wachten op de merge (ACT-30.5).
 
 ## Tussendiagram
 ```mermaid
@@ -68,7 +68,7 @@ flowchart TB
     A9["ACT-34.9 Done zetten en opruimen"]
     A4["ACT-34.4 Hersteltaak in Jira zetten"]
   end
-  subgraph neo["AGT-30 Neo"]
+  subgraph neo["AGT-30 Neo of AGT-21 Neo-diep (bouwer van de taak)"]
     A2["ACT-34.2 Mergeconflict oplossen"]
   end
   subgraph trace["AGT-31 Trace"]
@@ -78,7 +78,7 @@ flowchart TB
     A5["ACT-34.5 Feature aan het plan toetsen"]
   end
   S(["Alle taken zonder hersteltaken review-geslaagd"]) --> A1 --> A10 --> X1{"conflict?"}
-  X1 -->|"ja"| A2 --> A10
+  X1 -->|"ja"| A2 -->|"AGT-32 pusht"| A3
   X1 -->|"nee"| A3 --> X2{"featuretest geslaagd?"}
   X2 -->|"nee"| A4
   X2 -->|"ja"| A5 --> X3{"uitkomst Atlas"}
@@ -110,3 +110,4 @@ ASM-219 (agent-account, V8 niet geverifieerd), ASM-222, ASM-223; FND-264.
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-14 | Opgenomen uit voorstel CHG-208 v0.4 na akkoord (B-200) | Socrates (AGT-02) |
 | 1.1 | 2026-12-14 | ACT-34.6 opent alleen de PR; securityreview via PRC-33 met type security; te grote feature naar GOV-37 (d) (CHG-209, B-201) | Socrates (AGT-02) |
+| 1.2 | 2026-12-15 | C3 koppeling naar het epic; telling per bron; de bouwer lost het conflict met main op, daarna push en featuretest (CHG-211, B-203) | Socrates (AGT-02) |

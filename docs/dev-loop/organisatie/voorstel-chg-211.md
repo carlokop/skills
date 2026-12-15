@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Concept, 0.3 |
+| Status | Goedgekeurd (2026-12-15, Carlo; besluit B-203) op versie 0.3: vraag 1-8 ja, alle volgens het advies. Verwerkt in `register.yaml` 0.11 (CHG-211), processen PRC-30, 31, 36 (1.1) en PRC-32, 33, 34 (1.2). In de besluitenlijst heten de vragen G1-G8 (F1 was al gebruikt). |
 | Verwerkt in 0.3 | Controle door socrates-licht op 0.2 en besluiten van de hoofdsessie (2026-12-15): vraag 8 met Neo-licht en de route na een conflict met main (bevindingen SL-A1, SL-A4); vraag 3 ook na een extra ronde en een andere bouwer (B37); nieuwe stap ACT-31.11 "Goedgekeurde pakketten installeren" zonder vraag (§1.10); H11 als zesde punt van vraag 6 (A51-A53); `taak-merge` pusht met refspec (SL-A7: A54, A55, B38); aantekeningen A29 (SL-A8); C6 in twee fasen (SL-A9); labelregel in `jira-taakstroom` (SL-A11); bundeling in W5 (SL-A12); regelnummers nagelezen tegen commit 2fb6921 (SL-A13). SL-An = bevinding n van socrates-licht, niet rij An. |
 | Verwerkt in 0.2 | Opdracht van de hoofdsessie (2026-12-15), vóór de controle: eigen lezingen uit de skills (§1.5, vraag 6), GOV-42 en PRC-31 X2 als rechtzetting (§1.6), skills van AGT-32 (§1.7, vraag 7), mergeconflict (§1.8, vraag 8), skillstatus na stap 8 en CAP-60 (§1.9); §5 bijgewerkt. |
 | Rust op | Dev-loop: `register.yaml` 0.10 (Goedgekeurd 2026-12-15, B-202); `processen/PRC-30` 1.0, `PRC-31` 1.0, `PRC-32` 1.1, `PRC-33` 1.1, `PRC-34` 1.1, `PRC-36` 1.0; `bevindingen.md` 0.10; `doorvoerlijst.md` 0.10; `eindontwerp.html` (stand CHG-210). Skills en agentbestanden: `agents/devloop/` op commit 2fb6921 (skills gelijkgezet met de besluiten van de hoofdsessie; regelnummers daartegen nagelezen op 2026-12-15). |
@@ -337,3 +337,4 @@ De eigen lezingen, GOV-42, PRC-31 X2, de skillstatus na stap 8 en CAP-60 staan s
 | 0.1 | 2026-12-15 | Voorstel aangemaakt | Socrates (AGT-02) |
 | 0.2 | 2026-12-15 | Opdracht hoofdsessie vóór de controle: §1.5-1.9; rijen A35-A50 en B31-B36; A8, A21, A31, B2, B16 en drie wijzigingshistorie-regels aangevuld; vragen 6-8; §3, §5 en koppeltabel bijgewerkt. Vraag 1-5 ongewijzigd | Socrates (AGT-02) |
 | 0.3 | 2026-12-15 | Controle socrates-licht op 0.2 en besluiten hoofdsessie verwerkt: §1.8 en §1.10; rijen A51-A58 en B37-B40; A3, A10, A14, A23, A29, A43, A44, B11 aangepast; H11 en H23 in §1.2; vraag 3, 6 en 8 uitgebreid; §3, §5 en koppeltabel; regelnummers van de skills nagelezen tegen commit 2fb6921 | Socrates (AGT-02) |
+| 0.3 | 2026-12-15 | Akkoord van Carlo (B-203): status Goedgekeurd; doorgevoerd in register 0.11 | Socrates (AGT-02) |

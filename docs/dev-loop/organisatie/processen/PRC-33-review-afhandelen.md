@@ -1,7 +1,7 @@
 # PRC-33 – Review afhandelen
-Status: Goedgekeurd (2026-12-14, Carlo; B-200, B-201) · Versie: 1.1
+Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203) · Versie: 1.2
 
-**Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). AGT-33 poll-subagent · AGT-34 Sentinel cloud · 👀 = de "eyes"-reactie van Sentinel · marker = de verborgen regel `<!-- sentinel:... -->` aan het eind van een uitkomst · head = de laatste commit van de PR · P0..P3 ernst (P0 kritiek, P1 hoog, P2 middel, P3 detail). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.5, [voorstel-chg-209.md](../voorstel-chg-209.md) v0.3; feiten over Sentinel: [ADR-007](../../10-adr/ADR-007-cloud-sentinel.md).
+**Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). AGT-33 poll-subagent · AGT-34 Sentinel cloud · 👀 = de "eyes"-reactie van Sentinel · marker = de verborgen regel `<!-- sentinel:... -->` aan het eind van een uitkomst · head = de laatste commit van de PR · P0..P3 ernst (P0 kritiek, P1 hoog, P2 middel, P3 detail). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.5, [voorstel-chg-209.md](../voorstel-chg-209.md) v0.3, [voorstel-chg-211.md](../voorstel-chg-211.md) v0.3; feiten over Sentinel: [ADR-007](../../10-adr/ADR-007-cloud-sentinel.md).
 
 ## Doel en uitkomst
 Een taak-PR of de feature-PR door de cloud-Sentinel beoordeeld en hersteld, met hoogstens 2 herstelrondes per PR en nooit twee reviewverzoeken tegelijk.
@@ -27,17 +27,17 @@ Na PRC-32 (taak-PR) of als deelproces ACT-34.7 (feature-PR); hersteltaken via PR
 | ACT-33.2 | Op de uitkomst wachten met review-poll | AGT-33 (review-poll) | PR, type, tijdstip van het eerste verzoek, head | per ronde van 30 s eerst uitkomst, skip of fout, dan 👀; meldt uitkomst, skip, `too_big`, fout, 👀 weg zonder uitkomst, geen 👀 binnen 5 min na het eerste verzoek (alleen vóór een nieuw verzoek), of 180 min na het eerste verzoek; na een nieuw verzoek wacht hij op uitkomst of fout, ook zonder 👀 | X1 |
 | ACT-33.3 | Reviewverzoek opnieuw plaatsen | AGT-32 | eerste mislukking: geen 👀 binnen 5 min, 👀 weg zonder uitkomst, fout-marker (niet `too_big`) of ONVOLLEDIG | één nieuw verzoek per review; label blijft, tijdstip bijgewerkt | ACT-33.2 |
 | ACT-33.4 | Uitkomst normaliseren | AGT-08 (verdict-normalization) | uitkomst met marker | verdict uit de marker; ernst critical = P0, high = P1, medium = P2, low en info = P3; "Open vragen" gesplitst; notities en delen voor Jira; ONVOLLEDIG = `incomplete` of geen geldige marker | X0 |
-| ACT-33.17 | Reviewverzoek afsluiten | AGT-32 | einde van het verzoek: genormaliseerde uitkomst, skip met vorige `approved`, `too_big`, tweede mislukking of 180 min | label `review-bezig` weg; commentaar met de uitkomst | X17 |
+| ACT-33.17 | Reviewverzoek afsluiten | AGT-32 | einde van het verzoek: genormaliseerde uitkomst, skip met vorige `approved`, `too_big`, tweede mislukking of 180 min | label `review-bezig` weg; commentaar Reviewuitkomst: geslaagd, afgekeurd, onvolledig, overgeslagen, mislukt, tijd op of te groot | X17 |
 | ACT-33.11 | Ontwerpafwijking of ontwerpkwestie beoordelen | AGT-03 | "Open vragen" over ontwerp of gewijzigde regel- en ontwerpbestanden, of kwestie uit ACT-33.5; plansecties | aanvaardbaar, code terug, of GOV-38 | X9 |
 | ACT-33.16 | Eisvraag doorzetten | AGT-08 | "Open vraag" over eisen of acceptatiecriteria | vraag via PRC-27 naar Socrates; de taak wacht met label `geblokkeerd` (besluit 8 = vraag 8 van model 0.7: alleen de afhankelijke taak staat stil); AGT-32 haalt het label weg na het antwoord; wijkt de code af van een criterium, dan wordt dat een bevinding die altijd hersteld wordt (X2) | X19 |
 | ACT-33.5 | P2 en P3 beoordelen | AGT-22 (review-triage) | bevindingen, taakbrief, diff | per bevinding echt, onterecht of bewust; ontwerpkwestie → Atlas; P0/P1 altijd mee in het herstel | X6 |
 | ACT-33.6 | Hersteltaak beschrijven | AGT-22 | op te lossen bevindingen | tekst | ACT-33.7 |
-| ACT-33.7 | Hersteltaak in Jira zetten | AGT-32 | tekst | "Herstel n" onder het epic, gekoppeld "herstel van", In Progress, op Carlo; oorspronkelijke taak In Review met `geblokkeerd`; commentaar op de PR (ASM-223) | PRC-31 |
+| ACT-33.7 | Hersteltaak in Jira zetten | AGT-32 | tekst | taak-PR: "Herstel n" onder het epic, koppeltype `Herstel` naar de oorspronkelijke taak, In Progress, op Carlo; oorspronkelijke taak In Review met `geblokkeerd`. Feature-PR: "Herstel feature n" onder het epic, koppeltype `Herstel` naar het epic, zoals ACT-34.4 (C3). Commentaar op de PR (ASM-223) | PRC-31 |
 | ACT-33.9 | Reviewuitkomst vastleggen | AGT-32 | uitkomst, of besluit GOV-37 (d) "doorgaan zonder deze review" | Jira-commentaar per review: type, head, geslaagd of bewust overgeslagen, overgeslagen P2/P3 met reden, notities en delen | X13 |
 | ACT-33.14 | Securityreview vragen | AGT-32 | risicotaak; codereview voor deze head geslaagd of bewust overgeslagen; security voor deze head nog niet geslaagd of overgeslagen (ASM-233) | type security | X15 |
 | ACT-33.19 | Taak review-geslaagd zetten | AGT-32 | alle reviews voor deze head geslaagd of bewust overgeslagen; taak-PR | `review-geslaagd` op de oorspronkelijke taak; hersteltaak Done en `geblokkeerd` weg; hersteltaken tellen niet mee in X7 en PRC-34 | X12 |
-| ACT-33.10 | Taak in de featurebranch mergen | AGT-32 (taak-merge) | taakbranch; featurebranch nergens uitgecheckt (`git worktree list --porcelain`) | merge-commit zonder checkout, gewone push | X11 |
-| ACT-33.12 | Mergeconflict oplossen | AGT-30 | conflict | featurebranch in de taakbranch, conflict opgelost, commit | ACT-31.7 (Tests), daarna PRC-32 |
+| ACT-33.10 | Taak in de featurebranch mergen | AGT-32 (taak-merge) | taakbranch; featurebranch nergens uitgecheckt (`git worktree list --porcelain`) | merge-commit zonder checkout, push met een expliciete refspec naar dezelfde branchnaam (ADR-008 besluit 7, C4) | X11 |
+| ACT-33.12 | Mergeconflict oplossen | bouwer van de taak (AGT-30 of AGT-21), ook bij een risicotaak; bij een taak van Neo-licht AGT-30 | conflict | featurebranch in de taakbranch, conflict opgelost, commit | ACT-31.7 (Tests), daarna PRC-32 |
 | ACT-33.13 | Wachtende opvolgers vrijgeven | AGT-32 | taken met `wacht-op-voorganger` waarvan de voorganger nu in de featurebranch zit | label weg; ACT-32.8 per opvolger | X7; PRC-32 |
 
 ## Beslissingen en goedkeuringen
@@ -45,7 +45,7 @@ Na PRC-32 (taak-PR) of als deelproces ACT-34.7 (feature-PR); hersteltaken via PR
 | --- | --- | --- | --- |
 | X15 | Ander reviewverzoek open (label `review-bezig` in het Jira-project)? | nee → ACT-33.15; ja, jonger dan 180 min → wachten; ja, ouder → ACT-33.18 | — |
 | X18 | Oud verzoek nog open op GitHub? | nee → label weg, X15; ja → GOV-37 (a) | — |
-| X1 | Uitkomst van de poll | geen 👀 binnen 5 min na het eerste verzoek → ACT-33.3; fout of 👀 weg zonder uitkomst → X16; skip met vorige niet `approved` (onvolledig) → X16; skip met vorige `approved`, of `too_big`, of 180 min → ACT-33.17; geldige uitkomst → ACT-33.4 | — |
+| X1 | Uitkomst van de poll | geen 👀 binnen 5 min na het eerste verzoek → ACT-33.3; fout of 👀 weg zonder uitkomst → X16; skip met vorige niet `approved` (onvolledig) → X16; skip met vorige `approved`, of `too_big`, of 180 min → ACT-33.17; geldige uitkomst → ACT-33.4; GitHub niet bereikbaar (gh_fout): de eerste keer blijft het label, wachten, Carlo melden en opnieuw pollen (ACT-33.2); de tweede keer → GOV-37 (a) | — |
 | X16 | Al een nieuw verzoek gedaan? | nee → ACT-33.3; ja → ACT-33.17 (tweede mislukking) | — |
 | X0 | Verdict | `incomplete` of geen geldige marker: nog geen nieuw verzoek → ACT-33.3, anders → ACT-33.17; `approved` of `changes` → ACT-33.17 | — |
 | X17 | Waarom afgesloten? | tweede mislukking of 180 min → GOV-37 (a); `too_big` → GOV-37 (d); skip met vorige `approved` → ACT-33.9; `approved` of `changes` → X8 | — |
@@ -57,16 +57,17 @@ Na PRC-32 (taak-PR) of als deelproces ACT-34.7 (feature-PR); hersteltaken via PR
 | X13 | Nog een review nodig voor deze head? | ja (risicotaak, security nog niet geslaagd of overgeslagen) → ACT-33.14; nee → X10 | — |
 | X10 | Taak-PR of feature-PR? | feature-PR → ACT-34.11; taak-PR → ACT-33.19 | — |
 | X12 | Featurebranch ergens uitgecheckt? | ja → GOV-37 (c); nee → ACT-33.10 | — |
-| X11 | Conflict? | ja → ACT-33.12; nee → ACT-33.13 | — |
+| X11 | Uitkomst taak-merge | conflict → ACT-33.12; race → ACT-33.10 nog één keer, de tweede keer → GOV-37 (c); gemerged → ACT-33.13 | — |
 | X7 | Alle taken (zonder hersteltaken) review-geslaagd? | ja → PRC-34; nee → wachten | — |
 | GOV-37 (a) | Review mislukt, 180 min verstreken of oud verzoek loopt nog | opnieuw vragen → X15; stoppen → einde | — |
-| GOV-37 (b) | P0 of P1 na 2 rondes | extra ronde → ACT-33.6; stoppen → einde | — |
-| GOV-37 (c) | Featurebranch uitgecheckt | opnieuw na vrijgeven → X12; stoppen → einde | — |
+| GOV-37 (b) | P0 of P1 na 2 rondes | extra ronde, met Neo-diep (C1) → ACT-33.6; stoppen → einde; securitybevinding houden → GOV-47 | — |
+| GOV-47 | Open securityrisico accepteren (vanuit GOV-37 b) | akkoord → ACT-33.9: de review telt voor deze head als overgeslagen met die reden | afwijzing → ACT-33.6 (herstel) |
+| GOV-37 (c) | Featurebranch uitgecheckt, of taak-merge twee keer race | opnieuw → X12; stoppen → einde | — |
 | GOV-37 (d) | Wijziging te groot (`too_big`, meer dan 4000 regels) | opsplitsen → Atlas en de loop delen de feature in twee feature-PR's; eenmalige override met meer delen → X15; doorgaan zonder deze review → ACT-33.9 (telt voor deze head als gedaan, risico voor Carlo) | — |
 | GOV-38 | Planafwijking | aanvaard → X2; code terug → ACT-33.6; planwijziging of stoppen → einde | — |
 
 ## Uitzonderingen en loops
-Per review hoogstens één nieuw verzoek. De eerste mislukking (geen 👀 binnen 5 min na het eerste verzoek, 👀 weg zonder uitkomst, een fout-marker of ONVOLLEDIG) geeft dat ene nieuwe verzoek. Daarna is een ontbrekende 👀 geen mislukking: het nieuwe verzoek kan stil genegeerd zijn omdat de eerste job nog loopt; de loop wacht op een uitkomst of fout. Een tweede fout-marker, 👀 weg zonder uitkomst of ONVOLLEDIG geeft GOV-37 (a). Geen uitkomst 180 min na het eerste verzoek: GOV-37 (a). Nooit twee verzoeken tegelijk, ook niet over features heen (X15, ASM-232); een label `review-bezig` ouder dan 180 min wordt op GitHub nagelopen (ACT-33.18), zodat X15 niet eeuwig wacht. Elk pad waarop het verzoek eindigt, loopt via ACT-33.17 (label weg); bij een nieuw verzoek binnen dezelfde review (ACT-33.3) blijft het label staan; een nieuw verzoek na een escalatie of override gaat weer via X15. Na `changes` reviewt Sentinel de hele PR opnieuw als er van dat type nog geen `approved` is, anders vanaf de laatste geslaagde review. "Gedaan" geldt per head: een nieuwe commit maakt eerdere uitkomsten ongeldig. ACT-33.1 is extern (de cloud-Sentinel, geen agent die de loop start). Er is geen terugval op de lokale Sentinel. Teller per PR = aantal hersteltaken met de koppeling "herstel van" (ASM-223); na een besluit bij GOV-37 begint de teller opnieuw.
+Per review hoogstens één nieuw verzoek. De eerste mislukking (geen 👀 binnen 5 min na het eerste verzoek, 👀 weg zonder uitkomst, een fout-marker of ONVOLLEDIG) geeft dat ene nieuwe verzoek. Daarna is een ontbrekende 👀 geen mislukking: het nieuwe verzoek kan stil genegeerd zijn omdat de eerste job nog loopt; de loop wacht op een uitkomst of fout. Een tweede fout-marker, 👀 weg zonder uitkomst of ONVOLLEDIG geeft GOV-37 (a). Geen uitkomst 180 min na het eerste verzoek: GOV-37 (a). Nooit twee verzoeken tegelijk, ook niet over features heen (X15, ASM-232); een label `review-bezig` ouder dan 180 min wordt op GitHub nagelopen (ACT-33.18), zodat X15 niet eeuwig wacht. Elk pad waarop het verzoek eindigt, loopt via ACT-33.17 (label weg); bij een nieuw verzoek binnen dezelfde review (ACT-33.3) blijft het label staan; een nieuw verzoek na een escalatie of override gaat weer via X15. Na `changes` reviewt Sentinel de hele PR opnieuw als er van dat type nog geen `approved` is, anders vanaf de laatste geslaagde review. "Gedaan" geldt per head: een nieuwe commit maakt eerdere uitkomsten ongeldig. ACT-33.1 is extern (de cloud-Sentinel, geen agent die de loop start). Er is geen terugval op de lokale Sentinel. Teller per taak-PR = aantal hersteltaken met de koppeling `Herstel` ("is herstel van"); bij de feature-PR alleen de hersteltaken met `Bron: securityreview` (ASM-223); na een besluit bij GOV-37 begint de teller opnieuw.
 
 ## Tussendiagram
 ```mermaid
@@ -74,9 +75,10 @@ flowchart TB
   subgraph carlo["ROL-01 Carlo"]
     G37a{{"GOV-37 Escalatie: review mislukt, 180 min verstreken of oud verzoek loopt nog"}}
     G37b{{"GOV-37 Escalatie: P0 of P1 na 2 rondes"}}
-    G37c{{"GOV-37 Escalatie: featurebranch uitgecheckt"}}
+    G37c{{"GOV-37 Escalatie: featurebranch uitgecheckt of taak-merge twee keer race"}}
     G37d{{"GOV-37 Escalatie: wijziging te groot voor de review"}}
     G38{{"GOV-38 Planafwijking beslissen"}}
+    G47{{"GOV-47 Open securityrisico accepteren"}}
   end
   subgraph hs["AGT-08 Hoofdsessie"]
     A4["ACT-33.4 Uitkomst normaliseren"]
@@ -95,7 +97,7 @@ flowchart TB
     A5["ACT-33.5 P2 en P3 beoordelen"]
     A6["ACT-33.6 Hersteltaak beschrijven"]
   end
-  subgraph neo["AGT-30 Neo"]
+  subgraph neo["AGT-30 Neo of AGT-21 Neo-diep (bouwer van de taak)"]
     A12["ACT-33.12 Mergeconflict oplossen"]
   end
   subgraph bm["AGT-32 Backlog-manager"]
@@ -126,6 +128,8 @@ flowchart TB
   X16 -->|"ja"| A17
   X1 -->|"geen nieuwe commits met vorige approved, of te groot"| A17
   X1 -->|"180 min na het eerste verzoek"| A17
+  X1 -.->|"GitHub niet bereikbaar, eerste keer: wachten en melden"| A2
+  X1 -->|"GitHub niet bereikbaar, tweede keer"| G37a
   X1 -->|"geldige uitkomst"| A4 --> X0{"verdict"}
   X0 -->|"incomplete of geen geldige marker, nog geen nieuw verzoek"| A3
   X0 -->|"incomplete of geen geldige marker, al een nieuw verzoek"| A17
@@ -159,16 +163,21 @@ flowchart TB
   X10 -->|"feature-PR"| E5(["Terug naar PRC-34, ACT-34.11"])
   X10 -->|"taak-PR"| A19 --> X12{"featurebranch ergens uitgecheckt?"}
   X12 -->|"ja"| G37c
-  X12 -->|"nee"| A10 --> X11{"conflict?"}
-  X11 -->|"ja"| A12 --> E7(["Via ACT-31.7 op Tests, daarna PRC-32 en 33: nieuwe commit vraagt nieuwe review"])
-  X11 -->|"nee"| A13 --> X7{"alle taken zonder hersteltaken review-geslaagd?"}
+  X12 -->|"nee"| A10 --> X11{"uitkomst taak-merge"}
+  X11 -->|"conflict"| A12 --> E7(["Via ACT-31.7 op Tests, daarna PRC-32 en 33: nieuwe commit vraagt nieuwe review"])
+  X11 -.->|"race, eerste keer: opnieuw"| A10
+  X11 -->|"race, tweede keer"| G37c
+  X11 -->|"gemerged"| A13 --> X7{"alle taken zonder hersteltaken review-geslaagd?"}
   A13 -.->|"opvolger"| E9(["PRC-32, ACT-32.8 voor de opvolger"])
   X7 -->|"ja"| E2(["PRC-34"])
   X7 -->|"nee"| E3(["Wachten op de andere taken"])
   G37a -.->|"opnieuw vragen"| X15
   G37a -->|"stoppen"| E4(["Taak of feature gestopt"])
-  G37b -.->|"extra ronde"| A6
+  G37b -.->|"extra ronde, met Neo-diep"| A6
   G37b -->|"stoppen"| E4
+  G37b -->|"securitybevinding houden"| G47
+  G47 -->|"akkoord: telt als overgeslagen"| A9
+  G47 -.->|"afwijzing: herstel"| A6
   G37c -.->|"opnieuw na vrijgeven"| X12
   G37c -->|"stoppen"| E4
   G37d -->|"opsplitsen"| E10(["Atlas en de loop delen de feature in twee feature-PR's"])
@@ -192,3 +201,4 @@ ASM-214, ASM-218, ASM-223, ASM-224, ASM-232, ASM-233; OPEN-230 (slug en account)
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-14 | Opgenomen uit voorstel CHG-208 v0.4 na akkoord (B-200) | Socrates (AGT-02) |
 | 1.1 | 2026-12-14 | Rechtzetting volgens ADR-007 en ADR-008 (CHG-209, B-201): verzoek plaatsen en afsluiten in PRC-33, één verzoek tegelijk, 👀 binnen 5 min, wachten tot 180 min, securityreview na geslaagde codereview, ONVOLLEDIG, too_big, Open vragen gesplitst | Socrates (AGT-02) |
+| 1.2 | 2026-12-15 | C3 hersteltaak van de feature-PR; C1 Neo-diep na GOV-37 (b); C4 refspec bij taak-merge; Reviewuitkomst; teller per bron; GOV-47 bij GOV-37 (b), GitHub niet bereikbaar, race bij taak-merge; de bouwer lost het conflict op (CHG-211, B-203) | Socrates (AGT-02) |

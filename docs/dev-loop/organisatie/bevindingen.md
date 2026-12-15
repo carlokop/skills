@@ -1,6 +1,6 @@
 # Bevindingen dev-loop (Loop 2)
 
-**Status:** Goedgekeurd (2026-12-15, Carlo), versie 0.10 (CHG-210, B-202: stand van FND-237 en FND-238). Versie 0.9 (CHG-209, B-201: FND-275..278 nieuw, FND-252 besloten; onderaan). Versie 0.8 (CHG-208, B-200; FND-242..274). Versie 0.7 (2026-12-10): alle vragen beantwoord (afwijkend: 4b, 11, 23, 32); ASM-210 bevestigd. **Bron van waarheid:** [register.yaml](register.yaml).
+**Status:** Goedgekeurd (2026-12-15, Carlo), versie 0.11 (CHG-211, B-203: stand van FND-257). Versie 0.10 (CHG-210, B-202: stand van FND-237 en FND-238). Versie 0.9 (CHG-209, B-201: FND-275..278 nieuw, FND-252 besloten; onderaan). Versie 0.8 (CHG-208, B-200; FND-242..274). Versie 0.7 (2026-12-10): alle vragen beantwoord (afwijkend: 4b, 11, 23, 32); ASM-210 bevestigd. **Bron van waarheid:** [register.yaml](register.yaml).
 **Legenda:** FND bevinding · ACT activiteit · ROL rol · AGT agent · GOV goedkeuringsmoment van Carlo (ROL-01) · PRP voorstel · OPEN open vraag · ASM aanname · G-xx gate uit pakket 1 · m01..m09 procesmodel uit pakket 1. Ernst: **hoog**, **midden**, **laag**. Stand: *besloten* (met vraagnummer uit de besluitenlijst in [open-vragen.md](open-vragen.md)), *open*, of *restrisico* (bewust aanvaard). Nummers volgens de hernummering van vraag 2 (register `meta.hernummering_vraag_2`); FND-236 en hoger komen uit de verwerking van de besluiten (CHG-203).
 
 ## Bevindingen
@@ -89,7 +89,7 @@ Bron: [voorstel-chg-208.md](voorstel-chg-208.md) §11 (v0.4), besloten met B-200
 | FND-254 | midden | impeccable tegenstrijdig | task-brief stap 7 tegenover r.38 en stack-nextjs r.43 | task-brief r.29, r.38 | PRP-235 | besloten; doorvoer |
 | FND-255 | laag | taakbestanden vervallen | A13 en "Taakbestanden verplaatsen" vervallen | task-brief stap 9 | PRP-231, PRP-235 | besloten |
 | FND-256 | laag | m10 los van register | m10 vervangen | m10 | — | besloten |
-| FND-257 | laag | besluitenlogboek per branch | docs/besluiten.md verschilt per branch | ADR-006 | — | open (OPEN-228) |
+| FND-257 | laag | besluitenlogboek per branch | docs/besluiten.md verschilt per branch | ADR-006 | — | opgelost: besluitenlogboek als Jira-commentaar `BES-<nr>` op het epic en in `.devloop/besluiten.md`, buiten git (B-203 C9, CHG-211) |
 | FND-258 | midden | splitsen UI-taak | frontend eerst vraagt twee taken; planner splitst niet | task-brief stap 1 | PRP-239 | besloten (C33); CHG in organisatie/ |
 | FND-259 | laag | Trace in Carlo's map | Trace checkt uit in de map waar Carlo werkt | wens 2, 7 | — | besloten (C12, ASM-230) |
 | FND-260 | laag | Jira onder Carlo's naam | commentaar verschijnt als Carlo | OPEN-55 (1.0) | — | restrisico (ASM-220) |

@@ -1,6 +1,6 @@
 # Verantwoordelijkheden dev-loop: RACI, goedkeuringen, conflicten
 
-**Afgeleid uit:** [../register.yaml](../register.yaml) (`raci`, `goedkeuringen`), versie 0.10, Goedgekeurd (2026-12-15, Carlo; CHG-208, CHG-209, CHG-210). In "RACI per activiteit" zijn de rijen van PRC-22, 23, 24, 26, 28 en ACT-25.3-25.6 vervallen (historisch); de geldende RACI van PRC-30..36 staat in "RACI CHG-208". Versie 0.7 (2026-12-10): Dit is de besloten inrichting in de pilot (besluiten 2026-12-09). Kolom "Pakket 1 / later" noemt wat pakket 1 nu nog zegt, of wat na de pilot geldt; doorvoeren: [../doorvoerlijst.md](../doorvoerlijst.md).
+**Afgeleid uit:** [../register.yaml](../register.yaml) (`raci`, `goedkeuringen`), versie 0.11, Goedgekeurd (2026-12-15, Carlo; CHG-208, CHG-209, CHG-210, CHG-211). In "RACI per activiteit" zijn de rijen van PRC-22, 23, 24, 26, 28 en ACT-25.3-25.6 vervallen (historisch); de geldende RACI van PRC-30..36 staat in "RACI CHG-208". Versie 0.7 (2026-12-10): Dit is de besloten inrichting in de pilot (besluiten 2026-12-09). Kolom "Pakket 1 / later" noemt wat pakket 1 nu nog zegt, of wat na de pilot geldt; doorvoeren: [../doorvoerlijst.md](../doorvoerlijst.md).
 **Legenda:** R uitvoerder · A één verantwoordelijke rol · Besl beslisser · Ctl controleur (niet de uitvoerder) · C geraadpleegd · I geïnformeerd · ACT activiteit · ROL rol · AGT agent · GOV goedkeuringsmoment van Carlo (ROL-01) · FND bevinding · PRP voorstel · "werkmiddel" = script van de agent die de stap doet (ASM-203). Korte namen: register `korte_namen`.
 **Regels voor A:** de rol die instaat voor de output (ASM-207, bevestigd); Carlo is eindverantwoordelijk via de GOV-momenten (ASM-202).
 
@@ -65,7 +65,7 @@
 | ACT-27.3 | in inbox plaatsen | AGT-08 (werkmiddel decision-inbox) | ROL-02 | — | n.v.t. | — | ROL-01 | — |
 | ACT-27.4 | vragenpakket beantwoorden | ROL-01 | ROL-01 | ROL-01 (GOV-45) | — | — | AGT-08 | — |
 | ACT-27.5 | doorgaan op standaardantwoord | AGT-08 | ROL-02 | — (X_risk ervoor; nooit bij productkeuze) | — | — | ROL-01 | PRP-205 |
-| ACT-27.6 | besluit vastleggen | AGT-08 | ROL-02 | — | — | — | alle agents | — |
+| ACT-27.6 | besluit vastleggen | AGT-08 (Jira via AGT-32) | ROL-02 | — | — | — | alle agents | — |
 | ACT-27.7 | interactief grillen | AGT-08 | ROL-01 | ROL-01 (geen GOV) | — | — | — | — |
 | ACT-28.1 | ontwerpbrief | AGT-02 (paginabrief uit Loop 1) | ROL-03 | — | — | — | AGT-08 | later: R AGT-22, A ROL-20 (PRP-211) |
 | ACT-28.2 | ontwerp maken | ROL-01 | ROL-01 | ROL-01 (GOV-39) | geen onafhankelijke toets (FND-230) | — | AGT-08 | later: R AGT-26, A ROL-24, ctl AGT-27 |
@@ -94,6 +94,7 @@ Besl = beslisser; Ctl = controleur. Bron: register `raci` (CHG-208).
 | ACT-30.8 | AGT-08 | ROL-02 | ROL-01 (GOV-07, GOV-18 in Loop 1) | Loop 1 | AGT-02, AGT-03 | ROL-01 |
 | ACT-30.9, 35.2 | AGT-08 | ROL-02 | AGT-03 bij twijfel | — | AGT-03 | — |
 | ACT-31.1, 31.8, 31.10 | AGT-08 | ROL-02 | script; GOV-37, GOV-46 bij grens | — | — | ROL-01 (31.10) |
+| ACT-31.11 | AGT-08 | ROL-02 | — (lijst goedgekeurd door ROL-01 bij de Ready-poort; toestemming van de harness is geen akkoordmoment) | controle na elke stap; gate-runner en review | — | ROL-01 |
 | ACT-31.2, 31.7, 32.1, 32.3, 32.7, 32.9, 33.3, 33.7, 33.9, 33.13, 34.1, 34.4, 34.9, 36.7 | AGT-32 | ROL-30 | — | — | — | ROL-01 of AGT-08 |
 | ACT-31.3 | AGT-22 | ROL-20 | ROL-02 (DoR) | AGT-08 | AGT-03 | AGT-30 |
 | ACT-31.4, 36.1 | AGT-08 | ROL-02 | volgens PRC-27 | — | AGT-09, AGT-02, AGT-03 | ROL-01 |
@@ -111,8 +112,8 @@ Besl = beslisser; Ctl = controleur. Bron: register `raci` (CHG-208).
 | ACT-33.2 | AGT-33 (review-poll) | ROL-30 | script | n.v.t. | — | AGT-08 |
 | ACT-33.4 | AGT-08 | ROL-02 | — (mechanisch) | — | — | — |
 | ACT-33.5, 33.6 | AGT-22 | ROL-20 | ROL-20 | AGT-03 bij ontwerpkwestie | AGT-03 | AGT-08 |
-| ACT-33.10 | AGT-32 (taak-merge) | ROL-30 | script; uitgecheckt: GOV-37 | review ervoor | — | AGT-08 |
-| ACT-33.12, 34.2 | AGT-30 | ROL-27 | — | AGT-31, AGT-34 | — | AGT-08 |
+| ACT-33.10 | AGT-32 (taak-merge) | ROL-30 | script; uitgecheckt of twee keer race: GOV-37 (c) | review ervoor | — | AGT-08 |
+| ACT-33.12, 34.2 | bouwer van de taak (AGT-30 of AGT-21; bij Neo-licht AGT-30) | ROL-27 | — | AGT-31, AGT-34 | — | AGT-08 |
 | ACT-34.7 | AGT-08 (PRC-33) | ROL-02 | zie PRC-33 | zie PRC-33 | — | ROL-01 |
 | ACT-34.8 | AGT-32 (notify) | ROL-23 | — | — | — | ROL-01 |
 | ACT-35.1, 35.5, 35.6 | AGT-08 | ROL-02 | ROL-01 (verzoek, 35.1) | ACT-35.8 | — | ROL-01 |
@@ -129,17 +130,17 @@ Besl = beslisser; Ctl = controleur. Bron: register `raci` (CHG-208).
 | GOV | Gate | Naam | Bevoegd | Informatie | Bij goedkeuring | Bij afwijzing | Escalatie | Stand |
 |---|---|---|---|---|---|---|---|---|
 | GOV-31 | G-01 | slice-plan goedkeuren | ROL-01 | akkoord op het backlog (GOV-18) met eenvoudscheck | Draft → Ready | terug naar Loop 1 | onenigheid check en opsteller: Carlo hier | besluit 4a |
-| GOV-32 | G-02 | startpoort (loop starten) | ROL-01 | Jira-stand na GOV-18 | loop start, pakt daarna zelf de volgende feature | niets start | geen | gewijzigd (C6) |
-| GOV-37 | G-07 | escalatie beslissen | ROL-01 | samenvatting en aanbeveling | extra ronde of opnieuw vragen; teller opnieuw | planwijziging of stoppen | laatste trap; ook: P0/P1 na 2 reviewrondes, review twee keer mislukt of 180 min zonder uitkomst of oud verzoek loopt nog (a), te grote wijziging `too_big` met de keuzes opsplitsen, override of doorgaan zonder review (d), 3 keer gezakt (taak, feature, CI, design review, GOV-48), 3 herplanningen, Jira 2 keer onbereikbaar, nacontrole tweede worktree, featurebranch uitgecheckt bij taak-merge | gewijzigd (CHG-208) |
-| GOV-38 | G-08 | planafwijking beslissen | ROL-01 | verdict met plansecties (ACT-32.5, 33.11, 34.5) of stop van Neo | afwijking aanvaard; daarna wijzigingsverzoek van Atlas voor het plan | code terug, planwijziging of stoppen | laatste trap | gewijzigd (CHG-208) |
+| GOV-32 | G-02 | startpoort (loop starten) | ROL-01 | Jira-stand na GOV-18; bij de eerste koude start de naam van de Sentinel-app | loop start, pakt daarna zelf de volgende feature | niets start | geen | gewijzigd (C6; CHG-211) |
+| GOV-37 | G-07 | escalatie beslissen | ROL-01 | samenvatting en aanbeveling | extra ronde (via een nieuwe taakbrief; na (b) met Neo-diep) of opnieuw vragen; teller voor de grens opnieuw, rondenummer loopt door | planwijziging of stoppen (taak `geblokkeerd` met reden, de loop gaat door) | laatste trap; ook: P0/P1 na 2 reviewrondes (derde keuze: securitybevinding houden via GOV-47), review twee keer mislukt of 180 min zonder uitkomst of oud verzoek loopt nog (a), te grote wijziging `too_big` met de keuzes opsplitsen, override of doorgaan zonder review (d), 3 keer gezakt (taak, feature, CI, design review, GOV-48), 3 herplanningen, Jira 2 keer onbereikbaar, GitHub 2 keer onbereikbaar tijdens de poll (a), nacontrole tweede worktree, featurebranch uitgecheckt of twee keer race bij taak-merge (c), lokaal rapport zonder verplicht kopveld (a) | gewijzigd (CHG-208, CHG-211) |
+| GOV-38 | G-08 | planafwijking beslissen | ROL-01 | verdict met plansecties (ACT-32.5, 33.11, 34.5) of stop van Neo | afwijking aanvaard; daarna wijzigingsverzoek van Atlas voor het plan | code terug; planwijziging of stoppen: taak `geblokkeerd` met reden, de loop gaat door | laatste trap | gewijzigd (CHG-208, CHG-211) |
 | GOV-39 | G-09 | UI-ontwerp goedkeuren | — | — | — | — | — | vervallen (C32): opgegaan in GOV-48 |
-| GOV-42 | G-12 | merge van de feature (was GOV-16) | ROL-01 | feature-PR op Klaar voor merge, Feature Brief, securityreview geslaagd, CI groen | merge; Done en opruimen | hersteltaak | na 3 rondes GOV-37 | gewijzigd (CHG-208) |
+| GOV-42 | G-12 | merge van de feature (was GOV-16) | ROL-01 | feature-PR op Klaar voor merge, Feature Brief, securityreview geslaagd of op besluit van Carlo overgeslagen, CI groen | merge; Done en opruimen | hersteltaak | na 3 rondes GOV-37 | gewijzigd (CHG-208, CHG-211) |
 | GOV-43 | G-13 | release-go | ROL-01 | release-plan, smoke, monitorcriterium | uitrol | no-go | laatste trap | in de pilot maakt ROL-01 ook het plan (besluit 24b) |
 | GOV-44 | G-14 | backlog-drempel beslissen | — | — | — | — | — | vervallen (C7): signaal ACT-30.8 |
 | GOV-48 | nieuw | frontend met mockdata goedkeuren | ROL-01 | werkend scherm per viewport, design review | backendtaak vrij | terug naar ACT-36.4 | na 3 keer GOV-37 | nieuw (C32) |
 | GOV-45 | G-15 | vragenpakket beantwoorden | ROL-01 | pakket met standaardantwoord | antwoord in logboek | aanname alleen technisch en omkeerbaar | rood bij blokkerend en risicovol | besluit 8 |
 | GOV-46 | — | model boven grens | ROL-01 | taak, reden, kosten | zwaarder model | standaardmodel | GOV-37 | aangenomen, nog door te voeren |
-| GOV-47 | — | securityrisico accepteren | ROL-01 | bevinding met ernst | vastgelegd in logboek | herstel verplicht | — | aangenomen, nog door te voeren |
+| GOV-47 | — | securityrisico accepteren | ROL-01 | bevinding met ernst (niet te herstellen in de feature, of keuze bij GOV-37 b) | vastgelegd met decision-log; review telt voor die head als overgeslagen | herstel verplicht | — | aangenomen, nog door te voeren; aangevuld (CHG-211) |
 
 ## Beslissingsbevoegdheden
 

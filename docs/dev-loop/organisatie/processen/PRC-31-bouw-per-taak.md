@@ -1,7 +1,7 @@
 # PRC-31 – Bouw per taak
-Status: Goedgekeurd (2026-12-14, Carlo; B-200) · Versie: 1.0
+Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-203) · Versie: 1.1
 
-**Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). AGT-22 taakplanner · AGT-30 Neo (AGT-20 Neo-licht, AGT-21 Neo-diep). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.3.
+**Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). AGT-22 taakplanner · AGT-30 Neo (AGT-20 Neo-licht, AGT-21 Neo-diep). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.3; [voorstel-chg-211.md](../voorstel-chg-211.md) v0.3.
 
 ## Doel en uitkomst
 Elke taak gebouwd, gecommit (niet gepusht) en op Tests.
@@ -16,15 +16,16 @@ Eigenaar ROL-01, beheer ROL-02. Rollen: ROL-02, ROL-20, ROL-27, ROL-30, ROL-01 (
 Input: Jira-taak, subtaken als checklist (ASM-227), plan-uittreksel uit de basis. Output: commits op de taakbranch, status Tests met commentaar.
 
 ## Relatie met andere processen
-Na PRC-30; frontendtaken via PRC-36; daarna PRC-32. Vragen via PRC-27.
+Na PRC-30; frontendtaken via PRC-36; een backendtaak die na GOV-48 het scherm raakt, ook via PRC-36 voor de UI-gates en de design review (X11, C5); daarna PRC-32. Vragen via PRC-27.
 
 ## Activiteiten
 | ID | Activiteit | Rol of agent | Input | Resultaat | Vervolg |
 | --- | --- | --- | --- | --- | --- |
 | ACT-31.1 | Volgende taak kiezen en geheugen controleren | AGT-08 (memory-check) | taken In Progress, Jira-volgorde, labels (ASM-213, ASM-228) | volgende taak, of alle bouwbare taken gebouwd | X1 |
 | ACT-31.2 | Taakbranch maken en in Jira zetten | AGT-32 | featurebranch of branch van de voorganger (ASM-225) | taakbranch uitgecheckt; naam in Jira; hersteltaak vóór merge: branch van de oorspronkelijke taak (ASM-223) | ACT-31.3 |
-| ACT-31.3 | Taakbrief schrijven | AGT-22 | Jira-taak via AGT-32, subtaken, commentaar, plan-uittreksel | `task-brief.md` (lokaal) | X2 |
+| ACT-31.3 | Taakbrief schrijven | AGT-22 | Jira-taak via AGT-32, subtaken, commentaar, plan-uittreksel | `task-brief-r<n>.md` (lokaal), per ronde een nieuwe; in ronde 3 en in de extra ronde na GOV-37 (b) kiest de taakplanner Neo-diep (C1) | X2 |
 | ACT-31.4 | Vraag via vragenstroom | AGT-08 | open punt | antwoord (PRC-27); label `geblokkeerd` zolang hij wacht; AGT-32 haalt het weg zodra het antwoord er is | ACT-31.3 |
+| ACT-31.11 | Goedgekeurde pakketten installeren | AGT-08 | lijst `pakketten` uit de taakbrief, goedgekeurd door Carlo bij de Ready-poort | precies die pakketten, met `--ignore-scripts` en lockfile; manifest en lockfile ongecommit, de bouwer commit ze | X13 |
 | ACT-31.5 | Bouwen met TDD en committen | AGT-30/20/21 | taakbrief | commits op de taakbranch, niet gepusht; commentaartekst in het eindbericht | X9 |
 | ACT-31.6 | Gate-runner draaien | AGT-08 (gate-runner) | taakbranch | groen of rood | X3 |
 | ACT-31.7 | Status Tests zetten met commentaar | AGT-32 | eindbericht Neo, gates | Tests, op Carlo, commentaar (branch, commit, samenvatting) | ACT-31.1 |
@@ -35,16 +36,19 @@ Na PRC-30; frontendtaken via PRC-36; daarna PRC-32. Vragen via PRC-27.
 | ID | Vraag | Uitkomsten | Bij afwijzing |
 | --- | --- | --- | --- |
 | X1 | Taak In Progress zonder `geblokkeerd`? | ja → ACT-31.2; nee → ACT-31.8 | — |
-| X2 | DoR in orde? | ja → X8; nee → ACT-31.4 | — |
-| X8 | Frontendtaak? | ja → PRC-36, daarna ACT-31.7; nee → ACT-31.5 | — |
+| X2 | DoR in orde? | ja → X12; nee → ACT-31.4; past niet in één sessie → terug naar Atlas (Loop 1), einde voor deze taak (C2) | — |
+| X12 | Pakketten in de taakbrief? | ja → ACT-31.11; nee → X8 | — |
+| X13 | Installatie gelukt? | ja → X8; nee → melding aan Carlo, de taak wacht | — |
+| X8 | Frontendtaak (`ui_impact` minor of major, niet gemarkeerd "na akkoord frontend")? | ja → PRC-36, daarna ACT-31.7; nee → ACT-31.5 | — |
 | X9 | Gestopt? | schema, contract of pakket buiten het plan → GOV-38; andere reden → ACT-31.10; nee → ACT-31.6 | — |
-| X10 | 3 keer herpland? | ja → GOV-37; nee → ACT-31.5 | — |
-| X3 | Gates groen? | groen → ACT-31.7; rood (minder dan 3 keer) → ACT-31.5; rood 3 keer → GOV-37 | — |
-| GOV-37 | Escalatie | extra ronde → ACT-31.5 (teller opnieuw); stoppen of planwijziging → einde | — |
+| X10 | 3 keer herpland? | ja → GOV-37; nee → ACT-31.3, nieuwe taakbrief met de andere variant | — |
+| X3 | Gates groen? | groen → X11; rood (minder dan 3 keer) → ACT-31.3, nieuwe taakbrief voor de volgende ronde; rood 3 keer → GOV-37 | — |
+| X11 | Backendtaak "na akkoord frontend" die het scherm raakt (een kleine aanpassing van het goedgekeurde scherm mag, C5)? | ja → PRC-36 (ACT-36.5 en ACT-36.6), daarna ACT-31.7 of terug naar ACT-31.5; nee → ACT-31.7 | — |
+| GOV-37 | Escalatie | extra ronde → ACT-31.3, nieuwe taakbrief (teller opnieuw; Neo-diep alleen in ronde 3 en in de extra ronde na GOV-37 (b), C1); stoppen of planwijziging → einde | — |
 | GOV-38 | Planafwijking | aanvaard of code terug → ACT-31.5; planwijziging of stoppen → einde | — |
 
 ## Uitzonderingen en loops
-Elke terugloop is begrensd (3 keer, daarna GOV-37). Carlo's eigen niet-gecommitte wijzigingen laten het uitchecken mislukken: de loop stopt en meldt het (ASM-230).
+Elke terugloop is begrensd (3 keer, daarna GOV-37). Carlo's eigen niet-gecommitte wijzigingen laten het uitchecken mislukken: de loop stopt en meldt het (ASM-230). Manifest en lockfile van ACT-31.11 zijn geen vreemde wijzigingen; de bouwer commit ze met de taak. De toestemming van de harness om te installeren is geen akkoordmoment: het akkoord is dat van Carlo op de lijst `pakketten` bij de Ready-poort.
 
 ## Tussendiagram
 ```mermaid
@@ -58,9 +62,13 @@ flowchart TB
     X1{"taak In Progress zonder label geblokkeerd?"}
     X2{"DoR in orde?"}
     A4["ACT-31.4 Vraag via vragenstroom (PRC-27)"]
+    X12{"pakketten in de taakbrief?"}
+    A11["ACT-31.11 Goedgekeurde pakketten installeren"]
+    X13{"installatie gelukt?"}
     X8{"frontendtaak?"}
     A6["ACT-31.6 Gate-runner draaien"]
     X3{"gates groen?"}
+    X11{"backendtaak na akkoord frontend die het scherm raakt?"}
     A10["ACT-31.10 Herplannen met andere variant"]
     A8["ACT-31.8 Trace melden dat taken klaarstaan"]
   end
@@ -80,18 +88,25 @@ flowchart TB
   X1 -->|"ja"| A2 --> A3 --> X2
   X2 -->|"nee"| A4
   A4 -.->|"antwoord"| A3
-  X2 -->|"ja"| X8
+  X2 -->|"past niet in één sessie"| E8(["Terug naar Atlas (Loop 1)"])
+  X2 -->|"ja"| X12
+  X12 -->|"nee"| X8
+  X12 -->|"ja"| A11 --> X13
+  X13 -->|"ja"| X8
+  X13 -->|"nee"| E9(["Installatie mislukt: melding aan Carlo, de taak wacht"])
   X8 -->|"ja"| E6(["PRC-36, daarna ACT-31.7"])
   X8 -->|"nee"| A5 --> X9
   X9 -->|"ja, schema, contract of pakket buiten het plan"| G38
   X9 -->|"ja, andere reden"| A10 --> X10{"3 keer herpland?"}
-  X10 -->|"nee"| A5
+  X10 -->|"nee"| A3
   X10 -->|"ja"| G37
   X9 -->|"nee"| A6 --> X3
-  X3 -->|"groen"| A7 --> A1
-  X3 -.->|"rood, minder dan 3 keer"| A5
+  X3 -->|"groen"| X11
+  X11 -->|"nee"| A7 --> A1
+  X11 -->|"ja"| E7(["PRC-36: UI-gates en design review, daarna ACT-31.7 of terug naar ACT-31.5"])
+  X3 -.->|"rood, minder dan 3 keer"| A3
   X3 -->|"rood, 3 keer"| G37
-  G37 -.->|"extra ronde"| A5
+  G37 -.->|"extra ronde"| A3
   G37 -->|"stoppen of planwijziging"| E2(["Taak gestopt, plan via Loop 1"])
   G38 -.->|"afwijking aanvaard"| A5
   G38 -.->|"code terug naar plan"| A5
@@ -105,3 +120,4 @@ ASM-213, ASM-223, ASM-225, ASM-227, ASM-228, ASM-230.
 | Versie | Datum | Wijziging | Door |
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-14 | Opgenomen uit voorstel CHG-208 v0.4 na akkoord (B-200) | Socrates (AGT-02) |
+| 1.1 | 2026-12-15 | C1 Neo-diep in ronde 3; C2 terug naar Atlas (X2); C5 backendtaak die het scherm raakt (X11); nieuwe taakbrief na rode gates, een andere variant en een extra ronde; brief per ronde; ACT-31.11 pakketten installeren (X12, X13) (CHG-211, B-203) | Socrates (AGT-02) |

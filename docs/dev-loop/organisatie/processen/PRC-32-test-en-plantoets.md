@@ -1,7 +1,7 @@
 # PRC-32 – Test en toets aan het plan per taak
-Status: Goedgekeurd (2026-12-14, Carlo; B-200, B-201) · Versie: 1.1
+Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203) · Versie: 1.2
 
-**Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). AGT-31 Trace. Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.4.
+**Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). AGT-31 Trace. Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.4; [voorstel-chg-211.md](../voorstel-chg-211.md) v0.3.
 
 ## Doel en uitkomst
 Elke taak getest, aan het plan getoetst en ter review aangeboden.
@@ -22,14 +22,14 @@ Na PRC-31; start PRC-33 per taak; ontvangt opvolgers van ACT-33.13; conflict naa
 | ID | Activiteit | Rol of agent | Input | Resultaat | Vervolg |
 | --- | --- | --- | --- | --- | --- |
 | ACT-32.1 | Volgende taak in Tests ophalen | AGT-32, met memory-check door AGT-08 | Jira: Tests, op Carlo, `devloop`, lopende epic | taak, branch uitgecheckt | X1 |
-| ACT-32.2 | Tests schrijven, draaien en committen | AGT-31 | taakbrief (criteria), geen redenering van Neo | testcommits; PASS/FAIL met bewijs; commentaartekst | X2 |
+| ACT-32.2 | Tests schrijven, draaien en committen | AGT-31 | taakbrief (criteria), geen redenering van Neo; eerst de rijen van het testplan uit de criteria, zonder de code van Neo te lezen; daarna de actie per rij, na het lezen van de code en de bestaande tests (C6) | testplan; testcommits; per criterium PASS, FAIL, SKIP (alleen met verwijzing naar een bestaande, groene test, C6) of NIET GETEST (telt als gezakt, besluit 12c van 0.7), met bewijs; commentaartekst | X2 |
 | ACT-32.3 | Terugzetten naar In Progress met commentaar | AGT-32 | uitkomst | In Progress, commentaar met wat faalt en de ronde | X5 |
 | ACT-32.7 | In Review zetten met testcommentaar | AGT-32 | geslaagde tests | In Review, commentaar met de testuitkomst | ACT-32.4 |
 | ACT-32.4 | Taak aan het plan toetsen | AGT-31 | taakbrief, plansecties uit de basis, diff; eigen design-drift (klassen en modules buiten de testmappen, pakketten in alle manifesten) | conform (met Jira-commentaar via AGT-32) of afwijking; pakket of project dat Trace zelf toevoegde → Atlas | X3 |
 | ACT-32.5 | Afwijking beoordelen | AGT-03 | bevindingen, plansecties | aanvaardbaar (geen of klein, binnen het plan), code terug, of GOV-38; verdict bij de lokale rapporten (buiten git), samenvatting in Jira via AGT-32 | X4 |
 | ACT-32.9 | Label wacht-op-voorganger zetten | AGT-32 | taak met voorganger buiten de featurebranch | label en commentaar; Trace gaat door | ACT-32.1 |
 | ACT-32.8 | Featurebranch in de taakbranch mergen | AGT-32 (checkt de taakbranch uit, `git merge --no-ff`), AGT-08 (gate-runner) | voorganger in de featurebranch (ACT-33.13) | merge-commit, gates op de merge-sha, sha en uitslag in Jira; conflict: merge afbreken, In Progress met commentaar "mergeconflict", ACT-33.12 (geen testronde), daarna ACT-31.7; gates rood: ACT-32.3 | X7 |
-| ACT-32.6 | Pushen en taak-PR openen | AGT-32 | taak klaar | push; taak-PR naar de featurebranch (hersteltaak: bestaande PR); gate-uitslag als PR-commentaar als de CI daar niet draait (spoor, ASM-222); commentaar in Jira | PRC-33 met type code (het verzoek plaatst ACT-33.15; een securityreview volgt bij een risicotaak na de geslaagde codereview, ACT-33.14); ACT-32.1 |
+| ACT-32.6 | Pushen en taak-PR openen | AGT-32 | taak klaar | push; taak-PR naar de featurebranch met titel `<Jira-sleutel> <titel>` en tekst `Jira: <sleutel>` (C7) (hersteltaak: bestaande PR); gate-uitslag als PR-commentaar als de CI daar niet draait (spoor, ASM-222); commentaar in Jira | PRC-33 met type code (het verzoek plaatst ACT-33.15; een securityreview volgt bij een risicotaak na de geslaagde codereview, ACT-33.14); ACT-32.1 |
 
 ## Beslissingen en goedkeuringen
 | ID | Vraag | Uitkomsten | Bij afwijzing |
@@ -109,3 +109,4 @@ ASM-222, ASM-223, ASM-225, ASM-228; FND-267, FND-271 (design-drift over plugins 
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-14 | Opgenomen uit voorstel CHG-208 v0.4 na akkoord (B-200) | Socrates (AGT-02) |
 | 1.1 | 2026-12-14 | ACT-32.6 opent alleen de PR; het reviewverzoek plaatst PRC-33 (CHG-209, B-201) | Socrates (AGT-02) |
+| 1.2 | 2026-12-15 | C6 testplan in twee fasen, SKIP en NIET GETEST; C7 titel en tekst van de taak-PR (CHG-211, B-203) | Socrates (AGT-02) |

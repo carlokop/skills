@@ -1,5 +1,5 @@
 # PRC-30 – Taken oppakken in Jira
-Status: Goedgekeurd (2026-12-14, Carlo; B-200) · Versie: 1.0
+Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-203) · Versie: 1.1
 
 **Legenda:** PRC proces · ACT stap · GOV akkoordmoment van Carlo (ROL-01) · ROL rol · AGT agent · ASM aanname · OPEN open vraag · AGT-08 hoofdsessie · AGT-32 backlog-manager · AGT-03 Atlas · epic = groep taken in Jira van één feature (slice). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.2; register [../register.yaml](../register.yaml).
 
@@ -21,11 +21,11 @@ Roept PRC-31..34 aan; start parallel PRC-02 van model 1.0 (Loop 1, ongewijzigd, 
 ## Activiteiten
 | ID | Activiteit | Rol of agent | Input | Resultaat | Vervolg |
 | --- | --- | --- | --- | --- | --- |
-| ACT-30.1 | In Progress op Carlo met label devloop zoeken | AGT-32 | Jira, label `devloop`; eerst de epic van deze map, dan een hersteltaak van een feature die op merge wacht; ook taken op Klaar voor merge | taken per epic, met hun status | X1 |
+| ACT-30.1 | In Progress op Carlo met label devloop zoeken | AGT-32 | Jira, label `devloop`; eerst de epic van deze map (AGT-32 leidt het af uit de uitgecheckte branch: de featurebranch uit het branchcommentaar op het epic, of de basis van de uitgecheckte taakbranch; in `.worktrees/<epic>` uit het pad; C8), dan een hersteltaak van een feature die op merge wacht; ook taken op Klaar voor merge | taken per epic, met hun status | X1 |
 | ACT-30.2 | In Progress zonder toewijzing zoeken | AGT-32 | Jira | taken zonder toewijzing | X2 |
 | ACT-30.3 | Taken aan Carlo toewijzen | AGT-32 | gevonden taken | op Carlo, label `devloop`, commentaar | ACT-30.5 |
 | ACT-30.4 | Eerste epic in To Do kiezen | AGT-32 | epics in To Do in Jira-volgorde, koppelingen | eerste epic waarvan de voorgangers Done zijn | X3 |
-| ACT-30.5 | Feature en stap bepalen | AGT-08 | statussen en labels | In Progress → PRC-31; Tests → PRC-32; In Review zonder reviewverzoek → PRC-32; met verzoek → PRC-33; alle taken `review-geslaagd` → PRC-34; Klaar voor merge → AGT-32 kijkt of de PR te mergen is (conflict met main → ACT-34.4), verder wachten | PRC-31..34 |
+| ACT-30.5 | Feature en stap bepalen | AGT-08 | statussen en labels | De eerste regel die past: (1) open reviewverzoek (`review-bezig`) zonder lopende poll → poll hervatten (PRC-33); (2) taken op Klaar voor merge: eerst een open "Herstel feature n" van dat epic, via de route van zijn status; een "Herstel feature n" gemerged na de laatste reviewuitkomst van de feature-PR → PRC-34 vanaf ACT-34.1; gemerged → ACT-34.9; anders kijkt AGT-32 of de PR te mergen is (conflict met main → ACT-34.4) en pakt de loop de volgende feature (PRC-30); (3) alle taken `review-geslaagd` → PRC-34; (4) In Progress zonder `geblokkeerd` → PRC-31; (5) Tests → PRC-32; (6) In Review zonder `geblokkeerd`, `wacht-op-voorganger`, `review-geslaagd` of open verzoek → ACT-32.6 (nog geen taak-PR) of ACT-33.15 (geen review voor deze head); (7) anders wachten en Carlo melden wat wacht | PRC-31..34 |
 | ACT-30.6 | Feature op In Progress zetten | AGT-32 | epic | epic en taken In Progress, op Carlo, `devloop`; backendtaak die op zijn frontendtaak wacht: `geblokkeerd` | ACT-30.7 |
 | ACT-30.7 | Featurebranch maken en basis vastleggen | AGT-32 | main | featurebranch gepusht; naam en basis-sha in het epic (ASM-229) | X4 |
 | ACT-30.8 | Volgende slice aanvragen in Loop 1 | AGT-08 | signaal "laatste epic" | start PRC-02 (model 1.0) met GOV-07 en GOV-18 | einde (parallel) |
@@ -113,3 +113,4 @@ ASM-213, ASM-215, ASM-221, ASM-224, ASM-226, ASM-229; OPEN-227 (Jira in een suba
 | Versie | Datum | Wijziging | Door |
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-14 | Opgenomen uit voorstel CHG-208 v0.4 na akkoord (B-200) | Socrates (AGT-02) |
+| 1.1 | 2026-12-15 | C8: epic van de werkmap; voorrang in de routering, met de open 'Herstel feature n' (CHG-211, B-203) | Socrates (AGT-02) |

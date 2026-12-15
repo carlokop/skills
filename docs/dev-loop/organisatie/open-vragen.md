@@ -1,6 +1,6 @@
 # Besluitenlijst organisatiemodel dev-loop (was: open vragen)
 
-**Status:** Goedgekeurd (2026-12-15, Carlo), versie 0.10: vragen van CHG-210 (E1, E2) en het besluit over de padhook (E3) beantwoord (B-202, onderaan); vraag 33 vervallen. Versie 0.9: F1 beantwoord; C18, C19 en C20 bijgesteld door ADR-007 en CHG-209; vragen van CHG-209 (D1, D2) beantwoord (B-201, onderaan). Versie 0.8: de 37 vragen van voorstel CHG-208 (hier C1..C37) beantwoord volgens het advies (B-200). Versie 0.7 (2026-12-10): Beantwoord door Carlo (ROL-01) op 2026-12-09, in de chat, doorgegeven door de aanroeper: de 40 vragen van versie 0.3 (vraag 4 in twee delen beantwoord, dus 41 rijen), vraag 32-34 (3 rijen) en vraag 35-38 (5 rijen): 49 beantwoorde rijen. Afwijkend van het advies: 4b, 11, 23, 32. Geen open vragen voor dit akkoord; OPEN-206 en OPEN-219 wachten op pakket 2. ASM-210 (GOV-07, 11 en 15 blijven vragen in de sessie) is bevestigd met het akkoord van Carlo op 2026-12-10.
+**Status:** Goedgekeurd (2026-12-15, Carlo), versie 0.11: besluiten bij stap 8 (S8-C1..C9) en vragen van CHG-211 (G1-G8) beantwoord (B-203, onderaan). Versie 0.10: vragen van CHG-210 (E1, E2) en het besluit over de padhook (E3) beantwoord (B-202, onderaan); vraag 33 vervallen. Versie 0.9: F1 beantwoord; C18, C19 en C20 bijgesteld door ADR-007 en CHG-209; vragen van CHG-209 (D1, D2) beantwoord (B-201, onderaan). Versie 0.8: de 37 vragen van voorstel CHG-208 (hier C1..C37) beantwoord volgens het advies (B-200). Versie 0.7 (2026-12-10): Beantwoord door Carlo (ROL-01) op 2026-12-09, in de chat, doorgegeven door de aanroeper: de 40 vragen van versie 0.3 (vraag 4 in twee delen beantwoord, dus 41 rijen), vraag 32-34 (3 rijen) en vraag 35-38 (5 rijen): 49 beantwoorde rijen. Afwijkend van het advies: 4b, 11, 23, 32. Geen open vragen voor dit akkoord; OPEN-206 en OPEN-219 wachten op pakket 2. ASM-210 (GOV-07, 11 en 15 blijven vragen in de sessie) is bevestigd met het akkoord van Carlo op 2026-12-10.
 **Legenda:** OPEN open vraag · PRP voorstel · FND bevinding · ASM aanname · CHG wijziging. Nummers volgens de hernummering van vraag 2. De vraagteksten van versie 0.3 staan in de vorige versie van dit bestand (CHG-202); hier staat per vraag de kern.
 
 ## Organisatieanalyse
@@ -144,3 +144,22 @@ Vraagteksten: [voorstel-chg-210.md](voorstel-chg-210.md) §4 (v0.3). E1, E2 = vr
 | E1 | Ook model 1.0 op "nog uit te breiden" voor de vraagwerkwijze van Socrates, zodat vragen over paginabrieven eronder vallen | ja | ja | skill requirements-clarification; model 1.0 CHG-083 (B-60) |
 | E2 | Vervalt besluit 33 (vragen bij het voorbereiden van een slice gebundeld via het vragenpakket)? | ja: de vragen blijven in de sessie | ja | vraag 33; OPEN-220; ASM-210; skill vragen-en-akkoordrondes (bestaat) |
 | E3 | Padhook uitzetten (voorstel §5; besluit buiten de vragen van het voorstel) | ja: de hoofdsessie haalde de PreToolUse-regel uit `~/.claude/settings.json`; de bestanden in `~/.config/devloop/` blijven | — | werkmiddel padhook; `as_is` |
+
+## Besluiten bij stap 8 en vragen bij voorstel CHG-211 (B-203, 2026-12-15)
+
+Besluiten van Carlo bij doorvoerstap 8 (S8-C1 t/m S8-C9; in het register "B-203 C1" enz.): [controle/2026-12-15-stap8-besluiten.md](controle/2026-12-15-stap8-besluiten.md). Ze zijn al genomen en waren geen vraag in het voorstel. Niet te verwarren met C1..C37 hierboven (vragen van CHG-208).
+
+Vraagteksten: [voorstel-chg-211.md](voorstel-chg-211.md) §4 (v0.3). G1-G8 = vraag 1-8 daar (F1 is al gebruikt). Samen het akkoord op CHG-211.
+
+| # | Vraag (kern) | Antwoord | Advies gevolgd | Raakt |
+|---|---|---|---|---|
+| G1 | Hersteltaken van een feature: open hersteltaak eerst, per oorzaak hoogstens één open, rondes per oorzaak tellen (securityreview 2, rest samen 3) | ja | ja | ACT-30.5, ACT-34.4, ASM-223; PRC-30, 33, 34 |
+| G2 | Backendtaak die het scherm raakt: ook UI-gates en Impeccable, zonder tweede GOV-48 | ja | ja | PRC-31 X11, PRC-36 X3/X4; skill impeccable; ACT-31.5 |
+| G3 | Nieuwe taakbrief bij elke nieuwe poging (rode controles, andere Neo, extra ronde) | ja | ja | PRC-31 X3, X10, GOV-37 |
+| G4 | Jira-instellingen en naam van de Sentinel-app in `.devloop/jira.json`; naam één keer vragen bij de eerste start | ja | ja | systemen `.devloop/`; GOV-32; OPEN-230 |
+| G5 | Zeven vaste reviewuitkomsten; rondenummer loopt door; onvolledig lokaal rapport na één nieuwe vraag naar Carlo | ja | ja | ACT-33.17; GOV-37; skillrij jira-taakstroom |
+| G6 | Zes werkafspraken uit de skills (GOV-47 bij GOV-37 b, GitHub niet bereikbaar, `geblokkeerd` na stop of planwijziging, race, voorrang in de routering, inbox-items door de backlog-manager) | ja | ja | GOV-37, 38, 47; ASM-224; ROL-02, ROL-23; ACT-27.3, 30.5, 33.2; PRC-30, 33 |
+| G7 | `pr` en `git-workflow-and-versioning` weg bij de backlog-manager | ja | ja | skillrijen pr, git-workflow-and-versioning; ASM-231; RACI AGT-32 |
+| G8 | De bouwer lost een mergeconflict op (Neo bij Neo-licht); na een conflict met main push en featuretest | ja | ja | ACT-33.12, ACT-34.2; PRC-33, 34 |
+
+Geen nacontrole nodig: alle antwoorden volgens het advies.
