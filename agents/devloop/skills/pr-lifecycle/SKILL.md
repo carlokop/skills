@@ -33,7 +33,7 @@ When: the task is tested, plan-checked, and does not wait for a predecessor outs
 
 ## Task merge (ACT-33.10)
 When the task has `review-geslaagd`:
-`python3 -I taak-merge.py merge --repo <repo> --taak <taakbranch> --feature <featurebranch> --bericht "<message>" --push`
+`python3 -I ~/.config/devloop/bin/taak-merge.py merge --repo <repo> --taak <taakbranch> --feature <featurebranch> --bericht "<message>" --push`
 | `uitkomst` | Next |
 |---|---|
 | `gemerged`, `al_gemerged` | release waiting successors (ACT-33.13, `jira-taakstroom`), merge sha in Jira |

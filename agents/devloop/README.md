@@ -16,14 +16,9 @@ Bewust **niet** aanwezig: `hooks/`, `hooks.json`, `bin/`, `.mcp.json`. Een `bin/
 
 ## De werkmiddelen (verwijzing, geen kopie)
 
-Ze blijven in `../` (`docs/dev-loop/werkmiddelen-staging/`) en zijn geen onderdeel van de plugin: `padhook/` (hook.py), `integrity-check/`, `worktree-lifecycle/`, `state-and-event-log/`, `gate-runner/`, `rebase-push/`, `decision-inbox/`. Het ontwerp (BOUWPLAN B2, B7, B8) plaatst ze onder `~/.config/devloop/` (buiten de repo en buiten `~/.claude`; plek te bevestigen, GOEDKEURING vraag 14). De skills en agents noemen ze bij naam; er is geen pad in de plugin dat ernaar wijst.
+De loop gebruikt `taak-merge`, `review-poll` en `worktree-lifecycle` uit `docs/dev-loop/werkmiddelen-staging/`. Ze zijn geen onderdeel van de plugin. Vast installatiepad (besluit Carlo, 2026-12-15): `~/.config/devloop/bin/<naam>.py`, aangeroepen als `python3 -I ~/.config/devloop/bin/<naam>.py …`. Installeren en de toestemmingsregels: `docs/dev-loop/werkmiddelen-staging/stap6-toestemmingen/README.md`.
 
-## De padhook aanzetten (alleen beschreven, door Carlo)
-
-De hook hoort NIET in de plugin: een plugin-hook geldt voor de hele sessie, de weigertests (B3, B5) zijn nog niet geaccepteerd en de regel hoort bij de gebruiker. Voorgestelde stappen, nu niet uitvoeren:
-1. Na akkoord B5: kopieer `../padhook/hook.py` naar `~/.config/devloop/bin/` en maak `~/.config/devloop/regels/` aan.
-2. Voeg in `~/.claude/settings.json` de `PreToolUse`-regel toe volgens `../padhook/settings-voorbeeld.json` (plaatshouders vervangen, het veld `_opmerking` weghalen).
-3. Start een nieuwe sessie (de hook wordt niet tijdens een sessie herladen; niet getest).
+De padhook is vervallen (besluit Carlo, 2026-12-15).
 
 ## Installeren door Carlo (niet gedaan)
 

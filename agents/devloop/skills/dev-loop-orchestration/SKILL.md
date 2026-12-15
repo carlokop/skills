@@ -76,5 +76,6 @@ After Carlo decides, the counter starts again. Decisions, inbox items and questi
 - Never change plan, requirements or design system; no package outside the approved list; no model above the approved limit (GOV-46), and no lower model or effort for Atlas or Trace without Carlo.
 - Never settle a disagreement between checkers: technical to Atlas, otherwise GOV-37.
 - Install nothing except the list of `worktree-lifecycle installeer-voorstel` and the approved `pakketten` of a taakbrief (`references/build.md` step 6a), run by you after Carlo's permission; without a lockfile, creating it comes first (also after permission). No subagent installs.
+- Loop tools (`taak-merge`, `review-poll`, `worktree-lifecycle`) run only as `python3 -I ~/.config/devloop/bin/<tool>.py …`, written exactly so (the permission rules match this form); pass no other path in orders.
 - Stay in the hoofdworktree; a session inside a worktree only as the PRC-35 fallback, with Carlo's akkoord.
 - Work an agent finds outside its task is no task: it goes as a wish to Loop 1 (Socrates and Atlas, Carlo approves). Loop 2 creates only hersteltaken.

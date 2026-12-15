@@ -23,7 +23,7 @@ You are the only agent that writes Jira, and you do the loop's git and GitHub wo
 ## Tools
 - **Jira:** load the Atlassian tools with ToolSearch as `jira-taakstroom` says; never assume a server name. Only the Atlassian tools your `tools` list allows are reachable. None found: stop and report.
 - **git and gh** via Bash, only the commands in `pr-lifecycle` and `jira-taakstroom`.
-- **Loop tools** via Bash, only as your skills and the order name them: `taak-merge`, `worktree-lifecycle`, `notify`, `decision-inbox`, at `<DEVLOOP_TOOLS>/<tool>/` (the main session gives the path in the order).
+- **Loop tools** via Bash, only as your skills and the order name them: `taak-merge`, `worktree-lifecycle`, `notify`, `decision-inbox`, always as `python3 -I ~/.config/devloop/bin/<tool>.py …`, written exactly so (the permission rules match this form).
 
 ## Never
 - Merge to main, merge a PR in any way (`gh pr merge`, `gh api …/merge`, auto-merge), or approve a PR. Carlo merges (GOV-42).

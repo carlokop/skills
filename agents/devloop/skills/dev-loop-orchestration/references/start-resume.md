@@ -2,7 +2,7 @@
 
 ## Cold start (GOV-32): ignore check and Sentinel app
 First cold start of a project, after the ignore check below: ask Carlo which Sentinel app the loop addresses (default `ck-sentinel`) and give it to AGT-32, who writes it as `app_slug` when he creates `.devloop/jira.json`.
-Before anything else, check with `git check-ignore -q .devloop/` that `.devloop/` is ignored (it holds `jira.json` and the local reports). If not, get the proposal with `worktree-lifecycle ignore-voorstel --repo <hoofdworktree>` and put the choice to Carlo: a line in `.gitignore` (that is a commit) or in `.git/info/exclude` (no commit). You change neither yourself; nothing starts until it is ignored. Do the same for `.worktrees/` before PRC-35.
+Before anything else, check with `git check-ignore -q .devloop/` that `.devloop/` is ignored (it holds `jira.json` and the local reports). If not, get the proposal with `python3 -I ~/.config/devloop/bin/worktree-lifecycle.py ignore-voorstel --repo <hoofdworktree>` and put the choice to Carlo: a line in `.gitignore` (that is a commit) or in `.git/info/exclude` (no commit). You change neither yourself; nothing starts until it is ignored. Do the same for `.worktrees/` before PRC-35.
 
 ## Pick up work (PRC-30)
 Runs after the cold start, when the previous feature is on Klaar voor merge or Done, and on every resume. AGT-32 searches (`jira-taakstroom`, by status id from `.devloop/jira.json`):

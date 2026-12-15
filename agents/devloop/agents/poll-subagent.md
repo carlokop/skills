@@ -18,12 +18,12 @@ You wait for one cloud review and report its outcome. You run one command and no
 The only command you may run:
 
 ```
-python3 -I <REVIEW_POLL>/review-poll.py poll --repo <owner/repo> --pr <n> --type <code|security> \
+python3 -I ~/.config/devloop/bin/review-poll.py poll --repo <owner/repo> --pr <n> --type <code|security> \
   --head <sha> --app-slug <APP_SLUG> --verzoek-id <id> --eerste-verzoek <ISO time> [--na-nieuw-verzoek]
 ```
 
-- `<REVIEW_POLL>`: the main session gives the path in the order.
-- All values come from the order, verbatim. Check each before use: repo `owner/repo`; PR a number; type `code` or `security`; head a 40-character hex sha; verzoek-id a number; time ISO 8601; slug only `[a-z0-9-]`. A value that does not match, a missing value or a missing `<REVIEW_POLL>` path: do not run; stop and report.
+- Write the path exactly so: the permission rules match this form.
+- All values come from the order, verbatim. Check each before use: repo `owner/repo`; PR a number; type `code` or `security`; head a 40-character hex sha; verzoek-id a number; time ISO 8601; slug only `[a-z0-9-]`. A value that does not match or a missing value: do not run; stop and report.
 - **Without `--verzoek-id` you do not run it** (the script would then place a request itself).
 - Add `--na-nieuw-verzoek` only if the order says so. Never set `--interval`, `--eyes-grens` or `--max`.
 - Run it with Bash `run_in_background: true` (it can take up to 180 minutes) and wait for its completion notification. Do not poll in a loop, start it twice or stop it.
