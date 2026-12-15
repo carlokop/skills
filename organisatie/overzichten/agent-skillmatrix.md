@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062); `architect-use-case-review` uitbreiden (PRP-085, CHG-069); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). Na fase 1 t/m 4 (CHG-076, CHG-077, CHG-078): alle skills van Socrates en Atlas bestaan; de kolom "Nog te valideren" noemt alleen nog skills uit andere plugins. CHG-081 (B-58): `backlog-regie` op uitbreiden (Jira), met de Jira-koppeling (OPEN-55) als te valideren. CHG-082 (B-59): `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle` op uitbreiden; PRC-07 is de melding bij openen |
+| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062); `architect-use-case-review` uitbreiden (PRP-085, CHG-069); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). Na fase 1 t/m 4 (CHG-076, CHG-077, CHG-078): alle skills van Socrates en Atlas bestaan; de kolom "Nog te valideren" noemt alleen nog skills uit andere plugins. CHG-081 (B-58): `backlog-regie` op uitbreiden (Jira), met de Jira-koppeling (OPEN-55) als te valideren. CHG-082 (B-59): `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle` op uitbreiden; PRC-07 is de melding bij openen. CHG-083 (B-60): `requirements-clarification` op uitbreiden (paginabrieven) |
 | Afgeleid uit | `register.yaml` (`agents`, `skills`, `raci`); de agentdefinities in `agents/socrates/agents/` en `agents/atlas/agents/` |
 | Datum | 2026-11-25 |
 
@@ -40,7 +40,7 @@ Definitie: `agents/socrates/agents/socrates.md` (opus, high; tools Read, Grep, G
 | `idea-refine` | genoemd | | ja (alleen bij een vage visie) | onbekend (OPEN-33) |
 | `spec-driven-development` | genoemd | | ja (alleen scope-check en Specify) | onbekend (OPEN-33) |
 
-Ontbrekend: geen.
+Ontbrekend: `requirements-clarification` dekt vragen over paginabrieven niet (status uitbreiden sinds CHG-083, B-60; doorvoeren samen met de dev-loop).
 
 ## AGT-09 Socrates-licht (ROL-09 controleur; verduidelijking onder ROL-03, ASM-87)
 
@@ -52,7 +52,7 @@ Definitie: `agents/socrates/agents/socrates-licht.md` (sonnet, high; tools Read,
 | `requirements-validation` | **voorgeladen** | ja (ACT-03.6, 03.14) | | |
 | `requirements-clarification` | **voorgeladen** | ja (ACT-04.3, alleen letterlijk uit een goedgekeurd document) | | |
 
-Ontbrekend: geen. De dekking voor visie, paginalijst, brieven (FND-090) en de nacontrole (FND-099) staat sinds CHG-076 in `requirements-validation`.
+Ontbrekend: `requirements-clarification` dekt vragen over paginabrieven niet (uitbreiden, CHG-083). De dekking voor visie, paginalijst, brieven (FND-090) en de nacontrole (FND-099) staat sinds CHG-076 in `requirements-validation`.
 
 ## AGT-03 Atlas (ROL-04 systeemarchitect)
 

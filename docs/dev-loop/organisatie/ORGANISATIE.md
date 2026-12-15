@@ -1,6 +1,6 @@
 # Organisatie dev-loop (Loop 2)
 
-**Status:** Goedgekeurd (2026-12-14, Carlo), versie 0.9, door Socrates (AGT-02). Wijziging CHG-209 (besluit B-201): rechtzetting volgens ADR-007 (cloud-Sentinel) en ADR-008 (branch- en PR-model); F1 beantwoord. Daarvoor CHG-208 (besluit B-200, versie 0.8): Jira als backlog en geheugen, taakbranches in de hoofdworktree, featurebranch vanaf het oppakken, Sentinel in de cloud, backlog-manager. Versie 0.7 (2026-12-10): vragen 1-38 beantwoord (afwijkend: 4b, 11, 23, 32). Doorvoeren in agents, skills, plugins, ADR's en `.bpmn` alleen na een aparte go van Carlo. **Bron van waarheid:** [register.yaml](register.yaml). **Besluiten:** [open-vragen.md](open-vragen.md). **Doorvoeren:** [doorvoerlijst.md](doorvoerlijst.md). **Procesmodellen CHG-208:** [processen/](processen/).
+**Status:** Goedgekeurd (2026-12-15, Carlo), versie 0.10, door Socrates (AGT-02). Wijziging CHG-210 (besluit B-202): registers gelijkgetrokken vóór de doorvoer (skillstatus, ritme vervallen, plugin devloop en padhook als feit, besluit 33 vervallen). Daarvoor CHG-209 (besluit B-201): rechtzetting volgens ADR-007 (cloud-Sentinel) en ADR-008 (branch- en PR-model); F1 beantwoord. Daarvoor CHG-208 (besluit B-200, versie 0.8): Jira als backlog en geheugen, taakbranches in de hoofdworktree, featurebranch vanaf het oppakken, Sentinel in de cloud, backlog-manager. Versie 0.7 (2026-12-10): vragen 1-38 beantwoord (afwijkend: 4b, 11, 23, 32). Doorvoeren in agents, skills, plugins, ADR's en `.bpmn` alleen na een aparte go van Carlo. **Bron van waarheid:** [register.yaml](register.yaml). **Besluiten:** [open-vragen.md](open-vragen.md). **Doorvoeren:** [doorvoerlijst.md](doorvoerlijst.md). **Procesmodellen CHG-208:** [processen/](processen/).
 **Legenda:** D doel · PRC proces · ACT activiteit · ROL rol · AGT agent · CAP capability · GOV goedkeuringsmoment van Carlo · ASM aanname · OPEN open vraag · FND bevinding · PRP voorstel · CHG wijziging · B besluit · G-xx gate uit pakket 1 · m01..m09 procesmodel uit pakket 1 · epic = groep taken in Jira van één feature (slice).
 **Eindontwerp:** `eindontwerp.html`, gepubliceerd als privé-artifact op 2026-12-15: https://claude.ai/artifact/DTbDxxFURq8DK3CuzPKC8m (Loop 1 en de dev-loop, klikbaar BPMN, per agent RACI en taken). Goedgekeurd door Carlo op 2026-12-15.
 **Labels:** *feit* (met bron) · *pakket 1* (ontwerp, door Carlo bevestigd als basis, vraag 3) · *besluit* (vraagnummer, of C1..C37 bij B-200) · *aanname* (ASM) · *open* (OPEN).
@@ -13,9 +13,11 @@ Van een backlog in Jira (na het akkoord op het backlog in Loop 1) tot de merge v
 
 ## Huidige situatie (as-is)
 - Er draait geen Loop 2. Carlo bouwt zelf met de agents na het backlog. *Feit: model 1.0 B-29.*
-- Neo, Neo-licht, Neo-diep, Trace en Sentinel bestaan en worden los aangeroepen; de devloop-plugin (skills, task-planner, simplicity-guard) staat als concept in `agents/devloop`. *Feit.*
+- Neo, Neo-licht, Neo-diep, Trace en Sentinel bestaan en worden los aangeroepen; de devloop-plugin (skills, task-planner, simplicity-guard) staat als concept in `agents/devloop` en is geïnstalleerd en aangezet (2026-12-11). *Feit (`installed_plugins.json`, `settings.json`).*
+- De padhook draait niet: op besluit van Carlo (2026-12-15, B-202) is de PreToolUse-regel uit `~/.claude/settings.json` gehaald; de bestanden in `~/.config/devloop/` staan er nog. *Feit.*
 - Sentinel draait als zelfgehoste GitHub App op Carlo's NAS (`/home/carlo/Development/docker/sentinel`), aangeroepen met `@<APP_SLUG> code review` of `security review`; definitie `sentinel/config/`. *Feit (ADR-007); slug en account na te lopen (OPEN-230).*
 - Het backlog staat volgens model 1.0 in Jira (CHG-081, B-58); doorvoer in skills en dev-loop staat open. *Feit.*
+- Het ritme van model 1.0 (weekmoment, inhaalcheck, dagstart) is vervallen (CHG-082, B-59); over blijft de melding bij openen. PRC-02 start alleen op verzoek van Carlo, op het signaal van de backlog-manager (ACT-30.8) of na PRC-01 voor slice 1. De skill `backlog-regie` bevat het ritme nog tot de doorvoer. *Feit.*
 
 ## Doelen
 
@@ -78,9 +80,9 @@ Claude Code (hoofdsessie altijd in de hoofdworktree) · git (featurebranch per e
 | AGT-08 | AGT-09, AGT-02 of AGT-03 | vraag over eis, paginabrief of ontwerp | ACT-27.1 |
 
 ## Wat Carlo moet weten
-- **Niets is doorgevoerd.** De volgorde staat in de [doorvoerlijst](doorvoerlijst.md), deel CHG-208, en begint met jouw aparte go en F1.
+- **Agents en skills zijn nog niet doorgevoerd.** De volgorde staat in de [doorvoerlijst](doorvoerlijst.md), deel CHG-208; F1 is beantwoord (ADR-007) en het eindontwerp is goedgekeurd (stap 6a). Stap 7 en verder beginnen met jouw aparte go.
 - **Sentinel vraagt eerst jouw wijzigingen:** S0 (anders faalt mogelijk elke review, FND-275) en verder S1, S2, S4-S9 (doorvoerlijst stap 3a), plus OPEN-230 (slug en account).
 - **Wachten op Sentinel:** 👀 binnen 5 minuten na het eerste verzoek; daarna wacht de loop tot hoogstens 3 uur; nooit twee reviewverzoeken tegelijk (ook niet over features heen).
 - **Twee proeven gaan voor:** Jira in een subagent (C9) en parallel werk in `.worktrees/` (C36).
 - **Restrisico's:** geen onafhankelijke eenvoudscontrole per taak (FND-270); geen padcontrole, alleen review en nacontrole (C13); Jira-commentaar onder jouw naam (ASM-220); eigen ontwerp zonder onafhankelijke toets (FND-230).
-- **Model 1.0** vraagt een eigen CHG voor de Jira-statussen, labels en het splitsen van UI-werk (stap 3 van de doorvoerlijst).
+- **Model 1.0** heeft de Jira-statussen, labels en het splitsen van UI-werk doorgevoerd in CHG-082 (B-59, stap 3 van de doorvoerlijst) en de skillstatus gelijkgetrokken in CHG-083 (B-60).

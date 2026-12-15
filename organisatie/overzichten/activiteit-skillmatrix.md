@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); skillstatus per stap bijgewerkt voor PRP-085 en de naam van ACT-04.4 (CHG-069, CHG-070); `regie`, `backlog-regie` en `vragen-en-akkoordrondes` op b na fase 1, `requirements-analysis` en `requirements-validation` op b na CHG-076 (CHG-077); de skills van Atlas op b na fase 2 en 3 (CHG-078); de toelichting tussen haakjes noemt wat is doorgevoerd; model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): ACT-02.59 t/m 02.61 erbij, ACT-01.2 met `backlog-regie`, `backlog-regie` op u (doorvoeren samen met de dev-loop); CHG-082 (B-59): ACT-07.1 t/m 07.3 vervallen, ACT-07.4 heet "Melding bij openen uitvoeren", `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle` op u |
+| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); skillstatus per stap bijgewerkt voor PRP-085 en de naam van ACT-04.4 (CHG-069, CHG-070); `regie`, `backlog-regie` en `vragen-en-akkoordrondes` op b na fase 1, `requirements-analysis` en `requirements-validation` op b na CHG-076 (CHG-077); de skills van Atlas op b na fase 2 en 3 (CHG-078); de toelichting tussen haakjes noemt wat is doorgevoerd; model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): ACT-02.59 t/m 02.61 erbij, ACT-01.2 met `backlog-regie`, `backlog-regie` op u (doorvoeren samen met de dev-loop); CHG-082 (B-59): ACT-07.1 t/m 07.3 vervallen, ACT-07.4 heet "Melding bij openen uitvoeren", `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle` op u; CHG-083 (B-60): `requirements-clarification` op u bij ACT-04.3 en 04.4 |
 | Afgeleid uit | `register.yaml` (`raci`: velden `cap` en `skills`) |
 | Datum | 2026-11-25 |
 
@@ -89,8 +89,8 @@
 | ACT-04.1 | Ontvanger van de vraag bepalen | vrager | CAP-17 | `vragen-en-akkoordrondes` b |
 | ACT-04.2 | Vragen stellen, grill-ronde | vrager | CAP-17 | `vragen-en-akkoordrondes` b, `grilling` o |
 | ACT-04.57 | Vragen doorgeven aan de ontvanger | AGT-08 | CAP-01, 36 | `regie` b (PRP-085: vraag aan Carlo uit een lopende sessie) |
-| ACT-04.3 | Vragen beantwoorden | ontvanger | CAP-17 | `requirements-clarification` b, `architect-clarification` b, `vragen-en-akkoordrondes` b (PRP-085: productkeuze in de sessie direct aan Carlo); n.v.t. bij ROL-01 |
-| ACT-04.4 | Wijzigingsverzoek opstellen (tot 1.0.26 "of productvraag"; B-50, ASM-123) | eigenaar van het goedgekeurde document (ontvanger of vrager) | CAP-17, 21 | `requirements-clarification` b, `architect-clarification` b, `documenten-bijwerken` b; bij Atlas ook `documentation-and-adrs` o, `api-and-interface-design` o, `deprecation-and-migration` o |
+| ACT-04.3 | Vragen beantwoorden | ontvanger | CAP-17 | `requirements-clarification` u (CHG-083), `architect-clarification` b, `vragen-en-akkoordrondes` b (PRP-085: productkeuze in de sessie direct aan Carlo); n.v.t. bij ROL-01 |
+| ACT-04.4 | Wijzigingsverzoek opstellen (tot 1.0.26 "of productvraag"; B-50, ASM-123) | eigenaar van het goedgekeurde document (ontvanger of vrager) | CAP-17, 21 | `requirements-clarification` u (CHG-083), `architect-clarification` b, `documenten-bijwerken` b; bij Atlas ook `documentation-and-adrs` o, `api-and-interface-design` o, `deprecation-and-migration` o |
 | ACT-04.58 | Antwoorden letterlijk teruggeven aan de vrager | AGT-08 | CAP-01 | `regie` b (PRP-085: stand per ronde) |
 | ACT-04.5 | Antwoorden beoordelen | vrager | CAP-17 | `vragen-en-akkoordrondes` b (PRP-085: lopend contextverslag) |
 | ACT-04.51 | Rondes zonder voortgang tellen | vrager | CAP-23 | `vragen-en-akkoordrondes` b (PRP-081) |
@@ -133,10 +133,11 @@ Vervallen met B-59 (naslag, niet meegeteld): ACT-07.1 Weekmoment uitvoeren (CAP-
 ## Samenvatting
 
 - **85 stappen** (88 tot CHG-082; 85 tot CHG-081): 7 van Carlo (n.v.t.), 1 zonder skill met een open vraag (ACT-06.1, OPEN-46), 77 met minstens één skill.
-- **Van die 77:** 17 stappen hebben een skill met status u:
+- **Van die 77:** 19 stappen hebben een skill met status u (17 tot CHG-083):
   - `backlog-regie` (uitbreiden sinds CHG-081, B-58; doorvoeren samen met de dev-loop) bij ACT-01.2, 01.29, 02.1, 02.11, 02.17, 02.53, 02.54, 02.59, 02.60, 02.61 en 07.4;
   - `architect-implementation-plan` (CHG-082, B-59) bij ACT-02.7, 02.9, 03.6 en 03.14;
   - `regelbestanden-en-kwaliteitslat` (CHG-082) bij ACT-02.6, 02.7 en 02.57;
-  - `ontwerp-controle` (CHG-082) bij ACT-03.6 en 03.14.
-  Samen zijn dat 17 verschillende stappen. Alle andere skills uit de plugins socrates en atlas hebben status b na fase 1 t/m 4 (CHG-076, CHG-077, CHG-078). Geen stap heeft een skill met n. Een deel van de stappen gebruikt ook een skill met status onbekend (o, OPEN-33).
+  - `ontwerp-controle` (CHG-082) bij ACT-03.6 en 03.14;
+  - `requirements-clarification` (CHG-083) bij ACT-04.3 en 04.4.
+  Samen zijn dat 19 verschillende stappen. Alle andere skills uit de plugins socrates en atlas hebben status b na fase 1 t/m 4 (CHG-076, CHG-077, CHG-078). Geen stap heeft een skill met n. Een deel van de stappen gebruikt ook een skill met status onbekend (o, OPEN-33).
 - **Tot CHG-078** (naslag): 35 stappen zonder skill die uitgebreid of gemaakt moest worden, 27 met minstens één uit te breiden skill, 15 met een nieuwe skill (`backlog-regie` bij 10 stappen, `ontwerp-controle` bij ACT-03.6 en ACT-03.14, `regelbestanden-en-kwaliteitslat` bij ACT-02.57, 02.6 en 02.7).

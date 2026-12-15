@@ -1,6 +1,6 @@
 # Verantwoordelijkheden dev-loop: RACI, goedkeuringen, conflicten
 
-**Afgeleid uit:** [../register.yaml](../register.yaml) (`raci`, `goedkeuringen`), versie 0.9, Goedgekeurd (2026-12-14, Carlo; CHG-208, CHG-209). In "RACI per activiteit" zijn de rijen van PRC-22, 23, 24, 26, 28 en ACT-25.3-25.6 vervallen (historisch); de geldende RACI van PRC-30..36 staat in "RACI CHG-208". Versie 0.7 (2026-12-10): Dit is de besloten inrichting in de pilot (besluiten 2026-12-09). Kolom "Pakket 1 / later" noemt wat pakket 1 nu nog zegt, of wat na de pilot geldt; doorvoeren: [../doorvoerlijst.md](../doorvoerlijst.md).
+**Afgeleid uit:** [../register.yaml](../register.yaml) (`raci`, `goedkeuringen`), versie 0.10, Goedgekeurd (2026-12-15, Carlo; CHG-208, CHG-209, CHG-210). In "RACI per activiteit" zijn de rijen van PRC-22, 23, 24, 26, 28 en ACT-25.3-25.6 vervallen (historisch); de geldende RACI van PRC-30..36 staat in "RACI CHG-208". Versie 0.7 (2026-12-10): Dit is de besloten inrichting in de pilot (besluiten 2026-12-09). Kolom "Pakket 1 / later" noemt wat pakket 1 nu nog zegt, of wat na de pilot geldt; doorvoeren: [../doorvoerlijst.md](../doorvoerlijst.md).
 **Legenda:** R uitvoerder · A één verantwoordelijke rol · Besl beslisser · Ctl controleur (niet de uitvoerder) · C geraadpleegd · I geïnformeerd · ACT activiteit · ROL rol · AGT agent · GOV goedkeuringsmoment van Carlo (ROL-01) · FND bevinding · PRP voorstel · "werkmiddel" = script van de agent die de stap doet (ASM-203). Korte namen: register `korte_namen`.
 **Regels voor A:** de rol die instaat voor de output (ASM-207, bevestigd); Carlo is eindverantwoordelijk via de GOV-momenten (ASM-202).
 
@@ -167,7 +167,7 @@ Elke toets op code heeft een andere uitvoerder dan de bouwer: Trace (ACT-32.2, 3
 | `.devloop/` in de klantrepo tegenover niet schrijven buiten de worktree | ACT-22.x | FND-239 | open: pakket 2 |
 | CI-regel van Sentinel tegenover de volgorde | ACT-22.7, 23.5 | FND-209 | besloten; apart akkoord (PRP-224) |
 | Eigen ontwerp goedkeuren | ACT-28.2, 28.3 | FND-230 | restrisico, bewust aanvaard |
-| Ritme van model 1.0 tegenover de runway-variant | PRC-26; model 1.0 PRC-07 | FND-237, FND-238 | besloten; doorvoeren in organisatie/; runway-deel vervallen door C7 |
+| Ritme van model 1.0 tegenover de runway-variant | PRC-26; model 1.0 PRC-07 | FND-237, FND-238 | opgelost: ritme vervallen in model 1.0 (B-59, CHG-082); runway-deel vervallen door C7; besluit 33 vervallen (B-202) |
 | Na CHG-208: rijen 1, 3, 4 en 5 hierboven | — | FND-236, 240, 239, 209 | vervallen voor de loop (Sentinel lokaal buiten de loop; status in Jira; `.devloop/` in de hoofdworktree) |
 | Nieuwe statussen tegenover model 1.0 (To Do, In Progress, Done) | PRC-30..34 | FND-244, FND-274 | besloten (C2, C3); CHG in organisatie/ |
 | Feature-PR onder het eigen account tegenover zelf goedkeuren | ACT-34.6, GOV-42 | FND-264 | restrisico tot V8 is nagelopen (ASM-219) |

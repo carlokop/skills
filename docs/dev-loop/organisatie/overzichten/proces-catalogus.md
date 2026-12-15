@@ -1,6 +1,6 @@
 # Procescatalogus dev-loop
 
-**Afgeleid uit:** [../register.yaml](../register.yaml) (`processen`, `activiteiten`, `raci`, `open_vragen`), versie 0.9, Goedgekeurd (2026-12-14, Carlo; CHG-208, B-200; CHG-209, B-201). Procesmodellen: `docs/dev-loop/03-proces/` (pakket 1, zonder versienummer, FND-228) en [../processen/](../processen/) (PRC-30, 31, 36 versie 1.0; PRC-32..35 versie 1.1).
+**Afgeleid uit:** [../register.yaml](../register.yaml) (`processen`, `activiteiten`, `raci`, `open_vragen`), versie 0.10, Goedgekeurd (2026-12-15, Carlo; CHG-208, B-200; CHG-209, B-201; CHG-210, B-202: geen proces gewijzigd). Procesmodellen: `docs/dev-loop/03-proces/` (pakket 1, zonder versienummer, FND-228) en [../processen/](../processen/) (PRC-30, 31, 36 versie 1.0; PRC-32..35 versie 1.1).
 **Legenda:** PRC proces · ROL rol · GOV goedkeuringsmoment van Carlo · FND bevinding · PRP voorstel · OPEN open vraag · ASM aanname · m01..m09 procesmodel.
 
 ## Geldend

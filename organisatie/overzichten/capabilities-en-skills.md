@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062); PRP-085 verwerkt (CHG-069, CHG-070); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): CAP-13, CAP-14, `backlog-regie` (uitbreiden), `dependency-management`; CHG-082 (B-59): CAP-12, CAP-20, CAP-37, CAP-38 (vervallen), `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle` (uitbreiden), `backlog-regie`, `weekmoment`, `delivery-management` |
+| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062); PRP-085 verwerkt (CHG-069, CHG-070); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): CAP-13, CAP-14, `backlog-regie` (uitbreiden), `dependency-management`; CHG-082 (B-59): CAP-12, CAP-20, CAP-37, CAP-38 (vervallen), `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle` (uitbreiden), `backlog-regie`, `weekmoment`, `delivery-management`; CHG-083 (B-60): `requirements-clarification` (uitbreiden) |
 | Afgeleid uit | `register.yaml` (`capabilities`, `skills`, `skills_niet_in_1_0`, `raci`) |
 | Datum | 2026-11-25 |
 
@@ -65,7 +65,7 @@ Nummers uit 0.18 blijven (B-28). CAP-28 t/m CAP-34 gaan over de bouw en vallen b
 | `uml-use-cases` | socrates | bestaat | CAP-03 | AGT-02 | — |
 | `paginalijst-en-paginabrieven` | socrates | bestaat | CAP-24 | AGT-02 | — |
 | `requirements-validation` | socrates | bestaat | CAP-35 | AGT-09 (voorgeladen), AGT-02 | — (PRP-073 en PRP-081 deel A doorgevoerd in CHG-076) |
-| `requirements-clarification` | socrates | bestaat | CAP-17 | AGT-02, AGT-09 | — |
+| `requirements-clarification` | socrates | uitbreiden | CAP-17 | AGT-02, AGT-09 | vragen over paginabrieven horen er ook bij (ASM-118 regel 3); de skill leest alleen eisen, use cases en bedrijfsregels (r.17). Doorvoeren samen met de dev-loop (CHG-083, B-60) |
 | `regie` | socrates | bestaat | CAP-01, 18, 19, 23, 36, 37 | AGT-08 | — (PRP-072, 075, 080, 081 en 085 doorgevoerd in fase 1) |
 | `vragen-en-akkoordrondes` | socrates en atlas | bestaat | CAP-15, 17, 23 | AGT-02, AGT-03 (voorgeladen) | — (PRP-081 en 085 doorgevoerd in fase 1, beide kopieën) |
 | `architectuurprofielen` | socrates en atlas | bestaat | CAP-02, 05 | AGT-02, AGT-03 | twee kopieën, samen bijwerken en vergelijken (PRP-083, B-47) |
@@ -103,7 +103,7 @@ Nummers uit 0.18 blijven (B-28). CAP-28 t/m CAP-34 gaan over de bouw en vallen b
 | `constraint-driven-development` | agent-skills | onbekend | CAP-22 (kwaliteitslat, B-46) | AGT-03 | — (OPEN-33) |
 | `context-engineering` | agent-skills | onbekend | CAP-22 (regelbestanden, B-47 vraag 36) | AGT-03 | — (`atlas.md` r.61 noemt hem, PRP-084 deel B doorgevoerd in CHG-078) (OPEN-33) |
 
-**Telling:** 42 skills: 26 bestaat, 4 uitbreiden (`backlog-regie`, sinds CHG-081, B-58; `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle`, sinds CHG-082, B-59), 0 nieuw en 12 onbekend (sinds 1.0.27: `architect-use-case-review` naar uitbreiden, PRP-085, B-50; sinds CHG-076: `requirements-analysis` en `requirements-validation` naar bestaat; sinds CHG-077: `regie`, `vragen-en-akkoordrondes` en `backlog-regie` naar bestaat na fase 1; sinds CHG-078: de acht uitbreidingen en de twee nieuwe skills van Atlas naar bestaat na fase 2 en 3). De 12 onbekend zijn de skills uit andere plugins (OPEN-33). Niet in de keten en niet meegeteld: de zes `bpmn-*`-skills van Socrates (alleen PRC-08, op verzoek) en `improve-codebase-architecture` en `codebase-design` van Atlas (bestaande code beoordelen; status onbekend).
+**Telling:** 42 skills: 25 bestaat, 5 uitbreiden (`backlog-regie`, sinds CHG-081, B-58; `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle`, sinds CHG-082, B-59; `requirements-clarification`, sinds CHG-083, B-60), 0 nieuw en 12 onbekend (sinds 1.0.27: `architect-use-case-review` naar uitbreiden, PRP-085, B-50; sinds CHG-076: `requirements-analysis` en `requirements-validation` naar bestaat; sinds CHG-077: `regie`, `vragen-en-akkoordrondes` en `backlog-regie` naar bestaat na fase 1; sinds CHG-078: de acht uitbreidingen en de twee nieuwe skills van Atlas naar bestaat na fase 2 en 3). De 12 onbekend zijn de skills uit andere plugins (OPEN-33). Niet in de keten en niet meegeteld: de zes `bpmn-*`-skills van Socrates (alleen PRC-08, op verzoek) en `improve-codebase-architecture` en `codebase-design` van Atlas (bestaande code beoordelen; status onbekend).
 
 ## 3. Skills die in 1.0 niet meer gebruikt worden
 

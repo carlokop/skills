@@ -1,6 +1,6 @@
 # Besluitenlijst organisatiemodel dev-loop (was: open vragen)
 
-**Status:** Goedgekeurd (2026-12-14, Carlo), versie 0.9: F1 beantwoord; C18, C19 en C20 bijgesteld door ADR-007 en CHG-209; vragen van CHG-209 (D1, D2) beantwoord (B-201, onderaan). Versie 0.8: de 37 vragen van voorstel CHG-208 (hier C1..C37) beantwoord volgens het advies (B-200). Versie 0.7 (2026-12-10): Beantwoord door Carlo (ROL-01) op 2026-12-09, in de chat, doorgegeven door de aanroeper: de 40 vragen van versie 0.3 (vraag 4 in twee delen beantwoord, dus 41 rijen), vraag 32-34 (3 rijen) en vraag 35-38 (5 rijen): 49 beantwoorde rijen. Afwijkend van het advies: 4b, 11, 23, 32. Geen open vragen voor dit akkoord; OPEN-206 en OPEN-219 wachten op pakket 2. ASM-210 (GOV-07, 11 en 15 blijven vragen in de sessie) is bevestigd met het akkoord van Carlo op 2026-12-10.
+**Status:** Goedgekeurd (2026-12-15, Carlo), versie 0.10: vragen van CHG-210 (E1, E2) en het besluit over de padhook (E3) beantwoord (B-202, onderaan); vraag 33 vervallen. Versie 0.9: F1 beantwoord; C18, C19 en C20 bijgesteld door ADR-007 en CHG-209; vragen van CHG-209 (D1, D2) beantwoord (B-201, onderaan). Versie 0.8: de 37 vragen van voorstel CHG-208 (hier C1..C37) beantwoord volgens het advies (B-200). Versie 0.7 (2026-12-10): Beantwoord door Carlo (ROL-01) op 2026-12-09, in de chat, doorgegeven door de aanroeper: de 40 vragen van versie 0.3 (vraag 4 in twee delen beantwoord, dus 41 rijen), vraag 32-34 (3 rijen) en vraag 35-38 (5 rijen): 49 beantwoorde rijen. Afwijkend van het advies: 4b, 11, 23, 32. Geen open vragen voor dit akkoord; OPEN-206 en OPEN-219 wachten op pakket 2. ASM-210 (GOV-07, 11 en 15 blijven vragen in de sessie) is bevestigd met het akkoord van Carlo op 2026-12-10.
 **Legenda:** OPEN open vraag · PRP voorstel · FND bevinding · ASM aanname · CHG wijziging. Nummers volgens de hernummering van vraag 2. De vraagteksten van versie 0.3 staan in de vorige versie van dit bestand (CHG-202); hier staat per vraag de kern.
 
 ## Organisatieanalyse
@@ -134,3 +134,13 @@ Vraagteksten: [voorstel-chg-209.md](voorstel-chg-209.md) §6 (v0.2/v0.3). D1, D2
 | D2 | Securityreview pas als de codereview geslaagd is (na herstelrondes) | ja | ja | ASM-233; ACT-33.14; X13 |
 
 **Open:** OPEN-230: is `APP_SLUG` gelijk aan `ck-sentinel`, en staat het account van de loop in `ALLOWED_USERS` en is het collaborator? (na te lopen door Carlo).
+
+## Vragen bij voorstel CHG-210 (B-202, beantwoord 2026-12-15)
+
+Vraagteksten: [voorstel-chg-210.md](voorstel-chg-210.md) §4 (v0.3). E1, E2 = vraag 1, 2 daar. Samen het akkoord op CHG-210.
+
+| # | Vraag (kern) | Antwoord | Advies gevolgd | Raakt |
+|---|---|---|---|---|
+| E1 | Ook model 1.0 op "nog uit te breiden" voor de vraagwerkwijze van Socrates, zodat vragen over paginabrieven eronder vallen | ja | ja | skill requirements-clarification; model 1.0 CHG-083 (B-60) |
+| E2 | Vervalt besluit 33 (vragen bij het voorbereiden van een slice gebundeld via het vragenpakket)? | ja: de vragen blijven in de sessie | ja | vraag 33; OPEN-220; ASM-210; skill vragen-en-akkoordrondes (bestaat) |
+| E3 | Padhook uitzetten (voorstel §5; besluit buiten de vragen van het voorstel) | ja: de hoofdsessie haalde de PreToolUse-regel uit `~/.claude/settings.json`; de bestanden in `~/.config/devloop/` blijven | — | werkmiddel padhook; `as_is` |
