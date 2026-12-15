@@ -35,7 +35,7 @@ Starts for a task-PR with type `code` (ACT-32.6, or routing: In Review without a
 11. **X10** Feature-PR: back to `feature.md` (ACT-34.11). Task-PR: ACT-33.19, AGT-32 sets `review-geslaagd` on the original task; a hersteltaak goes to Done and `geblokkeerd` comes off.
 12. **ACT-33.10** AGT-32 runs `taak-merge merge --repo <hoofdworktree> --taak <taakbranch> --feature <featurebranch> --bericht "<Dutch merge message with trailers>" --push` (message `Merge <taakbranch> in <featurebranch>` plus the trailers of `local-files.md`):
     - `gemerged` or `al_gemerged`: ACT-33.13, AGT-32 removes `wacht-op-voorganger` from successors now in the featurebranch; each goes to ACT-32.8 (`test.md`).
-    - `race`: run once more; again `race`: GOV-37.
+    - `race`: run once more; again `race`: GOV-37 (c).
     - `uitgecheckt`: GOV-37 (c) (retry after freeing → this step; stop).
     - `conflict`: ACT-33.12, Neo merges the featurebranch into the taakbranch, resolves, commits; then ACT-31.7 (Tests), PRC-32 and a new review.
     - push `mislukt` or another refusal: stop, the local ref stays; GOV-37 with the error (plain push again, or stop).
