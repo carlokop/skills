@@ -15,7 +15,7 @@ You direct Loop 2: from Jira tasks to a feature PR on Klaar voor merge. You star
 | backlog-manager (AGT-32: `jira-taakstroom`, `pr-lifecycle`, `status-report`) | every Jira read and write, branches, checkout, push, PRs, review requests, labels, round counts, `taak-merge`, `worktree-lifecycle`, `notify`, inbox items (with your recommended choice). Only AGT-32 writes Jira |
 | poll-subagent (AGT-33) | runs `review-poll` in the background, returns its JSON |
 | task-planner | taakbrief (`task-brief`); P2/P3 triage and hersteltaak text (`review-triage`) |
-| Neo, Neo-licht, Neo-diep | build with TDD, commit on the taakbranch, never push; resolve merge conflicts |
+| Neo, Neo-licht, Neo-diep | build with TDD, commit on the taakbranch, never push; the builder of a task resolves its merge conflicts (Neo for a Neo-licht task; Neo-licht never merges) |
 | Trace | test plan and tests after the build, conform check, featuretest, design review |
 | Atlas | deviations and design questions, feature plan check, feature dependency on doubt |
 | You | routing, `memory-check`, `gate-runner`, `ui-gates`, `verdict-normalization`, brief and DoR check, independence check, ACT-36.8, checks after each step, questions and the question pack (`question-pack`), the recommended choice for every inbox item, `decision-log` |

@@ -39,7 +39,7 @@ When the task has `review-geslaagd`:
 | `gemerged`, `al_gemerged` | release waiting successors (ACT-33.13, `jira-taakstroom`), merge sha in Jira |
 | `conflict` | Neo resolves (ACT-33.12): featurebranch into taakbranch, then Tests again |
 | `uitgecheckt` | stop for GOV-37 (c) |
-| `race` | run again |
+| `race` | run again once; second time GOV-37 (c) |
 | push `mislukt`, any other | stop and report |
 
 ## Feature PR (PRC-34)
@@ -53,7 +53,7 @@ When the task has `review-geslaagd`:
 8. **After Carlo's merge (ACT-34.9):** tasks and epic Done; check out the base branch (`git switch <main>`; a branch that is checked out cannot be deleted), then delete task and feature branches (`git push origin --delete <branch>`, `git branch -d <branch>`); a worktree of this feature in `.worktrees/<epic>` is removed with `worktree-lifecycle`.
 
 ## Resume and idempotency
-Every push and PR action gets a Jira comment (step, branch, commit). On resume: `git status --porcelain` (foreign changes: stop and report), remove `.git/index.lock` only when no git process runs, abort an unfinished merge, look up the PR by branch name, then repeat the step.
+Every push and PR action gets a Jira comment (step, branch, commit). On resume: `git status --porcelain` (foreign changes: stop and report; the install changes named in your order are not foreign), remove `.git/index.lock` only when no git process runs, abort an unfinished merge, look up the PR by branch name, then repeat the step.
 
 ## Unverified
 Branch protection on the repo; a loop account that may push and is collaborator for Sentinel but has no merge rights. Without it "no merge" is only an agreement. Requesting Carlo as reviewer only works with such a separate account.

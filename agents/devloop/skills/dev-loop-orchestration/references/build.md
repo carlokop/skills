@@ -22,4 +22,4 @@ Per task, in Jira order (a dependent task after its predecessor). Files and roun
 10. **ACT-31.6** `memory-check`, then `gate-runner run --worktree <path> --brief task-brief-r<n>.md --basis <basis sha> --log-dir .devloop/<epic>/<taak>/gates-r<n>`. Secret scan (`gitleaks`) and coverage, when gate-runner does not cover them: run them yourself and add the result; if one cannot run, write "niet gemeten". Result INFRA: disruption (step 9). Red: back to step 3 (new taakbrief, next round number; the old `gates-r<n>` stays); red 3 times: GOV-37.
 11. **ACT-31.7** Green: AGT-32 sets Tests with the comment from the builder's final message (branch, commit, samenvatting) and the gate result. Next task: step 1.
 
-GOV-37 here: extra round (back to step 3 with a new taakbrief and Neo-diep, limit counter restarts) or stop/plan change (`escalation.md`).
+GOV-37 here: extra round (back to step 3 with a new taakbrief; Neo-diep for round 3 and the extra round after (b); limit counter restarts) or stop/plan change (`escalation.md`).

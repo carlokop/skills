@@ -387,10 +387,7 @@ Stap 6a heeft bewust een eigen nummer, zodat de verwijzingen naar stap 7-11 blij
 - Advies: ja, de smalle lijst.
 - Bij nee: `mcp__*`. Dan moeten de browserregels uit `stack-nextjs`, `stack-dotnet` en T3 (`browser-testing-with-devtools`), en draaien UI- en e2e-tests alleen in CI.
 
-**K5. Lost de bouwer die de taak bouwde (Neo of Neo-diep) het mergeconflict op, ook bij risicotaken?**
-- Het gaat om: in het model staat het oplossen van een mergeconflict (ACT-33.12, ACT-34.2) alleen op Neo. Neo geeft werk over auth of RLS juist door aan Neo-diep, dus bij zo'n taak lost dan de zwakkere variant het conflict op.
-- Advies: ja, de bouwer van de taak. Dat wordt een registerwijziging in CHG-211, en D3 krijgt dan de merge-uitzondering.
-- Bij nee: Neo lost het op en escaleert zo nodig naar Neo-diep.
+**K5 vervalt** (2026-12-15): dezelfde keuze staat als vraag 8 in CHG-211 ("Wie een mergeconflict oplost": de bouwer van de taak, Neo-diep bij zijn taken; bij een taak van Neo-licht lost Neo het op, Neo-licht mergt nooit). D3 volgt het antwoord op die vraag.
 
 Status: wacht op antwoorden.
 
@@ -400,7 +397,7 @@ Status: wacht op antwoorden.
 
 - **De smalle lijst in `disallowedTools`:** niet getest of de patronen met een wildcard werken, en of er nog andere Jira-servernamen bestaan. Toets vóór stap 12: start Neo en Trace na de doorvoer en vraag of ze Jira-tools zien en of de Chrome DevTools-MCP er nog is.
 - **design-drift over plugins heen (FND-271):** niet getest of Trace `sentinel:design-drift` kan laden. De afbakening (testmappen en manifesten) staat in conformity-check. Proef bij stap 12.
-- **ACT-34.2 na de merge:** pr-lifecycle r.47 zegt "Neo resolves, then merge again". Zodra Neo het conflict oplost en de merge commit, heeft een nieuwe merge door de backlog-manager niets meer te doen. Of hij eerst afbreekt, zoals bij ACT-32.8, staat er niet. Neo merget hier zelf met het mergebericht uit de opdracht.
+- **ACT-34.2 na de merge (opgelost 2026-12-15):** pr-lifecycle r.47 zei "Neo resolves, then merge again"; nu breekt de backlog-manager de merge af, doet de bouwer hem opnieuw en commit, en pusht de backlog-manager. Zodra Neo het conflict oplost en de merge commit, heeft een nieuwe merge door de backlog-manager niets meer te doen. Of hij eerst afbreekt, zoals bij ACT-32.8, staat er niet. Neo merget hier zelf met het mergebericht uit de opdracht.
 - **Model en register:** C1, C6 en H24 en de besluiten op K4 en K5 moeten nog in het register (kleine CHG uit stap 8, CHG-211). Na de akkoorden kunnen OPEN-219 dicht en de registerrijen AGT-03, AGT-20, AGT-21, AGT-30 en AGT-31 bijgewerkt worden.
 
 ---

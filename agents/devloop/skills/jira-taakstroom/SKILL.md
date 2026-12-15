@@ -28,7 +28,7 @@ Search and transition by **id**, never by status name (names can be translated).
 ## Finding work (PRC-30, in this order)
 `{X}` = id from the table, `{P}` = project key. The Jira connection runs under Carlo's account, so `currentUser()` is Carlo.
 
-1. **Active work on Carlo (ACT-30.1):** `project = {P} AND labels = devloop AND assignee = currentUser() AND status in ({In Progress},{Tests},{In Review},{Klaar voor merge}) ORDER BY Rank ASC`. Group per epic (`parent`). Order: first the epic of this working directory, then an open "Herstel feature n" (In Progress or Tests) of an epic whose tasks are on Klaar voor merge (it goes before that feature's waiting), then the rest. **Epic of this working directory:** the epic whose featurebranch (branch comment on the epic) is the checked-out branch or the base of the checked-out taakbranch; in `.worktrees/<epic>` the epic in the path. Found: return tasks per epic with status and labels.
+1. **Active work on Carlo (ACT-30.1):** `project = {P} AND labels = devloop AND assignee = currentUser() AND status in ({In Progress},{Tests},{In Review},{Klaar voor merge}) ORDER BY Rank ASC`. Group per epic (`parent`). Order: first the epic of this working directory, then an open "Herstel feature n" (any status before Done) of an epic whose tasks are on Klaar voor merge (it goes before that feature's waiting), then the rest. **Epic of this working directory:** the epic whose featurebranch (branch comment on the epic) is the checked-out branch or the base of the checked-out taakbranch; in `.worktrees/<epic>` the epic in the path. Found: return tasks per epic with status and labels.
 2. **Unassigned (ACT-30.2):** `project = {P} AND status = {In Progress} AND assignee is EMPTY`. Found: assign to Carlo, add `devloop`, comment (ACT-30.3); return them.
 3. **Next epic (ACT-30.4):** `project = {P} AND issuetype = Epic AND status = {To Do} ORDER BY Rank ASC`. Take the first whose predecessors (blocking links) are all Done. None: report `niets te doen`.
 4. **Another feature waiting for merge (X6):** tasks on Klaar voor merge in another epic (`status = {Klaar voor merge}`; the epic itself stays In Progress until Done). Then report both epics; the main session checks independence (ACT-30.9) before you continue.
@@ -44,7 +44,7 @@ Tasks of an epic: `parent = {epic}`. Subtasks are a checklist only; never change
 ## Branches
 - **Task branch (ACT-31.2):** from the featurebranch, or from the branch of its predecessor when the task is blocked by one ("wordt geblokkeerd door"): `git switch -c <taakbranch> <base>`. Already exists (also on resume): `git switch <taakbranch>`, do not create it again. A hersteltaak before the merge of its original task uses the original task's branch. Comment the branch name on the task.
 - **Next task in Tests (ACT-32.1):** `project = {P} AND parent = {epic} AND labels = devloop AND assignee = currentUser() AND status = {Tests} ORDER BY Rank ASC`; check out its branch (name from its branch comment): `git switch <taakbranch>`.
-- Foreign uncommitted changes (`git status --porcelain`, ignored files excluded) make a checkout stop: report, do not stash or discard.
+- Foreign uncommitted changes (`git status --porcelain`, ignored files excluded) make a checkout stop: report, do not stash or discard. Manifest and lockfile changes from the main session's package install (named in your order) are not foreign: they stay on the taakbranch for the builder to commit.
 
 ## Statuses and labels
 Only these statuses and labels. Each change gets a comment.
@@ -59,7 +59,7 @@ Only these statuses and labels. Each change gets a comment.
 | Predecessor merged into the featurebranch (ACT-33.13) | remove `wacht-op-voorganger` |
 | Featurebranch merged into the taakbranch, gates green (ACT-32.8) | comment with merge sha and gate result |
 | Merge conflict featurebranch into taakbranch (ACT-32.8) | In Progress, comment "mergeconflict" |
-| Waits for Carlo, a design, a hersteltaak, a requirement question, or backend for frontend | `geblokkeerd`; remove it as soon as the reason is gone (ACT-31.4, 33.16, 33.19, 36.1, 36.7) |
+| Waits for Carlo, a design, a hersteltaak, a requirement question, or backend for frontend; stopped or waiting for a plan change (GOV-37/38) | `geblokkeerd` with the reason in a comment; remove it as soon as the reason is gone (ACT-31.4, 33.16, 33.19, 36.1, 36.7) |
 | Review request placed (ACT-33.15) | `review-bezig` on the task (task PR) or epic (feature PR) + request comment |
 | New request within the same review (ACT-33.3) | keep `review-bezig`, new request comment |
 | Request ended on any path (ACT-33.17) | remove `review-bezig`, review outcome comment |

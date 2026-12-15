@@ -30,4 +30,4 @@ Jira: <Jira key>
 Stap: <ACT id>
 Ronde: <n>
 ```
-Merge commits by AGT-32: `Merge <taakbranch> in <featurebranch>`. A step whose trailers already appear in `git log --grep` is not repeated.
+Merge commits: `Merge <taakbranch> in <featurebranch>` (AGT-32, task merge), `Merge <featurebranch> in <taakbranch>` and `Merge origin/<main> in <featurebranch>` (the builder, on a conflict; otherwise AGT-32). A step whose trailers already appear in `git log --grep` is not repeated.
