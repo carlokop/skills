@@ -30,7 +30,11 @@ JSON op stdout (`ensure_ascii=False, indent=2`), altijd met deze velden:
 - `uitkomst` (een woord in kleine letters, per opdracht);
 - `uitslag` in hoofdletters, zoals bij de gate-runner: `GROEN` (exit 0), `ROOD` (exit 1) of `FOUT` (exit 2).
 
-Ook een invoerfout geeft JSON: `{"opdracht": ..., "uitkomst": "invoerfout", "uitslag": "FOUT", "reden": "..."}`.
+Ook een invoerfout geeft JSON: `{"opdracht": ..., "uitkomst": "invoerfout", "uitslag": "FOUT", "reden": "..."}`. Dat geldt ook voor:
+- `-h` of `--help`, een onbekende optie en een ontbrekende opdracht. Er komt geen helptekst;
+- elke onverwachte fout (exception). Dan is `reden` alleen het type van de fout, zonder traceback; uitslag `FOUT`, exit 2.
+
+Op stdout komt nooit iets anders dan dit JSON-object.
 
 ### Exitcodes
 | Code | Betekenis |
@@ -49,11 +53,18 @@ De invoer komt uit Jira en is niet te vertrouwen. Regels:
 - openen met `O_RDONLY|O_NONBLOCK|O_NOFOLLOW`; daarna `fstat`: alleen een gewoon bestand;
 - strikt UTF-8;
 - grenzen: een itembestand, carry-over of bevindingen hoogstens 128 KB (30.000 UTF-16-eenheden × 3 bytes plus marge); `graaf.json` en de hotspotlijst hoogstens 16 MB;
+- hoogstens 500 items per graaf: concepten in de map, of `taken` plus `buiten_epic` in `graaf.json`. Meer is een invoerfout, ook bij `vergelijk`;
+- hoogstens 1.000 ingangen (`verwachte_bestanden` plus `hotspots`, over alle planitems samen) per graaf. Meer is een invoerfout (exit 2), gemeld vóór de overlapcontrole (H-1);
+- hoogstens 512 tekens per ingang in `verwachte_bestanden` en `hotspots`. Een langere ingang geeft `item_ongeldig`, en het item doet dan niet mee in de overlap (H-6, §4.3);
 - een fout of een bestand boven de grens geeft exit 2.
 
 ### Schrijven
 - `--uit`: met `O_CREAT|O_EXCL|O_NOFOLLOW`; een bestaand bestand wordt nooit overschreven.
-- `--schrijf` en de lokale kopie: via een tijdelijk bestand in dezelfde map en daarna `os.replace`.
+- `--schrijf` en de lokale kopie: atomair, via een tijdelijk bestand in dezelfde map en daarna `os.replace`.
+- `--schrijf` (graafbestand, O1 en H-2): alleen naar een bestand `*.md` waarvan het echte pad (na `realpath` van de map) onder `<root>/.worktrees/plan-<slice>/` ligt.
+  - `<root>` is de map boven `.devloop` van `--concepten`: concepten staan in `<root>/.devloop/plan-<slice>/`. Ligt `--concepten` niet zo, dan mag `--schrijf` niet.
+  - `<slice>` is het veld `slice` van de concepten.
+  - Een `.worktrees/plan-<slice>/` van een ander project telt dus niet. Dat is de plan-werkmap van CHG-215 §7.1, en dezelfde grens als het Write-recht van Morpheus. Een ander doel, of een doel dat een symlink is, geeft een invoerfout.
 - Een doel dat een symlink is, wordt geweigerd. Een map `goedgekeurd/` die een symlink is, ook. Het werkmiddel maakt alleen `goedgekeurd/` zelf aan, met `os.mkdir`; andere mappen moeten al bestaan.
 
 ### Namen in paden
@@ -117,7 +128,7 @@ Pad: `.devloop/<epic>/goedgekeurd/<item-ID>.md`, in de hoofdworktree, naast `gra
 - Registratiebestanden worden niet gebruikt. Daarvoor geldt de regel voor gedeelde bestanden (§6.1).
 
 ### 3.6 Graafbestand (naslag bij het sliceplan)
-Het pad geeft de aanroeper op, in de plan-werkmap. De inhoud is deterministisch:
+Het pad geeft de aanroeper op, in de plan-werkmap (§2 "Schrijven"). De inhoud is deterministisch:
 ````
 # Graaf <slice>
 
@@ -270,6 +281,9 @@ Dit voorbeeld is ook de vaste invoer voor T-11 en T-39. Het staat als `fixtures/
 | `criteria` | lijst maps `id`, `tekst`, `afgeleid` | ja, niet leeg | `^AC-[0-9]+$` en uniek; tekst niet leeg; `afgeleid` is een bool |
 
 - **Pad:** relatief, zonder `..`-segment, niet beginnend met `/` of `~`, en zonder `\`.
+- **Hoogstens 50 ingangen per item (H-1):** `verwachte_bestanden` en `hotspots` samen. Daarboven volgt de bevinding `te_veel_ingangen`, met `veld` = `verwachte_bestanden`. Zo'n item doet niet mee in `gedeeld_bestand` en `serie_hotspot`. Dit geldt ook in de exportmodus.
+- **Hoogstens 512 tekens per ingang (H-6)** in `verwachte_bestanden` en `hotspots`. Een langere ingang geeft `item_ongeldig`, met `veld` = het veld van die ingang. Het item doet dan niet mee in `gedeeld_bestand` en `serie_hotspot`. Dit geldt ook in de exportmodus.
+- **Hoogstens 1.000 ingangen per graaf (H-1),** over alle planitems samen. Meer is een invoerfout (exit 2, §2). Die wordt vóór de overlapcontrole gemeld, zodat de rekentijd begrensd blijft.
 - **Onbekende sleutel:** een bevinding.
 - **Allowlist `skills_required`:** een kopie van `agents/devloop/skills/task-brief/SKILL.md`, sectie "Allowlist for `skills_required`". T-49 controleert dat de kopie gelijk is.
 - **Exportmodus** (`graaf --export`): daar zijn alleen `item`, `verwachte_bestanden` en `hotspots` verplicht, en alleen de regels van §4.1 en §4.2 gelden. Ontbreekt een van die drie velden, of klopt de vorm niet, dan volgt de bevinding `item_ongeldig` met `veld`. Andere velden worden daar niet getoetst; een bewerkt item hoort bij XP23 (per taak), niet bij X10 (het hele epic).
@@ -306,7 +320,7 @@ Een sectie loopt tot de volgende `## `-kop, of tot het einde.
    - Een regel die na het strippen alleen uit hetzelfde teken bestaat, minstens even lang, sluit het blok.
    - Regels binnen het blok blijven ongewijzigd: ze worden niet gestript en lege regels blijven staan.
 3. **Buiten een blok:**
-   1. Strip de witruimte vooraan en achteraan. Een regel die dan leeg is, vervalt.
+   1. Strip de witruimte vooraan en achteraan. Witruimte is alles wat `str.strip()` weghaalt, dus ook tab en NBSP (S1). Een regel die dan leeg is, vervalt.
    2. Een scheidingsregel van een tabel (`^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$`) wordt `| --- | --- |`, met evenveel cellen. De uitlijning `:---`, `---:` of `:---:` blijft staan.
    3. Begint de regel anders met `* ` of `+ `, dan wordt dat `- `.
    4. Daarna, alleen in de stukken buiten inline code (gesplitst op `` (`[^`]*`) ``):
@@ -342,6 +356,7 @@ Een sectie loopt tot de volgende `## `-kop, of tot het einde.
 | `kring` | een kring in de pijlen; `taken` zijn de knopen van één kring | beide |
 | `voorganger_onbekend` | (a) een koppeling naar een key die niet in `taken` of `buiten_epic` staat; (b) een tekstverwijzing naar een item-ID dat in geen enkele titel staat; (c) een voorganger in `buiten_epic` met `epic: null` die niet `done` is | export |
 | `tekst_koppeling` | bij een planitem verschillen de voorgangers uit de tekst (als keys) van `geblokkeerd_door`; `detail` noemt wat ontbreekt en wat te veel is | export |
+| `te_veel_ingangen` | meer dan 50 ingangen in `verwachte_bestanden` plus `hotspots` (§4.3); het item doet niet mee in de twee regels hieronder. Meer dan 1.000 ingangen per graaf is geen bevinding maar een invoerfout (exit 2), vóór de overlapcontrole | beide |
 | `gedeeld_bestand` | twee planitems overlappen in `verwachte_bestanden` ∪ `hotspots`, zonder pad in de graaf (in een van beide richtingen, ook via andere taken) en zonder regel "Mag parallel met" tussen beide (in een van beide items). Overlap: de tekst is gelijk, of de ene ingang past als glob op de andere als pad (§7) | beide |
 | `serie_hotspot` | twee planitems raken dezelfde serie-glob (§3.5) zonder pad in de graaf; "Mag parallel met" telt hier niet. Raken: een ingang uit `verwachte_bestanden` of `hotspots` past, gelezen als pad, op de glob | beide |
 | `item_ongeldig` | schending van §4; in de exportmodus de beperkte toets van §4.3 | beide |
@@ -388,8 +403,9 @@ Twee vormen:
   - `verschil`: `difflib.unified_diff(c.splitlines(), j.splitlines(), "concept", "jira", lineterm="", n=1)` op de genormaliseerde teksten;
   - `vingerafdruk`: die van de Jira-tekst.
 - **`--goedkeuren`** (na GOV-18):
-  - Schrijft per item `goedgekeurd/<item-ID>.md` (§3.4) met normaliseer(Jira), maar alleen als alle items `gelijk` zijn en `niet_in_concept` en `ontbreekt_in_jira` leeg zijn.
-  - Met `--items` schrijft het alleen voor die items: de geraakte items bij een planwijziging. Voor elk ander item met een bestaande kopie moet die kopie gelijk zijn aan normaliseer(Jira). Anders volgt de bevinding `goedgekeurd_anders`, met een `verschil` in `detail`, en wordt er niets geschreven.
+  - Schrijft per item `goedgekeurd/<item-ID>.md` (§3.4) met normaliseer(Jira).
+  - **Alles of niets (S2).** Er wordt alleen geschreven als de uitkomst `gelijk` is (`GROEN`, exit 0): alle items `gelijk`, `niet_in_concept` en `ontbreekt_in_jira` leeg, en geen bevinding. Dat geldt ook met `--items`. Bij `afwijking` wordt niets geschreven, en `opgeslagen` is overal `false`.
+  - Met `--items` schrijft het alleen voor die items: de geraakte items bij een planwijziging. Voor elk ander item met een bestaande kopie moet die kopie gelijk zijn aan normaliseer(Jira). Anders volgt de bevinding `goedgekeurd_anders`, met een `verschil` in `detail`.
   - Zonder `--items` geldt het voor alle items.
 
 **(B) Accepteren**
@@ -413,14 +429,23 @@ Twee vormen:
 **Exit:** 0 bij `gelijk` en `opgeslagen`, 1 bij `afwijking`, `geen_plan` en `item_ongeldig`, 2 bij een invoerfout.
 
 ### 6.3 `brief`
-`brief --item .devloop/<epic>/<taak>/item.md --commentaar SHA|geen --ronde N --voor bouwer|trace --uit PAD [--variant V --variant-reden T] [--carry-over PAD] [--bevindingen PAD]`
+`brief --item .devloop/<epic>/<taak>/item.md --titel T --commentaar SHA|geen --ronde N --voor bouwer|trace --uit PAD [--variant V --variant-reden T] [--carry-over PAD] [--bevindingen PAD]`
 
-Gelezen worden alleen: `--item`, `goedgekeurd/<item-ID>.md` (§3.4), `--carry-over` en `--bevindingen`.
+Gelezen worden alleen: `--item`, `goedgekeurd/<item-ID>.md` (§3.4), `--carry-over` en `--bevindingen`. `--titel` is de Jira-titel; AGT-32 meldt die in M1 samen met de sha (§3.3).
 
 **Volgorde.** Het werkmiddel stopt bij de eerste negatieve uitkomst (exit 1) en schrijft dan niets.
 1. Haal `epic` en `taak` uit het pad (§3.3) en lees het item.
-2. Geen yaml-blok → `geen_plan`. Dan volgt XP23 "geen plan" → ACT-31.3.
-3. Lees `item` en toets het tegen de item-ID-regex. Mislukt dat → `item_ongeldig`. Er wordt geen pad gemaakt.
+2. Geen yaml-blok (O2, fail-closed):
+   - `geen_plan` alleen als **beide** gelden:
+     - `--commentaar` is `geen`;
+     - er is geen `goedgekeurd/<item-ID>.md`, met het item-ID uit `--titel` (§2). Een titel zonder item-ID telt als "geen kopie". Het item-ID wordt eerst tegen de regex getoetst.
+
+     Daarna volgt XP23 "geen plan" → ACT-31.3.
+   - Anders → `afwijking`: een goedgekeurd planitem heeft geen leesbaar yaml-blok meer. Exit 1; XP23 parkeert met een harde vraag.
+3. Lees de yaml. Een `item_ongeldig` volgt bij (er wordt dan geen pad gemaakt):
+   - elke yaml-fout (§4.2);
+   - een `item` dat niet op de item-ID-regex past (S3; veilig, want er wordt niets gemaakt);
+   - een item-ID uit `--titel` dat ontbreekt of niet gelijk is aan `item`. Dan is `veld` gelijk aan `titel` (H-4).
 4. Vergelijk de vingerafdrukken:
    - h = de vingerafdruk van het item;
    - c = `--commentaar`;
@@ -440,6 +465,8 @@ Gelezen worden alleen: `--item`, `goedgekeurd/<item-ID>.md` (§3.4), `--carry-ov
 **Regels voor de opties**
 - `--variant` en `--variant-reden` komen altijd samen. Ze overschrijven `developer_variant` en `variant_reden`, bijvoorbeeld bij de derde ronde met Neo-diep (ACT-31.10).
 - `--bevindingen` is verplicht vanaf `--ronde 2` en verboden bij ronde 1.
+
+**Uitkomsten:** `gemaakt`, `geen_plan`, `afwijking`, `item_ongeldig`, `vingerafdruk_ontbreekt`, `lokaal_ontbreekt`, `commentaar_wijkt_af` en `vingerafdruk_klopt_niet`.
 
 **Uitvoer:** `{"opdracht": "brief", "uitkomst": "...", "uitslag": ..., "item": "...|null", "taak": "...", "vingerafdruk": "<h>|null", "uit": "PAD|null", "fouten": [<bevinding>], "verschil": [...], "vingerafdruk_huidig": "..."}`. `verschil` en `vingerafdruk_huidig` staan er alleen bij `vingerafdruk_klopt_niet`.
 
@@ -529,7 +556,11 @@ Dus: `---`-blok, lege regel, `## Criteria` met de criteria, lege regel, de besch
 - `--commentaar` die geen 64 hex-tekens is en ook geen `geen`;
 - `--vingerafdruk` die geen 64 hex-tekens is;
 - een pad dat niet past op §3.2 of §3.3;
-- een symlink als invoer, als doel of als `goedgekeurd/`.
+- een symlink als invoer, als doel of als `goedgekeurd/`;
+- `--schrijf` buiten `.worktrees/plan-<slice>/`, of naar een bestand dat niet op `.md` eindigt;
+- meer dan 500 items, of meer dan 1.000 ingangen per graaf;
+- `brief` zonder `--titel`;
+- `-h`, `--help` of een onbekende optie.
 
 ## 9. Testgevallen (eerst schrijven)
 **Vaste invoer:**
@@ -649,7 +680,7 @@ Andere invoer bouwen de tests zelf in een tijdelijke map.
   ```
 - **T-33:** met terug1 als concept: `gelijk`, exit 0. Met `--goedkeuren` wordt `goedgekeurd/S3-T2.md` geschreven, en de sha256 van dat bestand is gelijk aan `vingerafdruk`.
 - **T-34:** is één item ongelijk, dan wordt niets geschreven. `niet_in_concept` en `ontbreekt_in_jira` worden gevuld.
-- **T-35:** met `--items S3-T2` en een kopie van een ander item die afwijkt van Jira volgt `goedgekeurd_anders`, en wordt niets geschreven.
+- **T-35:** met `--items S3-T2` en een kopie van een ander item die afwijkt van Jira volgt `goedgekeurd_anders`, en wordt niets geschreven. Ook bij S3-T2 gelijk en S3-T3 ongelijk zonder kopie geldt met `--items S3-T2`: `afwijking`, exit 1, nergens `opgeslagen: true`, en geen bestand (S2).
 - **T-36:** een andere titel geeft `titel_gelijk: false`.
 - **T-37:** `--accepteer`:
   - met de juiste sha volgt `opgeslagen`, en daarna gaat `brief` met die sha als `--commentaar` door;
@@ -700,12 +731,37 @@ Andere invoer bouwen de tests zelf in een tijdelijke map.
   - in alle tests zijn `subprocess.Popen`, `subprocess.run`, `os.system`, `os.popen` en `os.exec*` vervangen door een functie die faalt;
   - een broncontrole vindt in `itemplan.py` geen `subprocess`, `os.system`, `os.popen` en `shell=True`.
 - **T-52:** in elke opdracht hoort exit 0 bij `GROEN`, 1 bij `ROOD` en 2 bij `FOUT`.
+- **T-53:** altijd JSON:
+  - `-h`, `--help`, een onbekende optie en geen opdracht geven elk exit 2, met alleen JSON op stdout (`invoerfout`, `FOUT`);
+  - een opgewekte onverwachte fout (gepatcht) geeft exit 2, `FOUT`, en geen traceback op stdout.
+- **T-54:** `graaf --schrijf` (O1):
+  - naar `<tmp>/buiten/geheim.txt` en naar `<tmp>/.worktrees/plan-S03/x.txt`: exit 2, en het bestand is ongewijzigd;
+  - naar `<tmp>/.worktrees/plan-S04/graaf.md` bij slice S03: exit 2;
+  - naar `<tmp>/.worktrees/plan-S03/docs/graaf-S03.md`: geschreven;
+  - een symlink op die plek: exit 2;
+  - na het schrijven staan er geen tijdelijke bestanden in de map.
+- **T-55:** O2 in `brief`, met het sjabloon waarvan ```` ```yaml ```` is veranderd in ```` ```yml ````:
+  - met `--commentaar <sha>`: `afwijking`, exit 1;
+  - met `--commentaar geen` en `goedgekeurd/S03-004.md` aanwezig (titel `S03-004 – x`): `afwijking`;
+  - met `--commentaar geen`, geen kopie en een titel zonder item-ID: `geen_plan`;
+  - een titel `../S1-1 – x`: geen pad buiten de map; `geen_plan` of `afwijking` volgens de regel, nooit een bestand.
+- **T-56:** S1 en S3:
+  - een regel met een tab of NBSP vooraan, buiten codeblokken, geeft dezelfde vingerafdruk als zonder; binnen het yaml-blok niet;
+  - `brief` met een yaml-fout in een ander veld dan `item` geeft `item_ongeldig` vóór de vergelijking van de vingerafdruk.
+- **T-57:** 501 concepten, of 501 taken in `graaf.json`, geven exit 2 bij `graaf` en bij `vergelijk`.
+- **T-58:** H-1. Een item met 51 ingangen (`verwachte_bestanden` plus `hotspots`) geeft `te_veel_ingangen` en geen `gedeeld_bestand` of `serie_hotspot` voor dat item. Met 50 ingangen volgt geen bevinding. Een graaf met samen 1.000 ingangen zonder letterlijk voorvoegsel (bijv. 20 items × 50 × `*N_M.cs`) is in beide modi ruim binnen 5 s klaar. Met 1.001 ingangen volgt exit 2 (invoerfout), vóór de overlapcontrole.
+- **T-59:** H-2. Met `--concepten <tmp>/p/.devloop/plan-S03`:
+  - `--schrijf <tmp>/anderproject/.worktrees/plan-S03/README.md` geeft exit 2, en het bestand blijft ongewijzigd;
+  - `--schrijf <tmp>/p/.worktrees/plan-S03/docs/graaf-S03.md` wordt geschreven;
+  - met `--concepten` buiten een map `.devloop` geeft elk `--schrijf` exit 2.
+- **T-60:** H-4. `brief` met een geldig plan (`item: "S03-004"`) en `--titel "S03-005 – x"` of `--titel "x"` geeft `item_ongeldig` met `veld: "titel"`, exit 1, en geen `--uit`. Met `--titel "S03-004 – x"` volgt `gemaakt`.
+- **T-61:** H-6. Een ingang van 513 tekens in `hotspots` (of in `verwachte_bestanden`) geeft `item_ongeldig` met het juiste `veld`, en geen `gedeeld_bestand` of `serie_hotspot` voor dat item, in beide modi. 512 tekens mag. Een ingang van 100 KB geeft `item_ongeldig` zonder dat hij met globs wordt vergeleken: `graaf --export` is ruim binnen 5 s klaar.
 
 ## 10. Niet bouwen
 - Geen Jira- of netwerktoegang, geen git, geen processen, geen `omvang`.
 - Geen terugval op itembestanden (ASM-153). Die vervalt zolang OPEN-237 geldt (ADR-010 besluit 8).
 - Niet opnieuw exporteren bij XP23 (ADR-010 "Risico's").
-- Geen NFC, geen tabs als witruimte, en geen andere markdownregels dan in §5.
+- Geen NFC en geen andere markdownregels dan in §5. Tab en NBSP aan begin en eind van een regel tellen wel als witruimte (S1).
 - Geen volledige YAML en geen `[...]` in globs.
 - Geen toets van de inhoud van het ontwerp (dat doet Atlas in PRC-03) en geen controle op een hotspot buiten het veld (dat is ACT-32.4).
 - Geen registratielijst (§3.5) en geen geschiedenis van de lokale kopie.
@@ -718,3 +774,9 @@ Andere invoer bouwen de tests zelf in een tijdelijke map.
    - de toestemming `python3 -I ~/.config/devloop/bin/itemplan.py` in `instellingen-loop.json`.
 4. Morpheus krijgt alleen Bash voor `python3 -I ~/.config/devloop/bin/itemplan.py graaf *` (CHG-215 §13 punt 5).
 5. Wijzigen gaat alleen via een CHG met een nieuwe review.
+
+## Wijzigingshistorie
+| Datum | Wijziging | Door |
+|---|---|---|
+| 2026-12-17 | Na Sentinel-review (REVIEW-ITEMPLAN.md, ronde 1): altijd JSON, ook bij `-h` en een onverwachte fout; `--goedkeuren --items` alles of niets (S2); `--schrijf` begrensd tot de plan-werkmap en atomair (O1); `afwijking` in plaats van `geen_plan` bij een vingerafdruk-commentaar of een lokale kopie, met `--titel` in `brief` (O2); hoogstens 500 items; tab en NBSP als witruimte (S1); vroege `item_ongeldig` (S3); T-53 tot T-57 | Atlas |
+| 2026-12-17 | Na Sentinel-herreview (ronde 2): hoogstens 50 ingangen per item en 1.000 per graaf (H-1, besluit hoofdsessie); hoogstens 512 tekens per ingang (H-6, ronde 3); T-61; `--schrijf` alleen onder `<root>/.worktrees/plan-<slice>/` van dit project (H-2); in `brief` moet het item-ID uit `--titel` gelijk zijn aan `item` (H-4); tabel hersteld (H-5); T-58 tot T-60 | Atlas |
