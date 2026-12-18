@@ -1,6 +1,6 @@
 # limiet-poort – bouwspecificatie
 
-**Status:** Goedgekeurd (2026-12-17, Carlo; alle vragen onderaan §13 met ja), voor de bouw door Neo, test-first. Rust op CHG-214 v0.11 (§2a punt 2 en 4, §3 "Limiet", §4.1 werkmiddel `limiet-poort`, ASM-250..253, OPEN-234, §6 punt 4 en 5), CHG-215 v0.9 (§7.2, §9.0, §9.6, §13 punt 4, ASM-265..267), PRC-37 werkregels 8, 11, 12 en "Onderbreking en dataverlies", en [FEITEN-CLAUDE-CODE.md](FEITEN-CLAUDE-CODE.md). ID's na CHG-215: ACT-37.14 heet ACT-25.10, ACT-37.16 heet ACT-25.9, XP21 heet PRC-25 XH1; XP20 en XP6 blijven in PRC-37.
+**Status:** Goedgekeurd (2026-12-17, Carlo; alle vragen onderaan §13 met ja; wijzigingen na Sentinel-review ronde 1 (O1, O2, S1) goedgekeurd 2026-12-18, Carlo), voor de bouw door Neo, test-first. Rust op CHG-214 v0.11 (§2a punt 2 en 4, §3 "Limiet", §4.1 werkmiddel `limiet-poort`, ASM-250..253, OPEN-234, §6 punt 4 en 5), CHG-215 v0.9 (§7.2, §9.0, §9.6, §13 punt 4, ASM-265..267), PRC-37 werkregels 8, 11, 12 en "Onderbreking en dataverlies", en [FEITEN-CLAUDE-CODE.md](FEITEN-CLAUDE-CODE.md). ID's na CHG-215: ACT-37.14 heet ACT-25.10, ACT-37.16 heet ACT-25.9, XP21 heet PRC-25 XH1; XP20 en XP6 blijven in PRC-37.
 
 Bouw alleen wat hier staat; §11 noemt wat buiten de scope valt.
 
@@ -61,6 +61,7 @@ Ontbreekt de opdracht of is hij onbekend: JSON met `invoerfout`, exit 2.
 - Een agent die stopt zonder SubagentStop telt mee tot de dood-regel van §6.3 hem dood noemt (ASM-252).
 - Een SendMessage-reservering zonder SubagentStart (de hervatting mislukt) telt `RESERVERING_S` (120 s) mee.
 - Twee reserveringen van hetzelfde type die tegelijk starten, tellen tot de PostToolUse-koppeling of tot ze verlopen dubbel (§5.3): conservatief.
+- Stuurt Claude Code na `resets_at` een venster als `null` of `{}` in plaats van de sleutel weg te laten, dan schrijft `statusline` niets meer, verouderen de gegevens en blijft de loop zacht tot er weer geldige gegevens komen (S1; de proef toont de vorm, BP-1).
 - Bij parallelle voorgrondagents van hetzelfde type blijft de key `null` zolang de agent loopt (PostToolUse komt pas aan het eind); ACT-25.9 wist dan niets en meldt het.
 
 ### Lezen (onbetrouwbare invoer)
@@ -76,7 +77,7 @@ Ontbreekt de opdracht of is hij onbekend: JSON met `invoerfout`, exit 2.
 - Alleen in `~/.config/devloop/limiet.json` (`statusline`) en onder `<project>/.devloop/limiet-poort/`.
 - Atomair: tijdelijk bestand `.<naam>.<pid>.tmp` in dezelfde map met `O_CREAT|O_EXCL|O_NOFOLLOW`, modus 0600, `fsync`, daarna `os.replace`. Een doel dat een symlink is, wordt nooit gevolgd.
 - Mappen maakt alleen `sessie` aan, met `os.mkdir` (0700): `limiet-poort/`, `agents/`, `reserveringen/`. `.devloop/` moet al bestaan als echte map.
-- `fouten.jsonl`: toevoegen met `O_APPEND|O_NOFOLLOW`; boven 64 KB niets meer toevoegen.
+- `fouten.jsonl`: toevoegen met `O_APPEND|O_NOFOLLOW|O_NONBLOCK`, één regel van hoogstens 1 KB. Wordt het bestand daarmee groter dan 64 KB, dan eerst roteren: `os.replace(fouten.jsonl, fouten.jsonl.1)` (een oude `.1` vervalt), daarna toevoegen aan een nieuw `fouten.jsonl`. De melding `teller_fouten` leest beide bestanden (elk hoogstens 65 KB) (P2-2).
 
 ### Namen in paden
 - `agent_id`, `tool_use_id`: `^[A-Za-z0-9_-]{1,128}$`. Anders: eigen fout (hook) of genegeerd met regel in `fouten.jsonl` (start/stop).
@@ -128,10 +129,10 @@ Ontbreekt de opdracht of is hij onbekend: JSON met `invoerfout`, exit 2.
 | `<project>/.devloop/limiet-poort/agents/<agent_id>.json` | `start`, `stop` | één bestand per lopende agent (ASM-252) |
 | `<project>/.devloop/limiet-poort/reserveringen/<tool_use_id>.json` | `hook`, `start` | reservering per toegestane aanroep |
 | `<project>/.devloop/limiet-poort/stop.json` | `stop` (Stop-event) | laatste `background_tasks` |
-| `<project>/.devloop/limiet-poort/fouten.jsonl` | `start`, `stop` | eigen fouten (fail-open) |
+| `<project>/.devloop/limiet-poort/fouten.jsonl` en `fouten.jsonl.1` | `start`, `stop` | eigen fouten (fail-open); rotatie bij 64 KB (§2 Schrijven) |
 | `<project>/.devloop/lopend/<KEY>-<soort>-<pid>.json` | gate-runner, `worktree-lifecycle installeer`, review-poll | lopend-merkteken (§4.6), altijd in `.devloop/lopend/` van de hoofdworktree; dit werkmiddel leest alleen |
 
-`<project>`: bij `hook`, `start`, `stop` de echte map uit `CLAUDE_PROJECT_DIR` (absoluut, bestaand); bij `sessie` en `stand` de huidige map (AGT-08 doet geen `cd`, werkregel 5). In beide gevallen moet `<project>/.devloop` een echte map zijn.
+`<project>`: bij `hook`, `start`, `stop` de echte map uit `CLAUDE_PROJECT_DIR` (absoluut, bestaand); bij `sessie` en `stand` de huidige map (AGT-08 doet geen `cd`, werkregel 5). In beide gevallen moet `<project>/.devloop` een echte map zijn. In `hook` geeft een ontbrekende of ongeldige projectmap, of een `.devloop` die ontbreekt of een symlink is, `SESSIELOCK reden=geen_project` (P3-4).
 
 ### 4.2 `limiet.json`
 ```json
@@ -194,12 +195,12 @@ Contract voor de latere wijzigingen van deze drie werkmiddelen (CHG-214 §6 punt
 ## 5. Opdrachten
 ### 5.1 `statusline`
 1. Lees stdin (≤ 4 MB) als JSON. Geen JSON: niets schrijven.
-2. Ontbreekt `rate_limits` als sleutel: niets schrijven (de vorige waarneming blijft en veroudert). Is het een object: per venster `five_hour` en `seven_day` geldig of `null`; een venster dat aanwezig maar ongeldig is (§4.2): niets schrijven.
+2. Ontbreekt `rate_limits` als sleutel: niets schrijven (de vorige waarneming blijft en veroudert). Is het een object: een venster waarvan de sleutel ontbreekt, is `null` in `limiet.json`; een venster dat aanwezig maar ongeldig is (§4.2), ook de waarde `null` of `{}`, betekent: niets schrijven (S1).
 3. Schrijf `limiet.json` atomair.
 4. stdout, één regel: `limiet: <stand> · 5u <p>% · week <p>%` (ontbrekend venster: `–`), of `limiet: geen gegevens` / `limiet: ongeldige gegevens` / `limiet: fout`. De stand komt uit §6.1 met de zojuist gelezen gegevens. Exit 0.
 
 ### 5.2 `hook` (PreToolUse)
-1. Lees stdin (≤ 4 MB), JSON-object met `hook_event_name == "PreToolUse"`. Anders eigen fout.
+1. Lees stdin (≤ 4 MB) als JSON-object. `hook_event_name` `SessionStart`: exit 0, niets doen. Elk ander event dan `PreToolUse`: eigen fout (weigering zonder code).
 2. `tool_name` niet in {`Agent`, `SendMessage`, `Workflow`}: exit 0, niets schrijven.
 3. `tool_use_id` geldig (§2); anders eigen fout.
 4. **Sessielock** (§6.2). Niet van deze sessie: weigeren met `SESSIELOCK`.
@@ -213,18 +214,19 @@ Contract voor de latere wijzigingen van deze drie werkmiddelen (CHG-214 §6 punt
 ### 5.3 `start`
 - **SubagentStart**, `agent_type` leeg of ontbrekend: niets doen (interne agent, ASM-252, BP-12).
 - **SubagentStart**, agentbestand bestaat al (hervatten): `gezien` = nu; verder niets.
-- **SubagentStart**, nieuw, onder de lock. Kijk naar de niet-geclaimde, niet-verlopen reserveringen met `subagent_type == agent_type`:
-  - **precies één:** claim hem: neem `key`, `soort`, `vrijgesteld` en `tool_use_id` over en zet `geclaimd_door` = `agent_id`;
-  - **twee of meer:** niet gokken: `key: null`, `onzeker: true`, `vrijgesteld: false`, soort uit de tabel; geen reservering geclaimd (ze tellen tot de koppeling of tot ze verlopen: conservatief);
-  - **geen:** dan dezelfde regel voor de niet-geclaimde `SendMessage`-reserveringen (precies één: claimen; twee of meer: `onzeker`); ook die er niet: `key: null`, `onzeker: false`, `vrijgesteld: false`.
+- **SubagentStart**, nieuw, onder de lock. **Kandidaten** zijn alle niet-geclaimde, niet-verlopen reserveringen, behalve Agent-reserveringen van een ander type: dus Agent-reserveringen met `subagent_type == agent_type`, plus alle `SendMessage`- en `Workflow`-reserveringen (O1):
+  - **precies één kandidaat:** claim hem: neem `key`, `vrijgesteld` en `tool_use_id` over en zet `geclaimd_door` = `agent_id`;
+  - **twee of meer:** niet gokken: `key: null`, `onzeker: true`, `vrijgesteld: false`; geen reservering geclaimd (ze tellen tot de koppeling of tot ze verlopen: conservatief);
+  - **geen:** `key: null`, `onzeker: false`, `vrijgesteld: false`.
+  - `soort` komt altijd uit de typetabel (§4.5) op `agent_type`, ook bij een claim van een SendMessage- of Workflow-reservering; nooit uit de reservering (O2).
   - `transcript` = `agent_transcript_path` als dat een gewoon bestand onder `<pw_dir>/.claude/` is (BP-6), anders `null`.
-- **PostToolUse** op `Agent`: lees de `agent_id` uit `tool_response` (constante `AGENT_ID_VELDEN`, BP-11). Bestaan reservering `tool_use_id` en agentbestand: zet in het agentbestand `key`, `soort`, `vrijgesteld`, `tool_use_id` van die reservering, `onzeker: false`, en wis de reservering. Ontbreekt een van beide: niets doen.
+- **PostToolUse** op `Agent`: lees de `agent_id` uit `tool_response` (constante `AGENT_ID_VELDEN`, BP-11). Bestaan reservering `tool_use_id` en agentbestand: zet in het agentbestand `key`, `vrijgesteld` en `tool_use_id` van die reservering, `onzeker: false`, en wis de reservering (`soort` blijft uit de typetabel). Ontbreekt een van beide: niets doen.
 - **Lukt de koppeling niet** (BP-11 werkt niet, of geen PostToolUse): het agentbestand houdt `key: null` en eventueel `onzeker: true`. `stand` toont het zo, en ACT-25.9 wist bij een onbekende key niets en meldt het (ACT-37.16 punt 3).
 - Elk ander event (ook SessionStart, alle bronnen): niets doen, exit 0.
 
 ### 5.4 `stop`
-- **SubagentStop**: wis `agents/<agent_id>.json` en een reservering met `geclaimd_door == agent_id`.
-- **Stop**: schrijf `stop.json` = `{"versie": 1, "tijd": nu, "ids": [...]}` met alle strings onder de sleutels `id`, `agent_id` en `task_id` van de ingangen van `background_tasks` (BP-7), hoogstens 500 ingangen; meer of geen lijst: niets schrijven, regel in `fouten.jsonl`.
+- **SubagentStop**: wis `agents/<agent_id>.json` en een reservering met `geclaimd_door == agent_id`. SubagentStart en SubagentStop toetsen de sessielock niet.
+- **Stop**: alleen als de sessielock van het eigen claude-proces is (§6.2); anders niets doen (P3-3). Dan: schrijf `stop.json` = `{"versie": 1, "tijd": nu, "ids": [...]}` met alle strings onder de sleutels `id`, `agent_id` en `task_id` van de ingangen van `background_tasks` (BP-7), hoogstens 500 ingangen; meer of geen lijst: niets schrijven, regel in `fouten.jsonl`.
 - Elk ander event: niets doen. Altijd exit 0, stdout leeg.
 
 ### 5.5 `sessie`
@@ -249,9 +251,9 @@ Schrijft niets, ook geen opruiming, en neemt geen lock (alle bestanden zijn atom
              "start": 1797480000.0, "laatste_activiteit": 1797480500.0, "vrijgesteld": false,
              "reservering": false, "dood": false, "onzeker": false}]}
 ```
-- `gegevens` ∈ {`vers`, `verouderd`, `ontbreekt`, `onleesbaar`}; `meldingen` o.a. `gegevens_verouderd`, `gegevens_ontbreken`, `instellingen_ongeldig`, `teller_fouten` (als `fouten.jsonl` regels heeft die nieuwer zijn dan `sessie.json`).
+- `gegevens` ∈ {`vers`, `verouderd`, `ontbreekt`, `onleesbaar`}; `meldingen` o.a. `gegevens_verouderd`, `gegevens_ontbreken`, `instellingen_ongeldig`, `teller_fouten` (als `fouten.jsonl` of `fouten.jsonl.1` regels heeft die nieuwer zijn dan `sessie.json`).
 - `sessielock.status` ∈ {`eigen`, `ander`, `geen`, `dood`, `onleesbaar`}; `eigen` alleen als de pid gelijk is aan het claude-proces van de aanroeper.
-- `lopend`: agentbestanden, niet-verlopen reserveringen (`reservering: true`, `agent_id: null`) en merktekens (`pid`, `laatste_activiteit` = `hartslag`). `laatste_activiteit` van een agent = max(`start`, `gezien`, mtime van `transcript`).
+- `lopend`: agentbestanden, niet-verlopen reserveringen (`reservering: true`, `agent_id: null`) en merktekens (`pid`, `laatste_activiteit` = `hartslag`). Een item met `onzeker: true` heeft ook `bestand`: het pad ten opzichte van `.devloop/` (bijv. `limiet-poort/reserveringen/kapot.json`), zodat Carlo weet wat hij moet wissen (P3-2). `laatste_activiteit` van een agent = max(`start`, `gezien`, mtime van `transcript`).
 - `resets_at_lokaal`: ISO 8601 met de offset van de lokale tijdzone, voor de CronCreate van ACT-25.10 (lokale tijd).
 - Register onleesbaar (map is symlink, meer dan 200 bestanden): FOUT `register_onleesbaar`, exit 2. ACT-25.9 wist dan niets en meldt (ASM-252).
 
@@ -399,7 +401,7 @@ Opzet: een tijdelijke `pw_dir` met `.config/devloop/`, een tijdelijk project met
 - **T-29:** zacht, leeg register: eerste Agent toegestaan; tweede Agent → `LIMIET-ZACHT reden=een_tegelijk lopend=1`.
 - **T-30:** zacht, alleen een levend vrijgesteld AGT-32-item: Agent `trace:trace` toegestaan.
 - **T-31:** hard: Agent, SendMessage en Workflow → exit 2, stderr begint met `LIMIET-HARD resets_at=<epoch>` en bevat `lokaal=` en `vensters=five_hour`.
-- **T-32:** hard: AGT-32 (`devloop:backlog-manager`, description met `[devloop:schrijver]`, `run_in_background` false) toegestaan. Zonder marker → `LIMIET-HARD`. Met `run_in_background: true` → `LIMIET-HARD`. Met marker terwijl al een levend vrijgesteld item bestaat → `LIMIET-HARD`.
+- **T-32:** hard, elk geval in een verse opstelling (P2-3): AGT-32 (`devloop:backlog-manager`, description met `[devloop:schrijver]`, `run_in_background` false) toegestaan. Zonder marker → `LIMIET-HARD`. Met `run_in_background: true` → `LIMIET-HARD`. Met marker terwijl al een levend vrijgesteld item bestaat → `LIMIET-HARD`.
 - **T-33:** Workflow telt als Agent: normaal → toegestaan, reservering met `tool_name` `Workflow`; zacht met één levend item → `LIMIET-ZACHT reden=een_tegelijk`.
 - **T-34:** zacht, leeg register, 2 hookprocessen tegelijk gestart (verschillende `tool_use_id`): precies één exit 0 en één `LIMIET-ZACHT`. 20 keer herhaald, steeds zo (OPEN-234 punt 5, zonder sessie).
 - **T-35:** zacht, één niet-geclaimde reservering van 121 s oud: Agent toegestaan en het oude bestand is gewist; van 119 s oud: `LIMIET-ZACHT`.
@@ -417,7 +419,7 @@ Opzet: een tijdelijke `pw_dir` met `.config/devloop/`, een tijdelijk project met
 - **T-39:** zacht, één levend `PLAN-S03`-item: Agent `neo:neo` → `LIMIET-ZACHT reden=een_tegelijk`.
 - **T-40:** key: `AB-12 bouw` → `AB-12`; `bouw AB-12` → `null`; `PLAN-S03 testplan` → `PLAN-S03`; `ab-12 x` → `null`; `AB-12x` → `null`.
 - **T-41:** `limiet.json` 700 s oud; na 1 s schrijft een testdraad een vers bestand met 5u 95%: `LIMIET-HARD`. Zonder draad: beslissing als zacht na 2,9-4 s.
-- **T-42:** weigering zonder code bij: stdin geen JSON; diep genest; stdin 5 MB; `hook_event_name` niet PreToolUse; `tool_use_id` ontbreekt of is `../x`. `tool_name` `Bash` of `Task`: exit 0, niets geschreven, ook zonder lock.
+- **T-42:** weigering zonder code bij: stdin geen JSON; diep genest; stdin 5 MB; `hook_event_name` `PostToolUse` of `Stop` (niet PreToolUse of SessionStart); `tool_use_id` ontbreekt of is `../x`. `tool_name` `Bash` of `Task`: exit 0, niets geschreven, ook zonder lock.
 - **T-43:** de test houdt de flock vast: hook geeft binnen 4 s een weigering zonder code.
 - **T-44:** 201 geldige namen in `agents/` → weigering zonder code; `stand` → FOUT `register_onleesbaar`.
 - **T-45:** `agents/` is een symlink → weigering zonder code, doel ongewijzigd.
@@ -431,7 +433,7 @@ Opzet: een tijdelijke `pw_dir` met `.config/devloop/`, een tijdelijk project met
 - **T-51:** SubagentStop: agentbestand weg; zacht: volgende Agent toegestaan.
 - **T-52:** tweede SubagentStart met dezelfde `agent_id`: één bestand, `gezien` bijgewerkt, `key` gelijk.
 - **T-53:** SubagentStart zonder reservering: `key` `null`, `onzeker: false`, telt mee. SubagentStart met lege `agent_type`: niets geschreven.
-- **T-54:** SendMessage (berichttekst `AB-12 ga door`) toegestaan; SubagentStart `trace:trace` zonder Agent-reservering claimt die SendMessage-reservering, `key` `AB-12` (OPEN-234 punt 18, zonder sessie).
+- **T-54:** SendMessage (berichttekst `AB-12 ga door`) toegestaan; SubagentStart `trace:trace` zonder Agent-reservering claimt die SendMessage-reservering (enige kandidaat): `key` `AB-12`, `soort` `tester` uit de typetabel (O2; OPEN-234 punt 18, zonder sessie).
 - **T-55:** twee niet-geclaimde reserveringen `neo:neo` (`AB-12`, `AB-13`), één SubagentStart `neo:neo`: agentbestand met `key: null`, `onzeker: true`; beide reserveringen blijven niet-geclaimd; `stand` → `tellers.agents` = 3. Daarna PostToolUse met `tool_use_id` van `AB-13` en die `agent_id`: `key` `AB-13`, `onzeker: false`, die reservering gewist. Zonder PostToolUse: `stand` toont `key: null`, `onzeker: true`.
 - **T-56:** Stop met `background_tasks` van 3 ingangen: `stop.json` met hun ids; 501 ingangen of geen lijst: geen `stop.json`, één regel in `fouten.jsonl`, exit 0.
 - **T-57:** `agents/` is een symlink: `start` en `stop` exit 0, stdout leeg, doel ongewijzigd, regel in `fouten.jsonl`; `stand` meldt `teller_fouten` (als `agents/` weer een map is).
@@ -446,6 +448,15 @@ Opzet: een tijdelijke `pw_dir` met `.config/devloop/`, een tijdelijk project met
 - **T-64:** `sessielock.status`: eigen, ander, geen, dood, onleesbaar (vijf opstellingen).
 - **T-65:** onverwachte fout (de test patcht een interne functie om een `RuntimeError` te geven): `stand` JSON met `interne_fout`, `reden` `RuntimeError`, exit 2; `hook` weigering zonder code met `RuntimeError`.
 
+**Na Sentinel-review ronde 1**
+- **T-66:** normaal; Agent `neo:neo` `AB-13 bouw` en SendMessage `AB-12 ga door` toegestaan; daarna SubagentStart `neo:neo` (hervatte agent) en SubagentStart `neo:neo` (nieuwe agent): beide agentbestanden `key: null`, `onzeker: true`, beide reserveringen niet geclaimd. Daarna PostToolUse met de `tool_use_id` van `AB-13` en de `agent_id` van de nieuwe agent: die krijgt `AB-13`, `onzeker: false` (O1, P2-1).
+- **T-67:** een open Workflow-reservering en een open SendMessage-reservering; SubagentStart `trace:trace`: `key: null`, `onzeker: true`, niets geclaimd.
+- **T-68:** `fouten.jsonl` van 65.500 bytes; daarna een `start`-fout (`agents/` is een symlink): `fouten.jsonl.1` bevat de oude inhoud, `fouten.jsonl` alleen de nieuwe regel, geen bestand boven 65 KB; `stand` meldt `teller_fouten`. Alleen `fouten.jsonl.1` met een regel nieuwer dan `sessie.json`: ook `teller_fouten` (P2-2).
+- **T-69:** zacht, agentbestand 2 uur stil zonder transcript. Stop met `background_tasks: []` uit een proces waarvan het claude-proces niet de lock heeft (andere `CLAUDE_PID`, of geen): `stop.json` ontstaat niet of blijft byte-gelijk, exit 0; de volgende Agent → `LIMIET-ZACHT` (P3-3).
+- **T-70:** `.devloop` is een symlink naar een echte map, of ontbreekt: Agent → exit 2, stderr `SESSIELOCK reden=geen_project` (P3-4).
+- **T-71:** `reserveringen/kapot.json` en `agents/kapot2.json` zonder geldige JSON: `stand` toont beide met `onzeker: true` en `bestand` `limiet-poort/reserveringen/kapot.json` en `limiet-poort/agents/kapot2.json` (P3-2).
+- **T-72:** statusline met `rate_limits.five_hour` = `null`, en apart met `{}`: `limiet.json` byte-gelijk, stdout `limiet: ongeldige gegevens`, exit 0 (S1).
+
 ### 10.1 Bewijspunten die zonder sessie te toetsen zijn
 | OPEN-234 | Hoe | Test |
 |---|---|---|
@@ -454,14 +465,14 @@ Opzet: een tijdelijke `pw_dir` met `.config/devloop/`, een tijdelijk project met
 | 6 (compactie) | SessionStart `compact` raakt de teller niet; de compactie zelf: proef | T-58 |
 | 7 (testdrempels) | drempels uit het instellingenbestand | T-15 |
 | 9 (eigen fout blokkeert) | elke eigen afgevangen fout is exit 2; crash, terugval en time-out: proef | T-42..T-46, T-65 |
-| 11 (koppeling) | logica van reservering, claim en PostToolUse; het veld: proef | T-49, T-50, T-55 |
+| 11 (koppeling) | logica van reservering, claim en PostToolUse; het veld: proef | T-49, T-50, T-55, T-66, T-67 |
 | 13 (agent zonder SubagentStop) | dood-regel | T-36 |
-| 14 (tweede sessie) | sessielock | T-18..T-24, T-26, T-27 |
+| 14 (tweede sessie) | sessielock | T-18..T-24, T-26, T-27, T-69, T-70 |
 | 18 (SendMessage) | telling en key bij hervatten | T-29, T-54 |
 
 ### 10.2 Bewijspunten voor de proef met 2 bouwers (echte sessie)
 OPEN-234:
-1. `rate_limits` komt via `--settings` binnen en een venster valt weg na `resets_at` (BP-1).
+1. `rate_limits` komt via `--settings` binnen en een venster valt weg na `resets_at`: sleutel weg, of `null`/`{}` (BP-1, S1).
 2. Versheid met `refreshInterval: 60` als de hoofdsessie meer dan 10 min op agents wacht; vergelijken met `/usage` (BP-2).
 3. Weigering op Agent, SendMessage en Workflow zonder toestemmingsvraag; de toolnamen en `tool_input` van SendMessage en Workflow (BP-3); `run_in_background: true` in `tool_input`; `subagent_type` van `devloop:backlog-manager`.
 4. SubagentStart en SubagentStop bij achtergrondagents, hervatten, API-fout en TaskStop (BP-4a); `background_tasks` in de Stop-hook en de vorm van de ingangen (BP-7).
@@ -484,6 +495,7 @@ Erbij (uit deze SPEC):
 - **BP-6:** `agent_transcript_path` in SubagentStart, en de mtime ervan stijgt tijdens het werk.
 - **BP-12:** interne agents hebben in SubagentStart een lege of ontbrekende `agent_type`, en loop-agents nooit.
 - `CLAUDE_PROJECT_DIR` van de hook en de huidige map van `stand` zijn dezelfde echte map (hoofdworktree).
+- **O3:** starten er in de loop-sessie subagents buiten de matcher `Agent|SendMessage|Workflow` om (bijvoorbeeld een skill die in een fork draait)? SubagentStart telt ze dan mee, maar de poort weigert ze nooit. Vastleggen welke startwegen er zijn; is er een, dan een CHG voor de matcher.
 
 ## 11. Niet bouwen
 - Geen Jira, git, CronCreate, labels, berichten of netwerk; geen processen.
@@ -534,3 +546,5 @@ K-6 vervalt (Workflow telt als Agent).
 | 2026-12-17 | Eerste versie, met de lessen uit REVIEW-ITEMPLAN.md vooraf (altijd JSON bij `sessie`/`stand`, ook bij `-h` en onverwachte fouten; onbetrouwbare invoer valideren; symlinks en `O_NOFOLLOW`; atomair schrijven; grenzen op invoer en rekentijd; geen processen; fail-closed of fail-open per geval) | Atlas |
 | 2026-12-17 | Na atlas-licht: geen gok bij twee reserveringen van hetzelfde type (`onzeker`, T-55) en gevolg als BP-11 mislukt; K-8 als afwijking met vraag (a) en §6.5; BP-9 met terugval `\|\| exit 2`; verouderde gegevens volgen ASM-252 (vraag 1 vervalt); K-6 vervalt (Workflow telt als Agent); Task-alias, `session_id` in `limiet.json` en `vensters` in `stand` weg; zes instellingen worden constanten; `/proc`-stat na de laatste `)` (T-25); diep geneste JSON; namen in beheerde mappen (T-48), merkteken `<KEY>-<soort>-<pid>.json`; `resets_at` elk eindig getal; BP-12; bekende gevolgen; vragen (a)-(e); T-01..T-65 zonder gaten | Atlas |
 | 2026-12-17 | Antwoorden Carlo verwerkt (alle ja; (e) gesplitst in e1 en e2); status Goedgekeurd; laatste punten atlas-licht: `eigen_fout` alleen als terugval bij §6.5, key `null` bij parallelle voorgrondagents (bekende gevolgen, proefpunt 11), merkteken in `.devloop/lopend/` van de hoofdworktree; K-8 en de antwoorden als punt voor ADR-009 | Atlas |
+| 2026-12-17 | Na Sentinel-review ronde 1 (REVIEW-LIMIET-POORT.md): claim alleen bij precies één kandidaat over alle open reserveringen, Agent van hetzelfde type, SendMessage en Workflow (O1, P2-1); soort altijd uit de typetabel op `agent_type` (O2, T-54); `fouten.jsonl` roteert bij 64 KB naar `fouten.jsonl.1`, `teller_fouten` leest beide, openen met `O_NONBLOCK` (P2-2, P3-5); `stop` schrijft `stop.json` alleen voor de houder van de sessielock (P3-3); `.devloop` ontbreekt of symlink in `hook` → `SESSIELOCK reden=geen_project` (P3-4); `stand` noemt het bestand van een onzeker item (P3-2); `hook`: SessionStart → exit 0, ander event dan PreToolUse → weigering zonder code (§5.2, T-42); venster `null` of `{}` → niets schrijven, loop blijft zacht (S1, bekend gevolg); proefbewijspunt O3; T-32 per geval een verse opstelling (P2-3); T-66..T-72 | Atlas |
+| 2026-12-18 | Akkoord Carlo op de wijzigingen na ronde 1 (claimregel O1, soort uit typetabel O2, leeg venster S1); Sentinel herreview ronde 2 GOEDGEKEURD (limiet-poort.py 65a29d66…305d) | hoofdsessie |
