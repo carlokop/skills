@@ -1,13 +1,21 @@
 """Tests voor review-poll. Geen netwerk, geen echte gh, geen echte klok.
 Draaien: python3 -I test_review_poll.py
 """
+import sys
+
+sys.dont_write_bytecode = True   # G-12: geen __pycache__ achterlaten (ook onder python3 -I)
+import contextlib
 import importlib.util
+import io
 import json
 import os
+import shutil
+import signal
 import stat
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime, timezone
 
@@ -114,17 +122,9 @@ class NepGh:
                 "issue_url": self.issue_url, "body": self.verzoek_body}
 
     def plaats(self, body):
-        self._check()
-        nu = self.klok.nu() - BASE
-        cid = self.volgend
-        self.volgend += 1
+        """review-poll plaatst nooit iets (RP-a): elke aanroep is een fout."""
         self.geplaatst.append(body)
-        self.verzoeken[cid] = nu
-        spec = self.eyes_reeks.pop(0) if self.eyes_reeks else None
-        if spec:
-            van, duur = spec
-            self.eyes[cid] = (nu + van, None if duur is None else nu + van + duur)
-        return {"id": cid, "created_at": iso(nu)}
+        raise AssertionError("review-poll mag geen verzoek plaatsen: " + body)
 
 
 def opties(**kw):
@@ -134,19 +134,15 @@ def opties(**kw):
     return o
 
 
-def start(eyes=(10, None), zelf=True, **kw):
-    """Maakt klok en gh. zelf=True: het script plaatst het eerste verzoek (id 1001); anders bestaat verzoek 500 al."""
+def start(eyes=(10, None), **kw):
+    """Maakt klok en gh. Het verzoek (id 500) bestaat al: de loop plaatst het, review-poll plaatst nooit iets (RP-a)."""
     klok = NepKlok()
     gh = NepGh(klok)
-    if zelf:
-        gh.eyes_reeks = [None if eyes is None else (eyes[0], None if eyes[1] is None else eyes[1] - eyes[0])]
-        o = opties(**kw)
-    else:
-        gh.verzoeken[500] = 0
-        if eyes:
-            gh.eyes[500] = eyes
-        o = opties(verzoek_id=500, **kw)
-    return klok, gh, o
+    gh.verzoeken[500] = 0
+    if eyes:
+        gh.eyes[500] = eyes
+    gh.verzoek_body = f"@ck-sentinel {kw.get('type', 'code')} review"
+    return klok, gh, opties(verzoek_id=500, **kw)
 
 
 def draai(klok, gh, o):
@@ -167,8 +163,8 @@ class Uitkomsten(unittest.TestCase):
         self.assertEqual(uit["bron"], "review")
         self.assertIn("pullrequestreview-55", uit["review_url"])
         self.assertEqual(uit["marker_ruw"], marker())
-        self.assertEqual(len(gh.geplaatst), 1)
-        self.assertEqual(gh.geplaatst[0], "@ck-sentinel code review")
+        self.assertEqual(gh.geplaatst, [])
+        self.assertEqual(gh.geplaatst, [])
 
     def test_uitkomst_in_commentaar(self):
         klok, gh, o = start()
@@ -193,21 +189,21 @@ class Uitkomsten(unittest.TestCase):
         gh.voeg(marker(typ="security"), 100)
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 0)
-        self.assertEqual(gh.geplaatst[0], "@ck-sentinel security review")
+        self.assertEqual(gh.geplaatst, [])
 
     def test_uitkomst_zonder_eyes_telt(self):
         klok, gh, o = start(eyes=None)
         gh.voeg(marker(), 60)
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 0)
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
     def test_uitkomst_wint_van_eyes_weg_in_dezelfde_ronde(self):
         klok, gh, o = start(eyes=(10, 100))
         gh.voeg(marker(), 100)
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 0)
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
 
 class Niettellend(unittest.TestCase):
@@ -266,46 +262,8 @@ ENG_SKIP = "Sentinel: no new commits since the last passing code-review (`abc123
 
 
 class Incomplete(unittest.TestCase):
-    def test_incomplete_geeft_een_nieuw_verzoek_en_daarna_uitkomst(self):
-        klok, gh, o = start()
-        gh.voeg("Review\n" + INCOMPLETE, 60)
-        gh.voeg(marker(), 300)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(code, 0)
-        self.assertEqual(uit["verdict"], "approved")
-        self.assertEqual(len(gh.geplaatst), 2)
-
-    def test_tweede_incomplete_is_onvolledig_herhaald(self):
-        klok, gh, o = start()
-        gh.voeg(INCOMPLETE, 60)
-        gh.voeg(INCOMPLETE, 400, id=99)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(code, 1)
-        self.assertEqual(uit["uitkomst"], "onvolledig_herhaald")
-        self.assertEqual(uit["verdict"], "incomplete")
-        self.assertEqual(uit["tellingen"]["gaps"], 2)
-        self.assertEqual(uit["parts"], 3)
-        self.assertIn("issuecomment", uit["review_url"])
-        self.assertEqual(len(gh.geplaatst), 2)
-
-    def test_incomplete_na_een_fout_heeft_geen_budget_meer(self):
-        klok, gh, o = start()
-        gh.voeg(fout_marker("timeout"), 60)
-        gh.voeg(INCOMPLETE, 400)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(uit["uitkomst"], "onvolledig_herhaald")
-        self.assertEqual(len(gh.geplaatst), 2)
-
-    def test_fout_na_incomplete_is_fout_herhaald(self):
-        klok, gh, o = start()
-        gh.voeg(INCOMPLETE, 60)
-        gh.voeg(fout_marker("timeout"), 400)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(uit["uitkomst"], "fout_herhaald")
-        self.assertEqual(len(gh.geplaatst), 2)
-
     def test_zonder_zelf_plaatsen_wordt_incomplete_gemeld(self):
-        klok, gh, o = start(zelf=False)
+        klok, gh, o = start()
         gh.voeg(INCOMPLETE, 60)
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 1)
@@ -319,14 +277,14 @@ class Incomplete(unittest.TestCase):
         gh.voeg(marker(), 32)
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 0)
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
     def test_bewerkte_incomplete_telt_niet(self):
         klok, gh, o = start()
         gh.voeg(INCOMPLETE, 60, bewerkt=90)
         code, uit = draai(klok, gh, o)
         self.assertEqual(uit["uitkomst"], "tijd_op")
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
 
 class SkipTekst(unittest.TestCase):
@@ -339,7 +297,7 @@ class SkipTekst(unittest.TestCase):
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 0)
         self.assertEqual(uit["uitkomst"], "skip_geslaagd")
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
     def test_engelse_skip_zonder_eerdere_approved_is_melding(self):
         klok, gh, o = start()
@@ -347,7 +305,7 @@ class SkipTekst(unittest.TestCase):
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 1)
         self.assertEqual(uit["uitkomst"], "skip_niet_geslaagd")
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
     def test_skip_voor_security(self):
         klok, gh, o = start(type="security")
@@ -360,11 +318,9 @@ class SkipTekst(unittest.TestCase):
         klok, gh, o = start(type="security")
         gh.voeg(marker("approved", typ="security"), -3600)
         gh.voeg(ENG_SKIP, 60)       # code-review-tekst bij een securityverzoek
-        gh.voeg(marker(typ="security"), 400)
         code, uit = draai(klok, gh, o)
-        self.assertEqual(code, 0)
-        self.assertEqual(uit["uitkomst"], "ontvangen")
-        self.assertEqual(len(gh.geplaatst), 2)
+        self.assertEqual((code, uit["uitkomst"], uit["fout"]), (1, "fout", "zonder_marker"))
+        self.assertEqual(gh.geplaatst, [])
 
     def test_afwijkende_skip_tekst_is_een_fout(self):
         for tekst in ("Sentinel: no new commits since the last passing code-review.",
@@ -374,10 +330,9 @@ class SkipTekst(unittest.TestCase):
                 klok, gh, o = start()
                 gh.voeg(marker("approved"), -3600)
                 gh.voeg(tekst, 60)
-                gh.voeg(marker(), 400)
                 code, uit = draai(klok, gh, o)
-                self.assertEqual(uit["uitkomst"], "ontvangen")
-                self.assertEqual(len(gh.geplaatst), 2, tekst)
+                self.assertEqual((code, uit["uitkomst"], uit["fout"]), (1, "fout", "zonder_marker"), tekst)
+                self.assertEqual(gh.geplaatst, [], tekst)
 
     def test_skip_tekst_van_een_ander_telt_niet(self):
         klok, gh, o = start()
@@ -396,10 +351,9 @@ class SkipTekst(unittest.TestCase):
                 klok, gh, o = start()
                 gh.voeg(marker("approved"), -3600)
                 gh.voeg(tekst, 60)
-                gh.voeg(marker(), 400)
                 code, uit = draai(klok, gh, o)
-                self.assertEqual(uit["uitkomst"], "ontvangen")
-                self.assertEqual(len(gh.geplaatst), 2, tekst)
+                self.assertEqual((code, uit["uitkomst"], uit["fout"]), (1, "fout", "zonder_marker"), tekst)
+                self.assertEqual(gh.geplaatst, [], tekst)
 
     def test_bewerkte_skip_tekst_telt_niet(self):
         klok, gh, o = start()
@@ -418,7 +372,7 @@ class Skip(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(uit["uitkomst"], "skip_geslaagd")
         self.assertEqual(uit["verdict"], "approved")
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
     def test_skip_zonder_eerdere_approved_is_melding(self):
         klok, gh, o = start()
@@ -474,7 +428,7 @@ class Mutanten(unittest.TestCase):
         gh.voeg(f"<!-- sentinel:error=onbekend;type=code;sha={HEAD} -->", 60)
         code, uit = draai(klok, gh, o)
         self.assertEqual(uit["uitkomst"], "tijd_op")
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
 
 class Bewerkt(unittest.TestCase):
@@ -496,13 +450,13 @@ class Bewerkt(unittest.TestCase):
         gh.voeg(fout_marker("timeout"), 60, bewerkt=100)
         code, uit = draai(klok, gh, o)
         self.assertEqual(uit["uitkomst"], "tijd_op")
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
     def test_bewerkte_fout_zonder_marker_telt_niet(self):
         klok, gh, o = start()
         gh.voeg("Sentinel: kapot", 60, bewerkt=100)
         code, uit = draai(klok, gh, o)
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
     def test_onbewerkt_commentaar_met_gelijke_updated_at_telt(self):
         klok, gh, o = start()
@@ -547,42 +501,42 @@ class Race(unittest.TestCase):
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 0)
         self.assertEqual(uit["uitkomst"], "ontvangen")
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
 
 class VerzoekId(unittest.TestCase):
     def test_ander_pr_is_invoerfout(self):
-        klok, gh, o = start(zelf=False)
+        klok, gh, o = start()
         gh.issue_url = "https://api.github.com/repos/o/r/issues/8"
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 2)
         self.assertEqual(uit["uitslag"], "INVOERFOUT")
 
     def test_andere_repo_is_invoerfout(self):
-        klok, gh, o = start(zelf=False)
+        klok, gh, o = start()
         gh.issue_url = "https://api.github.com/repos/o/ander/issues/7"
         self.assertEqual(draai(klok, gh, o)[0], 2)
 
     def test_pr_nummer_met_zelfde_eindcijfer_is_invoerfout(self):
-        klok, gh, o = start(zelf=False)
+        klok, gh, o = start()
         gh.issue_url = "https://api.github.com/repos/o/r/issues/17"
         self.assertEqual(draai(klok, gh, o)[0], 2)
 
     def test_zonder_issue_url_is_invoerfout(self):
-        klok, gh, o = start(zelf=False)
+        klok, gh, o = start()
         gh.issue_url = None
         self.assertEqual(draai(klok, gh, o)[0], 2)
 
     def test_verkeerde_verzoektekst_is_invoerfout(self):
         for body in ("@ck-sentinel security review", "@andere code review", "hallo", "", "x @ck-sentinel code review"):
             with self.subTest(body=body):
-                klok, gh, o = start(zelf=False)
+                klok, gh, o = start()
                 gh.verzoek_body = body
                 code, uit = draai(klok, gh, o)
                 self.assertEqual(code, 2)
 
     def test_verzoektekst_met_extra_regel_is_goed(self):
-        klok, gh, o = start(zelf=False)
+        klok, gh, o = start()
         gh.verzoek_body = "@ck-sentinel code review\nparts=3"
         gh.voeg(marker(), 100)
         self.assertEqual(draai(klok, gh, o)[0], 0)
@@ -592,7 +546,7 @@ class NaNieuwVerzoek(unittest.TestCase):
     """De loop plaatst het verzoek zelf (AGT-32) en roept poll aan met --verzoek-id, --eerste-verzoek en --na-nieuw-verzoek."""
 
     def _start(self, nieuw_om=100, eyes=None, **kw):
-        klok, gh, o = start(zelf=False, eyes=eyes, **kw)
+        klok, gh, o = start(eyes=eyes, **kw)
         gh.verzoeken[500] = nieuw_om
         klok.t = BASE + nieuw_om
         o["eerste_verzoek"] = BASE
@@ -642,6 +596,12 @@ class NaNieuwVerzoek(unittest.TestCase):
         self.assertEqual(uit["fout"], "internal")
         self.assertEqual(gh.geplaatst, [])
 
+    def test_tweede_fout_zonder_marker_is_fout_herhaald(self):
+        klok, gh, o = self._start(nieuw_om=100)
+        gh.voeg(fout_marker("timeout"), 60)
+        gh.voeg("Sentinel: weer stuk", 400)
+        self.assertEqual(draai(klok, gh, o)[1]["uitkomst"], "fout_herhaald")
+
     def test_tweede_incomplete_is_onvolledig_herhaald(self):
         klok, gh, o = self._start(nieuw_om=100)
         gh.voeg(INCOMPLETE, 400)
@@ -682,7 +642,7 @@ class Verzoekregel(unittest.TestCase):
     def test_parts_in_de_verzoekregel_is_goed(self):
         for body in ("@ck-sentinel code review parts=3", "@ck-sentinel code review parts=12\nrest"):
             with self.subTest(body=body):
-                klok, gh, o = start(zelf=False)
+                klok, gh, o = start()
                 gh.verzoek_body = body
                 gh.voeg(marker(), 100)
                 self.assertEqual(draai(klok, gh, o)[0], 0)
@@ -691,30 +651,29 @@ class Verzoekregel(unittest.TestCase):
         for body in ("@ck-sentinel code review parts=", "@ck-sentinel code review parts=x", "@ck-sentinel code review extra",
                      "@ck-sentinel code review parts=3 parts=4"):
             with self.subTest(body=body):
-                klok, gh, o = start(zelf=False)
+                klok, gh, o = start()
                 gh.verzoek_body = body
                 self.assertEqual(draai(klok, gh, o)[0], 2)
 
 
 class Fouten(unittest.TestCase):
-    def test_elke_fout_geeft_een_nieuw_verzoek_en_daarna_uitkomst(self):
+    def test_elke_foutcode_wordt_als_fout_gemeld_zonder_nieuw_verzoek(self):
         for code_naam in ("timeout", "limit", "refusal", "restart", "closed", "invalid", "internal"):
             with self.subTest(fout=code_naam):
                 klok, gh, o = start()
                 gh.voeg("Sentinel: mislukt\n" + fout_marker(code_naam), 60)
-                gh.voeg(marker(), 200)
                 code, uit = draai(klok, gh, o)
-                self.assertEqual(code, 0)
-                self.assertEqual(uit["uitkomst"], "ontvangen")
-                self.assertEqual(len(gh.geplaatst), 2)
-
+                self.assertEqual(code, 1)
+                self.assertEqual(uit["uitkomst"], "fout")
+                self.assertEqual(uit["fout"], code_naam)
+                self.assertEqual(gh.geplaatst, [])
     def test_too_big_wordt_direct_gemeld_zonder_nieuw_verzoek(self):
         klok, gh, o = start()
         gh.voeg("Te groot\n" + fout_marker("too_big"), 60)
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 1)
         self.assertEqual(uit["uitkomst"], "too_big")
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
     def test_fout_van_ander_type_of_sha_telt_niet(self):
         klok, gh, o = start()
@@ -722,136 +681,49 @@ class Fouten(unittest.TestCase):
         gh.voeg(fout_marker("timeout", sha=ANDERE), 70)
         code, uit = draai(klok, gh, o)
         self.assertEqual(uit["uitkomst"], "tijd_op")
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
     def test_fout_van_een_ander_telt_niet(self):
         klok, gh, o = start()
         gh.voeg(fout_marker("timeout"), 60, login="mallory")
         code, uit = draai(klok, gh, o)
         self.assertEqual(uit["uitkomst"], "tijd_op")
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
 
     def test_fout_zonder_marker_sentinel_dubbele_punt(self):
         klok, gh, o = start()
         gh.voeg("Sentinel: de review is mislukt wegens een herstart.", 60)
-        gh.voeg(marker(), 200)
         code, uit = draai(klok, gh, o)
-        self.assertEqual(code, 0)
-        self.assertEqual(len(gh.geplaatst), 2)
-
+        self.assertEqual(code, 1)
+        self.assertEqual((uit["uitkomst"], uit["fout"]), ("fout", "zonder_marker"))
+        self.assertEqual(gh.geplaatst, [])
     def test_sentinel_commentaar_met_marker_van_ander_type_is_geen_fout(self):
         klok, gh, o = start()
         gh.voeg("Sentinel: klaar\n" + marker(typ="security"), 60)
         code, uit = draai(klok, gh, o)
         self.assertEqual(uit["uitkomst"], "tijd_op")
-        self.assertEqual(len(gh.geplaatst), 1)
-
-    def test_tweede_fout_is_fout_herhaald(self):
-        klok, gh, o = start()
-        gh.voeg(fout_marker("timeout"), 60)
-        gh.voeg(fout_marker("internal"), 400)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(code, 1)
-        self.assertEqual(uit["uitkomst"], "fout_herhaald")
-        self.assertEqual(uit["fout"], "internal")
-        self.assertEqual(len(gh.geplaatst), 2)
-
-    def test_tweede_fout_zonder_marker_is_fout_herhaald(self):
-        klok, gh, o = start()
-        gh.voeg(fout_marker("timeout"), 60)
-        gh.voeg("Sentinel: weer stuk", 400)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(uit["uitkomst"], "fout_herhaald")
-        self.assertEqual(len(gh.geplaatst), 2)
-
-    def test_too_big_na_eerste_fout_wordt_too_big(self):
-        klok, gh, o = start()
-        gh.voeg(fout_marker("timeout"), 60)
-        gh.voeg(fout_marker("too_big"), 400)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(uit["uitkomst"], "too_big")
-        self.assertEqual(len(gh.geplaatst), 2)
+        self.assertEqual(gh.geplaatst, [])
 
     def test_fout_vindt_plaats_terwijl_eyes_nog_staat(self):
         """Herstart: eyes blijft staan, de foutmarker gaat voor (ADR-007 besluit 3)."""
         klok, gh, o = start(eyes=(10, None))
         gh.voeg(fout_marker("restart"), 60)
-        gh.voeg(marker(), 300)
         code, uit = draai(klok, gh, o)
-        self.assertEqual(code, 0)
-        self.assertEqual(len(gh.geplaatst), 2)
-
-    def test_dezelfde_fout_wordt_niet_twee_keer_geteld(self):
-        klok, gh, o = start()
-        gh.voeg(fout_marker("timeout"), 60)
-        gh.voeg(marker(), 2000)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(code, 0)
-        self.assertEqual(len(gh.geplaatst), 2)
+        self.assertEqual((code, uit["uitkomst"], uit["fout"]), (1, "fout", "restart"))
 
 
 class Eyes(unittest.TestCase):
-    def test_geen_eyes_binnen_5_minuten_geeft_een_nieuw_verzoek(self):
-        klok, gh, o = start(eyes=None)
-        gh.voeg(marker(), 1000)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(code, 0)
-        self.assertEqual(len(gh.geplaatst), 2)
-        # het tweede verzoek is geplaatst op of na 300 s, niet eerder
-        self.assertGreaterEqual(gh.verzoeken[1002], 300)
-        self.assertLess(gh.verzoeken[1002], 300 + 30)
-
     def test_eyes_op_tijd_geeft_geen_nieuw_verzoek(self):
         klok, gh, o = start(eyes=(200, None))
         gh.voeg(marker(), 1000)
         code, uit = draai(klok, gh, o)
-        self.assertEqual(len(gh.geplaatst), 1)
-
-    def test_na_het_nieuwe_verzoek_wacht_het_ook_zonder_eyes(self):
-        klok, gh, o = start(eyes=None)
-        gh.voeg(marker(), 9000)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(code, 0)
-        self.assertEqual(len(gh.geplaatst), 2)
-
-    def test_na_het_nieuwe_verzoek_geen_tweede_eyes_melding(self):
-        klok, gh, o = start(eyes=None)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(uit["uitkomst"], "tijd_op")
-        self.assertEqual(len(gh.geplaatst), 2)
-
-    def test_eyes_weg_zonder_uitkomst_geeft_een_nieuw_verzoek(self):
-        klok, gh, o = start(eyes=(10, 200))
-        gh.eyes_reeks.append((10, None))
-        gh.voeg(marker(), 1000)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(code, 0)
-        self.assertEqual(len(gh.geplaatst), 2)
-        self.assertGreaterEqual(gh.verzoeken[1002], 200)
-
-    def test_eyes_weg_na_het_nieuwe_verzoek_is_fout_herhaald(self):
-        klok, gh, o = start(eyes=(10, 200))
-        gh.eyes_reeks.append((10, 300))
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(code, 1)
-        self.assertEqual(uit["uitkomst"], "fout_herhaald")
-        self.assertEqual(uit["reden"], "eyes_weg")
-        self.assertEqual(len(gh.geplaatst), 2)
-
-    def test_fout_na_eyes_weg_is_fout_herhaald(self):
-        klok, gh, o = start(eyes=(10, 200))
-        gh.eyes_reeks.append((10, None))
-        gh.voeg(fout_marker("limit"), 500)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(uit["uitkomst"], "fout_herhaald")
+        self.assertEqual(gh.geplaatst, [])
 
     def test_eyes_van_een_ander_telt_niet(self):
         klok, gh, o = start(eyes=None)
-        orig = gh.reacties
         gh.reacties = lambda cid: [{"content": "eyes", "user": {"login": "mallory"}}, {"content": "+1", "user": {"login": BOT}}]
-        gh.voeg(marker(), 1000)
         code, uit = draai(klok, gh, o)
-        self.assertEqual(len(gh.geplaatst), 2)
+        self.assertEqual(uit["uitkomst"], "geen_eyes")
 
 
 class Tijd(unittest.TestCase):
@@ -860,7 +732,7 @@ class Tijd(unittest.TestCase):
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 1)
         self.assertEqual(uit["uitkomst"], "tijd_op")
-        self.assertEqual(len(gh.geplaatst), 1)
+        self.assertEqual(gh.geplaatst, [])
         self.assertGreaterEqual(klok.t - BASE, 10800)
         self.assertLessEqual(klok.t - BASE, 10800 + 30)
 
@@ -870,25 +742,20 @@ class Tijd(unittest.TestCase):
         code, uit = draai(klok, gh, o)
         self.assertEqual(uit["uitkomst"], "ontvangen")
 
-    def test_max_telt_vanaf_het_eerste_verzoek_niet_vanaf_het_nieuwe(self):
-        klok, gh, o = start(eyes=None)
-        code, uit = draai(klok, gh, o)
-        self.assertEqual(uit["uitkomst"], "tijd_op")
-        self.assertLessEqual(klok.t - BASE, 10800 + 30)
 
 
 class ZonderZelfPlaatsen(unittest.TestCase):
     """--verzoek-id: de aanroeper plaatste het verzoek; het script plaatst niets."""
 
     def test_uitkomst(self):
-        klok, gh, o = start(zelf=False)
+        klok, gh, o = start()
         gh.voeg(marker(), 100)
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 0)
         self.assertEqual(gh.geplaatst, [])
 
     def test_geen_eyes_binnen_5_minuten_is_melding(self):
-        klok, gh, o = start(zelf=False, eyes=None)
+        klok, gh, o = start(eyes=None)
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 1)
         self.assertEqual(uit["uitkomst"], "geen_eyes")
@@ -896,14 +763,14 @@ class ZonderZelfPlaatsen(unittest.TestCase):
         self.assertLessEqual(klok.t - BASE, 300 + 30)
 
     def test_eyes_weg_is_melding(self):
-        klok, gh, o = start(zelf=False, eyes=(10, 200))
+        klok, gh, o = start(eyes=(10, 200))
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 1)
         self.assertEqual(uit["uitkomst"], "eyes_weg")
         self.assertEqual(gh.geplaatst, [])
 
     def test_fout_is_melding(self):
-        klok, gh, o = start(zelf=False)
+        klok, gh, o = start()
         gh.voeg(fout_marker("timeout"), 60)
         code, uit = draai(klok, gh, o)
         self.assertEqual(code, 1)
@@ -912,19 +779,19 @@ class ZonderZelfPlaatsen(unittest.TestCase):
         self.assertEqual(gh.geplaatst, [])
 
     def test_too_big_is_melding(self):
-        klok, gh, o = start(zelf=False)
+        klok, gh, o = start()
         gh.voeg(fout_marker("too_big"), 60)
         code, uit = draai(klok, gh, o)
         self.assertEqual(uit["uitkomst"], "too_big")
 
     def test_tijd_op(self):
-        klok, gh, o = start(zelf=False)
+        klok, gh, o = start()
         code, uit = draai(klok, gh, o)
         self.assertEqual(uit["uitkomst"], "tijd_op")
         self.assertEqual(gh.geplaatst, [])
 
     def test_tijd_telt_vanaf_het_tijdstip_van_het_verzoek(self):
-        klok, gh, o = start(zelf=False, eyes=(-20000, None))
+        klok, gh, o = start(eyes=(-20000, None))
         gh.verzoeken[500] = -10000          # verzoek is al bijna 3 uur oud
         klok.t = BASE
         code, uit = draai(klok, gh, o)
@@ -973,97 +840,534 @@ class Parser(unittest.TestCase):
         self.assertEqual(m["velden"]["verdict"], "approved")
 
 
-class Cli(unittest.TestCase):
-    """Echte aanroep van het script met een nep-gh op PATH (geen netwerk)."""
+# ======================================================================================================
+# CHG-214/215 (SPEC §4): geen plaatsmodus, lopend-merkteken, --vastzittend, signalen, -h, gh-grens
+# ======================================================================================================
+ENV_GIT = dict(os.environ, GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1",
+               GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+LIMIET_POORT = os.path.join(HIER, "..", "limiet-poort", "limiet-poort.py")
+FAKE_GH = r"""#!/usr/bin/env python3
+import json, os, sys, time
+d = os.path.dirname(os.path.abspath(__file__))
+sc = json.load(open(os.path.join(d, "scenario.json")))
+a = sys.argv[1:]
+open(os.path.join(d, "aanroepen.log"), "a").write(json.dumps(a) + "\n")
+lopend = os.path.join(os.environ["HOOFD"], ".devloop", "lopend")
+if os.path.isdir(lopend):
+    for n in os.listdir(lopend):
+        if n.endswith(".json"):
+            open(os.path.join(d, "merkteken-gezien.json"), "w").write(json.dumps({"naam": n, "inhoud": open(os.path.join(lopend, n)).read()}))
+if a[:2] == ["pr", "comment"]:
+    print("https://github.com/o/r/pull/7#issuecomment-900"); sys.exit(0)
+u = [x for x in a if x.startswith("repos/")][0].split("?")[0]
+if sc.get("groot"):
+    sys.stdout.write("[" + " " * (17 * 1024 * 1024) + "]"); sys.exit(0)
+if u.endswith("/pulls/7/reviews"): print(json.dumps(sc["reviews"])); sys.exit(0)
+if u.endswith("/issues/7/comments"): print(json.dumps(sc["commentaren"])); sys.exit(0)
+if u.endswith("/issues/comments/900"):
+    print(json.dumps({"id": 900, "created_at": sc.get("verzoek_tijd", "2000-01-02T00:00:00Z"), "issue_url": "https://api.github.com/repos/o/r/issues/7",
+                      "body": sc.get("verzoek", "@ck-sentinel code review")})); sys.exit(0)
+if u.endswith("/reactions"): print(json.dumps(sc["reacties"])); sys.exit(0)
+sys.exit(3)
+"""
 
-    def _nep_gh(self, d, scenario):
-        pad = os.path.join(d, "gh")
-        with open(pad, "w") as f:
-            f.write("#!/usr/bin/env python3\n"
-                    "import sys, json, os\n"
-                    f"sc = {scenario!r}\n"
-                    "open(os.path.join(os.path.dirname(__file__), 'aanroepen.log'), 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n"
-                    "a = sys.argv[1:]\n"
-                    "if a[:2] == ['pr', 'comment']:\n"
-                    "    print('https://github.com/o/r/pull/7#issuecomment-900'); sys.exit(0)\n"
-                    "u = [x for x in a if x.startswith('repos/')][0].split('?')[0]\n"
-                    "if u.endswith('/pulls/7/reviews'): print(json.dumps(sc['reviews'])); sys.exit(0)\n"
-                    "if u.endswith('/issues/7/comments'): print(json.dumps(sc['commentaren'])); sys.exit(0)\n"
-                    "if u.endswith('/issues/comments/900'): print(json.dumps({'id': 900, 'created_at': '2000-01-02T00:00:00Z', 'issue_url': 'https://api.github.com/repos/o/r/issues/7', 'body': '@ck-sentinel code review parts=3'})); sys.exit(0)\n"
-                    "if u.endswith('/reactions'): print(json.dumps(sc['reacties'])); sys.exit(0)\n"
-                    "sys.exit(3)\n")
-        os.chmod(pad, os.stat(pad).st_mode | stat.S_IEXEC)
 
-    def _run(self, d, *args):
-        env = dict(os.environ, PATH=d + os.pathsep + os.environ.get("PATH", ""))
-        r = subprocess.run([sys.executable, "-I", SCRIPT, *args], env=env, capture_output=True, text=True, timeout=60)
+def klaar_bericht(body="ok\n" + marker(), id=1):
+    return {"id": id, "user": {"login": BOT}, "body": body, "created_at": "2999-01-01T00:00:00Z",
+            "updated_at": "2999-01-01T00:00:00Z", "html_url": "https://x/1"}
+
+
+class CliBasis(unittest.TestCase):
+    """Echte aanroep met nep-gh op PATH en een echte tijdelijke hoofdworktree (git init)."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp(prefix="review-poll-test-")
+        self.h = os.path.join(self.d, "asp")
+        os.makedirs(self.h)
+        subprocess.run(["git", "init", "-q", "-b", "main", self.h], env=ENV_GIT, check=True)
+        subprocess.run(["git", "-C", self.h, "commit", "-q", "--allow-empty", "-m", "i"], env=ENV_GIT, check=True)
+        os.mkdir(os.path.join(self.h, ".devloop"))
+        self.bin = os.path.join(self.d, "bin")
+        os.mkdir(self.bin)
+        with open(os.path.join(self.bin, "gh"), "w") as f:
+            f.write(FAKE_GH)
+        os.chmod(os.path.join(self.bin, "gh"), 0o755)
+        self.scenario(commentaren=[klaar_bericht()])
+        self.procs = []
+
+    def tearDown(self):
+        for p in self.procs:
+            if p.poll() is None:
+                p.kill()
+            p.wait()
+            p.stdout.close()
+            p.stderr.close()
+        lopend = os.path.join(self.h, ".devloop", "lopend")
+        if os.path.isdir(lopend):
+            os.chmod(lopend, 0o700)
+        shutil.rmtree(self.d, ignore_errors=True)
+
+    def scenario(self, reviews=(), commentaren=(), reacties=({"content": "eyes", "user": {"login": BOT}},), **extra):
+        with open(os.path.join(self.bin, "scenario.json"), "w") as f:
+            json.dump(dict(reviews=list(reviews), commentaren=list(commentaren), reacties=list(reacties), **extra), f)
+
+    def args(self, *extra, zonder=(), hoofd=None, key="AB-12"):
+        a = ["poll", "--repo", "o/r", "--pr", "7", "--type", "code", "--head", HEAD, "--app-slug", "ck-sentinel",
+             "--interval", "1", "--verzoek-id", "900", "--key", key, "--hoofdworktree", hoofd or self.h]
+        for z in zonder:
+            i = a.index(z)
+            del a[i:i + 2]
+        return a + list(extra)
+
+    def env(self):
+        return dict(os.environ, PATH=self.bin + os.pathsep + os.environ.get("PATH", ""), HOOFD=self.h)
+
+    def run_poll(self, *a, **kw):
+        r = subprocess.run([sys.executable, "-I", SCRIPT, *a], env=self.env(), capture_output=True, text=True, timeout=120, **kw)
         return r.returncode, json.loads(r.stdout), r
 
-    def test_poll_met_nep_gh(self):
-        with tempfile.TemporaryDirectory() as d:
-            bericht = {"id": 1, "user": {"login": BOT}, "body": "ok\n" + marker(),
-                       "created_at": "2999-01-01T00:00:00Z", "html_url": "https://x/1"}
-            self._nep_gh(d, {"reviews": [], "commentaren": [bericht], "reacties": []})
-            code, uit, r = self._run(d, "poll", "--repo", "o/r", "--pr", "7", "--type", "code", "--head", HEAD,
-                                     "--app-slug", "ck-sentinel", "--interval", "1")
-            self.assertEqual(code, 0, r.stderr)
-            self.assertEqual(uit["uitkomst"], "ontvangen")
-            with open(os.path.join(d, "aanroepen.log")) as f:
-                regels = [json.loads(x) for x in f]
-            plaats = [x for x in regels if x[:2] == ["pr", "comment"]]
-            self.assertEqual(len(plaats), 1)
-            self.assertIn("@ck-sentinel code review", plaats[0])
-            self.assertIn("--repo", plaats[0])
+    def gh_aanroepen(self):
+        pad = os.path.join(self.bin, "aanroepen.log")
+        if not os.path.exists(pad):
+            return []
+        with open(pad) as f:
+            return [json.loads(x) for x in f]
+
+    def lopend(self):
+        pad = os.path.join(self.h, ".devloop", "lopend")
+        return sorted(os.listdir(pad)) if os.path.isdir(pad) else []
+
+
+class Chg214Invoer(CliBasis):
+    def test_RP_01_zonder_verzoek_id_is_invoerfout_en_geen_gh(self):
+        code, uit, _ = self.run_poll(*self.args(zonder=("--verzoek-id",)))
+        self.assertEqual(code, 2)
+        self.assertEqual(uit["uitslag"], "INVOERFOUT")
+        self.assertEqual(self.gh_aanroepen(), [])
+
+    def test_RP_03_key_met_kleine_letters_is_invoerfout(self):
+        code, uit, _ = self.run_poll(*self.args(key="ab-1"))
+        self.assertEqual(code, 2)
+        self.assertEqual(uit["uitslag"], "INVOERFOUT")
+        self.assertEqual(self.gh_aanroepen(), [])
+
+    def test_RP_04_plan_key_is_invoerfout(self):
+        code, uit, _ = self.run_poll(*self.args(key="PLAN-S3"))
+        self.assertEqual(code, 2)
+        self.assertEqual(uit["uitslag"], "INVOERFOUT")
+
+    def test_RP_05_hoofdworktree_die_een_taakworktree_is_geeft_invoerfout(self):
+        wt = os.path.join(self.h, ".worktrees", "AB-1-AB-2")
+        subprocess.run(["git", "-C", self.h, "worktree", "add", "-q", "-b", "taak", wt], env=ENV_GIT, check=True)
+        code, uit, _ = self.run_poll(*self.args(hoofd=wt))
+        self.assertEqual(code, 2)
+        self.assertEqual(uit["uitslag"], "INVOERFOUT")
+        self.assertEqual(self.gh_aanroepen(), [])
+
+    def test_RP_18_vastzittend_met_na_nieuw_verzoek_is_invoerfout(self):
+        code, uit, _ = self.run_poll(*self.args("--vastzittend", "--na-nieuw-verzoek"))
+        self.assertEqual(code, 2)
+        self.assertEqual(uit["uitslag"], "INVOERFOUT")
+
+    def test_RP_19_vastzittend_met_eyes_grens_is_invoerfout(self):
+        code, uit, _ = self.run_poll(*self.args("--vastzittend", "--eyes-grens", "300"))
+        self.assertEqual(code, 2)
+        self.assertEqual(uit["uitslag"], "INVOERFOUT")
+
+    def _help(self, *vlag):
+        code, uit, _ = self.run_poll(*vlag)
+        self.assertEqual(code, 2)
+        self.assertEqual((uit["uitslag"], uit["uitkomst"]), ("INVOERFOUT", "invoerfout"))
+
+    def test_RP_23a_dash_h_geeft_json_invoerfout(self):
+        self._help("-h")
+
+    def test_RP_23b_dubbel_streepje_help_geeft_json_invoerfout(self):
+        self._help("--help")
+
+    def test_RP_23c_help_bij_de_opdracht_geeft_json_invoerfout(self):
+        self._help("poll", "-h")
+
+    def test_RP_x1_onverwachte_fout_geeft_interne_fout_zonder_traceback(self):
+        m = _laad()
+        m.draai = lambda *a, **k: (_ for _ in ()).throw(KeyError("geheim"))
+        buf = io.StringIO()
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stdout(buf):
+            m.main(self.args())
+        self.assertEqual(cm.exception.code, 2)
+        u = json.loads(buf.getvalue())
+        self.assertEqual((u["uitslag"], u["uitkomst"], u["reden"]), ("FOUT", "interne_fout", "KeyError"))
+        self.assertEqual(self.lopend(), [])
+
+
+def _laad():
+    spec = importlib.util.spec_from_file_location("review_poll_los", SCRIPT)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+class Chg214Merkteken(CliBasis):
+    def test_RP_06_devloop_ontbreekt_is_merkteken_fout_zonder_gh(self):
+        os.rmdir(os.path.join(self.h, ".devloop"))
+        code, uit, _ = self.run_poll(*self.args())
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "merkteken_fout")
+        self.assertEqual(self.gh_aanroepen(), [])
+
+    def test_RP_07_devloop_is_symlink_is_merkteken_fout(self):
+        os.rmdir(os.path.join(self.h, ".devloop"))
+        os.mkdir(os.path.join(self.d, "elders"))
+        os.symlink(os.path.join(self.d, "elders"), os.path.join(self.h, ".devloop"))
+        code, uit, _ = self.run_poll(*self.args())
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "merkteken_fout")
+        self.assertEqual(self.gh_aanroepen(), [])
+        self.assertEqual(os.listdir(os.path.join(self.d, "elders")), [])
+
+    def test_RP_08_merkteken_staat_tijdens_de_poll_en_is_weg_na_exit_0(self):
+        code, uit, r = self.run_poll(*self.args())
+        self.assertEqual(code, 0, r.stderr)
+        with open(os.path.join(self.bin, "merkteken-gezien.json")) as f:
+            gezien = json.load(f)
+        d = json.loads(gezien["inhoud"])
+        spec = importlib.util.spec_from_file_location("limiet_poort", LIMIET_POORT)
+        lp = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(lp)
+        self.assertTrue(lp.geldig_merkteken(d), d)
+        self.assertEqual(gezien["naam"], f"AB-12-review-poll-{d['pid']}.json")
+        self.assertEqual((d["key"], d["soort"], d["verzoek_id"], d["versie"]), ("AB-12", "review-poll", "900", 1))
+        self.assertEqual(sorted(d), ["hartslag", "key", "pid", "pid_start", "soort", "start", "versie", "verzoek_id"])
+        self.assertEqual(self.lopend(), [])
+
+    def test_RP_09_merkteken_is_weg_na_een_melding_exit_1(self):
+        self.scenario(commentaren=[klaar_bericht(fout_marker("timeout"))])
+        code, uit, _ = self.run_poll(*self.args())
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "fout")
+        self.assertEqual(self.lopend(), [])
+
+    def test_RP_22_sigterm_tijdens_de_slaap_geeft_gestopt_en_wist_merkteken(self):
+        self.scenario(commentaren=[], verzoek_tijd=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        p = subprocess.Popen([sys.executable, "-I", SCRIPT, *self.args("--interval", "30")], env=self.env(),
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        self.procs.append(p)
+        for _ in range(100):
+            if self.lopend() and self.gh_aanroepen():
+                break
+            time.sleep(0.1)
+        self.assertTrue(self.lopend())
+        time.sleep(0.5)
+        p.send_signal(signal.SIGTERM)
+        out, _ = p.communicate(timeout=20)
+        self.assertEqual(p.returncode, 1)
+        self.assertEqual(json.loads(out)["uitkomst"], "gestopt")
+        self.assertEqual(self.lopend(), [])
+
+    def test_RP_24_gh_uitvoer_boven_16_mb_telt_als_storing_en_geeft_na_5_keer_gh_fout(self):
+        self.scenario(groot=True)
+        code, uit, _ = self.run_poll(*self.args())
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "gh_fout")
+        self.assertIn("16", uit["melding"])
+
+
+class Chg214Hartslag(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp(prefix="review-poll-test-")
+        self.h = os.path.join(self.d, "asp")
+        os.makedirs(os.path.join(self.h, ".devloop"))
+        self.rp = _laad()
+
+    def tearDown(self):
+        lopend = os.path.join(self.h, ".devloop", "lopend")
+        if os.path.isdir(lopend):
+            os.chmod(lopend, 0o700)
+        shutil.rmtree(self.d, ignore_errors=True)
+
+    def merkteken(self, klok):
+        mt = self.rp.Merkteken(self.h, "AB-12", "review-poll", "500", klok.nu)
+        mt.maak()
+        return mt
+
+    def lees(self):
+        lopend = os.path.join(self.h, ".devloop", "lopend")
+        (naam,) = os.listdir(lopend)
+        with open(os.path.join(lopend, naam)) as f:
+            return json.load(f)
+
+    def test_RP_10_hartslag_wordt_elke_120_s_ververst_tijdens_een_lange_slaap(self):
+        test = self
+        leeftijden = []
+
+        class Klok(NepKlok):
+            def slaap(self, s):
+                super().slaap(s)
+                leeftijden.append(self.t - test.lees()["hartslag"])   # leeftijd van de hartslag vóór de tik
+
+        klok = Klok()
+        gh = NepGh(klok)
+        gh.verzoeken[500] = 0
+        gh.eyes[500] = (0, None)
+        gh.voeg(marker(), 1500)
+        o = opties(verzoek_id=500, interval=1000)
+        code, uit = self.rp.draai(o, gh, klok, self.merkteken(klok))
+        self.assertEqual(code, 0, uit)
+        self.assertGreaterEqual(len(leeftijden), 10)
+        self.assertLessEqual(max(leeftijden), 120)
+
+    def test_RP_25_hartslag_wordt_voor_elke_gh_aanroep_ververst(self):
+        test = self
+        leeftijden = []
+
+        class Gh(NepGh):
+            def _trage_aanroep(self):
+                self.klok.t += 100          # een trage gh-aanroep
+                leeftijden.append(self.klok.t - test.lees()["hartslag"])
+
+            def reacties(self, cid):
+                r = super().reacties(cid)
+                self._trage_aanroep()
+                return r
+
+            def lijst_commentaren(self):
+                r = super().lijst_commentaren()
+                self._trage_aanroep()
+                return r
+
+        klok = NepKlok()
+        gh = Gh(klok)
+        gh.verzoeken[500] = 0
+        gh.eyes[500] = (0, None)
+        gh.voeg(marker(), 500)
+        code, uit = self.rp.draai(opties(verzoek_id=500, interval=30), gh, klok, self.merkteken(klok))
+        self.assertEqual(code, 0, uit)
+        self.assertGreaterEqual(len(leeftijden), 4)
+        self.assertLessEqual(max(leeftijden), 120)
+
+    def test_RP_11_hartslag_niet_te_schrijven_geeft_merkteken_fout_na_de_grens(self):
+        self.rp.HARTSLAG_GRENS = 300
+        klok = NepKlok()
+        gh = NepGh(klok)
+        gh.verzoeken[500] = 0
+        gh.eyes[500] = (0, None)
+        mt = self.merkteken(klok)
+        os.chmod(os.path.join(self.h, ".devloop", "lopend"), 0o500)
+        code, uit = self.rp.draai(opties(verzoek_id=500), gh, klok, mt)
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "merkteken_fout")
+        self.assertGreaterEqual(klok.t - BASE, 300)
+        self.assertLess(klok.t - BASE, 300 + 150)
+
+    def test_RP_11b_een_mislukte_verversing_binnen_de_grens_wordt_bij_de_volgende_tik_herhaald(self):
+        klok = NepKlok()
+        gh = NepGh(klok)
+        gh.verzoeken[500] = 0
+        gh.eyes[500] = (0, None)
+        gh.voeg(marker(), 700)
+        mt = self.merkteken(klok)
+        lopend = os.path.join(self.h, ".devloop", "lopend")
+        os.chmod(lopend, 0o500)
+        orig = klok.slaap
+
+        def slaap(s):
+            orig(s)
+            if klok.t - BASE >= 300:
+                os.chmod(lopend, 0o700)
+        klok.slaap = slaap
+        code, uit = self.rp.draai(opties(verzoek_id=500), gh, klok, mt)
+        self.assertEqual(code, 0, uit)
+
+
+def vast(eyes=(0, None), **kw):
+    kw.setdefault("interval", 1800)
+    kw.setdefault("max", 43200)
+    kw.setdefault("eyes_grens", None)
+    return start(eyes=eyes, vastzittend=True, **kw)
+
+
+class Chg214Poll(unittest.TestCase):
+    def test_RP_02a_geen_eyes_plaatst_nooit_een_verzoek(self):
+        klok, gh, o = start(eyes=None)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "geen_eyes")
+        self.assertEqual(gh.geplaatst, [])
+
+    def test_RP_02b_eyes_weg_plaatst_nooit_een_verzoek(self):
+        klok, gh, o = start(eyes=(10, 200))
+        self.assertEqual(draai(klok, gh, o)[1]["uitkomst"], "eyes_weg")
+        self.assertEqual(gh.geplaatst, [])
+
+    def test_RP_02c_fout_marker_plaatst_nooit_een_verzoek(self):
+        klok, gh, o = start()
+        gh.voeg(fout_marker("timeout"), 60)
+        self.assertEqual(draai(klok, gh, o)[1]["uitkomst"], "fout")
+        self.assertEqual(gh.geplaatst, [])
+
+    def test_RP_02d_onvolledig_plaatst_nooit_een_verzoek(self):
+        klok, gh, o = start()
+        gh.voeg(marker("incomplete"), 60)
+        self.assertEqual(draai(klok, gh, o)[1]["uitkomst"], "onvolledig")
+        self.assertEqual(gh.geplaatst, [])
+
+    def test_RP_02e_herhaalde_problemen_plaatsen_nooit_een_verzoek(self):
+        klok, gh, o = start(eyes=None)
+        gh.verzoeken[500] = 100
+        klok.t = BASE + 100
+        o["eerste_verzoek"], o["na_nieuw"] = BASE, True
+        gh.voeg(fout_marker("timeout"), 200)
+        self.assertEqual(draai(klok, gh, o)[1]["uitkomst"], "fout_herhaald")
+        self.assertEqual(gh.geplaatst, [])
+
+    def test_RP_02g_onvolledig_herhaald_plaatst_nooit_een_verzoek(self):
+        klok, gh, o = start(eyes=None)
+        gh.verzoeken[500] = 100
+        klok.t = BASE + 100
+        o["eerste_verzoek"], o["na_nieuw"] = BASE, True
+        gh.voeg(marker("incomplete"), 200)
+        self.assertEqual(draai(klok, gh, o)[1]["uitkomst"], "onvolledig_herhaald")
+        self.assertEqual(gh.geplaatst, [])
+
+    def test_RP_02h_eyes_weg_herhaald_plaatst_nooit_een_verzoek(self):
+        klok, gh, o = start(eyes=(110, 400))
+        gh.verzoeken[500] = 100
+        klok.t = BASE + 100
+        o["eerste_verzoek"], o["na_nieuw"] = BASE, True
+        self.assertEqual(draai(klok, gh, o)[1]["uitkomst"], "eyes_weg_herhaald")
+        self.assertEqual(gh.geplaatst, [])
+
+    def test_RP_02f_geen_plaatsfunctie_meer_in_de_gh_laag(self):
+        self.assertFalse(hasattr(rp.GhCli, "plaats"))
+        with open(SCRIPT) as f:
+            self.assertNotIn('"comment"', f.read())
+
+    def test_RP_12_parts_in_de_verzoekregel_verlengt_de_180_minuten_niet(self):
+        klok, gh, o = start(eyes=(0, None))
+        gh.verzoek_body = "@ck-sentinel code review parts=12"
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op")
+        self.assertGreaterEqual(klok.t - BASE, 10800)
+        self.assertLessEqual(klok.t - BASE, 10800 + 30)
+
+    def test_RP_13_vastzittend_wacht_1800_s_tussen_rondes_en_ontvangt_in_ronde_3(self):
+        klok, gh, o = vast()
+        gh.voeg(marker(), 3500)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 0, uit)
+        self.assertEqual(uit["uitkomst"], "ontvangen")
+        self.assertTrue(uit["vastzittend"])
+        self.assertEqual(klok.t - BASE, 3600)
+
+    def test_RP_14_vastzittend_zonder_eyes_en_zonder_uitkomst_is_vrijgekomen(self):
+        klok, gh, o = vast(eyes=None)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "vrijgekomen")
+        self.assertTrue(uit["vastzittend"])
+        self.assertEqual(klok.t, BASE)
+
+    @staticmethod
+    def _rondes_falen(gh, aantal):
+        """De eerste `aantal` leesacties van de ronde (reacties) falen; het ophalen van het verzoek niet."""
+        echt, n = gh.reacties, {"n": 0}
+
+        def stuk(cid):
+            n["n"] += 1
+            if n["n"] <= aantal:
+                raise rp.GhFout("gh stuk")
+            return echt(cid)
+        gh.reacties = stuk
+
+    def test_RP_15_vastzittend_overbrugt_tien_gh_storingen(self):
+        klok, gh, o = vast()
+        self._rondes_falen(gh, 10)
+        gh.voeg(marker(), 1)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 0, uit)
+        self.assertEqual(uit["uitkomst"], "ontvangen")
+        self.assertEqual(klok.t - BASE, 10 * 1800)
+
+    def test_RP_15b_vastzittend_overbrugt_storingen_bij_het_ophalen_van_het_verzoek(self):
+        klok, gh, o = vast()
+        gh.storing = 3
+        gh.voeg(marker(), 1)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual((code, uit["uitkomst"]), (0, "ontvangen"))
+
+    def test_RP_16_vastzittend_eindtijd_telt_vanaf_de_start_van_de_run(self):
+        klok, gh, o = vast(max=3600)
+        o["eerste_verzoek"] = BASE - 5 * 3600
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "tijd_op_vastzittend")
+        self.assertEqual(klok.t - BASE, 3600)
+        self.assertNotIn("laatste_gh_fout", uit)
+
+    def test_RP_17_vastzittend_tijd_op_noemt_de_laatste_gh_fout(self):
+        klok, gh, o = vast(max=3600)
+        self._rondes_falen(gh, 1000)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op_vastzittend")
+        self.assertIn("gh stuk", uit["laatste_gh_fout"])
+        self.assertEqual(klok.t - BASE, 3600)
+
+    def test_RP_17b_vastzittend_tijd_op_noemt_de_laatste_gh_fout_ook_bij_het_verzoek(self):
+        klok, gh, o = vast(max=3600)
+        gh.storing = 1000
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "tijd_op_vastzittend")
+        self.assertIn("gh stuk", uit["laatste_gh_fout"])
+
+    def test_RP_20_vastzittend_fout_marker_is_fout_zonder_nieuw_verzoek(self):
+        klok, gh, o = vast()
+        gh.voeg(fout_marker("timeout"), 100)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "fout")
+        self.assertEqual(gh.geplaatst, [])
+
+    def test_RP_21_vastzittend_too_big_is_too_big(self):
+        klok, gh, o = vast()
+        gh.voeg(fout_marker("too_big"), 100)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(code, 1)
+        self.assertEqual(uit["uitkomst"], "too_big")
+        self.assertTrue(uit["vastzittend"])
+
+
+class Cli(CliBasis):
+    """Oude CLI-tests, omgezet naar de nieuwe verplichte opties (--verzoek-id, --key, --hoofdworktree)."""
 
     def test_invoerfouten_geven_exit_2_en_json(self):
-        with tempfile.TemporaryDirectory() as d:
-            basis = ["poll", "--repo", "o/r", "--pr", "7", "--type", "code", "--head", HEAD, "--app-slug", "ck-sentinel"]
-            gevallen = {
-                "type": ["--type", "style"], "pr": ["--pr", "abc"], "repo": ["--repo", "geen-slash"],
-                "head": ["--head", "xyz"], "slug": ["--app-slug", "a b;c"], "interval": ["--interval", "0"],
-            }
-            for naam, extra in gevallen.items():
-                with self.subTest(naam):
-                    args = list(basis)
-                    if extra[0] in args:
-                        args[args.index(extra[0]) + 1] = extra[1]
-                    else:
-                        args += extra
-                    code, uit, _ = self._run(d, *args)
-                    self.assertEqual(code, 2)
-                    self.assertEqual(uit["uitslag"], "INVOERFOUT")
-
-    def test_verzoek_id_met_eerste_verzoek_en_na_nieuw_verzoek_plaatst_niets(self):
-        with tempfile.TemporaryDirectory() as d:
-            bericht = {"id": 1, "user": {"login": BOT}, "body": "ok\n" + marker(),
-                       "created_at": "2999-01-01T00:00:00Z", "updated_at": "2999-01-01T00:00:00Z", "html_url": "https://x/1"}
-            self._nep_gh(d, {"reviews": [], "commentaren": [bericht], "reacties": []})
-            code, uit, r = self._run(d, "poll", "--repo", "o/r", "--pr", "7", "--type", "code", "--head", HEAD,
-                                     "--app-slug", "ck-sentinel", "--interval", "1", "--verzoek-id", "900",
-                                     "--eerste-verzoek", "2000-01-01T00:00:00Z", "--na-nieuw-verzoek")
-            self.assertEqual(code, 0, r.stderr)
-            with open(os.path.join(d, "aanroepen.log")) as f:
-                regels = [json.loads(x) for x in f]
-            self.assertEqual([x for x in regels if x[:2] == ["pr", "comment"]], [])
-
-    def test_nieuwe_opties_invoerfouten(self):
-        basis = ["poll", "--repo", "o/r", "--pr", "7", "--type", "code", "--head", HEAD, "--app-slug", "ck-sentinel"]
         gevallen = {
-            "na-nieuw zonder verzoek-id": ["--na-nieuw-verzoek"],
-            "eerste-verzoek zonder verzoek-id": ["--eerste-verzoek", "2000-01-01T00:00:00Z"],
-            "eerste-verzoek onleesbaar": ["--verzoek-id", "900", "--eerste-verzoek", "gisteren"],
+            "type": ["--type", "style"], "pr": ["--pr", "abc"], "repo": ["--repo", "geen-slash"],
+            "head": ["--head", "xyz"], "slug": ["--app-slug", "a b;c"], "interval": ["--interval", "0"],
         }
-        with tempfile.TemporaryDirectory() as d:
-            for naam, extra in gevallen.items():
-                with self.subTest(naam):
-                    code, uit, _ = self._run(d, *basis, *extra)
-                    self.assertEqual(code, 2)
-                    self.assertEqual(uit["uitslag"], "INVOERFOUT")
+        for naam, extra in gevallen.items():
+            with self.subTest(naam):
+                args = self.args()
+                if extra[0] in args:
+                    args[args.index(extra[0]) + 1] = extra[1]
+                else:
+                    args += extra
+                code, uit, _ = self.run_poll(*args)
+                self.assertEqual(code, 2)
+                self.assertEqual(uit["uitslag"], "INVOERFOUT")
+                self.assertEqual(self.gh_aanroepen(), [])
+
+    def test_eerste_verzoek_en_na_nieuw_verzoek_plaatsen_niets(self):
+        code, uit, r = self.run_poll(*self.args("--eerste-verzoek", "2000-01-01T00:00:00Z", "--na-nieuw-verzoek"))
+        self.assertEqual(code, 0, r.stderr)
+        self.assertEqual([x for x in self.gh_aanroepen() if x[:2] == ["pr", "comment"]], [])
+
+    def test_eerste_verzoek_onleesbaar_is_invoerfout(self):
+        code, uit, _ = self.run_poll(*self.args("--eerste-verzoek", "gisteren"))
+        self.assertEqual(code, 2)
+        self.assertEqual(uit["uitslag"], "INVOERFOUT")
 
     def test_zonder_opdracht_is_invoerfout(self):
-        with tempfile.TemporaryDirectory() as d:
-            code, uit, _ = self._run(d)
-            self.assertEqual(code, 2)
+        code, uit, _ = self.run_poll()
+        self.assertEqual(code, 2)
 
 
 if __name__ == "__main__":

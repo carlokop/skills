@@ -2,24 +2,27 @@
 
 **Status: CONCEPT, niet geactiveerd, niet geinstalleerd.** Bron: register `review-poll` (ACT-33.2), ADR-007 besluit 3 en 4 en S1/S2, PRC-33. Stijl: zie `../worktree-lifecycle/`.
 
-Python 3, alleen standaardbibliotheek, `python3 -I review-poll.py poll ...`. `gh` alleen via subprocess (`gh api --paginate` en `gh pr comment`). Het script draait **een** reviewronde van **een** type op **een** PR en keert terug bij een uitkomst of een melding.
+Python 3, alleen standaardbibliotheek, `python3 -I review-poll.py poll ...`. `gh` alleen via subprocess en alleen lezen (`gh api --paginate`; het script roept `gh pr comment` nooit aan, CHG-214 vraag 51). Het script draait **een** reviewronde van **een** type op **een** PR en keert terug bij een uitkomst of een melding.
 
-**Uitvoer:** JSON op stdout. **Exitcode:** 0 = uitkomst ontvangen, 1 = melding voor de aanroeper, 2 = invoerfout (`uitslag: INVOERFOUT`).
+**Uitvoer:** JSON op stdout, ook bij `-h` (dan `INVOERFOUT`, exit 2). **Exitcode:** 0 = uitkomst ontvangen, 1 = melding voor de aanroeper, 2 = invoerfout (`uitslag: INVOERFOUT`, `uitkomst: invoerfout`) of onverwachte fout (`uitslag: FOUT`, `uitkomst: interne_fout`, `reden` = het type). De hartslag wordt ook vóór elke gh-aanroep ververst (RP-25), zodat hij nooit ouder dan 120 s wordt. Elke uitvoer heeft `uitslag` (`OK` bij exit 0, `MELDING` bij exit 1; zie vraag voor Atlas in het eindbericht van de bouw).
+
+**Wijziging CHG-214/215** (`../WIJZIGINGEN-CHG-214-216-SPEC.md` par. 4): geen plaatsmodus meer, `--key` en `--hoofdworktree` verplicht (lopend-merkteken), `--vastzittend`, signaalafhandeling, `gh`-uitvoer begrensd op 16 MB.
 
 ## Aanroep
 
 ```
 python3 -I review-poll.py poll --repo owner/naam --pr N --type code|security --head <40-teken sha> --app-slug ck-sentinel \
-    [--interval 30] [--eyes-grens 300] [--max 10800] \
-    [--verzoek-id <id> [--eerste-verzoek <ISO-tijdstip>] [--na-nieuw-verzoek]]
+    --verzoek-id <id> --key AB-12 --hoofdworktree <pad> \
+    [--interval 30] [--eyes-grens 300] [--max 10800] [--eerste-verzoek <ISO-tijdstip>] [--na-nieuw-verzoek] [--vastzittend]
 ```
 
-**De loop gebruikt altijd `--verzoek-id`** (model: ACT-33.15 en ACT-33.3). AGT-32 plaatst het reviewverzoek en het ene nieuwe verzoek; review-poll wacht alleen en plaatst dan niets.
+**`--verzoek-id` is verplicht** (zonder: invoerfout). AGT-32 plaatst het reviewverzoek en het ene nieuwe verzoek; review-poll wacht alleen en plaatst nooit iets.
+- **`--key` en `--hoofdworktree`:** de Jira-key (`^[A-Z][A-Z0-9]+-[0-9]+$`, hoogstens 32 tekens) en de hoofdworktree (het echte pad moet gelijk zijn aan de eerste regel van `git worktree list --porcelain` in dat pad; een taakworktree is een invoerfout). Samen leggen ze het lopend-merkteken `<hoofdworktree>/.devloop/lopend/<KEY>-review-poll-<pid>.json` (contract: `../limiet-poort/SPEC.md` par. 4.6, `verzoek_id` = de tekst van `--verzoek-id`). Vóór de eerste gh-aanroep geschreven, elke 120 s ververst (slapen in stappen van hoogstens 120 s), gewist aan het eind. Ontbreekt `.devloop`, is het een symlink of is het merkteken niet te schrijven: exit 1 `merkteken_fout`, geen enkele gh-aanroep. Is de hartslag 1800 s niet te verversen: exit 1 `merkteken_fout`. SIGTERM, SIGINT en SIGHUP: exit 1 `gestopt`, merkteken weg.
+- **`--vastzittend`** (ASM-249, ACT-33.18): `--interval` standaard 1800 s; `--max` is de eigen eindtijd vanaf de start van deze run, standaard 43 200 s (12 uur, een technische invulling); `--eyes-grens` en `--na-nieuw-verzoek` zijn niet toegestaan (invoerfout). Per ronde eerst 👀, dan de berichten. gh-storingen beëindigen de run niet. Uitkomst, skip, fout, `too_big` en `onvolledig` als gewoon, met `vastzittend: true`; `vrijgekomen` (geen 👀 en geen uitkomst of fout: de job loopt niet meer, exit 1) en `tijd_op_vastzittend` (met `laatste_gh_fout` als de laatste ronde faalde, exit 1). Nooit een nieuw verzoek.
 
 - **`--verzoek-id`:** het commentaar van het verzoek. Het script controleert dat het bij deze PR en repo hoort (`issue_url`) en een regel `@<slug> <type> review` bevat, eventueel met ` parts=<n>` (bijvoorbeeld `@ck-sentinel code review parts=3`); anders invoerfout (exit 2). Het tijdstip van het commentaar is het tijdstip van het verzoek (de 5 minuten voor 👀 tellen daarvandaan).
 - **`--eerste-verzoek <ISO-tijdstip>`:** het tijdstip van het **eerste** verzoek van deze review (bijvoorbeeld `2026-12-15T10:00:00Z`). De grens van 180 minuten telt vanaf dat tijdstip, ook als er later een nieuw verzoek is geplaatst; uitkomsten en skips vanaf dat tijdstip tellen. Ontbreekt de optie, dan geldt het tijdstip van het commentaar van `--verzoek-id`. Alleen samen met `--verzoek-id`.
 - **`--na-nieuw-verzoek`:** `--verzoek-id` is het ene nieuwe verzoek. De 5 minuten voor 👀 vervallen: het script wacht op uitkomst of fout, ook zonder 👀 (ADR-007 besluit 3). Fouten en `incomplete` van voor dat nieuwe verzoek tellen niet opnieuw. Een tweede probleem in deze run geeft `fout_herhaald`, `onvolledig_herhaald` of `eyes_weg_herhaald`. Alleen samen met `--verzoek-id`. Vervolgaanroep na een nieuw verzoek: `poll --verzoek-id <nieuw id> --eerste-verzoek <tijdstip van het eerste> --na-nieuw-verzoek`.
-- **Zonder `--verzoek-id` (alleen handmatig gebruik):** het script plaatst het verzoek zelf met `gh pr comment N --repo R --body "@<app_slug> <type> review"` en ook het ene nieuwe verzoek. Zo zijn er nooit twee verzoeken tegelijk. De loop gebruikt dit niet.
 
 ## Wat het per ronde van `--interval` (30 s) doet
 
@@ -49,16 +52,20 @@ Dan geldt de regel van de skip-marker: geslaagd (exit 0) als er voor deze head a
 
 | Situatie | Gedrag |
 |---|---|
-| Geen 👀 binnen `--eyes-grens` (300 s) na het verzoek, geen uitkomst, geen fout | Met `--verzoek-id`: `geen_eyes`, exit 1 (niet met `--na-nieuw-verzoek`). Handmatig: eenmaal een nieuw verzoek. Daarna wacht het op uitkomst of fout, ook zonder 👀 |
-| 👀 gezien en weer weg, zonder uitkomst of fout | Met `--verzoek-id`: `eyes_weg` (met `--na-nieuw-verzoek`: `eyes_weg_herhaald`), exit 1. Handmatig: eenmaal een nieuw verzoek |
-| `incomplete` | Als een fout. Met `--verzoek-id`: `onvolledig` (met `--na-nieuw-verzoek`: `onvolledig_herhaald`), exit 1; handmatig eenmaal een nieuw verzoek, daarna `onvolledig_herhaald`. Beide met `verdict`, `tellingen`, `parts`, `review_url`, `marker_ruw` |
-| Fout (niet `too_big`) | Eenmaal een nieuw verzoek (anders `fout` met de code; de aanroeper beslist) |
-| Tweede probleem (handmatig: fout, of 👀 weer weg na het nieuwe verzoek) | `fout_herhaald` met `reden: fout` of `eyes_weg`, exit 1 |
+| Geen 👀 binnen `--eyes-grens` (300 s) na het verzoek, geen uitkomst, geen fout | `geen_eyes`, exit 1 (niet met `--na-nieuw-verzoek`) |
+| 👀 gezien en weer weg, zonder uitkomst of fout | `eyes_weg` (met `--na-nieuw-verzoek`: `eyes_weg_herhaald`), exit 1 |
+| `incomplete` | Als een fout: `onvolledig` (met `--na-nieuw-verzoek`: `onvolledig_herhaald`), exit 1, met `verdict`, `tellingen`, `parts`, `review_url`, `marker_ruw` |
+| Fout (niet `too_big`) | `fout` met de code, exit 1; de aanroeper beslist over een nieuw verzoek |
+| Tweede probleem (met `--na-nieuw-verzoek`: fout) | `fout_herhaald`, exit 1 |
 | `too_big` | Direct `too_big`, exit 1, geen nieuw verzoek (ook na een eerste fout) |
-| `--max` (10800 s = 180 min) na het **eerste** verzoek (`--eerste-verzoek`) zonder uitkomst | `tijd_op`, exit 1 (de aanroeper doet GOV-37) |
-| `gh` faalt 5 rondes achter elkaar | `gh_fout`, exit 1 (een enkele storing wordt overbrugd) |
+| `--max` (10800 s = 180 min) na het **eerste** verzoek (`--eerste-verzoek`) zonder uitkomst, ook met `parts=<n>` in de verzoekregel | `tijd_op`, exit 1 (de aanroeper doet GOV-37) |
+| `gh` faalt 5 rondes achter elkaar (ook bij uitvoer boven 16 MB) | `gh_fout`, exit 1 (een enkele storing wordt overbrugd); met `--vastzittend` nooit |
+| `--vastzittend`: geen 👀 en geen uitkomst of fout | `vrijgekomen`, exit 1 |
+| `--vastzittend`: eigen eindtijd bereikt | `tijd_op_vastzittend`, exit 1 |
+| Merkteken niet te schrijven of te verversen | `merkteken_fout`, exit 1 |
+| Signaal | `gestopt`, exit 1 |
 
-In een run nooit meer dan een nieuw verzoek (handmatig); met `--verzoek-id` plaatst het script nooit iets. Elke fout wordt maar een keer geteld (op bericht-id).
+Het script plaatst nooit iets. Elke fout wordt maar een keer geteld (op bericht-id).
 
 ## Vervolgstap van de aanroeper (model PRC-33)
 
@@ -73,13 +80,13 @@ Review-poll meldt alleen. Het vervolg volgens het model:
 
 ## Uitvoer
 
-Bij een uitkomst (`uitkomst: ontvangen`): `verdict`, `tellingen` (of `null`), `parts` (of `null`), `bron` (`review` of `commentaar`), `review_url`, `head`, `type`, `marker_ruw`, `verzoeken` (aantal geplaatst of bekend). `skip_geslaagd` geeft `verdict: approved`, de URL van de eerdere approved (`review_url`), `marker_ruw` daarvan en `skip_url`. Meldingen hebben `uitkomst` (`skip_niet_geslaagd`, `too_big`, `fout`, `fout_herhaald`, `onvolledig`, `onvolledig_herhaald`, `geen_eyes`, `eyes_weg`, `eyes_weg_herhaald`, `tijd_op`, `gh_fout`) en `melding` in gewone taal.
+Bij een uitkomst (`uitkomst: ontvangen`): `verdict`, `tellingen` (of `null`), `parts` (of `null`), `bron` (`review` of `commentaar`), `review_url`, `head`, `type`, `marker_ruw`, `verzoeken` (aantal geplaatst of bekend). `skip_geslaagd` geeft `verdict: approved`, de URL van de eerdere approved (`review_url`), `marker_ruw` daarvan en `skip_url`. Meldingen hebben `uitkomst` (`skip_niet_geslaagd`, `too_big`, `fout`, `fout_herhaald`, `onvolledig`, `onvolledig_herhaald`, `geen_eyes`, `eyes_weg`, `eyes_weg_herhaald`, `tijd_op`, `gh_fout`, `vrijgekomen`, `tijd_op_vastzittend`, `merkteken_fout`, `gestopt`) en `melding` in gewone taal. Met `--vastzittend`: `vastzittend: true`.
 
 ## Testen
 
-`cd review-poll && python3 -I test_review_poll.py` (geen netwerk, geen echte `gh`, nep-klok; de CLI-tests gebruiken een nep-`gh` op PATH).
+`cd review-poll && python3 -I -W error::ResourceWarning test_review_poll.py` (geen netwerk, geen echte `gh`, nep-klok; de CLI-tests gebruiken een nep-`gh` op PATH en een tijdelijke git-repo als hoofdworktree).
 
-**Uitslag (2026-12-15, python 3.14.4):** `Ran 106 tests ... OK`. Gedekt: uitkomst in review en in commentaar, oud formaat, `incomplete`, ander type, andere sha, andere gebruiker (ook zonder `[bot]`), marker niet aan het eind, marker voor het verzoek, skip met en zonder eerdere approved, alle acht fouten (waarvan `too_big` direct), fout zonder marker, geen 👀 na 5 min, 👀 weg, tweede probleem, 180 min, uitkomst zonder 👀, instructies in commentaar, gh-storingen, invoerfouten. Nieuw in de herstelronde: Engelse skip-tekst en de andere `Sentinel:`-meldingen, `incomplete` als mislukte ronde, de race tussen 👀 en berichten, bewerkte commentaren, controle van `--verzoek-id`, en een test die de skip- en foutwaarde controleert. Nieuw in de laatste ronde: `--eerste-verzoek`, `--na-nieuw-verzoek` (180 minuten vanaf het eerste verzoek, geen 5-minutengrens, `*_herhaald`, eerdere fouten tellen niet opnieuw), `parts=<n>` in de verzoekregel, invoerfouten van de nieuwe opties. Mutaties die falen: marker-eindanker weg (3 tests), `skip=no-new-commits` niet meer gecontroleerd, berichten voor 👀 lezen.
+**Uitslag (2026-12-18, python 3.14.4):** `Ran 129 tests ... OK` (CHG-214/215: RP-01 t/m RP-25 en enkele extra's (RP-x1 en varianten); de tests voor de plaatsmodus zijn vervallen of omgezet naar meldingen). Eerdere uitslag (2026-12-15): `Ran 106 tests ... OK`. Gedekt: uitkomst in review en in commentaar, oud formaat, `incomplete`, ander type, andere sha, andere gebruiker (ook zonder `[bot]`), marker niet aan het eind, marker voor het verzoek, skip met en zonder eerdere approved, alle acht fouten (waarvan `too_big` direct), fout zonder marker, geen 👀 na 5 min, 👀 weg, tweede probleem, 180 min, uitkomst zonder 👀, instructies in commentaar, gh-storingen, invoerfouten. Nieuw in de herstelronde: Engelse skip-tekst en de andere `Sentinel:`-meldingen, `incomplete` als mislukte ronde, de race tussen 👀 en berichten, bewerkte commentaren, controle van `--verzoek-id`, en een test die de skip- en foutwaarde controleert. Nieuw in de laatste ronde: `--eerste-verzoek`, `--na-nieuw-verzoek` (180 minuten vanaf het eerste verzoek, geen 5-minutengrens, `*_herhaald`, eerdere fouten tellen niet opnieuw), `parts=<n>` in de verzoekregel, invoerfouten van de nieuwe opties. Mutaties die falen: marker-eindanker weg (3 tests), `skip=no-new-commits` niet meer gecontroleerd, berichten voor 👀 lezen.
 
 ## Niet bewezen
 

@@ -3,15 +3,19 @@
 
 Merget een taakbranch zonder checkout in de featurebranch (merge-commit met twee ouders).
 Alleen standaardbibliotheek; git alleen via subprocess. Netwerk alleen bij --push (gewone push, nooit force).
-Uitvoer: JSON op stdout. Exitcode 0 = OK, 1 = geweigerd of gestopt, 2 = invoerfout.
+Uitvoer: JSON op stdout (ook bij -h, een invoerfout en een onverwachte fout). Exitcode 0 = OK, 1 = geweigerd, gestopt of
+git-time-out (bij een time-out van de push is de lokale featurebranch wel bijgewerkt: `push: mislukt`, `feature_nieuw` in de uitvoer; herhaal de aanroep, dan volgt `al_gemerged` met push), 2 = invoerfout of interne fout. Bron: --taak (lokale branch) of --remote-bron (refs/remotes/<remote>/R, geen fetch).
 """
 import argparse
 import json
+import os
 import re
+import signal
 import subprocess
 import sys
 
 MIN_GIT = (2, 38)
+GIT_TIMEOUT = 120  # G-1: elke git-aanroep
 NAAM = r"[A-Za-z0-9][A-Za-z0-9._/-]*"
 
 
@@ -30,8 +34,28 @@ RISICO_CONFIG = re.compile(
     r"sequence\.editor|protocol\..*|url\..*\.(pushinsteadof|insteadof)|remote\..*\.(uploadpack|receivepack|proxy|vcs|push|mirror))$")
 
 
+def run_git(cwd, *args):
+    """git met time-out; bij een time-out MISLUKT git_timeout, exit 1. Voor aanroepen vóór `update-ref` is er dan niets
+    gewijzigd. Bij de push wel (die raakt het commando `push` en laat de time-out door): de lokale featurebranch is dan al verzet; de aanroeper meldt dat."""
+    # eigen procesgroep: bij een time-out gaat ook git-remote-https of ssh mee
+    p = subprocess.Popen([*GIT_VEILIG, *args], cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        out, err = p.communicate(timeout=GIT_TIMEOUT)
+        return subprocess.CompletedProcess(p.args, p.returncode, out, err)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        p.communicate()
+        if args and args[0] == "push":
+            raise
+        uit({"uitslag": "MISLUKT", "uitkomst": "git_timeout", "reden": f"git {args[0] if args else ''} duurde langer dan {GIT_TIMEOUT} s"}, 1)
+
+
 def git(cwd, *args):
-    r = subprocess.run([*GIT_VEILIG, *args], cwd=cwd, capture_output=True, text=True)
+    r = run_git(cwd, *args)
     return r.returncode, r.stdout.strip(), r.stderr.strip()
 
 
@@ -81,6 +105,10 @@ def beschermde_branches(repo, remote):
     return namen
 
 
+def remote_ref_bestaat(repo, ref):
+    return git(repo, "rev-parse", "--verify", "-q", ref + "^{commit}")[0] == 0
+
+
 def uitgecheckt_pad(repo, branch):
     """Pad van de worktree waarin de branch staat (hoofdworktree inbegrepen), anders None.
     Geeft False terug als git worktree list faalt (fail-closed)."""
@@ -96,20 +124,50 @@ def uitgecheckt_pad(repo, branch):
     return None
 
 
+def invoerfout(reden):
+    uit({"uitslag": "GEWEIGERD", "uitkomst": "invoerfout", "reden": f"invoerfout: {reden}"}, 2)
+
+
+def doe_push(a, resultaat):
+    """Gewone push, nooit --force, expliciete refspec zonder '+' (negeert remote.<r>.push); main/master zijn eerder geweigerd."""
+    if not a.push:
+        resultaat["push"] = "niet_gevraagd"
+        uit(resultaat, 0)
+    try:
+        rc, _, err = git(a.repo, "push", a.remote, f"refs/heads/{a.feature}:refs/heads/{a.feature}")
+    except subprocess.TimeoutExpired:
+        rc, err = 1, f"time-out: de push duurde langer dan {GIT_TIMEOUT} s"
+    if rc == 0:
+        resultaat["push"] = "ok"
+        uit(resultaat, 0)
+    resultaat.update({"push": "mislukt", "push_fout": err or "onbekende fout", "let_op": "de lokale featurebranch is wel bijgewerkt"})
+    uit(resultaat, 1)
+
+
 def cmd_merge(a):
+    if bool(a.taak) == bool(a.remote_bron):
+        invoerfout("precies een van --taak en --remote-bron is verplicht")
     rc, o, _ = git(a.repo, "--version")
     if rc != 0 or not versie_ok(parse_versie(o)):
         uit({"uitslag": "GEWEIGERD", "uitkomst": "git_te_oud", "reden": f"git {MIN_GIT[0]}.{MIN_GIT[1]} of nieuwer nodig (merge-tree --write-tree)",
              "gevonden": o}, 1)
-    for naam, waarde in (("--taak", a.taak), ("--feature", a.feature), ("--remote", a.remote)):
-        if not geldige_naam(waarde):
-            uit({"uitslag": "GEWEIGERD", "reden": f"ongeldige naam bij {naam}: {waarde}"}, 2)
+    for naam, waarde in (("--taak", a.taak), ("--remote-bron", a.remote_bron), ("--feature", a.feature), ("--remote", a.remote)):
+        if waarde is not None and not geldige_naam(waarde):
+            uit({"uitslag": "GEWEIGERD", "uitkomst": "invoerfout", "reden": f"ongeldige naam bij {naam}: {waarde}"}, 2)
     if git(a.repo, "rev-parse", "--git-dir")[0] != 0:
-        uit({"uitslag": "GEWEIGERD", "reden": f"geen git-repo: {a.repo}"}, 2)
+        uit({"uitslag": "GEWEIGERD", "uitkomst": "invoerfout", "reden": f"geen git-repo: {a.repo}"}, 2)
     weiger_bij_risico(a.repo)
-    for naam in (a.taak, a.feature):
-        if not bestaat(a.repo, naam):
-            uit({"uitslag": "GEWEIGERD", "uitkomst": "onbekende_branch", "reden": f"branch bestaat niet lokaal: {naam}"}, 1)
+    if a.taak:
+        bron, bron_label = "refs/heads/" + a.taak, a.taak
+        if not bestaat(a.repo, a.taak):
+            uit({"uitslag": "GEWEIGERD", "uitkomst": "onbekende_branch", "reden": f"branch bestaat niet lokaal: {a.taak}"}, 1)
+    else:
+        bron = f"refs/remotes/{a.remote}/{a.remote_bron}"
+        bron_label = f"{a.remote}/{a.remote_bron}"
+        if not remote_ref_bestaat(a.repo, bron):
+            uit({"uitslag": "GEWEIGERD", "uitkomst": "onbekende_branch", "reden": f"remote-ref bestaat niet: {bron} (geen fetch gedaan)"}, 1)
+    if not bestaat(a.repo, a.feature):
+        uit({"uitslag": "GEWEIGERD", "uitkomst": "onbekende_branch", "reden": f"branch bestaat niet lokaal: {a.feature}"}, 1)
     if a.feature == a.taak:
         uit({"uitslag": "GEWEIGERD", "uitkomst": "geweigerd", "reden": "taakbranch en featurebranch zijn dezelfde branch"}, 1)
     if a.feature in beschermde_branches(a.repo, a.remote):
@@ -122,13 +180,15 @@ def cmd_merge(a):
         uit({"uitslag": "GEWEIGERD", "uitkomst": "uitgecheckt", "pad": pad,
              "reden": "featurebranch staat uitgecheckt; update-ref zou index en werkmap laten staan (escaleer, GOV-37)"}, 1)
     oud = git(a.repo, "rev-parse", "refs/heads/" + a.feature)[1]
-    taak_sha = git(a.repo, "rev-parse", "refs/heads/" + a.taak)[1]
-    if git(a.repo, "merge-base", "--is-ancestor", taak_sha, oud)[0] == 0:
-        uit({"uitslag": "OK", "uitkomst": "al_gemerged", "feature": a.feature, "taak": a.taak,
-             "feature_oud": oud, "taak_sha": taak_sha, "reden": "taakbranch zit al in de featurebranch; niets veranderd"}, 0)
+    bron_sha = git(a.repo, "rev-parse", bron + "^{commit}")[1]
+    basis = {"feature": a.feature, "bron": bron, "bron_sha": bron_sha}
+    if a.taak:
+        basis.update({"taak": a.taak, "taak_sha": bron_sha})
+    if git(a.repo, "merge-base", "--is-ancestor", bron_sha, oud)[0] == 0:
+        doe_push(a, {"uitslag": "OK", "uitkomst": "al_gemerged", **basis, "feature_oud": oud,
+                     "reden": "de bron zit al in de featurebranch; niets veranderd"})
 
-    r = subprocess.run([*GIT_VEILIG, "merge-tree", "--write-tree", "-z", "--name-only", oud, taak_sha],
-                       cwd=a.repo, capture_output=True, text=True)
+    r = run_git(a.repo, "merge-tree", "--write-tree", "-z", "--name-only", oud, bron_sha)
     delen = r.stdout.split("\0")
     if r.returncode == 1:
         bestanden = []
@@ -136,13 +196,13 @@ def cmd_merge(a):
             if d == "":
                 break
             bestanden.append(d)
-        uit({"uitslag": "GESTOPT", "uitkomst": "conflict", "conflictbestanden": bestanden, "feature_oud": oud, "taak_sha": taak_sha,
+        uit({"uitslag": "GESTOPT", "uitkomst": "conflict", "conflictbestanden": bestanden, "feature_oud": oud, **basis,
              "reden": "de merge heeft een conflict; niets veranderd, Neo lost het op (ACT-33.10)"}, 1)
     if r.returncode != 0:
         uit({"uitslag": "MISLUKT", "reden": "git merge-tree mislukt", "fout": r.stderr.strip()}, 1)
     tree = delen[0].strip()
-    bericht = a.bericht or f"Merge {a.taak} into {a.feature}"
-    rc, nieuw, err = git(a.repo, "commit-tree", tree, "-p", oud, "-p", taak_sha, "-m", bericht)
+    bericht = a.bericht or f"Merge {bron_label} into {a.feature}"
+    rc, nieuw, err = git(a.repo, "commit-tree", tree, "-p", oud, "-p", bron_sha, "-m", bericht)
     if rc != 0:
         uit({"uitslag": "MISLUKT", "reden": "git commit-tree mislukt (geen committer-identiteit?)", "fout": err}, 1)
     # oude waarde als controle: faalt als de branch intussen is verplaatst
@@ -150,33 +210,21 @@ def cmd_merge(a):
     if rc != 0:
         uit({"uitslag": "GESTOPT", "uitkomst": "race", "feature_oud": oud, "fout": err,
              "reden": "de featurebranch is verplaatst tijdens de merge; niets veranderd, probeer opnieuw"}, 1)
-
-    resultaat = {"uitslag": "OK", "uitkomst": "gemerged", "feature": a.feature, "taak": a.taak,
-                 "feature_oud": oud, "feature_nieuw": nieuw, "taak_sha": taak_sha, "push": "niet_gevraagd"}
-    code = 0
-    if a.push:
-        # gewone push, nooit --force, expliciete refspec zonder '+' (negeert remote.<r>.push), nooit main/master (hierboven al geweigerd)
-        rc, _, err = git(a.repo, "push", a.remote, f"refs/heads/{a.feature}:refs/heads/{a.feature}")
-        if rc == 0:
-            resultaat["push"] = "ok"
-        else:
-            resultaat.update({"push": "mislukt", "push_fout": err or "onbekende fout",
-                              "let_op": "de lokale featurebranch is wel bijgewerkt"})
-            code = 1
-    uit(resultaat, code)
+    doe_push(a, {"uitslag": "OK", "uitkomst": "gemerged", **basis, "feature_oud": oud, "feature_nieuw": nieuw})
 
 
 class JsonParser(argparse.ArgumentParser):
     def error(self, message):
-        uit({"uitslag": "GEWEIGERD", "reden": f"invoerfout: {message}"}, 2)
+        invoerfout(message)
 
 
 def parser():
-    p = JsonParser(prog="taak-merge", description=__doc__)
+    p = JsonParser(prog="taak-merge", description=__doc__, add_help=False)
     sub = p.add_subparsers(dest="opdracht", required=True)
-    m = sub.add_parser("merge")
+    m = sub.add_parser("merge", add_help=False)
     m.add_argument("--repo", required=True)
-    m.add_argument("--taak", required=True)
+    m.add_argument("--taak")
+    m.add_argument("--remote-bron")
     m.add_argument("--feature", required=True)
     m.add_argument("--bericht")
     m.add_argument("--push", action="store_true")
@@ -185,6 +233,15 @@ def parser():
     return p
 
 
+def main(argv=None):
+    try:
+        a = parser().parse_args(argv)
+        a.f(a)
+    except SystemExit:
+        raise
+    except BaseException as e:  # G-2: alleen het type, geen traceback
+        uit({"uitslag": "FOUT", "uitkomst": "interne_fout", "reden": type(e).__name__}, 2)
+
+
 if __name__ == "__main__":
-    a = parser().parse_args()
-    a.f(a)
+    main()

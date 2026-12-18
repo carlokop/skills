@@ -1,12 +1,18 @@
 """Tests voor taak-merge in tijdelijke repo's (echte git, geen netwerk; remote = lokale bare repo).
 Draaien: python3 -I test_taak_merge.py"""
+import sys
+
+sys.dont_write_bytecode = True   # G-12: geen __pycache__ achterlaten (ook onder python3 -I)
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -341,6 +347,197 @@ class T(unittest.TestCase):
         # zonder --remote upstream is trunk niet beschermd
         rc, u = self.merge(feature="trunk")
         self.assertEqual(rc, 0, u)
+
+
+class TMNieuw(unittest.TestCase):
+    """CHG-214/215 (SPEC §3): --remote-bron, push bij al_gemerged, git-time-out, JSON bij -h en interne fout."""
+    tearDown = T.tearDown
+    maak_commit = T.maak_commit
+    merge = T.merge
+
+    def setUp(self):
+        T.setUp(self)
+        self.bare = os.path.join(self.d, "remote.git")
+        git(self.d, "init", "-q", "--bare", self.bare)
+        git(self.r, "remote", "add", "origin", self.bare)
+        git(self.r, "push", "-q", "origin", "feature/x")
+
+    def maak_remote_plan(self, naam="plan-S3"):
+        """Branch alleen op origin, niet lokaal (zoals een planbranch na een fetch)."""
+        git(self.r, "branch", naam, "task/1-a")
+        git(self.r, "push", "-q", "origin", naam)
+        git(self.r, "branch", "-D", naam)
+        git(self.r, "fetch", "-q", "origin")
+        return git(self.r, "rev-parse", "refs/remotes/origin/" + naam)
+
+    def remote_merge(self, *extra, bron="plan-S3"):
+        return run("merge", "--repo", self.r, "--remote-bron", bron, "--feature", "feature/x", *extra)
+
+    def test_TM_01_remote_bron_merget_remote_ref_zonder_lokale_branch(self):
+        sha = self.maak_remote_plan()
+        oud = git(self.r, "rev-parse", "feature/x")
+        rc, u = self.remote_merge()
+        self.assertEqual(rc, 0, u)
+        self.assertEqual(u["uitkomst"], "gemerged")
+        self.assertEqual(u["bron"], "refs/remotes/origin/plan-S3")
+        self.assertEqual(u["bron_sha"], sha)
+        nieuw = git(self.r, "rev-parse", "feature/x")
+        self.assertEqual(git(self.r, "rev-list", "--parents", "-n1", nieuw).split()[1:], [oud, sha])
+        self.assertEqual(git(self.r, "log", "-1", "--format=%s", "feature/x"), "Merge origin/plan-S3 into feature/x")
+
+    def test_TM_02_remote_bron_ontbrekende_ref_is_onbekende_branch(self):
+        oud = git(self.r, "rev-parse", "feature/x")
+        rc, u = self.remote_merge(bron="plan-S9")
+        self.assertEqual(rc, 1, u)
+        self.assertEqual(u["uitkomst"], "onbekende_branch")
+        self.assertEqual(git(self.r, "rev-parse", "feature/x"), oud)
+
+    def test_TM_03_taak_en_remote_bron_samen_is_invoerfout(self):
+        self.maak_remote_plan()
+        rc, u = run("merge", "--repo", self.r, "--taak", "task/1-a", "--remote-bron", "plan-S3", "--feature", "feature/x")
+        self.assertEqual(rc, 2, u)
+        self.assertEqual(u["uitkomst"], "invoerfout")
+
+    def test_TM_04_geen_taak_en_geen_remote_bron_is_invoerfout(self):
+        rc, u = run("merge", "--repo", self.r, "--feature", "feature/x")
+        self.assertEqual(rc, 2, u)
+        self.assertEqual(u["uitkomst"], "invoerfout")
+
+    def test_TM_05_al_gemerged_met_push_zet_remote_gelijk_aan_lokaal(self):
+        rc, u = self.merge()
+        self.assertEqual(rc, 0, u)  # remote loopt nu achter
+        rc, u = self.merge("--push")
+        self.assertEqual(rc, 0, u)
+        self.assertEqual(u["uitkomst"], "al_gemerged")
+        self.assertEqual(u["push"], "ok")
+        self.assertEqual(git(self.bare, "rev-parse", "feature/x"), git(self.r, "rev-parse", "feature/x"))
+
+    def test_TM_06_al_gemerged_met_push_remote_loopt_voor_mislukt(self):
+        rc, u = self.merge()
+        self.assertEqual(rc, 0, u)
+        lokaal = git(self.r, "rev-parse", "feature/x")
+        kl = os.path.join(self.d, "kloon")
+        git(self.d, "clone", "-q", self.bare, kl)
+        git(kl, "checkout", "-q", "feature/x")
+        schrijf(os.path.join(kl, "remote.txt"), "r\n")
+        git(kl, "add", ".")
+        git(kl, "commit", "-qm", "remote")
+        git(kl, "push", "-q", "origin", "feature/x")
+        remote_kop = git(self.bare, "rev-parse", "feature/x")
+        rc, u = self.merge("--push")
+        self.assertEqual(rc, 1, u)
+        self.assertEqual(u["uitkomst"], "al_gemerged")
+        self.assertEqual(u["push"], "mislukt")
+        self.assertEqual(git(self.r, "rev-parse", "feature/x"), lokaal)
+        self.assertEqual(git(self.bare, "rev-parse", "feature/x"), remote_kop)
+
+    def test_TM_07_al_gemerged_zonder_push_remote_bestaat_niet(self):
+        self.merge()
+        git(self.r, "remote", "set-url", "origin", os.path.join(self.d, "bestaat-niet.git"))
+        rc, u = self.merge()
+        self.assertEqual(rc, 0, u)
+        self.assertEqual(u["uitkomst"], "al_gemerged")
+        self.assertEqual(u["push"], "niet_gevraagd")
+
+    def test_TM_08_bestaande_aanroep_met_taak_blijft_werken(self):
+        rc, u = run("merge", "--repo", self.r, "--taak", "task/1-a", "--feature", "feature/x", "--bericht", "klaar", "--push")
+        self.assertEqual(rc, 0, u)
+        self.assertEqual(u["uitkomst"], "gemerged")
+        self.assertEqual(u["taak"], "task/1-a")
+        self.assertEqual(u["taak_sha"], git(self.r, "rev-parse", "task/1-a"))
+        self.assertEqual(u["push"], "ok")
+        self.assertEqual(git(self.r, "log", "-1", "--format=%s", "feature/x"), "klaar")
+        self.assertEqual(git(self.bare, "rev-parse", "feature/x"), u["feature_nieuw"])
+
+    def test_TM_09_keten_planbranch_remote_bron_met_push(self):
+        # WL-01 (worktree-lifecycle) is hier niet beschikbaar: de featurebranch wordt met git zelf gemaakt
+        self.maak_remote_plan()
+        git(self.r, "branch", "feat/s3", "origin/feature/x")
+        rc, u = run("merge", "--repo", self.r, "--remote-bron", "plan-S3", "--feature", "feat/s3", "--push")
+        self.assertEqual(rc, 0, u)
+        self.assertEqual(u["push"], "ok")
+        self.assertEqual(git(self.bare, "rev-parse", "feat/s3"), u["feature_nieuw"])
+        self.assertEqual(git(self.bare, "rev-list", "--parents", "-n1", "feat/s3").split()[2], u["bron_sha"])
+
+    def test_TM_10_git_time_out_geeft_mislukt_en_laat_ref_staan(self):
+        nep = os.path.join(self.d, "nep-git")
+        schrijf(nep, "#!/bin/sh\nfor a in \"$@\"; do [ \"$a\" = merge-tree ] && sleep 5; done\nexec git \"$@\"\n")
+        os.chmod(nep, 0o755)
+        m = laad_module()
+        m.GIT_TIMEOUT = 1
+        m.GIT_VEILIG = [nep, *m.GIT_VEILIG[1:]]
+        oud = git(self.r, "rev-parse", "feature/x")
+        buf = io.StringIO()
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stdout(buf):
+            m.cmd_merge(m.parser().parse_args(["merge", "--repo", self.r, "--taak", "task/1-a", "--feature", "feature/x"]))
+        self.assertEqual(cm.exception.code, 1)
+        u = json.loads(buf.getvalue())
+        self.assertEqual(u["uitslag"], "MISLUKT")
+        self.assertEqual(u["uitkomst"], "git_timeout")
+        self.assertEqual(git(self.r, "rev-parse", "feature/x"), oud)
+
+    def test_TM_13_push_time_out_na_update_ref_meldt_push_mislukt_met_feature_nieuw(self):
+        nep = os.path.join(self.d, "nep-git")
+        schrijf(nep, '#!/bin/sh\nfor a in "$@"; do [ "$a" = push ] && sleep 5; done\nexec git "$@"\n')
+        os.chmod(nep, 0o755)
+        m = laad_module()
+        m.GIT_TIMEOUT = 1
+        m.GIT_VEILIG = [nep, *m.GIT_VEILIG[1:]]
+        oud = git(self.r, "rev-parse", "feature/x")
+        buf = io.StringIO()
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stdout(buf):
+            m.cmd_merge(m.parser().parse_args(["merge", "--repo", self.r, "--taak", "task/1-a", "--feature", "feature/x", "--push"]))
+        self.assertEqual(cm.exception.code, 1)
+        u = json.loads(buf.getvalue())
+        nieuw = git(self.r, "rev-parse", "feature/x")
+        self.assertNotEqual(nieuw, oud)
+        self.assertEqual((u["uitkomst"], u["push"], u["feature_nieuw"]), ("gemerged", "mislukt", nieuw))
+        self.assertIn("time-out", u["push_fout"])
+
+    def test_TM_13b_push_time_out_doodt_de_hele_procesgroep_van_git(self):
+        pidbestand = os.path.join(self.d, "kind.pid")
+        nep = os.path.join(self.d, "nep-git")
+        schrijf(nep, '#!/bin/sh\nfor a in "$@"; do if [ "$a" = push ]; then sleep 30 & echo $! > ' + pidbestand + '; wait; fi; done\nexec git "$@"\n')
+        os.chmod(nep, 0o755)
+        m = laad_module()
+        m.GIT_TIMEOUT = 1
+        m.GIT_VEILIG = [nep, *m.GIT_VEILIG[1:]]
+        buf = io.StringIO()
+        with self.assertRaises(SystemExit), contextlib.redirect_stdout(buf):
+            m.cmd_merge(m.parser().parse_args(["merge", "--repo", self.r, "--taak", "task/1-a", "--feature", "feature/x", "--push"]))
+        kind = int(open(pidbestand).read())
+        for _ in range(50):
+            try:
+                os.kill(kind, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(0.1)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(kind, 0)
+
+    def test_TM_11_help_geeft_json_en_exit_2(self):
+        for vlag in ("-h", "--help"):
+            rc, u = run(vlag)
+            self.assertEqual(rc, 2, vlag)
+            self.assertEqual(u["uitkomst"], "invoerfout")
+        rc, u = run("merge", "-h")
+        self.assertEqual(rc, 2)
+        self.assertEqual(u["uitkomst"], "invoerfout")
+
+    def test_TM_12_onverwachte_fout_geeft_interne_fout_zonder_traceback(self):
+        m = laad_module()
+
+        def kapot(cwd, *args):
+            raise ValueError("geheim detail")
+        m.git = kapot
+        buf = io.StringIO()
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stdout(buf):
+            m.main(["merge", "--repo", self.r, "--taak", "task/1-a", "--feature", "feature/x"])
+        self.assertEqual(cm.exception.code, 2)
+        u = json.loads(buf.getvalue())
+        self.assertEqual(u["uitslag"], "FOUT")
+        self.assertEqual(u["uitkomst"], "interne_fout")
+        self.assertEqual(u["reden"], "ValueError")
 
 
 if __name__ == "__main__":
