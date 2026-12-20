@@ -90,7 +90,7 @@ Controleer de concepten van het hele epic, ook bij een planwijziging:
 python3 -I ~/.config/devloop/bin/itemplan.py graaf --concepten <root>/.devloop/plan-<slice> --controleer <graafbestand> --acs <root>/.devloop/plan-<slice>/acs.json [--hotspotlijst <root>/.devloop/hotspots.json]
 ```
 
-`<graafbestand>` is het pad bij het sliceplan dat Morpheus noemt; `--hotspotlijst` alleen als dat bestand bestaat. `acs.json` schrijf jij vooraf uit de use cases van de slice: `{"acs": [{"id": "<AC-id>", "tekst": "<criterium letterlijk>"}]}`; `itemplan` meldt dan elk AC dat geen taak en niet het epic-item dekt (`ac_niet_gedekt`, CHG-216). Backlog gereed als:
+`<graafbestand>` is het pad bij het sliceplan dat Morpheus noemt; `--hotspotlijst` alleen als dat bestand bestaat. `acs.json` schrijf jij vooraf uit de use cases van de slice: `{"acs": [{"id": "<AC-id>"}]}` (`tekst` mag, telt niet mee); `itemplan` meldt elk AC waarvan het ID bij geen taakcriterium en niet als `Bron` in het epic-item staat (`ac_niet_gedekt`, CHG-216). Backlog gereed als:
 - `itemplan` `GROEN` geeft: graaf geldig en gelijk aan het graafbestand, elke sectie aanwezig, machineleesbaar, onder de tekengrens van Jira, binnen de allowlists van `task-brief`, elk criterium met een testrij, ook voor het epic-item;
 - elke regel "Afhankelijk van: <item-ID>" (niet "geen") precies één rij in deel A heeft met bron `voorganger <item-ID>`: niveau integratie, of "n.v.t." met reden; "Mag parallel met" heeft geen rij;
 - elk AC van de use cases van de slice bij een taak staat óf als featurecriterium in het epic-item; elk scenario in §8 van het plan met de markering `feature` als featurecriterium; elk featurecriterium een rij in deel A heeft;

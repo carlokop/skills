@@ -71,3 +71,5 @@ geen
 | --- | --- | --- |
 | AC-1 | unit | happy |
 | AC-2 | integratie | fout, grens |
+| voorganger S03-001 | integratie | happy |
+| voorganger S02-004 | n.v.t. | alleen gedeeld bestand, geen gebruik van de code |

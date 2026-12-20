@@ -82,7 +82,8 @@ Een naam komt pas in een pad als hij past:
 Pad: `.devloop/plan-<slice>/<item-ID>.md`, één bestand per item.
 - Regel 1 is `# <titel>`, regel 2 is leeg, de rest is de beschrijving precies zoals die naar Jira gaat.
 - De titel is `<item-ID> – <naam>`.
-- Alleen bestanden waarvan de naam past op `<item-ID>.md` tellen. Andere bestanden, zoals het epicconcept, worden genegeerd.
+- Alleen bestanden waarvan de naam past op `<item-ID>.md` tellen. Andere bestanden worden genegeerd.
+- Een bestand `<slice>-EPIC.md` is het epic-item (§4.6), geen planitem: het telt niet in `taken_met_plan` en is geen knoop in de graaf.
 
 ### 3.2 `graaf.json` (export door AGT-12/AGT-32)
 Pad: `.devloop/<epic>/graaf.json`, in de hoofdworktree, voor ACT-02.61 en ACT-30.11. De mapnaam `<epic>` is een Jira-key en is gelijk aan het veld `epic`; anders exit 2.
@@ -101,6 +102,7 @@ Pad: `.devloop/<epic>/graaf.json`, in de hoofdworktree, voor ACT-02.61 en ACT-30
 - `taken`: alle taken van het epic, zonder subtaken.
 - `statuscategorie`: `new`, `indeterminate` of `done`.
 - `buiten_epic`: elke taak buiten het epic waarnaar een koppeling "wordt geblokkeerd door" wijst, met haar epic, of `null` zonder epic.
+- `epic_item` (optioneel, CHG-216 §12 punt 3): `{"key": "<epic>", "titel": "<slice>-EPIC – <doel>", "beschrijving": "<markdown uit Jira>"}`. Het epic zelf, niet een van de `taken`. `key` is gelijk aan `epic`; anders exit 2. Ontbreekt het veld, dan is er geen epic-item.
 - Onbekende sleutels worden genegeerd, ook `commentaren`.
 - Ontbreekt een sleutel uit het voorbeeld, of heeft hij een verkeerd type, dan is dat exit 2.
 
@@ -108,6 +110,8 @@ Pad: `.devloop/<epic>/graaf.json`, in de hoofdworktree, voor ACT-02.61 en ACT-30
 Pad: `.devloop/<epic>/<taak>/item.md`, met de beschrijving letterlijk uit Jira (ACT-37.17).
 - Een export is geen bron. Een nieuwe export vervangt hem.
 - `epic` en `taak` (de key) komen uit het pad: de bovenliggende map en de map daarboven. Beide moeten Jira-keys zijn; anders exit 2.
+
+**Epic (ACT-34.1):** het exportpad van het epic is `.devloop/<epic>/<epic>/item.md` (epic en taak zijn dezelfde key). Dat past op deze regels; `vergelijk --controleer` (§6.2 C) gebruikt het.
 
 **Wat AGT-32 minimaal extra levert:** de sha256 uit het laatste commentaar op de taak met `vingerafdruk <64 hex>`, of `geen`. Hij zet die in zijn eindbericht van M1. AGT-08 geeft hem door als `--commentaar`. Meer is niet nodig.
 
@@ -119,6 +123,7 @@ Pad: `.devloop/<epic>/goedgekeurd/<item-ID>.md`, in de hoofdworktree, naast `gra
   - `vergelijk --accepteer` en `brief` leiden haar af uit het pad van `item.md` (twee mappen hoger, `.devloop/<epic>/`).
 
   Er is geen optie voor.
+- **Epic-item:** de kopie heet `goedgekeurd/<slice>-EPIC.md`, met dezelfde regels (vingerafdruk over de hele beschrijving).
 - **Overschrijven:** alleen door `vergelijk --goedkeuren` en `vergelijk --accepteer`. Het is een toestandsbestand.
 
 ### 3.5 Hotspotlijst (serie)
@@ -226,6 +231,8 @@ geen
 | --- | --- | --- |
 | AC-1 | unit | happy |
 | AC-2 | integratie | fout, grens |
+| voorganger S03-001 | integratie | happy |
+| voorganger S02-004 | n.v.t. | alleen gedeeld bestand, geen gebruik van de code |
 ````
 Dit voorbeeld is ook de vaste invoer voor T-11 en T-39. Het staat als `fixtures/sjabloon-S03-004.md` (alleen de beschrijving).
 
@@ -307,10 +314,29 @@ Een sectie loopt tot de volgende `## `-kop, of tot het einde.
 - `niveau` is `unit`, `integratie` of `e2e`;
 - `case-type` is een kommalijst uit `happy`, `grens` en `fout`.
 
+**Voorgangersrij (CHG-216):** een rij met AC-id `voorganger <item-ID>` hoort bij een regel "Afhankelijk van: <item-ID>" (ASM-157).
+- Het item-ID moet in een regel "Afhankelijk van" staan. Staat het er niet (ook als het alleen in "Mag parallel met" staat), dan is het een bevinding: "Mag parallel met" krijgt geen rij.
+- `niveau` is `integratie`, met een `case-type` zoals hierboven; of `n.v.t.`, met de reden in de kolom `case-type` (niet leeg).
+- Per afhankelijkheid hoogstens één rij (twee rijen is een bevinding). Een voorgangersrij telt niet als rij voor een criterium en is geen "onbekende AC".
+- **Volledigheid:** in de conceptmodus (Loop 1, ACT-02.54) heeft elke afhankelijkheid precies één rij; een ontbrekende rij is een bevinding. In `brief` (Loop 2) wordt alleen getoetst wat er staat: een item van vóór CHG-216 zonder voorgangersrijen blijft bouwbaar (eigen keuze; de vingerafdruk is dan al goedgekeurd).
+- Alle bevindingen zijn `item_ongeldig` met `veld` = `Testplan deel A`.
+
 ### 4.5 Tekengrens
 - **Wat telt:** UTF-16-eenheden (`len(t.encode("utf-16-le")) // 2`) van de beschrijving, na het weghalen van regeleinden aan het eind (`rstrip("\n")`). Bij een concept telt de beschrijving zonder de titelregel en de lege regel erna.
 - **Waarschuwing** `tekengrens` vanaf `WAARSCHUWING_TEKENS`.
 - **Bevinding** `te_groot` boven `BLOKKADE_TEKENS`, met de route G-02.17.
+
+### 4.6 Epic-item (CHG-216 §4 en §5)
+Pad `.devloop/plan-<slice>/<slice>-EPIC.md`: regel 1 `# <slice>-EPIC – <doel>`, regel 2 leeg, dan de beschrijving. Het item-ID `<slice>-EPIC` is de bestandsnaam en het item-ID uit de titel. Het epic-item heeft geen sjabloon van §4.1 tot §4.4: er zijn geen regels "Afhankelijk van" en geen secties van §4.4.
+- **Yaml** (§4.2): precies de sleutels `item` (gelijk aan het item-ID) en `soort` (gelijk aan `"epic"`). Een andere sleutel is een bevinding.
+- **Sectie** `## DoD van de feature`: precies één keer, met een tabel `ID | Bron | Criterium | Taken | niveau | case-type | scenario`. Mag leeg zijn (alleen de kop en de scheidingsregel).
+  - `ID`: `<slice>-F<n>`, uniek.
+  - `Bron`: niet leeg: een AC-ID of `<UC-NN> §8 S<n>`.
+  - `Criterium` en `scenario`: niet leeg.
+  - `Taken`: een niet-lege kommalijst van item-ID's. In de conceptmodus moet elk item-ID een concept zijn, in de exportmodus een taak in `taken` (niet in `buiten_epic`).
+  - `niveau` en `case-type`: zoals bij Testplan deel A.
+- **Tekengrens:** zoals §4.5.
+- Bevindingen: `item_ongeldig`, `te_groot`, en de waarschuwing `tekengrens`. In de exportmodus doet een beschrijving zonder yaml-blok niet mee (een epic van vóór CHG-216, ASM-272).
 
 ## 5. Normalisatie en vingerafdruk
 `normaliseer(tekst) -> str` is één functie voor `vergelijk`, `brief` en de lokale kopie.
@@ -342,9 +368,13 @@ Een sectie loopt tot de volgende `## `-kop, of tot het einde.
 
 ## 6. Opdrachten
 ### 6.1 `graaf`
-`graaf (--concepten DIR | --export PAD) [--hotspotlijst PAD] [--schrijf PAD | --controleer PAD]`
+`graaf (--concepten DIR | --export PAD) [--hotspotlijst PAD] [--schrijf PAD | --controleer PAD] [--acs PAD]`
 
-`--schrijf` en `--controleer` mogen alleen samen met `--concepten`.
+`--schrijf`, `--controleer` en `--acs` mogen alleen samen met `--concepten`.
+
+**Epic-item (§4.6).** In de conceptmodus wordt `<slice>-EPIC.md` gelezen en getoetst; het slice-deel moet gelijk zijn aan het veld `slice` van de planitems (anders `item_ongeldig`, veld `slice`), en de titel moet beginnen met `<slice>-EPIC – ` (anders `titel`). In de exportmodus gelden voor `epic_item` (§3.2) alleen de titel (`<slice>-EPIC – `) en §4.6; een controle van het slice-deel is er niet. `Taken` wordt getoetst tegen de item-ID's in de titels van `taken`. Het epic-item is geen knoop, geen pijl en geen taak met plan, en mag geen voorganger zijn: een regel `Afhankelijk van: <slice>-EPIC` is een bevinding (conceptmodus). Een ontbrekend epic-item is geen bevinding (oude epics).
+
+**AC-dekking (`--acs`, ACT-02.54).** Het bestand is JSON `{"acs": [{"id": "<AC-ID>", "tekst": "<criterium>"}]}` (hoogstens 2.000, uniek niet-leeg id; `tekst` is optioneel en telt niet mee; anders exit 2), gemaakt door AGT-08 uit de use cases van de slice. Een AC is gedekt als zijn `id` gelijk is aan het `id` van een criterium van een planitem, of aan de `Bron` van een featurecriterium van het epic-item (SV-1, besluit hoofdsessie). Anders volgt `ac_niet_gedekt`, `veld` = `criteria`, met het id in `detail`. Een `Bron` die geen scenario (`<UC-NN> §8 S<n>`) is en niet in het bestand staat, geeft `item_ongeldig` (veld `DoD van de feature`). Dat elk scenario met `feature` een featurecriterium heeft, toetst `itemplan` niet (het plan staat niet in de invoer).
 
 **Knopen en pijlen**
 - **Concepten:** de knopen zijn de planitems. De pijlen komen uit de regels "Afhankelijk van".
@@ -355,7 +385,8 @@ Een sectie loopt tot de volgende `## `-kop, of tot het einde.
 |---|---|---|
 | `kring` | een kring in de pijlen; `taken` zijn de knopen van één kring | beide |
 | `voorganger_onbekend` | (a) een koppeling naar een key die niet in `taken` of `buiten_epic` staat; (b) een tekstverwijzing naar een item-ID dat in geen enkele titel staat; (c) een voorganger in `buiten_epic` met `epic: null` die niet `done` is | export |
-| `tekst_koppeling` | bij een planitem verschillen de voorgangers uit de tekst (als keys) van `geblokkeerd_door`; `detail` noemt wat ontbreekt en wat te veel is | export |
+| `tekst_koppeling` | bij een planitem verschillen de voorgangers uit de tekst (als keys) van `geblokkeerd_door`; `detail` noemt wat ontbreekt en wat te veel is. **Een extra koppeling naar een taak zonder item-ID in de titel** (bijvoorbeeld een hersteltaak, ASM-257, ADR-010 besluit 5) is geen bevinding: ze telt in `wacht_op` en in de kringcontrole. Een ontbrekende koppeling, of een extra koppeling naar een taak met item-ID in de titel, blijft een bevinding | export |
+| `ac_niet_gedekt` | met `--acs`: een AC van de use cases staat niet bij een taak en niet als featurecriterium (§6.1 "AC-dekking") | concepten |
 | `te_veel_ingangen` | meer dan 50 ingangen in `verwachte_bestanden` plus `hotspots` (§4.3); het item doet niet mee in de twee regels hieronder. Meer dan 1.000 ingangen per graaf is geen bevinding maar een invoerfout (exit 2), vóór de overlapcontrole | beide |
 | `gedeeld_bestand` | twee planitems overlappen in `verwachte_bestanden` ∪ `hotspots`, zonder pad in de graaf (in een van beide richtingen, ook via andere taken) en zonder regel "Mag parallel met" tussen beide (in een van beide items). Overlap: de tekst is gelijk, of de ene ingang past als glob op de andere als pad (§7) | beide |
 | `serie_hotspot` | twee planitems raken dezelfde serie-glob (§3.5) zonder pad in de graaf; "Mag parallel met" telt hier niet. Raken: een ingang uit `verwachte_bestanden` of `hotspots` past, gelezen als pad, op de glob | beide |
@@ -379,21 +410,24 @@ Een sectie loopt tot de volgende `## `-kop, of tot het einde.
  "tussen_slices": [{"taak": "...", "voorganger": "...", "epic": "...|null"}],
  "wacht_op": {"PROJ-12": ["PROJ-11"]},
  "gov18": [{"item": "S03-004", "afgeleid": ["AC-2"], "pakketten": [], "model_boven_grens": false}],
- "graafbestand": "geschreven|gelijk|anders|null", "taken_met_plan": 3}
+ "graafbestand": "geschreven|gelijk|anders|null", "taken_met_plan": 3,
+ "epic_item": {"item": "S03-EPIC", "criteria": ["S03-F1"]}}
 ```
 - `taken_met_plan` (beide modi, CHG-218): het aantal items (concepten) of taken (export) met een yaml-blok; ACT-02.54 en PRC-30 X12 vergelijken het met de grens van 10.
 - `wacht_op` (alleen export): per taak de voorgangers die niet `done` zijn (ACT-30.11).
+- `epic_item`: `null` zonder (leesbaar) epic-item; anders het item-ID en de ID's van de featurecriteria. Het telt niet mee in `taken_met_plan`.
 - `gov18` (alleen concepten): items met afgeleide criteria, met `pakketten`, of met `model_boven_grens`.
 
 **Exit:** 0 bij `geldig`, 1 bij `ongeldig`, 2 bij een invoerfout. `--schrijf` schrijft alleen bij `geldig`.
 
 ### 6.2 `vergelijk`
-Twee vormen:
+Drie vormen:
 - (A) `vergelijk --concepten DIR --export PAD [--goedkeuren [--items ID,ID,...]]` (ACT-02.61);
-- (B) `vergelijk --accepteer ITEM.md --vingerafdruk SHA` (XP23, na het akkoord van Carlo op "huidige tekst accepteren").
+- (B) `vergelijk --accepteer ITEM.md --vingerafdruk SHA` (XP23, na het akkoord van Carlo op "huidige tekst accepteren");
+- (C) `vergelijk --controleer ITEM.md --commentaar SHA|geen` (PRC-34 X8, DoD van de feature geldig?).
 
 **(A) Concept tegen Jira**
-- **Koppelen:** het item-ID van een concept komt uit de bestandsnaam, dat van een taak uit de titel.
+- **Koppelen:** het item-ID van een concept komt uit de bestandsnaam, dat van een taak uit de titel. Het epic-item (`<slice>-EPIC.md`) wordt gekoppeld aan `epic_item` van `graaf.json` (§3.2) en volgt verder alle regels van een item, ook `--goedkeuren` (kopie `goedgekeurd/<slice>-EPIC.md`). Een epic-concept zonder `epic_item` staat in `ontbreekt_in_jira`; een `epic_item` met een item-ID in de titel zonder concept in `niet_in_concept`.
   - Een taak met een item-ID in de titel, maar zonder concept, staat in `niet_in_concept`.
   - Een concept zonder taak staat in `ontbreekt_in_jira`.
   - Taken zonder item-ID in de titel worden overgeslagen.
@@ -416,6 +450,14 @@ Twee vormen:
 - Bereken de vingerafdruk van `ITEM.md`.
 - Gelijk aan `--vingerafdruk` (dat is de waarde die Carlo zag en die AGT-32 in het commentaar zette): schrijf `goedgekeurd/<item-ID>.md`; de uitkomst is `opgeslagen`.
 - Anders: de uitkomst is `afwijking`, en er wordt niets geschreven.
+
+**(C) Controleren (X8)**
+- `ITEM.md` heeft het pad `.devloop/<epic>/<epic>/item.md` (§3.3, taak en epic gelijk); anders exit 2. `--commentaar` is 64 hex-tekens of `geen`.
+- Zonder yaml-blok (een epic van vóór CHG-216): is `--commentaar` `geen` **en** staat er in `goedgekeurd/` geen bestand `<slice>-EPIC.md`, dan is de uitkomst `oud_epic` (exit 0; ACT-34.3 werkt zoals nu, ASM-272). Anders `afwijking` (exit 1).
+- Met yaml-blok: het item-ID moet op `<slice>-EPIC` passen, anders `item_ongeldig`. Daarna als bij `brief` (§6.3 stap 4), in deze volgorde: `vingerafdruk_ontbreekt` (`--commentaar` is `geen`), `lokaal_ontbreekt`, `commentaar_wijkt_af`, `vingerafdruk_klopt_niet` (met `verschil` en `vingerafdruk_huidig`). Een epic met yaml-blok maar zonder commentaar en zonder kopie is dus **niet** een oud epic (eigen keuze: het yaml-blok bewijst het formaat van CHG-216; de zaak gaat dan naar PRC-38).
+- Dan de toets van §4.6 (zonder controle van `Taken` tegen items) → `item_ongeldig`; anders `gelijk`.
+- Uitvoer: `{"opdracht": "vergelijk", "uitkomst": "...", "uitslag": ..., "item": "...|null", "vingerafdruk": "<h>|null", "fouten": [<bevinding>]}`, met `verschil` en `vingerafdruk_huidig` bij `vingerafdruk_klopt_niet`.
+- Exit: 0 bij `gelijk` en `oud_epic`; 1 bij elke andere uitkomst; 2 bij een invoerfout.
 
 **Uitvoer (A)**
 ```json
@@ -551,7 +593,10 @@ Dus: `---`-blok, lege regel, `## Criteria` met de criteria, lege regel, de besch
 - `--concepten` en `--export` samen, of geen van beide;
 - `--schrijf` samen met `--controleer`, of een van beide samen met `--export`;
 - `--items` zonder `--goedkeuren`;
-- vorm (A) en (B) van `vergelijk` door elkaar;
+- `--acs` samen met `--export`;
+- vorm (A), (B) en (C) van `vergelijk` door elkaar; `--controleer` zonder `--commentaar`, of `--commentaar` zonder `--controleer`;
+- `--controleer` op een pad dat niet past op `.devloop/<epic>/<epic>/item.md`; een `--acs`-bestand dat niet past op §6.1;
+- `epic_item` in `graaf.json` dat geen object is, of waarvan `key` of `titel` of `beschrijving` ontbreekt, of `key` niet gelijk is aan `epic`;
 - `--variant` zonder `--variant-reden`, of omgekeerd;
 - `--ronde` kleiner dan 1;
 - `--commentaar` die geen 64 hex-tekens is en ook geen `geen`;
@@ -758,6 +803,16 @@ Andere invoer bouwen de tests zelf in een tijdelijke map.
 - **T-60:** H-4. `brief` met een geldig plan (`item: "S03-004"`) en `--titel "S03-005 – x"` of `--titel "x"` geeft `item_ongeldig` met `veld: "titel"`, exit 1, en geen `--uit`. Met `--titel "S03-004 – x"` volgt `gemaakt`.
 - **T-61:** H-6. Een ingang van 513 tekens in `hotspots` (of in `verwachte_bestanden`) geeft `item_ongeldig` met het juiste `veld`, en geen `gedeeld_bestand` of `serie_hotspot` voor dat item, in beide modi. 512 tekens mag. Een ingang van 100 KB geeft `item_ongeldig` zonder dat hij met globs wordt vergeleken: `graaf --export` is ruim binnen 5 s klaar.
 
+**CHG-216 (werkmiddel-eisen, §12 punt 3)**
+- **T-62:** epic-item, concepten. Een geldig `S1-EPIC.md` naast twee items: `geldig`; `taken_met_plan` is 2; `epic_item` noemt `S1-EPIC` en `S1-F1`; het graafbestand heeft geen knoop voor het epic. Zonder epic-item is de uitkomst gelijk en `epic_item` is `null`.
+- **T-63:** epic-item, fouten (`item_ongeldig`, tenzij anders): een yaml-blok zonder `item`/`soort`, `soort: "taak"`, een onbekende sleutel, een ontbrekende of dubbele sectie `DoD van de feature`, een verkeerde kolomkop, een ID buiten `<slice>-F<n>`, een dubbel ID, een lege Bron, een onbekend item-ID in Taken, een ongeldig niveau of case-type, een leeg scenario; een titel zonder `S1-EPIC – ` geeft `titel`; een ander slice dan de items geeft `item_ongeldig` met veld `slice`; boven `BLOKKADE_TEKENS` `te_groot`; een lege tabel is geldig. Een planitem met `Afhankelijk van: <slice>-EPIC` geeft `item_ongeldig` (veld `Afhankelijk van`): het epic-item is geen voorganger.
+- **T-64:** epic-item en `vergelijk` (A): epic-concept en `epic_item` gelijk: `gelijk`; met `--goedkeuren` ontstaat `goedgekeurd/S1-EPIC.md` met de vingerafdruk; een epic-concept zonder `epic_item` staat in `ontbreekt_in_jira`; een afwijkende tekst geeft `afwijking`.
+- **T-65:** epic-item, export: een geldig `epic_item` geeft `geldig`, `epic_item` in de uitvoer en geen effect op `taken_met_plan`; een fout in het yaml-blok geeft `item_ongeldig`; een `epic_item` zonder yaml-blok doet niet mee (ASM-272); een `key` die niet gelijk is aan `epic`, of een ontbrekend veld, geeft exit 2.
+- **T-66:** `vergelijk --controleer`: (1) kopie, commentaar en tekst gelijk: `gelijk`, exit 0; (2) zonder yaml, `geen` en geen kopie: `oud_epic`, exit 0; (3) zonder yaml met commentaar of met een kopie: `afwijking`; (4) met yaml en `geen`: `vingerafdruk_ontbreekt`; geen kopie: `lokaal_ontbreekt`; een ander commentaar: `commentaar_wijkt_af`; een gewijzigde tekst: `vingerafdruk_klopt_niet` met `verschil` en `vingerafdruk_huidig`; (5) een ongeldige DoD-tabel bij gelijke vingerafdrukken: `item_ongeldig`; (6) een item-ID dat geen `<slice>-EPIC` is: `item_ongeldig`; (7) een pad dat niet `<epic>/<epic>/item.md` is, een symlink, `goedgekeurd/` als symlink en een ongeldig commentaar: exit 2. Er wordt niets geschreven. Met yaml-blok, `geen` en zonder kopie: `vingerafdruk_ontbreekt`, niet `oud_epic`.
+- **T-67:** `--acs`: alle AC's gedekt (via het id van een taakcriterium of via Bron; de tekst telt niet mee): `geldig`; een AC zonder taak en zonder Bron: `ac_niet_gedekt`, exit 1; een Bron die niet in het bestand staat en geen scenario is: `item_ongeldig`; een scenario als Bron mag; ongeldig bestand, dubbel id of meer dan 2.000 AC's: exit 2; `--acs` met `--export`: exit 2.
+- **T-68:** voorgangersrijen: een afhankelijkheid zonder rij, een dubbele rij, een rij voor een item dat niet in "Afhankelijk van" staat (ook als het in "Mag parallel met" staat), niveau `unit` of `e2e`, en `n.v.t.` zonder reden geven elk `item_ongeldig`, veld `Testplan deel A`; `integratie` met case-type, en `n.v.t.` met reden, zijn geldig; een voorgangersrij is geen onbekende AC. In `brief` geeft een ontbrekende rij geen bevinding, een dubbele of onbekende rij wel.
+- **T-69:** `graaf --export`, extra koppeling: een koppeling van een planitem naar een taak zonder item-ID in de titel geeft geen `tekst_koppeling`, wel een ingang in `wacht_op` (niet `done`) en een `kring` als de hersteltaak zelf terug wijst; een extra koppeling naar een taak met item-ID in de titel, en een ontbrekende koppeling, blijven `tekst_koppeling`.
+
 ## 10. Niet bouwen
 - Geen Jira- of netwerktoegang, geen git, geen processen, geen `omvang`.
 - Geen terugval op itembestanden (ASM-153). Die vervalt zolang OPEN-237 geldt (ADR-010 besluit 8).
@@ -781,3 +836,4 @@ Andere invoer bouwen de tests zelf in een tijdelijke map.
 |---|---|---|
 | 2026-12-17 | Na Sentinel-review (REVIEW-ITEMPLAN.md, ronde 1): altijd JSON, ook bij `-h` en een onverwachte fout; `--goedkeuren --items` alles of niets (S2); `--schrijf` begrensd tot de plan-werkmap en atomair (O1); `afwijking` in plaats van `geen_plan` bij een vingerafdruk-commentaar of een lokale kopie, met `--titel` in `brief` (O2); hoogstens 500 items; tab en NBSP als witruimte (S1); vroege `item_ongeldig` (S3); T-53 tot T-57 | Atlas |
 | 2026-12-17 | Na Sentinel-herreview (ronde 2): hoogstens 50 ingangen per item en 1.000 per graaf (H-1, besluit hoofdsessie); hoogstens 512 tekens per ingang (H-6, ronde 3); T-61; `--schrijf` alleen onder `<root>/.worktrees/plan-<slice>/` van dit project (H-2); in `brief` moet het item-ID uit `--titel` gelijk zijn aan `item` (H-4); tabel hersteld (H-5); T-58 tot T-60 | Atlas |
+| 2026-12-20 | CHG-216 §12 punt 3: epic-item (§3.1, §3.2, §3.4, §4.6, `epic_item`, kopie `<slice>-EPIC.md`), `vergelijk --controleer` (X8, ASM-272), `graaf --acs`, voorgangersrijen in Testplan deel A (§4.4) en de extra koppeling naar een taak zonder item-ID (ADR-010 besluit 5); T-62 tot T-69 | Neo |

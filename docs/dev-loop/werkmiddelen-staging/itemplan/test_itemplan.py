@@ -83,8 +83,9 @@ def maak_item(id_, afh=("geen",), par=(), bestanden=("src/a.cs",), hotspots=(), 
         r += [extra]
     r += ["```", "", "## Doel", "Doel.", "", "## Klassen en methoden", "Geen.", "", "## Taakplan", "1. Test.", "",
           "## Buiten scope", "Niets.", "", "## Open vragen", "", "## Extra DoD", "Geen.", "", "## Subtaken", "geen", "",
-          "## Testplan deel A", "| AC-id | niveau | case-type |", "| --- | --- | --- |", "| AC-1 | unit | happy |", ""]
-    return "\n".join(r)
+          "## Testplan deel A", "| AC-id | niveau | case-type |", "| --- | --- | --- |", "| AC-1 | unit | happy |"]
+    r += [f"| voorganger {a} | integratie | happy |" for a in afh if a != "geen"]  # CHG-216: een rij per afhankelijkheid
+    return "\n".join(r + [""])
 
 
 def export_item(id_, afh=("geen",), bestanden=("src/a.cs",), hotspots=()):
@@ -848,7 +849,9 @@ vingerafdruk: "<h>"
         self.assertIn("## Testplan deel A", t)
         self.assertIn("| AC-1 | unit | happy |", t)
         sectie = ("## Testplan deel A\n| AC-id | niveau | case-type |\n| --- | --- | --- |\n"
-                  "| AC-1 | unit | happy |\n| AC-2 | integratie | fout, grens |\n\n")
+                  "| AC-1 | unit | happy |\n| AC-2 | integratie | fout, grens |\n"
+                  "| voorganger S03-001 | integratie | happy |\n"
+                  "| voorganger S02-004 | n.v.t. | alleen gedeeld bestand, geen gebruik van de code |\n\n")
         self.assertIn(sectie, t)
         self.assertEqual(t.replace(sectie, "", 1), b)
 
@@ -1429,6 +1432,369 @@ class Herreview(Basis):
         res, _ = self.graaf({"S1-1": maak_item("S1-1", bestanden=("*.csproj",)),
                              "S1-2": maak_item("S1-2", bestanden=("src/a/X.csproj",))})
         self.assertTrue(self.heeft(res, "fouten", "gedeeld_bestand"))
+
+
+# ---------------------------------------------------------------- CHG-216 (werkmiddel-eisen, SPEC par. 3.2, 4.4, 4.6, 6)
+
+DOD_KOP = ["| ID | Bron | Criterium | Taken | niveau | case-type | scenario |", "| --- | --- | --- | --- | --- | --- | --- |"]
+DOD_RIJ = "| S1-F1 | AC-5 | Een factuur komt aan | S1-1, S1-2 | e2e | happy | stuur en ontvang |"
+
+
+def maak_epic(item="S1-EPIC", soort="epic", rijen=(DOD_RIJ,), kop=DOD_KOP, sectie=True, extra_yaml=(), yaml=True):
+    r = ["Het doel van de slice.", ""]
+    if yaml:
+        r += ["```yaml", f'item: "{item}"', f'soort: "{soort}"', *extra_yaml, "```", ""]
+    if sectie:
+        r += ["## DoD van de feature", *kop, *rijen, ""]
+    return "\n".join(r)
+
+
+class Chg216(Basis):
+    def plan(self, epic_tekst="geen", epic_titel="S1-EPIC – doel van de slice", extra=None, naam="plan-S1",
+             epic_naam="S1-EPIC", basis=".concepten"):
+        items = {"S1-1": maak_item("S1-1", bestanden=("a",)), "S1-2": maak_item("S1-2", afh=("S1-1",), bestanden=("b",))}
+        items.update(extra or {})
+        d = self.concepten(items, naam, basis)
+        if epic_tekst != "geen":
+            self.schrijf(f"{basis}/{naam}/{epic_naam}.md", f"# {epic_titel}\n\n{epic_tekst}")
+        return d
+
+    def epic_graaf(self, epic_tekst, *extra, **kw):
+        return self.run_("graaf", "--concepten", self.plan(epic_tekst, **kw), *extra)
+
+
+    # ---- T-62, T-63
+    def test_T62_epic_item_is_geen_planitem(self):
+        res, code = self.epic_graaf(maak_epic())
+        self.assertEqual((res["uitkomst"], code), ("geldig", 0), res["fouten"])
+        self.assertEqual(res["taken_met_plan"], 2)
+        self.assertEqual(res["epic_item"], {"item": "S1-EPIC", "criteria": ["S1-F1"]})
+        schrijf = self.pad(".worktrees", "plan-S1", "graaf.md")
+        os.makedirs(os.path.dirname(schrijf))
+        res, code = self.epic_graaf(maak_epic(), "--schrijf", schrijf, basis=".devloop", naam="plan-S1")
+        self.assertEqual(code, 0, res)
+        with open(schrijf, encoding="utf-8") as f:
+            self.assertNotIn("EPIC", f.read())
+
+    def test_T62_zonder_epic_item_ongewijzigd(self):
+        res, code = self.epic_graaf("geen")
+        self.assertEqual((res["uitkomst"], code), ("geldig", 0))
+        self.assertIsNone(res["epic_item"])
+
+    def test_T63_epic_item_fouten(self):
+        gevallen = {
+            "geen yaml": (maak_epic(yaml=False), "yaml"),
+            "soort": (maak_epic(soort="taak"), "soort"),
+            "item": (maak_epic(item="S1-EPIK"), "item"),
+            "onbekende sleutel": (maak_epic(extra_yaml=['slice: "S1"']), "slice"),
+            "sectie ontbreekt": (maak_epic(sectie=False), "DoD van de feature"),
+            "sectie dubbel": (maak_epic() + "\n## DoD van de feature\n", "DoD van de feature"),
+            "kolomkop": (maak_epic(kop=["| ID | Bron |", "| --- | --- |"], rijen=()), "DoD van de feature"),
+            "ID": (maak_epic(rijen=[DOD_RIJ.replace("S1-F1", "S1-X1")]), "DoD van de feature"),
+            "dubbel ID": (maak_epic(rijen=[DOD_RIJ, DOD_RIJ]), "DoD van de feature"),
+            "lege bron": (maak_epic(rijen=[DOD_RIJ.replace("AC-5", "")]), "DoD van de feature"),
+            "onbekende taak": (maak_epic(rijen=[DOD_RIJ.replace("S1-2", "S1-9")]), "DoD van de feature"),
+            "geen taken": (maak_epic(rijen=[DOD_RIJ.replace("S1-1, S1-2", "")]), "DoD van de feature"),
+            "niveau": (maak_epic(rijen=[DOD_RIJ.replace("e2e", "systeem")]), "DoD van de feature"),
+            "case-type": (maak_epic(rijen=[DOD_RIJ.replace("happy", "rand")]), "DoD van de feature"),
+            "scenario": (maak_epic(rijen=[DOD_RIJ.replace("stuur en ontvang", "")]), "DoD van de feature"),
+        }
+        for naam, (tekst, veld) in gevallen.items():
+            with self.subTest(naam):
+                res, code = self.epic_graaf(tekst, naam="plan-" + naam.replace(" ", "_"))
+                self.assertEqual(code, 1, res)
+                self.assertTrue(self.heeft(res, "fouten", "item_ongeldig", veld), res["fouten"])
+
+    def test_T63_epic_titel_slice_grootte_en_lege_tabel(self):
+        res, _ = self.epic_graaf(maak_epic(), epic_titel="S1-EPIC - doel", naam="plan-a")
+        self.assertTrue(self.heeft(res, "fouten", "titel"))
+        res, _ = self.epic_graaf(maak_epic(item="S2-EPIC", rijen=[DOD_RIJ.replace("S1-F1", "S2-F1")]), naam="plan-b",
+                                 epic_titel="S2-EPIC – doel", epic_naam="S2-EPIC")
+        self.assertTrue(self.heeft(res, "fouten", "item_ongeldig", "slice"))
+        res, _ = self.epic_graaf(maak_epic() + "x" * (IP.BLOKKADE_TEKENS + 1), naam="plan-c")
+        self.assertTrue(self.heeft(res, "fouten", "te_groot"))
+        res, code = self.epic_graaf(maak_epic(rijen=()), naam="plan-d")
+        self.assertEqual(code, 0, res["fouten"])
+        self.assertEqual(res["epic_item"]["criteria"], [])
+
+    # ---- T-64
+    def test_T64_vergelijk_epic_item(self):
+        epic = maak_epic()
+        d = self.plan(epic, naam="plan-S1")
+        taken = [taak("PROJ-11", "S1-1 – naam", maak_item("S1-1", bestanden=("a",))),
+                 taak("PROJ-12", "S1-2 – naam", maak_item("S1-2", afh=("S1-1",), bestanden=("b",)))]
+        exp = self.exportbestand(taken, extra={"epic_item": {"key": "PROJ-1", "titel": "S1-EPIC – doel van de slice", "beschrijving": epic}})
+        res, code = self.run_("vergelijk", "--concepten", d, "--export", exp, "--goedkeuren")
+        self.assertEqual((res["uitkomst"], code), ("gelijk", 0), res)
+        kopie = self.pad(".devloop", "PROJ-1", "goedgekeurd", "S1-EPIC.md")
+        with open(kopie, "rb") as f:
+            h = hashlib.sha256(f.read()).hexdigest()
+        self.assertEqual([i["vingerafdruk"] for i in res["items"] if i["item"] == "S1-EPIC"], [h])
+        # afwijking
+        exp = self.exportbestand(taken, extra={"epic_item": {"key": "PROJ-1", "titel": "S1-EPIC – doel van de slice",
+                                                             "beschrijving": epic.replace("Het doel", "Een ander doel")}})
+        res, code = self.run_("vergelijk", "--concepten", d, "--export", exp)
+        self.assertEqual((res["uitkomst"], code), ("afwijking", 1))
+        # concept zonder epic_item in Jira
+        exp = self.exportbestand(taken)
+        res, _ = self.run_("vergelijk", "--concepten", d, "--export", exp)
+        self.assertEqual(res["ontbreekt_in_jira"], ["S1-EPIC"])
+
+    def test_T63_epic_is_geen_voorganger(self):
+        res, code = self.run_("graaf", "--concepten", self.plan(
+            maak_epic(), extra={"S1-3": maak_item("S1-3", afh=("S1-EPIC",), bestanden=("c",))}))
+        self.assertEqual(code, 1)
+        self.assertTrue(self.heeft(res, "fouten", "item_ongeldig", "Afhankelijk van"), res["fouten"])
+
+    # ---- T-65
+    def epic_export(self, beschrijving, key="PROJ-1", titel="S1-EPIC – doel", **extra):
+        taken = [taak("PROJ-11", "S1-1 – a", export_item("S1-1", bestanden=("a",))),
+                 taak("PROJ-12", "S1-2 – b", export_item("S1-2", afh=("S1-1",), bestanden=("b",)), geb=["PROJ-11"])]
+        ei = {"key": key, "titel": titel, "beschrijving": beschrijving}
+        ei.update(extra)
+        return self.run_("graaf", "--export", self.exportbestand(taken, extra={"epic_item": ei}))
+
+    def test_T65_export_epic_item(self):
+        res, code = self.epic_export(maak_epic())
+        self.assertEqual((res["uitkomst"], code), ("geldig", 0), res["fouten"])
+        self.assertEqual((res["taken_met_plan"], res["epic_item"]), (2, {"item": "S1-EPIC", "criteria": ["S1-F1"]}))
+        res, code = self.epic_export(maak_epic(soort="taak"))
+        self.assertEqual(code, 1)
+        self.assertTrue(self.heeft(res, "fouten", "item_ongeldig", "soort"))
+        res, code = self.epic_export(maak_epic(rijen=[DOD_RIJ.replace("S1-2", "S1-9")]))
+        self.assertTrue(self.heeft(res, "fouten", "item_ongeldig", "DoD van de feature"))
+        buiten_taak = [buiten("PROJ-5", "S0-001 – elders", "PROJ-0")]
+        taken = [taak("PROJ-11", "S1-1 – a", export_item("S1-1", bestanden=("a",)))]
+        exp = self.exportbestand(taken, buiten_taak, extra={"epic_item": {"key": "PROJ-1", "titel": "S1-EPIC – x", "beschrijving":
+                                 maak_epic(rijen=[DOD_RIJ.replace("S1-1, S1-2", "S0-001")])}})
+        res, _ = self.run_("graaf", "--export", exp)  # Taken: alleen taken van het epic, niet buiten_epic
+        self.assertTrue(self.heeft(res, "fouten", "item_ongeldig", "DoD van de feature"))
+        res, _ = self.epic_export(maak_epic(), titel="doel zonder id")
+        self.assertTrue(self.heeft(res, "fouten", "titel"))
+
+    def test_T65_oud_epic_zonder_yaml_telt_niet_mee(self):
+        res, code = self.epic_export("Alleen het doel van de slice.")
+        self.assertEqual((res["uitkomst"], code), ("geldig", 0))
+        self.assertIsNone(res["epic_item"])
+
+    def test_T65_epic_item_vorm(self):
+        for naam, ei in {"key": {"key": "PROJ-2", "titel": "S1-EPIC – x", "beschrijving": ""},
+                         "geen object": "tekst", "geen titel": {"key": "PROJ-1", "beschrijving": ""},
+                         "geen beschrijving": {"key": "PROJ-1", "titel": "S1-EPIC – x"}}.items():
+            with self.subTest(naam):
+                exp = self.exportbestand([], extra={"epic_item": ei})
+                res, code = self.run_("graaf", "--export", exp)
+                self.assertEqual((res["uitkomst"], code), ("invoerfout", 2))
+
+    # ---- T-66
+    def controleer(self, tekst, commentaar, kopie="gelijk", pad=".devloop/PROJ-1/PROJ-1/item.md"):
+        p = self.schrijf(pad, tekst)
+        if kopie == "gelijk":
+            self.schrijf(".devloop/PROJ-1/goedgekeurd/S1-EPIC.md", IP.normaliseer(tekst))
+        elif kopie is not None:
+            self.schrijf(".devloop/PROJ-1/goedgekeurd/S1-EPIC.md", kopie)
+        else:
+            shutil.rmtree(self.pad(".devloop/PROJ-1/goedgekeurd"), True)
+        if commentaar == "sha":
+            commentaar = IP.vingerafdruk(tekst)
+        return self.run_("vergelijk", "--controleer", p, "--commentaar", commentaar)
+
+    def test_T66_controleer_gelijk(self):
+        t = maak_epic()
+        p = self.schrijf(".devloop/PROJ-1/PROJ-1/item.md", t)
+        self.schrijf(".devloop/PROJ-1/goedgekeurd/S1-EPIC.md", IP.normaliseer(t))
+        voor = self.momentopname()
+        res, code = self.run_("vergelijk", "--controleer", p, "--commentaar", IP.vingerafdruk(t))
+        self.assertEqual((res["uitkomst"], res["uitslag"], code), ("gelijk", "GROEN", 0), res)
+        self.assertEqual(res["item"], "S1-EPIC")
+        self.assertEqual(self.momentopname(), voor)
+
+    def test_T66_oud_epic(self):
+        res, code = self.controleer("Alleen het doel.", "geen", kopie=None)
+        self.assertEqual((res["uitkomst"], code), ("oud_epic", 0))
+
+    def test_T66_oud_epic_met_commentaar_of_kopie_is_afwijking(self):
+        res, code = self.controleer("Alleen het doel.", "a" * 64, kopie=None)
+        self.assertEqual((res["uitkomst"], code), ("afwijking", 1))
+        res, code = self.controleer("Alleen het doel.", "geen", kopie="x\n")
+        self.assertEqual((res["uitkomst"], code), ("afwijking", 1))
+
+    def test_T66_controleer_negatief(self):
+        t = maak_epic()
+        res, code = self.controleer(t, "geen")
+        self.assertEqual((res["uitkomst"], code), ("vingerafdruk_ontbreekt", 1))
+        res, code = self.controleer(t, "sha", kopie=None)
+        self.assertEqual((res["uitkomst"], code), ("lokaal_ontbreekt", 1))
+        res, code = self.controleer(t, "b" * 64)
+        self.assertEqual((res["uitkomst"], code), ("commentaar_wijkt_af", 1))
+        nieuw = t.replace("Het doel", "Een ander doel")
+        res, code = self.controleer(nieuw, sha(IP.normaliseer(t)), kopie=IP.normaliseer(t))
+        self.assertEqual((res["uitkomst"], code), ("vingerafdruk_klopt_niet", 1))
+        self.assertEqual(res["vingerafdruk_huidig"], IP.vingerafdruk(nieuw))
+        self.assertTrue(any("Een ander doel" in x for x in res["verschil"]))
+
+    def test_T66_yaml_zonder_commentaar_en_kopie_is_geen_oud_epic(self):
+        res, code = self.controleer(maak_epic(), "geen", kopie=None)
+        self.assertEqual((res["uitkomst"], code), ("vingerafdruk_ontbreekt", 1))
+
+    def test_T66_controleer_ongeldig(self):
+        res, code = self.controleer(maak_epic(rijen=[DOD_RIJ.replace("e2e", "systeem")]), "sha")
+        self.assertEqual((res["uitkomst"], code), ("item_ongeldig", 1))
+        self.assertTrue(self.heeft(res, "fouten", "item_ongeldig", "DoD van de feature"))
+        res, code = self.controleer(maak_epic(item="S1-001"), "geen", kopie=None)
+        self.assertEqual((res["uitkomst"], code), ("item_ongeldig", 1))
+        # Taken wordt hier niet tegen items gecontroleerd
+        res, code = self.controleer(maak_epic(rijen=[DOD_RIJ.replace("S1-2", "S1-9")]), "sha")
+        self.assertEqual((res["uitkomst"], code), ("gelijk", 0))
+
+    def test_T66_controleer_invoerfouten(self):
+        t = maak_epic()
+        for naam, kw in {"pad": dict(pad=".devloop/PROJ-1/PROJ-2/item.md"), "commentaar": dict()}.items():
+            with self.subTest(naam):
+                com = "xyz" if naam == "commentaar" else "sha"
+                res, code = self.controleer(t, com, **kw)
+                self.assertEqual((res["uitkomst"], code), ("invoerfout", 2))
+        p = self.pad(".devloop/PROJ-1/PROJ-1/item.md")
+        for argv in (("--controleer", p), ("--commentaar", "geen"), ("--controleer", p, "--commentaar", "geen", "--accepteer", p),
+                     ("--controleer", p, "--commentaar", "geen", "--concepten", self.tmp)):
+            with self.subTest(argv):
+                res, code = self.run_("vergelijk", *argv)
+                self.assertEqual((res["uitkomst"], code), ("invoerfout", 2))
+
+    def test_T66_controleer_symlinks(self):
+        t = maak_epic()
+        p = self.schrijf(".devloop/PROJ-1/PROJ-1/item.md", t)
+        os.makedirs(self.pad("elders"))
+        os.symlink(self.pad("elders"), self.pad(".devloop/PROJ-1/goedgekeurd"))
+        res, code = self.run_("vergelijk", "--controleer", p, "--commentaar", "geen")
+        self.assertEqual(code, 2)
+        os.unlink(self.pad(".devloop/PROJ-1/goedgekeurd"))
+        os.unlink(p)
+        os.symlink(self.pad("elders"), p)
+        res, code = self.run_("vergelijk", "--controleer", p, "--commentaar", "geen")
+        self.assertEqual(code, 2)
+
+    # ---- T-67
+    def acs(self, acs, naam="acs.json"):
+        return self.schrijf(naam, json.dumps({"acs": acs}))
+
+    def test_T67_acs_dekking(self):
+        # S1-1 heeft criterium AC-1 (maak_item); AC-5 is Bron van S1-F1; de tekst telt niet mee
+        gedekt = self.acs([{"id": "AC-1"}, {"id": "AC-5", "tekst": "anders geformuleerd"}])
+        res, code = self.epic_graaf(maak_epic(), "--acs", gedekt)
+        self.assertEqual((res["uitkomst"], code), ("geldig", 0), res["fouten"])
+        open_ = self.acs([{"id": "AC-1"}, {"id": "UC-1-AC-9", "tekst": "Werkt"}], "b.json")
+        res, code = self.epic_graaf(maak_epic(), "--acs", open_, naam="plan-b")
+        self.assertEqual(code, 1)
+        fouten = [f for f in res["fouten"] if f["soort"] == "ac_niet_gedekt"]
+        self.assertEqual(len(fouten), 1)
+        self.assertEqual(fouten[0]["veld"], "criteria")
+        self.assertIn("UC-1-AC-9", fouten[0]["detail"])
+
+    def test_T67_acs_zonder_epic_item(self):
+        res, code = self.epic_graaf("geen", "--acs", self.acs([{"id": "AC-1"}, {"id": "B"}]))
+        self.assertTrue(self.heeft(res, "fouten", "ac_niet_gedekt"))
+
+    def test_T67_bron_moet_bestaan(self):
+        acs = self.acs([{"id": "AC-1"}])
+        res, _ = self.epic_graaf(maak_epic(), "--acs", acs)  # Bron AC-5 staat niet in het bestand
+        self.assertTrue(self.heeft(res, "fouten", "item_ongeldig", "DoD van de feature"))
+        scenario = maak_epic(rijen=[DOD_RIJ.replace("AC-5", "UC-01 §8 S2")])
+        res, code = self.epic_graaf(scenario, "--acs", acs, naam="plan-b")
+        self.assertEqual(code, 0, res["fouten"])
+
+    def test_T67_acs_invoerfouten(self):
+        d = self.plan("geen")
+        slecht = {"geen json": "{", "geen acs": json.dumps({}), "dubbel": json.dumps({"acs": [{"id": "a", "tekst": "x"}] * 2}),
+                  "leeg id": json.dumps({"acs": [{"id": "", "tekst": "x"}]}), "tekst geen string": json.dumps({"acs": [{"id": "a", "tekst": 5}]}),
+                  "te veel": json.dumps({"acs": [{"id": str(i), "tekst": "x"} for i in range(2001)]})}
+        for naam, inhoud in slecht.items():
+            with self.subTest(naam):
+                p = self.schrijf(f"{naam}.json", inhoud)
+                res, code = self.run_("graaf", "--concepten", d, "--acs", p)
+                self.assertEqual((res["uitkomst"], code), ("invoerfout", 2))
+        p = self.acs([])
+        exp = self.exportbestand([])
+        res, code = self.run_("graaf", "--export", exp, "--acs", p)
+        self.assertEqual((res["uitkomst"], code), ("invoerfout", 2))
+
+    # ---- T-68
+    def deel_a(self, afh, rijen, par=(), modus="graaf"):
+        item = maak_item("S1-2", afh=afh, par=par, bestanden=("b",))
+        item = item.split("| AC-1 | unit | happy |")[0] + "| AC-1 | unit | happy |\n" + "\n".join(rijen) + "\n"
+        return item
+
+    def graaf_deel_a(self, afh, rijen, par=()):
+        res, code = self.graaf({"S1-1": maak_item("S1-1", bestanden=("a",)), "S1-2": self.deel_a(afh, rijen, par),
+                                "S1-3": maak_item("S1-3", bestanden=("c",))})
+        return res, code
+
+    def test_T68_voorgangersrijen_geldig(self):
+        res, code = self.graaf_deel_a(("S1-1", "S1-3"), ["| voorganger S1-1 | integratie | happy, fout |",
+                                                         "| voorganger S1-3 | n.v.t. | alleen de volgorde van PRC-36 |"])
+        self.assertEqual((res["uitkomst"], code), ("geldig", 0), res["fouten"])
+
+    def test_T68_voorgangersrijen_fouten(self):
+        gevallen = {
+            "ontbrekend": (("S1-1", "S1-3"), ["| voorganger S1-1 | integratie | happy |"], ()),
+            "geen rijen": (("S1-1",), [], ()),
+            "dubbel": (("S1-1",), ["| voorganger S1-1 | integratie | happy |"] * 2, ()),
+            "niet in Afhankelijk van": (("S1-1",), ["| voorganger S1-1 | integratie | happy |", "| voorganger S1-3 | integratie | happy |"], ()),
+            "alleen parallel": (("S1-1",), ["| voorganger S1-1 | integratie | happy |", "| voorganger S1-3 | integratie | happy |"], ("S1-3",)),
+            "unit": (("S1-1",), ["| voorganger S1-1 | unit | happy |"], ()),
+            "e2e": (("S1-1",), ["| voorganger S1-1 | e2e | happy |"], ()),
+            "n.v.t. zonder reden": (("S1-1",), ["| voorganger S1-1 | n.v.t. |  |"], ()),
+            "geen voorganger": (("geen",), ["| voorganger S1-1 | integratie | happy |"], ()),
+            "case-type": (("S1-1",), ["| voorganger S1-1 | integratie | rand |"], ()),
+        }
+        for naam, (afh, rijen, par) in gevallen.items():
+            with self.subTest(naam):
+                res, code = self.graaf_deel_a(afh, rijen, par)
+                self.assertEqual(code, 1, res)
+                self.assertTrue(self.heeft(res, "fouten", "item_ongeldig", "Testplan deel A"), res["fouten"])
+
+    def test_T68_mag_parallel_met_geen_rij_nodig(self):
+        res, code = self.graaf_deel_a(("S1-1",), ["| voorganger S1-1 | integratie | happy |"], par=("S1-3",))
+        self.assertEqual(code, 0, res["fouten"])
+
+    def test_T68_brief_toetst_alleen_wat_er_staat(self):
+        def brief(item_tekst):
+            p = self.schrijf(".devloop/PROJ-1/PROJ-12/item.md", item_tekst)
+            self.schrijf(".devloop/PROJ-1/goedgekeurd/S1-2.md", IP.normaliseer(item_tekst))
+            return self.run_("brief", "--item", p, "--titel", "S1-2 – x", "--commentaar", IP.vingerafdruk(item_tekst),
+                             "--ronde", 1, "--voor", "trace", "--uit", self.pad("uit.md"))
+        res, code = brief(self.deel_a(("S1-1",), []))
+        self.assertEqual((res["uitkomst"], code), ("gemaakt", 0), res["fouten"])
+        os.unlink(self.pad("uit.md"))
+        res, code = brief(self.deel_a(("S1-1",), ["| voorganger S1-1 | integratie | happy |"] * 2))
+        self.assertEqual(code, 1)
+        self.assertTrue(self.heeft(res, "fouten", "item_ongeldig", "Testplan deel A"))
+
+    # ---- T-69
+    def test_T69_extra_koppeling_naar_taak_zonder_item_id(self):
+        taken = [taak("PROJ-11", "S1-1 – a", export_item("S1-1", bestanden=("a",))),
+                 taak("PROJ-12", "S1-2 – b", export_item("S1-2", afh=("S1-1",), bestanden=("b",)), geb=["PROJ-11", "PROJ-20"]),
+                 taak("PROJ-20", "Herstel feature 1", "geen plan", cat="indeterminate")]
+        res, code = self.graaf_export(taken)
+        self.assertEqual((res["uitkomst"], code), ("geldig", 0), res["fouten"])
+        self.assertEqual(res["wacht_op"]["PROJ-12"], ["PROJ-11", "PROJ-20"])
+        # kring via de hersteltaak
+        taken[2] = taak("PROJ-20", "Herstel feature 1", "geen plan", geb=["PROJ-12"])
+        res, code = self.graaf_export(taken)
+        self.assertEqual(code, 1)
+        self.assertTrue(self.heeft(res, "fouten", "kring"))
+        self.assertFalse(self.heeft(res, "fouten", "tekst_koppeling"))
+
+    def test_T69_extra_koppeling_naar_planitem_en_ontbrekende_blijven_bevinding(self):
+        taken = [taak("PROJ-11", "S1-1 – a", export_item("S1-1", bestanden=("a",))),
+                 taak("PROJ-12", "S1-2 – b", export_item("S1-2", bestanden=("b",)), geb=["PROJ-11"]),
+                 ]
+        res, _ = self.graaf_export(taken)
+        self.assertTrue(self.heeft(res, "fouten", "tekst_koppeling"))  # extra koppeling naar planitem
+        taken[1] = taak("PROJ-12", "S1-2 – b", export_item("S1-2", afh=("S1-1",), bestanden=("b",)), geb=["PROJ-20"])
+        taken.append(taak("PROJ-20", "Herstel feature 1", "geen plan"))
+        res, _ = self.graaf_export(taken)
+        self.assertTrue(self.heeft(res, "fouten", "tekst_koppeling"))  # S1-1 ontbreekt als koppeling
 
 
 if __name__ == "__main__":

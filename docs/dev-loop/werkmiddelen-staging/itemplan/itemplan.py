@@ -29,6 +29,11 @@ ITEM_ID = re.compile(r"[A-Z][A-Z0-9]*-[A-Z0-9]+")
 JIRA_KEY = re.compile(r"[A-Z][A-Z0-9]+-[0-9]+")
 TITEL_ID = re.compile(r"(?P<id>[A-Z][A-Z0-9]*-[A-Z0-9]+) – \S")
 HEX64 = re.compile(r"[0-9a-fA-F]{64}")
+EPIC_ID = re.compile(r"[A-Z][A-Z0-9]*-EPIC")
+VOORGANGER = re.compile(r"voorganger ([A-Z][A-Z0-9]*-[A-Z0-9]+)")
+SCENARIO = re.compile(r"UC-[0-9]+ §8 S[0-9]+")
+DOD_KOLOMMEN = ["ID", "Bron", "Criterium", "Taken", "niveau", "case-type", "scenario"]
+MAX_ACS = 2000
 REGEL_ID = re.compile(r" (?P<id>[A-Z][A-Z0-9]*-[A-Z0-9]+) – (?P<reden>\S.*)")
 CMD = re.compile(r"[A-Za-z0-9_./:=,@+ -]+")
 AC_ID = re.compile(r"AC-[0-9]+")
@@ -489,23 +494,35 @@ def cellen(s):
     return [c.strip() for c in s.split("|")]
 
 
-def testplan(regels, st, y, fout):
-    start = next((i for i, (r, t) in enumerate(zip(regels, st)) if t == 0 and r.rstrip() == "## Testplan deel A"), None)
+def tabel_rijen(regels, st, kop):
+    """De tabelregels onder `## <kop>` (buiten codeblokken), of None zonder die kop."""
+    start = next((i for i, (r, t) in enumerate(zip(regels, st)) if t == 0 and r.rstrip() == f"## {kop}"), None)
     if start is None:
-        return
+        return None
     rijen = []
     for r, t in zip(regels[start + 1:], st[start + 1:]):
         if t == 0 and r.startswith("## "):
             break
         if t == 0 and r.strip().startswith("|"):
             rijen.append(r)
+    return rijen
+
+
+def case_types_ok(tekst):
+    return all(x.strip() in ("happy", "grens", "fout") for x in tekst.split(","))
+
+
+def testplan(regels, st, y, fout, afh, volledig):
+    rijen = tabel_rijen(regels, st, "Testplan deel A")
+    if rijen is None:
+        return
     if not rijen or cellen(rijen[0]) != ["AC-id", "niveau", "case-type"]:
         fout("Testplan deel A", "de tabel moet beginnen met de kolommen AC-id | niveau | case-type")
         return
     crit = y.get("criteria") if y else None
     ids = ({c["id"] for c in crit if isinstance(c, dict) and isinstance(c.get("id"), str)}
            if isinstance(crit, list) else None)
-    gedekt = set()
+    gedekt, voorgangers = set(), set()
     for r in rijen[1:]:
         if TABEL_SCHEIDING.fullmatch(r.strip()):
             continue
@@ -513,17 +530,43 @@ def testplan(regels, st, y, fout):
         if len(c) != 3:
             fout("Testplan deel A", f"rij heeft geen drie kolommen: {kort(r)}")
             continue
+        m = VOORGANGER.fullmatch(c[0])
+        if m:  # CHG-216: rij voor een afhankelijkheid
+            v = m.group(1)
+            if v not in afh:
+                fout("Testplan deel A", f"voorgangersrij voor {v}, dat niet in 'Afhankelijk van' staat")
+            elif v in voorgangers:
+                fout("Testplan deel A", f"twee rijen voor voorganger {v}")
+            voorgangers.add(v)
+            if c[1] == "n.v.t.":
+                if not c[2]:
+                    fout("Testplan deel A", f"voorganger {v}: 'n.v.t.' zonder reden in de kolom case-type")
+            elif c[1] != "integratie" or not case_types_ok(c[2]):
+                fout("Testplan deel A", f"voorganger {v}: niveau integratie met een case-type, of n.v.t. met reden: {kort(r)}")
+            continue
         gedekt.add(c[0])
         if ids is not None and c[0] not in ids:
             fout("Testplan deel A", f"rij voor onbekende AC: {kort(c[0])}")
         if c[1] not in ("unit", "integratie", "e2e"):
             fout("Testplan deel A", f"ongeldig niveau: {kort(c[1])}")
-        types = [x.strip() for x in c[2].split(",")]
-        if not all(x in ("happy", "grens", "fout") for x in types):
+        if not case_types_ok(c[2]):
             fout("Testplan deel A", f"ongeldig case-type: {kort(c[2])}")
     for i in sorted(ids or ()):
         if i not in gedekt:
             fout("Testplan deel A", f"criterium zonder rij: {i}")
+    if volledig:
+        for v in sorted(set(afh) - voorgangers):
+            fout("Testplan deel A", f"afhankelijkheid zonder rij: voorganger {v}")
+
+
+def tekengrens(regels, label):
+    """§4.5 -> (fouten, waarschuwingen)."""
+    n = len16("\n".join(regels).rstrip("\n"))
+    if n > BLOKKADE_TEKENS:
+        return [bev("te_groot", [label], None, f"{n} tekens; boven {BLOKKADE_TEKENS}. Splitsen volgens G-02.17")], []
+    if n >= WAARSCHUWING_TEKENS:
+        return [], [bev("tekengrens", [label], None, f"{n} tekens; waarschuwing vanaf {WAARSCHUWING_TEKENS}")]
+    return [], []
 
 
 def analyseer(tekst, label, modus, verwacht=None):
@@ -539,11 +582,9 @@ def analyseer(tekst, label, modus, verwacht=None):
     def F(veld, detail, soort="item_ongeldig"):
         res["fouten"].append(bev(soort, [label], veld, detail))
 
-    n = len16("\n".join(regels).rstrip("\n"))
-    if n > BLOKKADE_TEKENS:
-        F(None, f"{n} tekens; boven {BLOKKADE_TEKENS}. Splitsen volgens G-02.17", "te_groot")
-    elif n >= WAARSCHUWING_TEKENS:
-        res["waarsch"].append(bev("tekengrens", [label], None, f"{n} tekens; waarschuwing vanaf {WAARSCHUWING_TEKENS}"))
+    f, w = tekengrens(regels, label)
+    res["fouten"] += f
+    res["waarsch"] += w
     if len(yb) > 1:
         F("yaml", "meer dan een yaml-blok")
     elif yb[0][1] is None:
@@ -602,7 +643,81 @@ def analyseer(tekst, label, modus, verwacht=None):
         k = sum(1 for r, t in zip(regels, st) if t == 0 and r.rstrip() == f"## {kop}")
         if k != 1:
             F(kop, "ontbreekt" if k == 0 else f"komt {k} keer voor")
-    testplan(regels, st, res["y"], F)
+    testplan(regels, st, res["y"], F, res["afh"], modus == "concept")
+    return res
+
+
+def dod(regels, st, id_, bekend, F):
+    """§4.6: de sectie 'DoD van de feature' -> featurecriteria [{id, bron, taken}]."""
+    n = sum(1 for r, t in zip(regels, st) if t == 0 and r.rstrip() == "## DoD van de feature")
+    if n != 1:
+        F("DoD van de feature", "ontbreekt" if n == 0 else f"komt {n} keer voor")
+        return []
+    rijen = tabel_rijen(regels, st, "DoD van de feature")
+    if not rijen or cellen(rijen[0]) != DOD_KOLOMMEN:
+        F("DoD van de feature", "de tabel moet beginnen met de kolommen " + " | ".join(DOD_KOLOMMEN))
+        return []
+    fid = re.compile(re.escape(id_[:-len("EPIC")]) + r"F[0-9]+")
+    crit, gezien = [], set()
+    for r in rijen[1:]:
+        if TABEL_SCHEIDING.fullmatch(r.strip()):
+            continue
+        c = cellen(r)
+        if len(c) != len(DOD_KOLOMMEN):
+            F("DoD van de feature", f"rij heeft geen {len(DOD_KOLOMMEN)} kolommen: {kort(r)}")
+            continue
+        cid, bron, krit, taken, niveau, types, scen = c
+        if not fid.fullmatch(cid):
+            F("DoD van de feature", f"ongeldig ID (verwacht {id_[:-len('EPIC')]}F<n>): {kort(cid)}")
+        elif cid in gezien:
+            F("DoD van de feature", f"dubbel ID: {cid}")
+        gezien.add(cid)
+        for veld, w in (("Bron", bron), ("Criterium", krit), ("scenario", scen)):
+            if not w:
+                F("DoD van de feature", f"{cid}: {veld} is leeg")
+        tk = [x.strip() for x in taken.split(",")]
+        if not all(ITEM_ID.fullmatch(x) for x in tk):
+            F("DoD van de feature", f"{cid}: Taken moet een kommalijst van item-ID's zijn: {kort(taken)}")
+        elif bekend is not None and not set(tk) <= bekend:
+            F("DoD van de feature", f"{cid}: onbekend item-ID in Taken: {sorted(set(tk) - bekend)}")
+        if niveau not in ("unit", "integratie", "e2e"):
+            F("DoD van de feature", f"{cid}: ongeldig niveau: {kort(niveau)}")
+        if not case_types_ok(types):
+            F("DoD van de feature", f"{cid}: ongeldig case-type: {kort(types)}")
+        crit.append({"id": cid, "bron": bron, "taken": tk})
+    return crit
+
+
+def analyseer_epic(tekst, label, id_, bekend=None):
+    """§4.6. -> {plan, fouten, waarsch, criteria}. `bekend`: de item-ID's die in Taken mogen staan (of None)."""
+    regels = regels_van(tekst)
+    st = omheining(regels)
+    yb = [b for b in blokken(regels, st) if b[2] == "yaml"]
+    res = {"plan": bool(yb), "fouten": [], "waarsch": [], "criteria": []}
+    if not yb:
+        return res
+
+    def F(veld, detail):
+        res["fouten"].append(bev("item_ongeldig", [label], veld, detail))
+
+    res["fouten"], res["waarsch"] = tekengrens(regels, label)
+    if len(yb) > 1:
+        F("yaml", "meer dan een yaml-blok")
+    elif yb[0][1] is None:
+        F("yaml", "het yaml-blok is niet gesloten")
+    else:
+        y, perr = parse_yaml(regels[yb[0][0] + 1:yb[0][1]])
+        for v, dt in perr:
+            F(v, dt)
+        if not perr:
+            for k in y:
+                if k not in ("item", "soort"):
+                    F(k, "onbekende sleutel")
+            if y.get("item") != id_:
+                F("item", f"moet {id_} zijn")
+            if y.get("soort") != "epic":
+                F("soort", 'moet "epic" zijn')
+    res["criteria"] = dod(regels, st, id_, bekend, F)
     return res
 
 
@@ -850,10 +965,39 @@ def eis_totaal_ingangen(n):
         raise Invoerfout(f"meer dan {MAX_INGANGEN_GRAAF} ingangen (verwachte_bestanden plus hotspots) in een graaf")
 
 
+def lees_acs(pad):
+    """§6.1 AC-dekking: {"acs": [{"id", "tekst" (optioneel, telt niet mee)}]}."""
+    d = lees_json(pad)
+    acs = d.get("acs") if isinstance(d, dict) else None
+    if not isinstance(acs, list) or len(acs) > MAX_ACS:
+        raise Invoerfout(f"--acs: verwacht {{\"acs\": [...]}} met hoogstens {MAX_ACS} AC's")
+    ids = set()
+    for x in acs:
+        if (not isinstance(x, dict) or not isinstance(x.get("id"), str) or not x["id"]
+                or not isinstance(x.get("tekst", ""), str) or x["id"] in ids):
+            raise Invoerfout("--acs: elke AC heeft een uniek, niet-leeg id (en eventueel een tekst als string)")
+        ids.add(x["id"])
+    return acs
+
+
+def ac_dekking(acs, info, crit, epic):
+    """Een AC is gedekt als zijn id gelijk is aan het id van een criterium van een planitem of aan de Bron van een featurecriterium."""
+    gedekt = {c["id"] for an in info.values() for c in ((an["y"] or {}).get("criteria") or [])
+              if isinstance(c, dict) and isinstance(c.get("id"), str)} | {c["bron"] for c in crit}
+    fouten = [bev("ac_niet_gedekt", [], "criteria", f"AC {kort(x['id'])} staat bij geen taak en bij geen featurecriterium")
+              for x in acs if x["id"] not in gedekt]
+    ids = {x["id"] for x in acs}
+    fouten += [bev("item_ongeldig", [epic], "DoD van de feature", f"Bron {kort(c['bron'])} van {c['id']} is geen AC uit --acs en geen scenario")
+               for c in crit if c["bron"] and c["bron"] not in ids and not SCENARIO.fullmatch(c["bron"])]
+    return fouten
+
+
 def graaf_concepten(a):
     items = lees_concepten(a.concepten)
+    epics = {i: items.pop(i) for i in sorted(items) if i.endswith("-EPIC")}
     if not items:
         raise Invoerfout("geen itemconcepten gevonden")
+    acs = lees_acs(a.acs) if a.acs else None
     serie = lees_hotspotlijst(a.hotspotlijst)
     fouten, warn, info, slices = [], [], {}, {}
     for id_, tekst in items.items():
@@ -874,9 +1018,32 @@ def graaf_concepten(a):
             slices[id_] = an["y"]["slice"]
     if len(set(slices.values())) > 1:
         fouten.append(bev("item_ongeldig", sorted(slices), "slice", "alle concepten moeten hetzelfde slice hebben"))
+    epic_out, epic_crit = None, []
+    for id_, tekst in epics.items():  # §4.6: het epic-item is geen planitem
+        sp = splits_concept(tekst)
+        if sp is None:
+            fouten.append(bev("item_ongeldig", [id_], "titel", "regel 1 moet '# <titel>' zijn en regel 2 leeg"))
+            continue
+        m = TITEL_ID.match(sp[0])
+        if not m or m.group("id") != id_:
+            fouten.append(bev("titel", [id_], "titel", f"de titel moet beginnen met '{id_} – '"))
+        if len(set(slices.values())) == 1 and id_ != next(iter(slices.values())) + "-EPIC":
+            fouten.append(bev("item_ongeldig", [id_], "slice", f"het epic-item moet {next(iter(slices.values()))}-EPIC heten (slice van de items)"))
+        an = analyseer_epic(sp[1], id_, id_, set(items))
+        if not an["plan"]:
+            fouten.append(bev("item_ongeldig", [id_], "yaml", "geen yaml-blok"))
+        fouten += an["fouten"]
+        warn += an["waarsch"]
+        if an["plan"]:
+            epic_crit = an["criteria"]
+            epic_out = {"item": id_, "criteria": [c["id"] for c in epic_crit]}
+    if acs is not None:
+        fouten += ac_dekking(acs, info, epic_crit, epic_out["item"] if epic_out else None)
     edges, par, entries = set(), {}, {}
     for id_, an in info.items():
         for p in an["afh"]:
+            if EPIC_ID.fullmatch(p):
+                fouten.append(bev("item_ongeldig", [id_], "Afhankelijk van", f"het epic-item {p} mag geen voorganger zijn"))
             if p != id_:
                 edges.add((p, id_))
                 if p not in items:
@@ -913,7 +1080,8 @@ def graaf_concepten(a):
     u, code = uitslag(ok)
     return {"opdracht": "graaf", "bron": "concepten", "uitkomst": "geldig" if ok else "ongeldig", "uitslag": u,
             "fouten": sorteer(fouten), "waarschuwingen": sorteer(warn), "tussen_slices": [], "wacht_op": {},
-            "gov18": gov, "graafbestand": status, "taken_met_plan": sum(1 for an in info.values() if an["plan"])}, code
+            "gov18": gov, "graafbestand": status, "taken_met_plan": sum(1 for an in info.values() if an["plan"]),
+            "epic_item": epic_out}, code
 
 
 def sorteer(lst):
@@ -947,9 +1115,22 @@ def valideer_graaf(d, epic):
     return d["taken"], {t["key"]: t for t in d["buiten_epic"]}
 
 
+def epic_item_uit(d, epic):
+    """§3.2: het optionele veld epic_item van graaf.json."""
+    e = d.get("epic_item")
+    if e is None:
+        return None
+    if not (isinstance(e, dict) and e.get("key") == epic and isinstance(e.get("titel"), str)
+            and isinstance(e.get("beschrijving"), str)):
+        raise Invoerfout("graaf.json: epic_item moet {key (gelijk aan epic), titel, beschrijving} zijn")
+    return e
+
+
 def graaf_export(a):
     epicmap, epic = graaf_pad(a.export)
-    taken, buiten = valideer_graaf(lees_json(a.export), epic)
+    d = lees_json(a.export)
+    taken, buiten = valideer_graaf(d, epic)
+    ei = epic_item_uit(d, epic)
     serie = lees_hotspotlijst(a.hotspotlijst)
     alle = {t["key"]: t for t in taken}
     alle.update(buiten)
@@ -1000,14 +1181,26 @@ def graaf_export(a):
                 tekst.add(sleutel_van[p])
         edges |= {(k, key) for k in tekst}
         koppel = {k for k in links if k in alle}
-        if tekst != koppel:
+        # ADR-010 besluit 5: een extra koppeling naar een taak zonder item-ID (hersteltaak) is geen bevinding
+        extra = {k for k in koppel - tekst if item_van[k]}
+        if tekst - koppel or extra:
             fouten.append(bev("tekst_koppeling", [key], "Afhankelijk van",
-                              f"in de tekst maar niet gekoppeld: {sorted(tekst - koppel)}; gekoppeld maar niet in de tekst: {sorted(koppel - tekst)}"))
+                              f"in de tekst maar niet gekoppeld: {sorted(tekst - koppel)}; gekoppeld maar niet in de tekst: {sorted(extra)}"))
         if not an["te_veel"]:
             entries[key] = bestanden_van(an["y"])
         totaal += len(bestanden_van(an["y"]))
         par[key] = {sleutel_van[p] for p in an["par"] if p in sleutel_van}
     eis_totaal_ingangen(totaal)
+    epic_out = None
+    if ei and item_id_uit(ei["beschrijving"])[0] != "geen_plan":  # zonder yaml-blok: epic van vóór CHG-216
+        m = TITEL_ID.match(ei["titel"])
+        if not m or not EPIC_ID.fullmatch(m.group("id")):
+            fouten.append(bev("titel", [epic], "titel", "de titel van het epic-item moet beginnen met '<slice>-EPIC – '"))
+        else:
+            an = analyseer_epic(ei["beschrijving"], epic, m.group("id"), {item_van[t["key"]] for t in taken if item_van[t["key"]]})
+            fouten += an["fouten"]
+            warn += an["waarsch"]
+            epic_out = {"item": m.group("id"), "criteria": [c["id"] for c in an["criteria"]]}
     fouten += graaf_controles(entries, par, edges, serie)
     tussen = sorted(({"taak": s, "voorganger": v, "epic": buiten[v]["epic"]} for v, s in edges if v in buiten and s in alle and s not in buiten),
                     key=lambda x: (x["taak"], x["voorganger"]))
@@ -1019,7 +1212,7 @@ def graaf_export(a):
     u, code = uitslag(ok)
     return {"opdracht": "graaf", "bron": "export", "uitkomst": "geldig" if ok else "ongeldig", "uitslag": u,
             "fouten": sorteer(fouten), "waarschuwingen": sorteer(warn), "tussen_slices": tussen, "wacht_op": wacht,
-            "gov18": [], "graafbestand": None, "taken_met_plan": met_plan}, code
+            "gov18": [], "graafbestand": None, "taken_met_plan": met_plan, "epic_item": epic_out}, code
 
 
 def cmd_graaf(a):
@@ -1027,8 +1220,8 @@ def cmd_graaf(a):
         raise Invoerfout("geef precies een van --concepten en --export")
     if a.schrijf and a.controleer:
         raise Invoerfout("--schrijf en --controleer sluiten elkaar uit")
-    if (a.schrijf or a.controleer) and a.export:
-        raise Invoerfout("--schrijf en --controleer horen bij --concepten")
+    if (a.schrijf or a.controleer or a.acs) and a.export:
+        raise Invoerfout("--schrijf, --controleer en --acs horen bij --concepten")
     return graaf_concepten(a) if a.concepten else graaf_export(a)
 
 
@@ -1050,7 +1243,9 @@ def item_id_uit(tekst):
 
 def vergelijk_a(a):
     epicmap, epic = graaf_pad(a.export)
-    taken, _ = valideer_graaf(lees_json(a.export), epic)
+    d = lees_json(a.export)
+    taken, _ = valideer_graaf(d, epic)
+    ei = epic_item_uit(d, epic)
     concepten = lees_concepten(a.concepten)
     gmap = goedgekeurd_map(epicmap, False) if a.goedkeuren else None
     gekozen = None
@@ -1063,6 +1258,8 @@ def vergelijk_a(a):
         m = TITEL_ID.match(t["titel"])
         if m:
             taak_van.setdefault(m.group("id"), []).append(t)
+    if ei and TITEL_ID.match(ei["titel"]):  # het epic-item volgt de regels van een item
+        taak_van.setdefault(TITEL_ID.match(ei["titel"]).group("id"), []).append(ei)
     for id_, ts in sorted(taak_van.items()):
         if len(ts) > 1:
             fouten.append(bev("titel", sorted(t["key"] for t in ts), "titel", f"item-ID {id_} staat in meer dan een titel"))
@@ -1136,7 +1333,61 @@ def vergelijk_b(a):
     return klaar("opgeslagen", id_, True)
 
 
+def epic_kopie(gdir):
+    try:
+        return any(n.endswith(".md") and EPIC_ID.fullmatch(n[:-3]) for n in os.listdir(gdir))
+    except OSError:
+        return False
+
+
+def vergelijk_c(a):
+    """PRC-34 X8: is de DoD van de feature (de beschrijving van het epic) geldig en goedgekeurd?"""
+    epicmap, epic, taak = item_pad(a.controleer)
+    if epic != taak:
+        raise Invoerfout("--controleer moet passen op .devloop/<epic>/<epic>/item.md")
+    tekst = lees(a.controleer)
+    gdir = goedgekeurd_map(epicmap, False)
+    c = a.commentaar.lower()
+    status, id_ = item_id_uit(tekst)
+    out = {"opdracht": "vergelijk", "item": None, "vingerafdruk": None, "fouten": []}
+
+    def klaar(uitkomst, ok, **extra):
+        out.update(uitkomst=uitkomst, uitslag="GROEN" if ok else "ROOD", **extra)
+        return out, 0 if ok else 1
+
+    if status == "geen_plan":  # ASM-272: een epic van vóór CHG-216 heeft geen vingerafdruk-commentaar en geen kopie
+        oud = c == "geen" and not epic_kopie(gdir)
+        return klaar("oud_epic" if oud else "afwijking", oud)
+    if status == "item_ongeldig" or not EPIC_ID.fullmatch(id_):
+        out["fouten"] = [bev("item_ongeldig", [taak], "item", "het item-ID ontbreekt of is niet <slice>-EPIC")]
+        return klaar("item_ongeldig", False)
+    h = vingerafdruk(tekst)
+    out.update(item=id_, vingerafdruk=h)
+    lokaal = os.path.join(gdir, id_ + ".md")
+    kopie = lees(lokaal) if os.path.lexists(lokaal) else None
+    l = hashlib.sha256(kopie.encode("utf-8")).hexdigest() if kopie is not None else None
+    if c == "geen":
+        return klaar("vingerafdruk_ontbreekt", False)
+    if l is None:
+        return klaar("lokaal_ontbreekt", False)
+    if c != l:
+        return klaar("commentaar_wijkt_af", False)
+    if h != l:
+        verschil = list(difflib.unified_diff(kopie.splitlines(), normaliseer(tekst).splitlines(), "goedgekeurd", "jira", lineterm="", n=1))
+        return klaar("vingerafdruk_klopt_niet", False, verschil=verschil, vingerafdruk_huidig=h)
+    out["fouten"] = analyseer_epic(tekst, taak, id_)["fouten"]
+    return klaar("item_ongeldig", False) if out["fouten"] else klaar("gelijk", True)
+
+
 def cmd_vergelijk(a):
+    if a.controleer:
+        if a.concepten or a.export or a.goedkeuren or a.items is not None or a.accepteer or a.vingerafdruk is not None:
+            raise Invoerfout("vorm (A), (B) en (C) van vergelijk door elkaar")
+        if not a.commentaar or not (HEX64.fullmatch(a.commentaar) or a.commentaar == "geen"):
+            raise Invoerfout("--commentaar moet 64 hex-tekens zijn, of 'geen'")
+        return vergelijk_c(a)
+    if a.commentaar is not None:
+        raise Invoerfout("--commentaar hoort bij --controleer")
     if a.accepteer:
         if a.concepten or a.export or a.goedkeuren or a.items is not None:
             raise Invoerfout("vorm (A) en (B) van vergelijk door elkaar")
@@ -1278,6 +1529,7 @@ def bouw():
     g.add_argument("--hotspotlijst")
     g.add_argument("--schrijf")
     g.add_argument("--controleer")
+    g.add_argument("--acs")
     v = sp.add_parser("vergelijk", allow_abbrev=False, add_help=False)
     v.add_argument("--concepten")
     v.add_argument("--export")
@@ -1285,6 +1537,8 @@ def bouw():
     v.add_argument("--items")
     v.add_argument("--accepteer")
     v.add_argument("--vingerafdruk")
+    v.add_argument("--controleer")
+    v.add_argument("--commentaar")
     b = sp.add_parser("brief", allow_abbrev=False, add_help=False)
     b.add_argument("--item", required=True)
     b.add_argument("--titel", required=True)

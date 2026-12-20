@@ -12,11 +12,11 @@ Python 3, alleen standaardbibliotheek, een bestand: `python3 -I itemplan.py <opd
 
 | Opdracht | Aanroep | Doel |
 |---|---|---|
-| `graaf` | `graaf (--concepten DIR \| --export .devloop/<epic>/graaf.json) [--hotspotlijst PAD] [--schrijf PAD \| --controleer PAD]` (`--schrijf` alleen naar een `*.md` onder `.worktrees/plan-<slice>/`) | sjabloon en graaf controleren; graafbestand schrijven of vergelijken (alleen met `--concepten`) |
-| `vergelijk` | (A) `vergelijk --concepten DIR --export PAD [--goedkeuren [--items ID,ID]]`; (B) `vergelijk --accepteer .devloop/<epic>/<taak>/item.md --vingerafdruk SHA` | concept tegen Jira-tekst; lokale kopie `.devloop/<epic>/goedgekeurd/<item-ID>.md` schrijven |
+| `graaf` | `graaf (--concepten DIR \| --export .devloop/<epic>/graaf.json) [--hotspotlijst PAD] [--schrijf PAD \| --controleer PAD] [--acs PAD]` (`--schrijf` alleen naar een `*.md` onder `.worktrees/plan-<slice>/`; `--acs`: JSON `{"acs": [{"id"}]}` (dekking via het id), alleen met `--concepten`) | sjabloon en graaf controleren; epic-item `<slice>-EPIC.md` (of `epic_item` in `graaf.json`) toetsen; AC-dekking; graafbestand schrijven of vergelijken (alleen met `--concepten`) |
+| `vergelijk` | (A) `vergelijk --concepten DIR --export PAD [--goedkeuren [--items ID,ID]]`; (B) `vergelijk --accepteer .devloop/<epic>/<taak>/item.md --vingerafdruk SHA`; (C) `vergelijk --controleer .devloop/<epic>/<epic>/item.md --commentaar SHA\|geen` | concept tegen Jira-tekst (ook het epic-item); lokale kopie `.devloop/<epic>/goedgekeurd/<item-ID>.md` schrijven; (C) PRC-34 X8: DoD van de feature geldig? (`gelijk`, `oud_epic` exit 0) |
 | `brief` | `brief --item .devloop/<epic>/<taak>/item.md --titel T --commentaar SHA\|geen --ronde N --voor bouwer\|trace --uit PAD [--variant V --variant-reden T] [--carry-over PAD] [--bevindingen PAD]` | vingerafdruk controleren en de taakbrief maken |
 
-`uitkomst`: `graaf` geldig of ongeldig; `vergelijk` (A) gelijk of afwijking, (B) opgeslagen, afwijking, geen_plan of item_ongeldig; `brief` gemaakt, geen_plan, afwijking, item_ongeldig, vingerafdruk_ontbreekt, lokaal_ontbreekt, commentaar_wijkt_af of vingerafdruk_klopt_niet.
+`uitkomst`: `graaf` geldig of ongeldig; `vergelijk` (A) gelijk of afwijking, (B) opgeslagen, afwijking, geen_plan of item_ongeldig, (C) gelijk, oud_epic, afwijking, item_ongeldig, vingerafdruk_ontbreekt, lokaal_ontbreekt, commentaar_wijkt_af of vingerafdruk_klopt_niet; `brief` gemaakt, geen_plan, afwijking, item_ongeldig, vingerafdruk_ontbreekt, lokaal_ontbreekt, commentaar_wijkt_af of vingerafdruk_klopt_niet.
 
 Veiligheid: invoer wordt geopend met `O_NOFOLLOW` en `O_NONBLOCK` (alleen gewone bestanden), strikt UTF-8, grens 128 KB per item en 16 MB voor `graaf.json`. `--uit` wordt nooit overschreven (`O_EXCL`); de lokale kopie en `--schrijf` gaan via een tijdelijk bestand en `os.replace`. Een symlink als doel of als `goedgekeurd/` wordt geweigerd. Een item-ID komt pas in een pad nadat het op `^[A-Z][A-Z0-9]*-[A-Z0-9]+$` past.
 
@@ -40,3 +40,5 @@ Niet door dit werkmiddel zelf. Na review en akkoord (SPEC par. 11) kopieert Carl
 Tests T-01..T-52 uit SPEC par. 9 (naam bevat het T-nummer), in tijdelijke mappen, zonder proces of netwerk (in alle tests zijn de procesfuncties vervangen door een functie die faalt). T-49 vergelijkt de allowlist met `agents/devloop/skills/task-brief/SKILL.md` en wordt buiten deze repo overgeslagen. Vaste invoer: `fixtures/`.
 
 Uitslag (2026-12-17): 80 tests, OK (inclusief T-53..T-60 en herstel na review).
+
+**CHG-216 (2026-12-20, nog niet gereviewd door Sentinel en niet geïnstalleerd):** epic-item, `vergelijk --controleer`, `graaf --acs`, voorgangersrijen in deel A en de extra koppeling naar een taak zonder item-ID (SPEC par. 3.2, 4.4, 4.6, 6; tests T-62..T-69). Uitslag: 108 tests, OK. De geïnstalleerde versie in `~/.config/devloop/bin` is nog die van 2026-12-18; wijzigen gaat via review en akkoord (SPEC par. 11.5).
