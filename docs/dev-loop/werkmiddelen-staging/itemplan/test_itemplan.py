@@ -446,6 +446,12 @@ class Graaf(Basis):
         kringen = [f for f in res["fouten"] if f["soort"] == "kring"]
         self.assertEqual([sorted(k["taken"]) for k in kringen], [["PROJ-11", "PROJ-12", "PROJ-13"]])
 
+    def test_taken_met_plan_telt_alleen_items_met_plan(self):
+        res, _ = self.graaf(self.cyclus_concepten())
+        self.assertEqual(res["taken_met_plan"], 3)
+        res, _ = self.graaf_export(self.plan2((), [], extra_taken=(taak("PROJ-13", "X – zonder plan"),)))
+        self.assertEqual(res["taken_met_plan"], 2)
+
     def test_T20_export_voorgangers(self):
         res, _ = self.graaf_export([taak("PROJ-12", "X – t", geb=["PROJ-99"])])
         self.assertTrue(self.heeft(res, "fouten", "voorganger_onbekend"))

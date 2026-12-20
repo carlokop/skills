@@ -379,8 +379,9 @@ Een sectie loopt tot de volgende `## `-kop, of tot het einde.
  "tussen_slices": [{"taak": "...", "voorganger": "...", "epic": "...|null"}],
  "wacht_op": {"PROJ-12": ["PROJ-11"]},
  "gov18": [{"item": "S03-004", "afgeleid": ["AC-2"], "pakketten": [], "model_boven_grens": false}],
- "graafbestand": "geschreven|gelijk|anders|null"}
+ "graafbestand": "geschreven|gelijk|anders|null", "taken_met_plan": 3}
 ```
+- `taken_met_plan` (beide modi, CHG-218): het aantal items (concepten) of taken (export) met een yaml-blok; ACT-02.54 en PRC-30 X12 vergelijken het met de grens van 10.
 - `wacht_op` (alleen export): per taak de voorgangers die niet `done` zijn (ACT-30.11).
 - `gov18` (alleen concepten): items met afgeleide criteria, met `pakketten`, of met `model_boven_grens`.
 

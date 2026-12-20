@@ -913,7 +913,7 @@ def graaf_concepten(a):
     u, code = uitslag(ok)
     return {"opdracht": "graaf", "bron": "concepten", "uitkomst": "geldig" if ok else "ongeldig", "uitslag": u,
             "fouten": sorteer(fouten), "waarschuwingen": sorteer(warn), "tussen_slices": [], "wacht_op": {},
-            "gov18": gov, "graafbestand": status}, code
+            "gov18": gov, "graafbestand": status, "taken_met_plan": sum(1 for an in info.values() if an["plan"])}, code
 
 
 def sorteer(lst):
@@ -962,6 +962,7 @@ def graaf_export(a):
         if item_van[t["key"]]:
             sleutel_van[item_van[t["key"]]] = t["key"]
     fouten, warn, edges, entries, par, totaal = [], [], set(), {}, {}, 0
+    met_plan = 0   # CHG-218: PRC-30 X12 telt taken met plan
     dubbel = {}
     for t in taken:
         if item_van[t["key"]]:
@@ -983,6 +984,7 @@ def graaf_export(a):
                                   f"{k} staat buiten elk epic en is niet afgerond"))
         if not an["plan"]:
             continue
+        met_plan += 1
         fouten += an["fouten"]
         warn += an["waarsch"]
         id_ = item_van[key]
@@ -1017,7 +1019,7 @@ def graaf_export(a):
     u, code = uitslag(ok)
     return {"opdracht": "graaf", "bron": "export", "uitkomst": "geldig" if ok else "ongeldig", "uitslag": u,
             "fouten": sorteer(fouten), "waarschuwingen": sorteer(warn), "tussen_slices": tussen, "wacht_op": wacht,
-            "gov18": [], "graafbestand": None}, code
+            "gov18": [], "graafbestand": None, "taken_met_plan": met_plan}, code
 
 
 def cmd_graaf(a):
