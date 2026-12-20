@@ -12,13 +12,17 @@ One text that lets builder, tester and checkers work without the conversation. I
 
 ## Decisions per task (both modes)
 1. **Size:** one session and every criterion testable. If not: Loop 1 → back to Atlas (ACT-02.9); Loop 2 → stop and report "te groot" with reason. Never make a task smaller or bigger yourself.
-2. **Criteria:** numbered `AC-1`, `AC-2`, each with requirement id (FR, NFR, UC, BR or ADR) and a measurable result; a criterion without one is a question. Trace tests them without reading the builder's code, so each stands alone. A criterion you derived (only a "Klaar als" list, or "geen AC" with NFR/ADR sources): mark it `afgeleid`; Carlo approves it (Loop 1 at GOV-18; Loop 2 `goedkeuring_gebruiker: open`).
+2. **Criteria:** numbered `AC-1`, `AC-2`, each with requirement id (FR, NFR, UC, BR or ADR) and a measurable result; a criterion without one is a question. Trace tests them without reading the builder's code, so each stands alone.
+   - **No numbered criteria** (only a "Klaar als" list): one AC per line, nothing added or left out; mark them `afgeleid`.
+   - **"geen AC"** with only NFR or ADR references: propose checkable criteria from those sources (invent nothing), marked `afgeleid` and "voorgesteld".
+   - **Both:** first derive from "Klaar als", then propose only the NFR/ADR criteria not yet covered.
+   Carlo (never Atlas) confirms them: Loop 1 at GOV-18; Loop 2 with `goedkeuring_gebruiker: open`.
 3. **Expected files** and `stack` (`dotnet`, `nextjs` or `overig`; `overig` has no stack skill, commands come from `AGENTS.md` or `CLAUDE.md`). One stack per task unless the contract changes, which is a plan change.
 4. **`ui_impact`:** none, minor or major, from the paginabrief. A frontend task is built with mock data only; the backend is a separate task (PRC-36). A backend task that changes the approved screen: `minor` with `markering: "na akkoord frontend"`.
 5. **Risk triggers** with `risk-triggers`. A contract change or a new dependency is a plan change (GOV-38), except packages on the approved list: copy them verbatim as `pakketten` (`naam@versie`), add nothing, and name the stack manifest (the folder's `package.json` or the `.csproj`) in `verwachte_bestanden` as serie-hotspot; the main session installs into that manifest.
 6. **Developer variant**, with reason:
    - `neo-licht`: only for mechanical work with an example in the code (`voorbeeld`, required; it must exist on the base) and a check command;
-   - `neo-diep`: authentication, authorisation, RLS or tenant isolation, a migration with existing data, measured performance work; also round 3 and the extra round after a parked P0/P1. Any other reason is above the model limit: in Loop 1 set `model_boven_grens: true` for GOV-18; in Loop 2 report it;
+   - `neo-diep`: authentication, authorisation, RLS or tenant isolation, a migration with existing data, measured performance work; also round 3 and the extra round after a parked P0/P1. The main session switches Neo → Neo-diep after two failed fix attempts, an unclear cause, auth/RLS/migration/performance measurement, or round 3: within the limit; GOV-46 only for a model above it. Any other reason is above the model limit: in Loop 1 set `model_boven_grens: true` for GOV-18; in Loop 2 report it;
    - `neo`: everything else.
 7. **`skills_required`:** only from the allowlist below. Always `verification-before-completion`; `stack-dotnet` or `stack-nextjs` per `stack`; for building `test-driven-development` and `ponytail:ponytail`; `impeccable` if and only if `ui_impact` is minor or major.
 8. **`controlecommando`:** only `package.json` scripts, the standard .NET commands, or commands named in the project's `AGENTS.md` or `CLAUDE.md`; never `npm run …` or `pnpm …` as an exact allowlist command.
@@ -71,7 +75,7 @@ criteria:
 - **YAML:** exactly one ```` ```yaml ```` block; `key: "string"` (JSON string, double quotes), `true`/`false`, `[]`, lists of `  - "string"`, lists of maps as `criteria`. No comments, numbers, single quotes, tabs, anchors or duplicate keys; `risico_triggers` as strings `"1"`..`"6"`.
 - **Optional fields:** `voorbeeld` (neo-licht), `pakketten`, `paginabrief` and `paginatype` (required when `ui_impact` ≠ none without `markering`), `opruimen_vanaf`, `markering`, `model_boven_grens`. No `omvang`.
 - **Paths** relative, no `..`, no leading `/` or `~`, no `\`; at most 50 entries in `verwachte_bestanden` plus `hotspots`, at most 512 characters each.
-- **Sections:** each heading exactly once. "Klassen en methoden" is a table `Klasse | Methode | Zichtbaarheid | Bron` (`task-allocation`). "Extra DoD": only what is extra, plus "Algemeen: zie `CONSTRAINTS.md`". "Subtaken": a list or `geen`. "Testplan deel A": Trace's rows verbatim, `AC-id | niveau | case-type`, at least one row per criterion. "Open vragen" stays empty.
+- **Sections:** each heading exactly once. "Klassen en methoden" is a table `Klasse | Methode | Zichtbaarheid | Bron` (`task-allocation`). "Extra DoD": only what is extra, plus "Algemeen: zie `CONSTRAINTS.md`". "Subtaken": a list or `geen`. "Testplan deel A": Trace's rows verbatim, `AC-id | niveau | case-type`, at least one row per criterion and one row `voorganger <item-ID>` per dependency; for a voorgangersrij with `n.v.t.` the reason stands in the column `case-type`. "Open vragen" stays empty.
 - **Size:** at most 32,767 characters (UTF-16 units) of description; near the limit refer to the model instead of copying text.
 
 ## Loop 2 mode: taakbrief for a task without plan (ACT-31.3)

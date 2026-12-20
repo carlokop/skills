@@ -19,7 +19,7 @@ The cloud Sentinel reviews; there is no fallback to the local Sentinel. Types: t
 6. **Outcome** → `pr-lifecycle/references/review-poll-outcomes.md`. A valid outcome → `verdict-normalization`. ACT-33.3 (one new request) keeps `parts=<n>` if the first had it; after an override no further request.
 
 ## too_big (ASM-255)
-- **Feature PR, first `too_big`** (request line without `parts=`): n = field `parts` of the outcome, else ⌈`lines` / 400⌉. n ≤ 12 → close (te groot), then ACT-37.9 places one new request `@<app_slug> security review parts=<n>` with the same `--eerste-verzoek`; this is the one new request of this review, any failure after it is the second failure. n > 12, n unknown, or `too_big` again after the override → epic parked "feature-PR te groot".
+- **Feature PR, first `too_big`** (request line without `parts=`): n = field `parts` of the outcome, else ⌈`lines` / 400⌉. n ≤ 12 → close (te groot), then ACT-37.9 places one new request `@<app_slug> security review parts=<n>` with the same `--eerste-verzoek`; this is the one new request of this review, any failure after it is the second failure. The poll of the override request runs with `--na-nieuw-verzoek`. n > 12, n unknown, or `too_big` again after the override → epic parked "feature-PR te groot".
 - **Task PR:** close (te groot), task parked "taak-PR te groot". Does not count for "two failed reviews in a row".
 - Choices for Carlo: `overview.md`.
 
@@ -43,6 +43,6 @@ The cloud Sentinel reviews; there is no fallback to the local Sentinel. Types: t
    - push `mislukt` first time → push again without a new merge; second time → direct question.
 8. **ACT-37.11 Integration gates.** AGT-32 `verzet --repo <H> --epic <E> --sha <featurebranch sha>` (`loopt_nog`: wait); you `installeer`, then the snelle set (`build.md`). **XP16:**
    - green with `vrijgave-open` → ACT-30.13; green → M5 with ACT-33.13 (successors whose predecessors are all merged lose `wacht-op-voorganger`), then ACT-37.3;
-   - red without an open hersteltaak `Bron: integratiegates` → ACT-34.4 (successors wait); red with one open → wait; red when 3 such hersteltaken exist → epic parked;
+   - red without an open hersteltaak `Bron: integratiegates` → ACT-34.4 (successors wait); red with one open → wait; red when 3 hersteltaken `integratiegates`/`voorgangerstest` together exist → epic parked;
    - disruption first time → again; second time or exit 2 → epic parked.
 9. **ACT-37.8 Completion.** Before declaring stilstand run ACT-25.9 again; with two features also `worktree-lifecycle controleer` (ACT-35.8). **XP17:** all tasks (without herstel- and antwoordtaken) merged, integration green for the current featurebranch sha, epic not parked and not on Klaar voor merge or Done → XP18 (`feature.md`); something still runs without Carlo → end of this lane; otherwise stilstand → `overview.md` with an alert.

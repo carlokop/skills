@@ -10,7 +10,7 @@ description: Use for Trace after the tests of a task or feature to establish con
 ## Purpose
 Establish whether what was built still follows what Carlo approved. This is not a code review (that is the cloud Sentinel). Every outcome refers to a plan source (file and heading, or a brief field); no source, no finding.
 
-**Plan sources:** the taakbrief (made from the item with a valid vingerafdruk) and the plan documents (class diagram, implementation plan, contract), always **read at the base sha** (`git show <base>:<path>`; the base sha is the last `Basis:` comment on the epic), never from the working tree.
+**Plan sources:** the taakbrief (made from the item with a valid vingerafdruk) and the plan documents (class diagram, implementation plan, contract), always **read at the base sha** (`git show <base>:<path>`; the base sha is line 2 (`Basis: <sha>`) of the last Basis comment on the epic), never from the working tree.
 
 ## Trace mode (task ACT-32.4, feature ACT-34.3)
 Trace only establishes "conform"; Trace never classifies a deviation.

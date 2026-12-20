@@ -45,7 +45,7 @@ Always as `python3 -I ~/.config/devloop/bin/<tool>.py …`, written exactly so. 
 ## Featurebranch into a taakbranch (ACT-32.8, route FAIL-VOORGANGER)
 `cd <W> && git merge --no-ff <F> -m "<Merge <F> in <taakbranch> + trailers>"`. Never `update-ref`. Conflict: `git merge --abort`, report "mergeconflict"; the builder resolves (ACT-33.12). Return the merge sha.
 
-## Review request (ACT-33.15)
+## Review request (ACT-33.15, in M3 or M4)
 - Check X15 first (`jira-taakstroom`). Then `review-bezig` in Jira, then `gh pr comment <n> --body "@<app_slug> <type> review"`; with `parts=<n>` in the order: `@<app_slug> <type> review parts=<n>`. Its own line, never quoted.
 - The id is the number after `#issuecomment-` in the returned URL; its time: `gh api repos/<owner>/<repo>/issues/comments/<id> --jq .created_at`. Write the Reviewverzoek comment. Return id, time and the time of the first request of this review.
 - **One new request (ACT-33.3):** at most one per review, the same way, with the same `parts=<n>` if the first had it.

@@ -17,12 +17,12 @@ Each order from the main session names a moment (M1..M5) with its step list, or 
 |---|---|
 | ACT-37.4 | `maak-taak` (`pr-lifecycle`); `in-bouw`; comment with branch, `start_sha`, worktree path |
 | export | `item.md` of the task (below) |
-| ACT-31.7, ACT-37.5 | Tests with the builder's comment text and the gate outcome; `in-bouw` off |
-| ACT-32.1 | `in-test`; `cd <W> && git status --porcelain && git branch --show-current`: report branch and whether the worktree is dirty |
+| ACT-31.7, ACT-37.5 | Tests with the builder's comment text, the head sha and the gate outcome; `in-bouw` off |
+| ACT-32.1 | `in-test`; `cd <W> && git status --porcelain && git rev-parse --abbrev-ref HEAD`: report branch and whether the worktree is dirty |
 | `in-test` off, ACT-32.7 | In Review with the test comment |
 | ACT-32.6, ACT-33.15 | push, task PR, review request (`pr-lifecycle`); `review-bezig` before the GitHub comment |
 | ACT-33.17, ACT-33.9 | `review-bezig` off; Reviewuitkomst with the block the main session gives |
-| ACT-33.19 | `review-geslaagd` on the original task; a hersteltaak or antwoordtaak to Done, `geblokkeerd` off the original |
+| ACT-33.19 | `review-geslaagd` on the original task; a hersteltaak or antwoordtaak to Done |
 | ACT-33.10, ACT-37.10, ACT-37.11 | `taak-merge`, `opruim`, `verzet` (`pr-lifecycle`); comment with the merge sha; `herstel-voorrang` off |
 | ACT-37.11 outcome | comment on the epic: featurebranch sha and outcome |
 | ACT-33.13 | `wacht-op-voorganger` off for the tasks the main session names |
@@ -30,7 +30,17 @@ Each order from the main session names a moment (M1..M5) with its step list, or 
 
 ## Writing safely
 - **Read, compare, write only the difference.** Read the issue (status, labels, comments) before every write. A transition only after reading the status. `editJiraIssue` replaces the whole label list: read and write it in one step; use add/remove label actions where the tool offers them.
-- **Marker:** the first line of every comment is `[backlog-manager] <ACT-id> <KEY>[ r<n>] <korte titel>` (or the name of the agent whose text you post). A comment whose first line already exists is not posted again.
+- **Marker:** the first line of every comment is `[backlog-manager] <ACT-id> <KEY> <onderscheid>` (or the name of the agent whose text you post). A comment whose first line already exists is not posted again, so the marker must differ for every comment that may legitimately occur more than once:
+  | Comment | Marker (line 1) |
+  |---|---|
+  | step comment | `… <ACT-id> <KEY> r<n> <sha7>` (round and head; `-` where none applies) |
+  | Reviewverzoek | `… ACT-33.15 <KEY> Reviewverzoek <type> <sha7> <verzoek-id>` |
+  | Reviewuitkomst | `… ACT-33.9 <KEY> Reviewuitkomst <type> <sha7>` |
+  | integration outcome | `… ACT-37.11 <EPIC> <featurebranch sha7>` |
+  | `Basis:`, `Planbranch:` | `… ACT-30.7 <EPIC> Basis <sha7>` (ACT-30.12 the same), `… ACT-02.60 <EPIC> Planbranch <naam>`; line 2 `Basis: <sha>` or `Planbranch: <naam>` |
+  | vingerafdruk | `… ACT-02.61 <KEY> GOV-18 <sha7>` (after "huidige tekst accepteren": `… ACT-38.5 <KEY> vingerafdruk <sha7>`); line 2 `vingerafdruk <sha256>` |
+  | parking, release | `… ACT-37.7 <KEY> r<n> <reden kort>`, `… ACT-38.5 <KEY> BES-<nr>` |
+  | pause | `… ACT-25.10 <EPIC> gepauzeerd tot <T>` |
 - **New issue** (hersteltaak, antwoordtaak, item): search for its title marker first; it exists: use it.
 - Description limit: 32,767 characters. Longer: stop and report.
 
@@ -46,7 +56,7 @@ Search and transition by **id**, never by status name. Read the file at the star
  "status":     {"To Do": "", "In Progress": "", "Tests": "", "In Review": "", "Klaar voor merge": "", "Done": ""},
  "transition": {"To Do": "", "In Progress": "", "Tests": "", "In Review": "", "Klaar voor merge": "", "Done": ""}}
 ```
-**First time (file missing):** get the cloud id and Carlo's account id; take one issue and get its transitions; match each target to a model status (missing or ambiguous: stop and ask). Get the ids of link types `Herstel` (outward "is herstel van", inward "wordt hersteld door") and `Antwoord`; missing: stop and report. `app_slug` comes in the order. Write the file with Bash (you have no Write), then `git check-ignore -q .devloop/jira.json`; not ignored: stop and report. When `antwoordLinkId` is missing in an existing file, add it the same way.
+**First time (file missing):** get the cloud id and Carlo's account id; take one issue and get its transitions; match each target to a model status (missing or ambiguous: stop and ask). Get the ids of link types `Herstel` (outward "is herstel van", inward "wordt hersteld door"; missing: stop and report) and `Antwoord` (missing: report it as a warning; it is required only at ACT-38.4). `app_slug` comes in the order. Write the file with Write, then `git check-ignore -q .devloop/jira.json`; not ignored: stop and report. When `antwoordLinkId` is missing in an existing file, add it before the first ACT-38.4.
 
 ## Finding work (PRC-30)
 `{X}` = id from the table, `{P}` = project key; the connection runs as Carlo, so `currentUser()` is Carlo.
@@ -60,23 +70,23 @@ Tasks of an epic: `parent = {epic}`. Subtasks are a checklist only; never change
 
 ## Set up a feature
 - **ACT-30.6:** epic and tasks In Progress, on Carlo, `devloop`.
-- **ACT-30.7:** featurebranch and planbranch merge (`pr-lifecycle`); comment `Basis: <sha>` on the epic (the merge commit). Planbranch missing or conflict: report it.
+- **ACT-30.7:** featurebranch and planbranch merge (`pr-lifecycle`); the Basis comment on the epic (the merge commit; see Marker). Planbranch missing or conflict: report it.
 - **ACT-30.10:** `maak-integratie` (`pr-lifecycle`); the outcome of the base gates as comment on the epic.
 - **ACT-30.11:** export `.devloop/<epic>/graaf.json` (below); then set or remove `wacht-op-voorganger` per the `wacht_op` list the main session gives.
-- **ACT-30.12:** label `vrijgave-open` on the epic; after a successful push a new comment `Basis: <sha>`.
+- **ACT-30.12:** label `vrijgave-open` on the epic; after a successful push a new Basis comment.
 - **ACT-30.13:** new tasks In Progress, on Carlo, `devloop`; `vrijgave-open` off.
 
 ## Exports for `itemplan`
-Write with Bash; never with content you invented.
-- **`.devloop/<epic>/graaf.json`** (ACT-02.61, ACT-30.11): `{"epic": "<KEY>", "taken": [{"key", "titel", "statuscategorie": "new|indeterminate|done", "beschrijving": "<description verbatim>", "geblokkeerd_door": ["<KEY>", …]}], "buiten_epic": [{"key", "titel", "epic": "<KEY>|null", "statuscategorie"}]}`. `taken`: all tasks of the epic, no subtasks. `buiten_epic`: every task outside the epic that a "wordt geblokkeerd door" link points to.
-- **`.devloop/<epic>/<taak>/item.md`** (M1): the task description verbatim. Return the Jira title and the sha256 from the last comment with `vingerafdruk <64 hex>`, or `geen`.
+Write them with Write, only under `<root>/.devloop/`; never with content you invented.
+- **`.devloop/<epic>/graaf.json`** (ACT-02.61, ACT-30.11): `{"epic": "<KEY>", "taken": [{"key", "titel", "statuscategorie": "new|indeterminate|done", "beschrijving": "<description verbatim>", "geblokkeerd_door": ["<KEY>", …]}], "buiten_epic": [{"key", "titel", "epic": "<KEY>|null", "statuscategorie"}], "epic_item": {"key": "<epic KEY>", "titel", "beschrijving": "<epic description verbatim>"}}`. `taken`: all tasks of the epic, no subtasks. `buiten_epic`: every task outside the epic that a "wordt geblokkeerd door" link points to. `epic_item`: the epic itself (not one of `taken`); always include it, otherwise `itemplan` lists the epic concept as `ontbreekt_in_jira`.
+- **`.devloop/<epic>/<taak>/item.md`** (M1): the task description verbatim. Return the Jira title and the sha256 from line 2 (`vingerafdruk <64 hex>`) of the last vingerafdruk comment, or `geen`.
 - **`.devloop/<epic>/<epic>/item.md`** (ACT-34.1): the epic description verbatim; return the sha the same way.
 
 ## Statuses
 | Step | Status |
 |---|---|
 | ACT-30.6, ACT-37.6, ACT-30.13, new hersteltaak or antwoordtaak | In Progress, on Carlo |
-| ACT-31.7 (in M2) | Tests, comment with the builder's text and gate outcome |
+| ACT-31.7 (in M2) | Tests, comment with the builder's text, head sha and gate outcome |
 | ACT-32.7 (in M3) | In Review, comment with test outcome |
 | ACT-33.19 hersteltaak or antwoordtaak | Done |
 | ACT-34.8 | tasks Klaar voor merge (the epic stays In Progress) |
@@ -107,7 +117,7 @@ Write with Bash; never with content you invented.
 - **ACT-37.6** In Progress, `herstel-voorrang`, `review-geslaagd` and `in-test` off, comment with reason, round and start step.
 - **ACT-37.7 Park:** `geparkeerd` on the task or epic; `geblokkeerd`, `wacht-op-akkoord`, `in-bouw` off; comment with reason and the choices the main session gives. Successors keep `wacht-op-voorganger`.
 - **ACT-37.12** `wacht-op-akkoord` (GOV-48) or `geblokkeerd` "terug naar Atlas"; `in-bouw` off.
-- **ACT-38.5** release: `geparkeerd` off, comment with decision and start step; stop: `geparkeerd` and `herstel-voorrang` off, `geblokkeerd` with the reason, successors `geparkeerd` "voorganger gestopt". "Toch bouwen": also `grootte-akkoord` on the epic. "Huidige tekst accepteren": comment `vingerafdruk <sha>` (the sha the main session gives).
+- **ACT-38.5** release: `geparkeerd` off, comment with decision and start step; stop: `geparkeerd` and `herstel-voorrang` off, `geblokkeerd` with the reason, successors `geparkeerd` "voorganger gestopt". "Toch bouwen": also `grootte-akkoord` on the epic. "Huidige tekst accepteren": the vingerafdruk comment with the sha the main session gives.
 
 ## Hersteltaak and antwoordtaak
 - **Task level (ACT-33.7):** "Herstel n" under the epic, description from Morpheus, link `Herstel` to the original, In Progress, on Carlo, `devloop`, `herstel-voorrang`. The original stays In Review. Comment on the PR: `Hersteltaak <KEY> aangemaakt: <titel>`.
@@ -119,21 +129,21 @@ Write with Bash; never with content you invented.
 ## Comments
 **Step comment:**
 ```
-[backlog-manager] <ACT-id> <KEY>[ r<n>] <korte titel>
+[backlog-manager] <ACT-id> <KEY> r<n> <sha7>
 Stap: <ACT-id> <naam van de stap>
 Uitkomst: <wat er gebeurde, kort>
 Branch: <branchnaam>
 Commit: <sha, kort>
 Volgende stap: <ACT-id of wat er nu gebeurt>
 ```
-Leave out a line that does not apply. On the epic: `Basis: <sha>` and `Planbranch: <naam>` as their own comments. Outside ACT-02.60 you never write in an epic or item description.
+Leave out a line that does not apply. On the epic `Basis:` and `Planbranch:` are their own comments (see Marker). You never write in the description of an existing epic or item outside ACT-02.60; a new hersteltaak or antwoordtaak does get its description.
 
 **VR** (ACT-27.9): the template of `status-report`, with the number the main session gives; a VR with that number already on the epic: report the duplicate.
 **BES** (decision log): the main session gives a `### BES-<nr> …` entry; post it verbatim on the epic, without prefix. On request return all `BES-` and `VR-` comments of an epic (read all pages).
 
 **Reviewverzoek** (ACT-33.15, ACT-33.3):
 ```
-[backlog-manager] ACT-33.15 <KEY> Reviewverzoek
+[backlog-manager] ACT-33.15 <KEY> Reviewverzoek <type> <sha7> <verzoek-id>
 Tijdstip: <ISO-tijd van het verzoekcommentaar>
 Type: <code|security>
 PR: <url>
@@ -145,7 +155,7 @@ Eerste verzoek: <ISO-tijd van het eerste verzoek van deze review>
 
 **Reviewuitkomst** (ACT-33.9, ACT-33.17; also used by `verdict-normalization`):
 ```
-[backlog-manager] ACT-33.9 <KEY> Reviewuitkomst
+[backlog-manager] ACT-33.9 <KEY> Reviewuitkomst <type> <sha7>
 Type: <code|security>
 PR: <url>
 Head: <sha>
@@ -162,9 +172,9 @@ Volgende stap: <...>
 ## Loop 1 (planning; Jira key `PLAN-<slice>` until the epic exists)
 - **ACT-02.66** plan-werkmap (`pr-lifecycle`). At a plan change first export the epic's items to `.devloop/plan-<slice>/<item-ID>.md` (line 1 `# <titel>`, line 2 empty, then the description).
 - **ACT-02.64** commit and push the planbranch (`pr-lifecycle`), directly after GOV-18, before ACT-02.60.
-- **ACT-02.60** in plan order: epic `<slice>-EPIC – <doel>` with the epic item as description; each task with title `<item-ID> – <naam>` and the concept text verbatim (without the title line), under the epic; subtasks from "Subtaken"; links "wordt geblokkeerd door" derived from every line `Afhankelijk van: <item-ID> – …`, also to tasks in other epics; comment `Planbranch: <naam>` on the epic; `grootte-akkoord` when the order names a size approval (GOV-17). At a plan change update only the touched items; a touched item that is already merged becomes a new task "wijziging van <KEY>".
-- **ACT-02.61** export `graaf.json` of the epic; after the main session's check post per item (and on the epic) `[backlog-manager] ACT-02.61 <KEY> GOV-18` with `AC, pakketten en model goedgekeurd <datum> (GOV-18); vingerafdruk <sha256>` (the sha the main session gives), plus the lines the main session adds (planregels or "planregels niet gemeten", "grootte-akkoord (GOV-17)").
+- **ACT-02.60** in plan order: epic `<slice>-EPIC – <doel>` with the epic item as description; each task with title `<item-ID> – <naam>` and the concept text verbatim (without the title line), under the epic; subtasks from "Subtaken"; links "wordt geblokkeerd door" derived from every line `Afhankelijk van: <item-ID> – …`, also to tasks in other epics; the Planbranch comment on the epic; `grootte-akkoord` when the order names a size approval (GOV-17). At a plan change update only the touched items; a touched item that is already merged becomes a new task "wijziging van <KEY>".
+- **ACT-02.61** export `graaf.json` of the epic; after the main session's check post per item (and on the epic) the vingerafdruk comment: line 1 the marker, line 2 `vingerafdruk <sha256>` (the sha the main session gives), line 3 `AC, pakketten en model goedgekeurd <datum> (GOV-18)`, plus the lines the main session adds (planregels or "planregels niet gemeten", "grootte-akkoord (GOV-17)").
 - **ACT-02.67** plan-werkmap cleanup (`pr-lifecycle`).
 
 ## Validation
-Searched in the order above with `devloop`; status by id; only listed labels; every change commented with a marker line, none twice; one `review-bezig` in the project; counters from `Herstel` links; subtask statuses untouched; no JQL on comment text; no description written outside ACT-02.60.
+Searched in the order above with `devloop`; status by id; only listed labels; every change commented with a marker line, none twice; one `review-bezig` in the project; counters from `Herstel` links; subtask statuses untouched; no JQL on comment text; no write in the description of an existing epic or item outside ACT-02.60.
