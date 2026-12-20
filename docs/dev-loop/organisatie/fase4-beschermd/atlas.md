@@ -1,6 +1,6 @@
 # Voorstel fase 4: `agents/atlas/agents/atlas.md` (B5, beschermd)
 
-Status: ter goedkeuring door Carlo · Datum: 2026-12-20 · Door: hoofdsessie (subagent fase 4 groep C)
+Status: goedgekeurd 2026-12-20 (Carlo), doorgevoerd · Datum: 2026-12-20 · Door: hoofdsessie (subagent fase 4 groep C)
 Het agentbestand verandert pas na Carlo's akkoord op dit voorstel (apart akkoord, 215-13.5).
 
 ## Wijzigingen

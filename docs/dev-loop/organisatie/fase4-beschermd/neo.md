@@ -1,6 +1,6 @@
 # Voorstel fase 4: `agents/neo/agents/neo.md` (B6, beschermd)
 
-Status: ter goedkeuring door Carlo · Datum: 2026-12-20 · Door: hoofdsessie (subagent fase 4 groep C)
+Status: goedgekeurd 2026-12-20 (Carlo), doorgevoerd · Datum: 2026-12-20 · Door: hoofdsessie (subagent fase 4 groep C)
 Het agentbestand verandert pas na Carlo's akkoord op dit voorstel.
 
 ## Toets (214-6.6, alleen waar een regel botst)
