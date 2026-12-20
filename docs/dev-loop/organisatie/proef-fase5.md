@@ -17,7 +17,7 @@ Proef 1b (twee features tegelijk) volgt pas vóór PRC-35 aan gaat (214-6.1b).
 |---|---|
 | Repo | `carlokop/test`, privé, sha256 |
 | Hoofdworktree | `/home/carlo/Development/test-devloop` |
-| Basisbranch | `main`: eerste commit `d6460bc` is lokaal gemaakt en nog niet gepusht |
+| Basisbranch | `main`, eerste commit `d6460bc` (gepusht door Carlo) |
 | Jira | project `TEST` (websitediewerkt) |
 | Stack | Next.js 16.5.3 (App Router, `src/`), vitest 5 met jsdom; geen Playwright |
 | Scripts | `lint`, `typecheck` (`next typegen && tsc --noEmit`), `test` (vitest run), `build`, `dev` |
@@ -26,7 +26,7 @@ Proef 1b (twee features tegelijk) volgt pas vóór PRC-35 aan gaat (214-6.1b).
 
 ## 3. Voorbereiding door Carlo
 1. De eerste commit pushen: `cd ~/Development/test-devloop && git push -u origin main`. De hoofdsessie mag niet naar `main` pushen.
-2. De Sentinel-app `ck-sentinel` op `carlokop/test` installeren, als dat bij het aanmaken nog niet is gebeurd.
+2. ~~Sentinel~~: getest 2026-12-20 met PR #1 (`@ck-sentinel code review`): verdict approved, 1 deel, sha256-sha in de marker; PR gesloten zonder merge.
 3. ~~Instellingen installeren~~: gedaan 2026-12-20 door de hoofdsessie (backup `instellingen-loop.json.bak-voor-fase5-*`).
 4. ~~Allowlist~~: geschreven 2026-12-20 op verzoek van Carlo; `gate-runner valideer` OK.
 5. Testdrempels: zonder `limiet-poort.json` gelden 80/92. Voor punt 7 van OPEN-234 schrijft de bouwsessie op Carlos teken `{"zacht_pct": 1, "hard_pct": 2}` en haalt het bestand daarna weg. De proefsessie mag `~/.config/devloop/**` zelf niet schrijven.
