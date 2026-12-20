@@ -1,6 +1,6 @@
 # gate-runner (B8)
 
-**Status: In gebruik (CHG-213, 2026-12-15): Sentinel-review en herreview (REVIEW-CHG-213.md), vast pad ~/.config/devloop/bin/gate-runner.py, gebruikt in ACT-31.6 en ACT-32.8 met --worktree = hoofdworktree.** Bron: 04 G-05 en par. 7 (time-out 30 minuten per stap, infrastructuurfout is geen herstelronde), skill `dev-loop-orchestration` stap 4 en validatie van `controlecommando` (alleen standaard .NET-commando's of scripts uit `package.json` **van de basis**).
+**Status: geïnstalleerd in `~/.config/devloop/bin` (2026-12-18; review-poll en worktree-lifecycle bijgewerkt 2026-12-20, fase 4E), na Sentinel-review.** Bron: 04 G-05 en par. 7 (time-out 30 minuten per stap, infrastructuurfout is geen herstelronde), skill `dev-loop-orchestration` stap 4 en validatie van `controlecommando` (alleen standaard .NET-commando's of scripts uit `package.json` **van de basis**).
 
 Python 3, alleen standaardbibliotheek, `python3 -I gate-runner.py run|valideer --worktree W [--log-dir L] [--key K] ...`. Geen shell (`shlex` + argv), geen netwerk door het script zelf. Git altijd met `--no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null -c protocol.ext.allow=never` en een time-out van 120 s (`INFRASTRUCTUUR`, `git_timeout`, exit 3).
 

@@ -1,6 +1,6 @@
 # worktree-lifecycle (B8)
 
-**Status: CONCEPT, niet geactiveerd, niet geinstalleerd, nog niet gereviewd (Sentinel-review volgt).** Gebouwd volgens `../WIJZIGINGEN-CHG-214-216-SPEC.md` v0.3 (par. 1 en 2; CHG-214, CHG-215, CHG-216; ADR-008; contract lopend-merkteken: `../limiet-poort/SPEC.md` par. 4.1 en 4.6).
+**Status: geïnstalleerd in `~/.config/devloop/bin` (2026-12-18; review-poll en worktree-lifecycle bijgewerkt 2026-12-20, fase 4E), na Sentinel-review.** Gebouwd volgens `../WIJZIGINGEN-CHG-214-216-SPEC.md` v0.3 (par. 1 en 2; CHG-214, CHG-215, CHG-216; ADR-008; contract lopend-merkteken: `../limiet-poort/SPEC.md` par. 4.1 en 4.6).
 
 Python 3, alleen standaardbibliotheek, een bestand: `python3 -I worktree-lifecycle.py <opdracht> ...`. Geen shell, geen netwerk door dit script (de pakketbeheerders van `installeer` halen pakketten op, bedoeld). git altijd via een argv-lijst met `--no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null -c protocol.ext.allow=never` en een time-out van 120 s (behalve `git worktree add` en `git checkout --detach`). **Geen `git fetch`, geen push, geen databasecommando's, nooit `.gitignore` of `info/exclude` schrijven.**
 

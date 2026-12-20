@@ -1,0 +1,155 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "python3 -I ~/.config/devloop/bin/limiet-poort.py statusline",
+    "refreshInterval": 60
+  },
+  "autoContinueAtUsageLimit": true,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|SendMessage|Workflow",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ~/.config/devloop/bin/limiet-poort.py hook || exit 2",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ~/.config/devloop/bin/limiet-poort.py start",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ~/.config/devloop/bin/limiet-poort.py start",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ~/.config/devloop/bin/limiet-poort.py stop",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ~/.config/devloop/bin/limiet-poort.py stop",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git merge-base:*)",
+      "Bash(git check-ignore:*)",
+      "Bash(git worktree list:*)",
+      "Bash(git fetch origin:*)",
+      "Bash(git switch:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git merge --no-ff:*)",
+      "Bash(git merge --abort)",
+      "Bash(git push)",
+      "Bash(git push -u origin:*)",
+      "Bash(git push origin --delete:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr comment:*)",
+      "Bash(gh api repos/*/issues/comments/* --jq .created_at)",
+      "Bash(python3 -I ~/.config/devloop/bin/taak-merge.py:*)",
+      "Bash(python3 -I ~/.config/devloop/bin/review-poll.py:*)",
+      "Bash(python3 -I ~/.config/devloop/bin/worktree-lifecycle.py:*)",
+      "Bash(python3 -I ~/.config/devloop/bin/gate-runner.py:*)",
+      "Bash(python3 -I ~/.config/devloop/bin/itemplan.py:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run:*)",
+      "Bash(npx --no-install vitest:*)",
+      "Bash(npx --no-install playwright test:*)",
+      "Bash(dotnet test --no-restore:*)",
+      "Bash(dotnet build --no-restore:*)",
+      "mcp__plugin_engineering_atlassian__atlassianUserInfo",
+      "mcp__plugin_engineering_atlassian__getAccessibleAtlassianResources",
+      "mcp__plugin_engineering_atlassian__getJiraIssue",
+      "mcp__plugin_engineering_atlassian__searchJiraIssuesUsingJql",
+      "mcp__plugin_engineering_atlassian__createJiraIssue",
+      "mcp__plugin_engineering_atlassian__editJiraIssue",
+      "mcp__plugin_engineering_atlassian__getTransitionsForJiraIssue",
+      "mcp__plugin_engineering_atlassian__transitionJiraIssue",
+      "mcp__plugin_engineering_atlassian__addCommentToJiraIssue",
+      "mcp__plugin_engineering_atlassian__createIssueLink",
+      "mcp__plugin_engineering_atlassian__getIssueLinkTypes",
+      "mcp__plugin_engineering_atlassian__getJiraProjectIssueTypesMetadata",
+      "mcp__plugin_engineering_atlassian__getJiraIssueTypeMetaWithFields",
+      "mcp__plugin_engineering_atlassian__lookupJiraAccountId",
+      "CronCreate",
+      "Bash(python3 -I ~/.config/devloop/bin/limiet-poort.py stand)",
+      "Bash(python3 -I ~/.config/devloop/bin/limiet-poort.py sessie)"
+    ],
+    "deny": [
+      "Bash(git push -u origin main:*)",
+      "Bash(git push -u origin master:*)",
+      "Bash(git push * HEAD:main*)",
+      "Bash(git push * HEAD:master*)",
+      "Bash(git push * :main*)",
+      "Bash(git push * +*)",
+      "Bash(git push origin --delete main*)",
+      "Bash(git push origin --delete master*)",
+      "Bash(git rebase:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(gh pr review:*)",
+      "Bash(gh api *merge*)",
+      "Bash(gh pr merge --auto:*)",
+      "Bash(git -C:*)",
+      "Bash(claude:*)",
+      "Edit(./docs/**)",
+      "Edit(./CLAUDE.md)",
+      "Edit(./AGENTS.md)",
+      "Edit(./CONSTRAINTS.md)",
+      "Edit(./GLOSSARY.md)",
+      "Edit(./.claude/rules/**)",
+      "Write(./docs/**)",
+      "Write(./CLAUDE.md)",
+      "Write(./AGENTS.md)",
+      "Write(./CONSTRAINTS.md)",
+      "Write(./GLOSSARY.md)",
+      "Write(./.claude/rules/**)",
+      "Edit(~/.config/devloop/**)",
+      "Write(~/.config/devloop/**)"
+    ]
+  }
+}

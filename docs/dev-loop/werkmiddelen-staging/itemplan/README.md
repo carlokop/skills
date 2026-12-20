@@ -1,6 +1,6 @@
 # itemplan
 
-**Status: CONCEPT, niet geinstalleerd, nog niet gereviewd.** Bouwspecificatie: `SPEC.md` (goedgekeurd 2026-12-17). Ontwerp: `10-adr/ADR-010-itemplan-en-jira-als-bron.md`.
+**Status: geïnstalleerd in `~/.config/devloop/bin` (2026-12-18; review-poll en worktree-lifecycle bijgewerkt 2026-12-20, fase 4E), na Sentinel-review.** Bouwspecificatie: `SPEC.md` (goedgekeurd 2026-12-17). Ontwerp: `10-adr/ADR-010-itemplan-en-jira-als-bron.md`.
 
 Python 3, alleen standaardbibliotheek, een bestand: `python3 -I itemplan.py <opdracht> ...`. Geen proces, geen shell, geen netwerk; schrijft nooit in Jira of git.
 

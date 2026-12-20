@@ -1,6 +1,6 @@
 # limiet-poort
 
-**Status: CONCEPT, niet geinstalleerd, nog niet gereviewd.** Bouwspecificatie: `SPEC.md` (goedgekeurd 2026-12-17). Invoer van Claude Code: `FEITEN-CLAUDE-CODE.md`.
+**Status: geïnstalleerd in `~/.config/devloop/bin` (2026-12-18; review-poll en worktree-lifecycle bijgewerkt 2026-12-20, fase 4E), na Sentinel-review.** Bouwspecificatie: `SPEC.md` (goedgekeurd 2026-12-17). Invoer van Claude Code: `FEITEN-CLAUDE-CODE.md`.
 
 Python 3, alleen standaardbibliotheek, een bestand: `python3 -I limiet-poort.py <opdracht>`. Geen andere argumenten. Geen proces, geen shell, geen netwerk; schrijft nooit in Jira of git. Leest `/proc` (alleen Linux).
 

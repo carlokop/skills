@@ -29,6 +29,13 @@
       "Bash(python3 -I ~/.config/devloop/bin/review-poll.py:*)",
       "Bash(python3 -I ~/.config/devloop/bin/worktree-lifecycle.py:*)",
       "Bash(python3 -I ~/.config/devloop/bin/gate-runner.py:*)",
+      "Bash(python3 -I ~/.config/devloop/bin/itemplan.py:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run:*)",
+      "Bash(npx --no-install vitest:*)",
+      "Bash(npx --no-install playwright test:*)",
+      "Bash(dotnet test --no-restore:*)",
+      "Bash(dotnet build --no-restore:*)",
       "mcp__plugin_engineering_atlassian__atlassianUserInfo",
       "mcp__plugin_engineering_atlassian__getAccessibleAtlassianResources",
       "mcp__plugin_engineering_atlassian__getJiraIssue",
@@ -57,7 +64,21 @@
       "Bash(git reset --hard:*)",
       "Bash(gh pr review:*)",
       "Bash(gh api *merge*)",
-      "Bash(gh pr merge --auto:*)"
+      "Bash(gh pr merge --auto:*)",
+      "Bash(git -C:*)",
+      "Bash(claude:*)",
+      "Edit(./docs/**)",
+      "Edit(./CLAUDE.md)",
+      "Edit(./AGENTS.md)",
+      "Edit(./CONSTRAINTS.md)",
+      "Edit(./GLOSSARY.md)",
+      "Edit(./.claude/rules/**)",
+      "Write(./docs/**)",
+      "Write(./CLAUDE.md)",
+      "Write(./AGENTS.md)",
+      "Write(./CONSTRAINTS.md)",
+      "Write(./GLOSSARY.md)",
+      "Write(./.claude/rules/**)"
     ]
   }
 }

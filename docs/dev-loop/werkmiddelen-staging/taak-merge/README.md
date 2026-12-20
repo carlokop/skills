@@ -1,6 +1,6 @@
 # taak-merge
 
-**Status: CONCEPT, niet geactiveerd, niet geinstalleerd.** Bron: ADR-008 punt 4.3 (`10-adr/ADR-008-branch-en-pr-model.md`), register `werkmiddelen`, ACT-33.10, GOV-37.
+**Status: geïnstalleerd in `~/.config/devloop/bin` (2026-12-18; review-poll en worktree-lifecycle bijgewerkt 2026-12-20, fase 4E), na Sentinel-review.** Bron: ADR-008 punt 4.3 (`10-adr/ADR-008-branch-en-pr-model.md`), register `werkmiddelen`, ACT-33.10, GOV-37.
 
 Python 3, alleen standaardbibliotheek, `python3 -I taak-merge.py merge ...`. Git via subprocess, altijd met `--no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null -c protocol.ext.allow=never`. Het script weigert (exit 1, `sleutels`) bij riskante repo-config (`filter.*`, `core.fsmonitor`, `core.sshCommand`, `credential.*`, `protocol.*`, `include.path`, `remote.*.push`, `remote.*.mirror`, `remote.*.url` met `::`, ...); de controle is gekopieerd uit `../worktree-lifecycle/`. Netwerk alleen bij `--push`.
 

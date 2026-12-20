@@ -1,6 +1,6 @@
 # review-poll
 
-**Status: CONCEPT, niet geactiveerd, niet geinstalleerd.** Bron: register `review-poll` (ACT-33.2), ADR-007 besluit 3 en 4 en S1/S2, PRC-33. Stijl: zie `../worktree-lifecycle/`.
+**Status: geïnstalleerd in `~/.config/devloop/bin` (2026-12-18; review-poll en worktree-lifecycle bijgewerkt 2026-12-20, fase 4E), na Sentinel-review.** Bron: register `review-poll` (ACT-33.2), ADR-007 besluit 3 en 4 en S1/S2, PRC-33. Stijl: zie `../worktree-lifecycle/`.
 
 Python 3, alleen standaardbibliotheek, `python3 -I review-poll.py poll ...`. `gh` alleen via subprocess en alleen lezen (`gh api --paginate`; het script roept `gh pr comment` nooit aan, CHG-214 vraag 51). Het script draait **een** reviewronde van **een** type op **een** PR en keert terug bij een uitkomst of een melding.
 
