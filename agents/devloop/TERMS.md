@@ -1,35 +1,51 @@
 # Terms and language rule (devloop plugin)
 
-Skills in this plugin are written in English. Everything Carlo (the user) reads is Dutch: questions, final reports, documents and local report files, Jira comments, PR text, commit and merge messages written by the loop. Agent-to-agent messages may be English. The cloud Sentinel writes in English; the loop summarises its outcome in Dutch in Jira.
+Skills in this plugin are written in English. Everything Carlo (the user) reads is Dutch: messages, the overview, final reports, documents and local report files, Jira comments, PR text, commit and merge messages written by the loop. Agent-to-agent messages may be English. The cloud Sentinel writes in English; the loop summarises its outcome in Dutch in Jira.
 
 Keep these Dutch terms verbatim in skills and output; do not translate them:
 
 | Dutch term (verbatim) | Meaning |
 |---|---|
-| taakbrief | task brief written by task-planner |
-| taakbranch / featurebranch | task branch / feature branch |
-| hersteltaak, herstelronde | rework task from a review finding; one rework round |
+| taakbrief | task brief: made by `itemplan brief` from the item, or by Morpheus for a task without plan |
+| item, item-ID | backlog item (task) in Jira; its own number like `S03-004`, first in the title |
+| taakplan | the plan of a task written by Morpheus in Loop 1 |
+| Morpheus | tech lead agent (AGT-22, formerly task-planner) |
+| vingerafdruk | sha256 of the approved item text, in the GOV-18 comment |
+| taakbranch / featurebranch / planbranch | task branch / feature branch / branch with the plan documents of a slice |
+| hoofdworktree | the main worktree; stays on the base branch; holds `.devloop/` |
+| taakworktree, integratieworktree, featureworktree, plan-werkmap | `.worktrees/<epic>-<taak>`, detached `.worktrees/<epic>-integratie`, temporary `.worktrees/<epic>-feature`, `.worktrees/plan-<slice>` |
+| omgevingsbestand | `.devloop/omgeving/<worktree>.env`: ports and database name of a worktree |
+| poortblok | fixed range of ports per worktree |
+| lopend-merkteken | marker of a running gate run, installation or review-poll in `.devloop/lopend/` |
+| M1..M5 | fixed moments with one order to the backlog-manager |
+| groottegrens | at most 10 tasks with plan per feature; about 4000 changed lines as guideline |
+| voorgangerstest, FAIL-VOORGANGER | test of a task against the real code of its predecessor; its outcome when the predecessor deviates from its own plan |
+| DoD van de feature | feature criteria `<slice>-F<n>` in the epic |
+| snelle set, volledige set | gate sets after each merge / at feature closing |
+| hersteltaak, herstelronde | rework task; one rework round |
+| antwoordtaak | task "Antwoord VR-n" that carries out an answer of Carlo that differs from the applied choice |
+| geparkeerd, parkeren | task or epic set aside until Carlo chooses in the overview |
+| vragenoverzicht | the overview for Carlo (PRC-38) |
+| stilstand | nothing can run without Carlo |
 | akkoord | approval by Carlo |
 | werkpakket | work package in Atlas' implementation plan |
 | paginabrief | page brief (Socrates) |
-| hoofdworktree | the main worktree; default place of all work |
-| Het gaat om | fixed opening of the explanation line in every question to Carlo |
+| Het gaat om | fixed opening of every question to Carlo |
 | wacht op antwoorden | status of a final report that awaits answers |
 | Klaar voor merge | Jira status after the feature security review and green CI |
-| ONVOLLEDIG | review outcome that cannot be used (incomplete or no valid marker) |
+| ONVOLLEDIG | review outcome that cannot be used |
 | geslaagd / afgekeurd / onvolledig / overgeslagen / mislukt / tijd op / te groot | values for a review outcome in Jira |
 | echt / onterecht / bewust | triage verdict per P2/P3 finding |
-| conform / afwijking; aanvaardbaar / code terug / planafwijking | conformity results (Trace / Atlas) |
+| conform / afwijking; aanvaardbaar / code terug / fout in de voorganger / grote afwijking | conformity results (Trace / Atlas) |
 | Feature Brief, Open vragen, eenvoudscheck | fixed headings |
 | niets te doen, laatste epic | fixed signals of the backlog-manager |
-| Herstel n, Herstel feature n | title of a hersteltaak (task level; feature PR, linked to the epic) |
+| Herstel n, Herstel feature n, Antwoord VR-n | titles of a hersteltaak (task level; feature level) and an antwoordtaak |
 | mergeconflict | merge conflict |
 | Reviewverzoek, Reviewuitkomst, Gate-uitslag | fixed Jira/PR comment headings |
-| alle taken review-geslaagd | signal: every task of the feature passed its code review |
 | niet hersteld: maximum van 2 herstelrondes bereikt | fixed reason for dropped P2/P3 findings |
 | ontwerpkwestie | design issue, goes to Atlas |
 
 Commit and merge messages of the loop are Dutch: `Merge <taakbranch> in <featurebranch>`, with trailers `Jira: <KEY>`, `Stap: <stap>`, `Ronde: <n>`.
 
-Jira statuses (model names): To Do, In Progress, Tests, In Review, Klaar voor merge, Done. Search and transition by status id per project, never by (translated) status name. The table per project lives in `.devloop/jira.json` in the hoofdworktree (outside git).
-Jira labels: `devloop`, `geblokkeerd`, `wacht-op-voorganger`, `review-geslaagd`, `review-bezig`, `wacht-op-carlo` (epic, CHG-212). Link type `Herstel`: outward "is herstel van", inward "wordt hersteld door".
+Jira statuses (model names): To Do, In Progress, Tests, In Review, Klaar voor merge, Done. Search and transition by status id per project, never by name; the table lives in `.devloop/jira.json` in the hoofdworktree (outside git).
+Jira labels: `devloop`, `in-bouw`, `in-test`, `herstel-voorrang`, `review-bezig`, `review-geslaagd`, `wacht-op-voorganger`, `geparkeerd`, `geblokkeerd`, `wacht-op-akkoord`, `in-eindcontrole`, `gepauzeerd`, `wacht-op-carlo`, `vrijgave-open`, `grootte-akkoord`. Link types `Herstel` (outward "is herstel van", inward "wordt hersteld door") and `Antwoord`. Epic comments `Basis: <sha>` and `Planbranch: <naam>`.

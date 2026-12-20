@@ -1,42 +1,38 @@
 ---
 name: testplan-economy
-description: Turns the acceptance criteria of a taakbrief into a compact testplan table that extends existing tests first. Use for Trace when testing a task after the build (ACT-32.2), before writing tests.
+description: Turns acceptance criteria into a compact testplan table that extends existing tests first. Use for Trace in Loop 1 for deel A of a slice (ACT-02.63), and after the build for deel B and the tests of a task (ACT-32.2) or of the feature (ACT-34.3).
 ---
 
 # Testplan economy
 
-**Status:** concept in staging.
-**Language:** the table, the measure line and anything that goes to Jira or Carlo are Dutch. Keep the column names and the actions UITBREIDEN, AANPASSEN, NIEUW, SKIP verbatim.
+**Language:** the table, the measure line and anything for Jira or Carlo are Dutch. Keep the column names, the actions UITBREIDEN, AANPASSEN, NIEUW, SKIP and the outcomes PASS, FAIL, FAIL-VOORGANGER, SKIP, NIET GETEST verbatim.
 
 ## Purpose
 Cover every criterion with as few new tests as possible. The testplan is the only thing about tests that reviewers read.
 
-## When
-After the build: the task is in status Tests and you are on its taakbranch (ACT-32.2). Order: steps A, then B, then write, run and commit the tests.
+## Deel A: plan rows (Loop 1, ACT-02.63; one run per slice, no code)
+**Input:** the items' criteria and "Afhankelijk van" lines, the use cases of the slice, §8 of the plan, contract and class diagram (also of another slice a predecessor is in). Write no files and no tests; the rows go into your final message.
+1. **Per criterion** one row: `AC-id | niveau | case-type`. Level: the lowest that proves it (unit, then integratie, then e2e for chain criteria). Case type: happy, grens, fout, only what the criterion or a risk names.
+2. **Per line "Afhankelijk van: <item-ID>"** (not `geen`) exactly one row with AC-id `voorganger <item-ID>`: a content dependency → niveau integratie, a case type and one line of scenario in which the task uses the real code of the predecessor (derived from the reason and the signature; a frontend task on its backend task: a contract test without browser); a dependency on shared files or the order of PRC-36 → "n.v.t." with reason. "Mag parallel met" gets no row.
+3. **Feature criteria:** one row per AC of the slice's use cases that is no task criterion, and per §8 scenario marked `feature`; source the AC-ID or `<UC-NN> §8 S<n>`. Morpheus places them in the epic item.
 
-## Input
-`task-brief-r<n>.md` (criteria AC-n, expected files, stack) and the **existing tests** in the repo, including the builder's tests on the taakbranch. No reasoning from the builder.
+## Deel B: actions (after the build)
+**Task (ACT-32.2):** in the taakworktree, input `task-brief-trace-r<n>.md` (deel A included) and the existing tests, including the builder's. A task without deel A: make the rows from the criteria first, before reading code or tests. No reasoning from the builder.
+4. **Needed?** Already covered by an existing test? SKIP, only with a reference to that test, only if it exists and is green (run it); for a voorgangersrij only a test that uses the real code of the predecessor without mock.
+5. **Extend first.** UITBREIDEN (or AANPASSEN when the behaviour changes on purpose, with the reason); NIEUW only if neither works.
+6. Target file and reason per row, one line. Then write, run and commit the tests.
+7. **Outcome per row:** PASS; FAIL (fault in the task); FAIL-VOORGANGER only when the predecessor strictly deviates from its own AC, contract or class diagram: commit the failing voorgangerstest; NIET GETEST by the environment (say so; it is a disruption, not a fail) or for another reason (counts as FAIL). Both follow the plan and it still fails, or unclear where: report "twijfel". FAIL and FAIL-VOORGANGER in one round: report "gemengd". A predecessor in another epic counts only if its code is in the base of the featurebranch.
 
-## Steps
-**A. Plan rows, from the criteria only.** Read no production code and no tests yet.
-1. One row per criterion. No criterion without a row.
-2. **Level:** the lowest level that proves the criterion: unit, then integration, then e2e. E2e only when the criterion is about the chain.
-3. **Case type:** happy, grens, fout; only the boundary and error cases the criterion or a risk names.
-
-**B. Action per row, after reading code and existing tests.** Reading test code is needed to see what is covered.
-4. **Needed?** Is the criterion already covered by an existing test? Then SKIP, only with a reference to that test, and only if it exists and is green (run it).
-5. **Extend first.** If an existing test can take the criterion, choose UITBREIDEN (or AANPASSEN if the behaviour changes on purpose, with the reason). NIEUW only if neither works.
-6. Target file and reason per row, one line.
+**Feature (ACT-34.3):** in the featureworktree, input the epic item. Per featurecriterion deel B, featuretests, run the parts without browser, commit only test files. After the main session's full gate run: test fault or app fault; fix your own test fault once; then per featurecriterion PASS, FAIL, SKIP or NIET GETEST with the gate-runner output (path and sha) as evidence.
 
 ## Format
-Table under `## Testplan` in your final message (and in the local report if the caller names one, outside git):
-`AC-id | niveau | case-type | actie | doelbestand | reden`.
-Below the table the measure: count UITBREIDEN : NIEUW : AANPASSEN and the expected net test lines.
+Table under `## Testplan` in your final message and in the report: `AC-id | niveau | case-type | actie | doelbestand | reden`. Below it the measure: UITBREIDEN : NIEUW : AANPASSEN and the expected net test lines. Report headings `## AC-n`, `## voorganger <item-ID>`, `## <slice>-F<n>`.
 
 ## Limits
 - Never change an existing test to make it green; AANPASSEN only with a reason from the criterion.
-- Never minimise below the criteria: every criterion has at least one test that can fail.
-- A criterion that cannot be tested: stop and return the question to the caller.
+- Never below the criteria: every criterion has a test that can fail.
+- No mock of a predecessor in a voorgangerstest.
+- A criterion that cannot be tested: stop and return the question.
 
 ## Validation
-Every criterion has a row; extending comes before new; no test that cannot fail; plan rows made before reading code or tests; every SKIP points to an existing green test; plan made after the build, not before.
+Every criterion and every dependency has exactly one row; extending before new; deel A made before reading code or tests; every SKIP points to an existing green test; no mock in a voorgangerstest.

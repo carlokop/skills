@@ -1,35 +1,31 @@
-# Start, pick-up, resume, pause and stop (PRC-30, PRC-25)
+# Cold start, pick up and set up a feature (PRC-30)
 
-## Cold start (GOV-32): ignore check and Sentinel app
-First cold start of a project, after the ignore check below: ask Carlo which Sentinel app the loop addresses (default `ck-sentinel`) and give it to AGT-32, who writes it as `app_slug` when he creates `.devloop/jira.json`.
-Before anything else, check with `git check-ignore -q .devloop/` that `.devloop/` is ignored (it holds `jira.json` and the local reports). If not, get the proposal with `python3 -I ~/.config/devloop/bin/worktree-lifecycle.py ignore-voorstel --repo <hoofdworktree>` and put the choice to Carlo: a line in `.gitignore` (that is a commit) or in `.git/info/exclude` (no commit). You change neither yourself; nothing starts until it is ignored. Do the same for `.worktrees/` before PRC-35.
+## Cold start (GOV-32)
+1. ACT-25.1 first (`limit-resume.md`).
+2. `git check-ignore -q .devloop/` and `.worktrees/`. Not ignored: get the proposal with `worktree-lifecycle.py ignore-voorstel --repo <hoofdworktree>` (via AGT-32) and let Carlo choose `.gitignore` (a commit) or `.git/info/exclude`. You change neither; nothing starts until both are ignored.
+3. First cold start of a project: ask Carlo for the Sentinel app (default `ck-sentinel`); AGT-32 writes it as `app_slug` when he creates `.devloop/jira.json`.
+4. Allowlist `~/.config/devloop/allowlist-<project>.json` (`<project>` = folder name of the hoofdworktree): without `omgeving` no taakworktree can be made; tell Carlo. You write an allowlist only after Carlo approved its literal commands.
 
-## Pick up work (PRC-30)
-Runs after the cold start, when the previous feature is on Klaar voor merge or Done, and on every resume. AGT-32 searches (`jira-taakstroom`, by status id from `.devloop/jira.json`):
-1. ACT-30.1: In Progress, Tests, In Review or Klaar voor merge on Carlo with label `devloop`: first the epic of this folder, then a hersteltaak of a feature waiting on merge. Found: route (`SKILL.md`).
-2. ACT-30.2/30.3: In Progress without assignee: AGT-32 assigns them to Carlo, adds `devloop` and a comment, then route.
-3. ACT-30.4: the first epic in To Do (Jira order) whose predecessors are Done. None: tell Carlo "niets te doen" and stop.
-4. X6: is another feature still waiting on merge? No: pick up. Yes: ACT-30.9, test independence as in `parallel.md` (Jira links and expected files; Atlas on doubt). Dependent: wait until that feature is Done.
-5. ACT-30.6: AGT-32 sets epic and tasks In Progress, on Carlo, `devloop`; a backend task waiting on its frontend task gets `geblokkeerd`.
-6. ACT-30.7: AGT-32 creates the featurebranch from main without checking it out (`git branch`, plain push), or uses it if it exists; name and basis sha go into the epic. Plan and rules are read from that basis (`git show <basis>:<path>`), never from the working tree.
-7. X4: signal "laatste epic"? Then, in parallel with routing, start ACT-30.8: request the next slice in Loop 1 (PRC-02 of model 1.0, with GOV-07 and GOV-18; skills `regie`, `backlog-regie`).
+## Pick up (ACT-30.1..30.9)
+AGT-32 searches (`jira-taakstroom`):
+1. ACT-30.1: active work on Carlo with `devloop`. Found: route (`SKILL.md`). The epic of a task comes from its Jira parent.
+2. ACT-30.2/30.3: In Progress without assignee: assign, `devloop`, comment; route.
+3. ACT-30.4: first epic in To Do whose predecessors are Done. None: "niets te doen" in the session, stop.
+4. X6: a finished feature still waits on the overview (GOV-49 open): wait, start no new feature. Another feature on Klaar voor merge: ACT-30.9, independence as `parallel.md` step 3; dependent: wait. Otherwise pick up.
+5. ACT-30.6: epic and tasks In Progress, on Carlo, `devloop`.
+6. ACT-30.7: AGT-32 runs `git fetch origin`, `worktree-lifecycle featurebranch` (from `origin/<basis>`, no checkout), `taak-merge merge --remote-bron <planbranch> --push`; base sha = that merge commit, as comment `Basis: <sha>` on the epic. Planbranch missing or merge conflict: epic parked (ACT-37.7, hard question; choices in `overview.md`).
+7. X4: signal `laatste epic`? Then in parallel ACT-30.8: ask Loop 1 for the next slice (skills `regie`, `backlog-regie`).
 
-Branch names and the base branch follow the project; its push hook may refuse other patterns (for example `task/<digits>-<slug>` with base branch `<base>`). If the featurebranch name does not fit the pattern, ask Carlo.
+Branch names follow the project's push-hook pattern; a name that does not fit: ask Carlo.
 
-Jira unreachable: wait, tell Carlo, try again; after 2 failed attempts GOV-37 (retry or stop).
+## Set up (ACT-30.10..30.13)
+8. **ACT-30.10 Base check.** AGT-32 `maak-integratie` on the base sha; you run `installeer` and then the snelle set (`build.md` "Gate-runner calls") in the integratieworktree, both in the background, `--basis` = `git rev-parse <featurebranch>`. **X9:** green → ACT-30.11; red or exit 2 → epic parked "basis rood na installatie"; disruption → once more, the second time parked.
+9. **ACT-30.11 Task graph.** AGT-32 exports `.devloop/<epic>/graaf.json`; you run `itemplan.py graaf --export .devloop/<epic>/graaf.json [--hotspotlijst .devloop/hotspots.json]`. AGT-32 sets or removes `wacht-op-voorganger` from `wacht_op`. No new dependency, except a herstel- or antwoordtaak to its source task while that is not merged, and a waiting task to the hersteltaak of its voorgangerstest. Also after ACT-38.5 and ACT-30.13. **X10:** `geldig` → X12; otherwise epic parked "graaf ongeldig (X10)".
+10. **X12 Size.** `taken_met_plan` ≤ 10, or label `grootte-akkoord` on the epic → PRC-37 (ACT-37.3). Otherwise epic parked "feature te groot (X12)"; no task starts.
+11. **ACT-30.12 Move the base** (after a plan change with new commits on the planbranch). Wait for the outcome of the last ACT-37.11 and until no featureworktree exists; task merges wait. AGT-32: `git fetch origin`, `taak-merge --remote-bron <planbranch> --push`, label `vrijgave-open`; conflict: AGT-32 `maak-feature`, Neo repeats the merge and resolves, AGT-32 pushes and runs `opruim`. Then ACT-37.11 (`review.md`) and **X11:** green → ACT-30.13; red or disruption → the route of XP16, `vrijgave-open` stays. New `Basis: <sha>` only after a successful push. Second failure (second conflict, Neo stopped, push failed twice): epic parked "basis verzetten twee keer mislukt". No task starts on the new base while it is not green, except the hersteltaak of the integration gates.
+12. **ACT-30.13 Release after a plan change** (AGT-32, on the strength of GOV-18): new tasks In Progress with `devloop`; touched parked tasks free via ACT-38.5; `vrijgave-open` off. Then ACT-30.11.
 
-## Resume (ACT-25.1, ACT-25.2)
-1. State: AGT-32 reads statuses, labels and comments of the open epic(s); you read `git status` and `git log`.
-2. Clean up an interrupted git operation: remove a leftover `index.lock` (only when no git process runs), abort an unfinished rebase or merge.
-3. Last completed step: the trailers (`Jira`, `Stap`, `Ronde`) in `git log` and the last Jira comment. A step whose trailers exist is skipped; an existing branch is checked out, not created; PRs are looked up by branch name, never created blindly; local files of a round are never overwritten.
-4. An open review request (`review-bezig`): AGT-32 returns comment id, first time and whether a re-request was made; restart the poll (`review.md`).
-5. Open questions: AGT-32 first searches `labels = wacht-op-carlo` and then always reads all comments of those epics; you read the `open (wacht)` lines in `.devloop/besluiten.md`. Ask the open questions first and show the BES with `aanname (open)`.
-6. Route (`SKILL.md`).
+Jira unreachable: wait, tell Carlo, try again; after 2 failed attempts a direct question (GOV-37: opnieuw or pauzeren).
 
-## Pause and stop (ACT-25.7, ACT-25.8)
-- Pause (Carlo): finish the current step, have AGT-32 record the state in Jira, stop.
-- Emergency stop (Carlo): stop all subagents and processes, have the state recorded.
-- Tool `pause-and-stop`; while it does not exist, do it by hand and say so.
-
-## Loop 1 boundary
-A slice plan awaiting Carlo's approval (GOV-31, together with GOV-18) gets the simplicity check in Loop 1 (ACT-21.2): simplicity-guard in plan mode with only plan, requirements and complexity budget; its total line goes verbatim into the approval; it gives no verdict, Carlo decides.
+## Loop 1 in the loop session
+A Loop 1 step during the build (planning, plan change) runs in this session with key `PLAN-<slice>` in every agent description; at most 2 Loop 1 agents while building or testing, up to 5 during stilstand. Its questions come as messages; the planning of that slice waits. A slice plan awaiting Carlo's approval gets simplicity-guard first (ACT-21.2): only plan, requirements and complexity budget; its summary line goes verbatim into the approval.

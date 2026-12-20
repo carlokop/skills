@@ -33,7 +33,7 @@
     {
       "name": "devloop",
       "source": "./agents/devloop",
-      "description": "Dev-loop (Loop 2): agents task-planner en simplicity-guard en 14 skills voor het bouwen van Ready backlog-items."
+      "description": "Dev-loop: agents Morpheus, backlog-manager en simplicity-guard en 17 skills voor het plannen (Loop 1) en bouwen (Loop 2) van backlog-items."
     }
   ]
 }

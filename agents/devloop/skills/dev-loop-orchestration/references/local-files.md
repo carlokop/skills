@@ -1,33 +1,51 @@
 # Local files, rounds and commit trailers
 
 ## Place
-`.devloop/` in the hoofdworktree (in a PRC-35 worktree: `.devloop/` of that worktree), outside git: before the first run check it is ignored (`worktree-lifecycle ignore-voorstel`). Per task `.devloop/<epic>/<taak>/`, per feature `.devloop/<epic>/_feature/`. Files are Dutch, never overwritten; a new round gets a new file. `.devloop/jira.json` holds the Jira table and `app_slug` of the project (AGT-32 creates it the first time); `.devloop/besluiten.md` is the local decision log (`decision-log`).
+`.devloop/` only in the hoofdworktree, outside git (check it is ignored before the first run). Files are Dutch and never overwritten; a new round gets a new file. Agents get absolute paths.
 
-## Round
-Two counters. The **round number** `r<n>` of a task starts at 1 and goes up with every build attempt (tests failed, gates red, Atlas "code terug", also after a GOV-37 decision); it is never reused, so files and trailers are never overwritten. The **limit counter** (3 test rounds, 3 times red gates, 2 herstelrondes) starts again after a GOV-37 decision. A hersteltaak has its own rounds. AGT-32 counts both from Jira (step comments, `Herstel` links, `Bron:` comment); you ask him.
+| Path | Writer | Content |
+|---|---|---|
+| `.devloop/jira.json` | AGT-32 (first time) | Jira table and `app_slug` of the project |
+| `.devloop/besluiten.md` | you | local decision log (`decision-log`) |
+| `.devloop/hotspots.json` | Carlo (optional) | extra serie-hotspots `{"serie": [...]}` for `itemplan --hotspotlijst` |
+| `.devloop/lopend/` | `gate-runner`, `installeer`, `review-poll` | lopend-merkteken per key; never edit |
+| `.devloop/omgeving/<worktree>.env` | `worktree-lifecycle` | omgevingsbestand of a worktree; pass only the path, never read it |
+| `.devloop/poortblokken.json` | `worktree-lifecycle` | poortblok register; never edit |
+| `.devloop/limiet-poort/` | `limiet-poort` | session lock, agent counter; never edit |
+| `.devloop/plan-<slice>/` | Morpheus | item and epic concepts of Loop 1 (removed by ACT-02.67) |
+| `.devloop/<epic>/graaf.json` | AGT-32 | export for ACT-02.61 and ACT-30.11 |
+| `.devloop/<epic>/goedgekeurd/<item-ID>.md` | `itemplan` | local copy of the approved item text |
+| `.devloop/<epic>/<epic>/item.md` | AGT-32 | export of the epic item (ACT-34.1) |
+| `.devloop/<epic>/_integratie/<sha>/` | `gate-runner`, `installeer` | integration gates per featurebranch sha |
+| `.devloop/<epic>/_feature/` | Trace, Atlas, `gate-runner` | `featuretest-r<n>.md`, `conformiteit-r<n>.md`, `atlas-oordeel-r<n>.md`, `gates-r<n>/` |
 
-## Names
+Per task `.devloop/<epic>/<taak>/`:
 | File | Writer | Content |
 |---|---|---|
-| `plan-uittreksel.md` | you | plan sections and rule files from the basis, basis sha on top |
-| `jira-taak-r<n>.md` | you, from AGT-32 | task, subtasks, comments as AGT-32 returned them |
-| `task-brief-r<n>.md` | you, verbatim from task-planner | taakbrief of that round |
-| `gates-r<n>-<k>/` | `gate-runner` | logs and JSON result, per attempt; `gates-merge-<sha7>/` for a merge; never reuse a folder |
-| `testrapport-r<n>.md` | Trace | test plan, then per criterion PASS/FAIL/SKIP/NIET GETEST with evidence |
-| `conformiteit-r<n>.md` | Trace | conform or afwijking per werkpakket |
-| `atlas-oordeel-r<n>.md` | Atlas | aanvaardbaar, code terug or planafwijking per item |
-| `ui-gates-r<n>/` | you (ACT-36.5) | a11y, viewports, console, budget, screenshots per viewport |
-| `ontwerpreview-r<n>.md` | Trace | design review PASS/FAIL |
-| `_feature/featuretest-r<n>.md`, `_feature/conformiteit-r<n>.md`, `_feature/atlas-oordeel-r<n>.md` | Trace, Trace, Atlas | the same for the feature |
+| `item.md` | AGT-32 (M1) | item description from Jira; a new export replaces it |
+| `task-brief-r<n>.md` | `itemplan brief --voor bouwer`, or Morpheus (task without plan) | taakbrief of that round |
+| `task-brief-trace-r<n>.md` | `itemplan brief --voor trace` | the same with Testplan deel A |
+| `plan-uittreksel.md`, `jira-taak-r<n>.md` | you | only for a task without plan |
+| `bevindingen-r<n>.md` | you | findings of the previous round, from round 2 |
+| `installatie/` | `installeer` | logs per run |
+| `gates-r<n>/`, `gates-merge-<sha7>/` | `gate-runner` | logs and JSON per run (numbered subfolders) |
+| `testrapport-r<n>.md` | Trace | testplan, per criterion and per `voorganger <item-ID>` PASS/FAIL/FAIL-VOORGANGER/SKIP/NIET GETEST with evidence |
+| `test-r<n>.json` | you | `agent_id`, `uitkomst`, `head` after XP11 geslaagd |
+| `conformiteit-r<n>.md` | Trace | conform or afwijking |
+| `atlas-oordeel-r<n>.md` | Atlas | verdict per item |
+| `ui-gates-r<n>/`, `ontwerpreview-r<n>.md` | you, Trace | UI check and design review |
 
-## Schema (every report)
-Header block: `taak` (or epic), `stap` (ACT id), `ronde`, `head` (sha), `uitkomst`, `datum`; for conformity reports the required fields are those under "Report header" in `conformity-check`. A report with a missing required header field is ONVOLLEDIG: ask the writer once more, then GOV-37 (a). Then one section per item with a stable heading (`## AC-1`, `## WP-2`, `## Item 3`), each with its evidence: command and result, test name, file and line, or plan section. The Feature Brief and Jira comments refer to `<file>#<heading>`.
+## Round
+The **round number** `r<n>` of a task starts at 1 and rises with every build attempt (tests failed, gates red, code terug, also after a decision); it is never reused. The **limit counter** restarts after Carlo's decision in the overview. An interrupted round does not count. AGT-32 counts from Jira; you ask him.
+
+## Report schema
+Header: `taak` (or epic), `stap` (ACT id), `ronde`, `head` (sha), `uitkomst`, `datum`. A missing header field: ask the writer once more, then the report counts as a failed run. Then one section per item with a stable heading (`## AC-1`, `## voorganger S03-001`, `## S03-F1`, `## WP-2`), each with evidence. The Feature Brief and Jira comments refer to `<file>#<heading>`.
 
 ## Commits
-Messages are Dutch. Trailers on every commit of the loop:
+Dutch messages, with trailers on every loop commit:
 ```
 Jira: <Jira key>
 Stap: <ACT id>
 Ronde: <n>
 ```
-Merge commits: `Merge <taakbranch> in <featurebranch>` (AGT-32, task merge), `Merge <featurebranch> in <taakbranch>` and `Merge origin/<main> in <featurebranch>` (the builder, on a conflict; otherwise AGT-32). A step whose trailers already appear in `git log --grep` is not repeated.
+Merge messages: `Merge <taakbranch> in <featurebranch>` (`taak-merge`), `Merge <featurebranch> in <taakbranch>` (ACT-33.12, ACT-32.8), `Merge origin/<main> in <featurebranch>` (ACT-34.10, ACT-34.2). A step whose trailers already appear in `git log <branch> --grep` is not repeated.

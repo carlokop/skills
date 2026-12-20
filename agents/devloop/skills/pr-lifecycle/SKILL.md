@@ -1,62 +1,77 @@
 ---
 name: pr-lifecycle
-description: "Use as backlog-manager for git and GitHub in Loop 2: push, task PR and feature PR, review request to the cloud Sentinel, merges into task and feature branches, and CI."
+description: "Use as backlog-manager for git, GitHub and the worktree tools in Loop 1 and Loop 2: planbranch, featurebranch, worktrees, push, task PR and feature PR, review requests to the cloud Sentinel, task merges, and CI."
 ---
 
 # PR lifecycle (backlog-manager, AGT-32)
 
-Per feature one featurebranch and one feature PR to main; per task one taakbranch and one task PR to the featurebranch. "Main" is the project's base branch. Creating the featurebranch (ACT-30.7) and taakbranches (ACT-31.2, ACT-32.1) and every Jira action: `jira-taakstroom`.
+Per feature one featurebranch and one feature PR to main; per task one taakbranch in its own taakworktree and one task PR to the featurebranch. "Main" is the project's base branch. `<H>` = hoofdworktree; it stays on the base branch, you never check out a branch there. Every Jira action: `jira-taakstroom`.
 
-**Language:** PR titles, PR bodies, PR comments, merge and commit messages and messages to Carlo are Dutch. The review request line is a command and stays as written.
+**Language:** PR titles and bodies, PR comments, commit and merge messages and messages to Carlo are Dutch. The review request line is a command and stays as written.
 
 ## Hard limits
-- **No content commits.** Developers and Trace commit. You only make the merge commits described below.
-- **Plain pushes only:** `git push -u origin <branch>` the first time, then `git push`. Never force (`--force`, `--force-with-lease`), never a refspec to another branch, never to main. `taak-merge` pushes with an explicit refspec to the same branch name; that is allowed. Never rebase a pushed branch; integrate with merges.
-- **Always merge commits** (`--no-ff`); never squash or rebase. Message: `Merge <taakbranch> in <featurebranch>` (or `Merge <main> in <featurebranch>`, `Merge <featurebranch> in <taakbranch>`), then a blank line and the trailers `Jira: <KEY>`, `Stap: <ACT-id>`, `Ronde: <n>`.
-- **Carlo merges to main (GOV-42).** Never `gh pr merge`, no auto-merge, never approve a PR. GitHub should mark a task PR merged once its commits are in the featurebranch (assumption, unverified).
-- **One PR per branch.** Before creating, look it up: `gh pr list --head <branch> --state all --json number,state,url`. Exists: update it.
+- **Commits:** only the merge commits below and the plan documents of ACT-02.64. Never code, tests or rule files.
+- **Plain pushes only:** `git push -u origin <branch>` the first time, then `git push`. Never force, never a refspec to another branch, never to main. `taak-merge --push` pushes with a refspec to the same branch; that is allowed. Never rebase.
+- **Merge commits** (`--no-ff`), never squash. Message `Merge <bron> in <doel>`, a blank line, the trailers `Jira: <KEY>`, `Stap: <ACT-id>`, `Ronde: <n>`.
+- **Carlo merges to main (GOV-42).** Never `gh pr merge`, no auto-merge, never approve a PR.
+- **One PR per branch.** Look it up first: `gh pr list --head <branch> --state all --json number,state,url`.
+- **Folders:** in a worktree always `cd <absolute path> && git …`; never `git -C`.
 
-## Task PR (ACT-32.6)
-When: the task is tested, plan-checked, and does not wait for a predecessor outside the featurebranch.
-1. If the task waited for a predecessor that is now in the featurebranch (ACT-32.8): check out the taakbranch, `git merge --no-ff <featurebranch> -m "<message>"`. Never `update-ref` on a checked-out branch. Conflict: `git merge --abort`, task back to In Progress ("mergeconflict"), the builder of the task resolves (ACT-33.12; Neo for a Neo-licht task), no test round. Then the main session runs the gate-runner on the merge sha; green: merge sha and gate result in Jira; red: back to In Progress (ACT-32.3).
-2. Push the taakbranch. Create the PR, not as draft: `gh pr create --base <featurebranch> --head <taakbranch> --title "<KEY> <titel van de Jira-taak>" --body "Jira: <KEY>"`. A hersteltaak before the merge uses the existing PR of its original task: push only.
-3. If the project CI does not run on PRs to the featurebranch: comment the gate-runner result on the PR: `Gate-uitslag <sha>: <groen|rood>`. A trace for Carlo and Jira, not input for Sentinel.
-4. Then the code review request.
+## Loop tools
+Always as `python3 -I ~/.config/devloop/bin/<tool>.py …`, written exactly so. Return the JSON fields `uitkomst`, `uitslag` and the ones named below verbatim. Before `featurebranch`, `maak-plan` and `taak-merge --remote-bron`: `git fetch origin` in `<H>`. Not yours: `installeer`, `controleer` (the main session).
 
-## Review request (PRC-33)
-- **Types:** task PR `code`; risk task additionally `security`, only after the code review for this head passed or was deliberately skipped; feature PR `security`. A new commit invalidates earlier outcomes; after a security rejection and its hersteltaak, code review first again.
-- **One request at a time in the whole loop:** check `review-bezig` in Jira first (`jira-taakstroom`).
-- **Place it (ACT-33.15):** `gh pr comment <n> --body "@<app_slug> <type> review"` (`app_slug` from `.devloop/jira.json`). Its own line, never in a quote or code block. After a GOV-37 (d) one-time override the line is `@<app_slug> <type> review parts=<n>`. The id is the number after `#issuecomment-` in the returned URL; its time: `gh api repos/<owner>/<repo>/issues/comments/<id> --jq .created_at`; set `review-bezig` and the Reviewverzoek comment in Jira; return comment id and time of the first request.
-- **Wait (ACT-33.2):** the poll subagent (AGT-33) runs `review-poll --verzoek-id <id> --eerste-verzoek <tijd van het eerste verzoek>`. It places nothing itself. Map its outcome with `references/review-poll-outcomes.md`.
-- **One new request (ACT-33.3):** at most one per review, placed by you the same way. Then the poll runs again: `review-poll --verzoek-id <new id> --eerste-verzoek <time of the first request> --na-nieuw-verzoek`.
-- **Stale request (ACT-33.18):** label `review-bezig` older than 180 min: look at the request comment on GitHub. Bot 👀 still there and no outcome or error from the bot: job still running, stop for GOV-37 (a). Otherwise the label can go.
-
-## Task merge (ACT-33.10)
-When the task has `review-geslaagd`:
-`python3 -I ~/.config/devloop/bin/taak-merge.py merge --repo <repo> --taak <taakbranch> --feature <featurebranch> --bericht "<message>" --push`
-| `uitkomst` | Next |
+| Step | Command |
 |---|---|
-| `gemerged`, `al_gemerged` | release waiting successors (ACT-33.13, `jira-taakstroom`), merge sha in Jira |
-| `conflict` | the builder of the task resolves (ACT-33.12): featurebranch into taakbranch, then Tests again |
-| `uitgecheckt` | stop for GOV-37 (c) |
-| `race` | run again once; second time GOV-37 (c) |
-| push `mislukt`, any other | stop and report |
+| ACT-30.7 featurebranch | `worktree-lifecycle.py featurebranch --repo <H> --branch <F> --basis <main>`, then `taak-merge.py merge --repo <H> --feature <F> --remote-bron <planbranch> --bericht "<…>" --push`; base sha = the new featurebranch sha from the output |
+| ACT-30.10 | `worktree-lifecycle.py maak-integratie --repo <H> --epic <E> --sha <base sha>` |
+| ACT-30.12 | `taak-merge.py merge --repo <H> --feature <F> --remote-bron <planbranch> --bericht "<…>" --push` |
+| ACT-37.4 (M1) | `worktree-lifecycle.py maak-taak --repo <H> --epic <E> --taak <T> --branch <taakbranch> --van <F> [--env-van <H>/.env]`; return `worktree`, `branch_status`, `start_sha`, `poortblok`, `omgeving` |
+| ACT-33.10 | `taak-merge.py merge --repo <H> --taak <taakbranch> --feature <F> --bericht "<…>" --push` |
+| ACT-37.10 | `worktree-lifecycle.py opruim --repo <H> --pad <H>/.worktrees/<E>-<T> --branch-verwijderen` |
+| ACT-37.11 | `worktree-lifecycle.py verzet --repo <H> --epic <E> --sha <featurebranch sha>` |
+| ACT-34.10 | `worktree-lifecycle.py maak-feature --repo <H> --epic <E> --branch <F> [--env-van <H>/.env]` |
+| end of ACT-34.3 | `worktree-lifecycle.py opruim --repo <H> --pad <H>/.worktrees/<E>-feature` |
+| ACT-02.66 | `worktree-lifecycle.py maak-plan --repo <H> --slice <S> --branch <planbranch> --basis <main> --plan-prefix <prefix>` |
+| ACT-02.67 | `worktree-lifecycle.py opruim --repo <H> --pad <H>/.worktrees/plan-<S>` |
+| start | `worktree-lifecycle.py ignore-voorstel --repo <H>` |
+
+`loopt_nog`, `uitgecheckt_elders`, `geen_vrij_poortblok`, `vuil` and every other refusal: stop and report; never retry with other options.
+
+## Task PR (ACT-32.6, in M3)
+1. `cd <W> && git push -u origin <taakbranch>` (later `git push`).
+2. `gh pr create --base <F> --head <taakbranch> --title "<KEY> <titel van de Jira-taak>" --body "Jira: <KEY>"`, not as draft. A hersteltaak before the merge of its original uses the existing PR: push only.
+3. If the project CI does not run on PRs to the featurebranch: `gh pr comment <n> --body "Gate-uitslag <sha>: <groen|rood>"`.
+
+## Featurebranch into a taakbranch (ACT-32.8, route FAIL-VOORGANGER)
+`cd <W> && git merge --no-ff <F> -m "<Merge <F> in <taakbranch> + trailers>"`. Never `update-ref`. Conflict: `git merge --abort`, report "mergeconflict"; the builder resolves (ACT-33.12). Return the merge sha.
+
+## Review request (ACT-33.15)
+- Check X15 first (`jira-taakstroom`). Then `review-bezig` in Jira, then `gh pr comment <n> --body "@<app_slug> <type> review"`; with `parts=<n>` in the order: `@<app_slug> <type> review parts=<n>`. Its own line, never quoted.
+- The id is the number after `#issuecomment-` in the returned URL; its time: `gh api repos/<owner>/<repo>/issues/comments/<id> --jq .created_at`. Write the Reviewverzoek comment. Return id, time and the time of the first request of this review.
+- **One new request (ACT-33.3):** at most one per review, the same way, with the same `parts=<n>` if the first had it.
+- **Stale request (ACT-33.18):** look at the request comment on GitHub: bot 👀 still there and no outcome or error → report "job loopt nog"; otherwise remove `review-bezig` and report.
+
+## Task merge (ACT-33.10, in M4 or M5)
+`taak-merge` as in the table. Report `uitkomst` (`gemerged`, `al_gemerged`, `conflict`, `uitgecheckt` with `pad`, `race`, `push` `mislukt`) and the new featurebranch sha; Jira comment with that sha. Push `mislukt`: run the same command once more (it pushes again without a new merge) only when the order says so.
 
 ## Feature PR (PRC-34)
-1. **All tasks in the featurebranch (ACT-34.1):** per task `git merge-base --is-ancestor <taakbranch> <featurebranch>`.
-2. **Main into the featurebranch (ACT-34.10):** the featurebranch is not checked out while tasks are merged into it. Only now check it out, `git fetch origin && git merge --no-ff origin/<main> -m "<message>"`, push. Conflict: `git merge --abort`, report; the builder (ACT-34.2) redoes the merge on the checked-out featurebranch, resolves and commits with the given message; you push. Trace then runs the feature test again on the checked-out featurebranch. Afterwards, before the next task merge or ACT-34.9, check out the base branch again (`git switch <main>`).
-3. **Open (ACT-34.6)** after the feature test and Atlas' plan check: push, `gh pr create --base <main> --head <featurebranch>`, not as draft. Title `feat(<epic>): <korte omschrijving>`. Body: samenvatting, Feature Brief (`status-report`), traceerlink (epic, taken, branch, commits, tests), checklist (gates, reviews, Atlas, CI), merge-risico (omkeerbaar of niet, blast radius). No Definition of Done in the body.
-4. **Security review** via the review request above (ACT-34.7).
-5. **CI (ACT-34.11):** `gh pr checks <n>`. Green: update the Feature Brief in the PR (ACT-34.7/34.11, `status-report`), then tasks to Klaar voor merge and the Klaar voor merge comment on the epic (ACT-34.8, `status-report`). Red: hersteltaak (ACT-34.4).
-6. **While the PR waits:** at every run of PRC-30 check `gh pr view <n> --json state,mergeable,mergeStateStatus`. Conflict with main: hersteltaak (ACT-34.4).
-7. **Change request from Carlo:** becomes a hersteltaak within the feature's scope (ACT-34.4). New work is not a hersteltaak: report it to the main session as a wish for Loop 1.
-8. **After Carlo's merge (ACT-34.9):** tasks and epic Done; check out the base branch (`git switch <main>`; a branch that is checked out cannot be deleted), then delete task and feature branches (`git push origin --delete <branch>`, `git branch -d <branch>`); a worktree of this feature in `.worktrees/<epic>` is removed with `worktree-lifecycle`.
+1. **ACT-34.1:** per task `git merge-base --is-ancestor <taakbranch or its merge sha> <F>`.
+2. **ACT-34.10:** `maak-feature`; after the main session's installation `cd <FW> && git fetch origin && git merge --no-ff origin/<main> -m "<Merge origin/<main> in <F> + trailers>"`, `git push`. Conflict: `git merge --abort`, report; the builder redoes the merge in `<FW>` (ACT-34.2); you push.
+3. **ACT-34.3:** push Trace's test commits from `<FW>`; afterwards `opruim` of `<FW>`.
+4. **ACT-34.6:** `gh pr create --base <main> --head <F>`, not as draft. Title `feat(<epic>): <korte omschrijving>`. Body: samenvatting, Feature Brief (`status-report`), traceerlink (epic, taken, branch, commits, tests), checklist (gates, reviews, Atlas, CI), merge-risico. No Definition of Done in the body.
+5. **ACT-34.11:** `gh pr checks <n>`; update the Feature Brief in the PR with review and CI outcome.
+6. **While the PR waits:** on every PRC-30 run `gh pr view <n> --json state,mergeable,mergeStateStatus`; report the result.
+7. **ACT-34.9** (after Carlo's merge): push the branches of stopped tasks first; `opruim` of the remaining taakworktrees and of `<H>/.worktrees/<E>-integratie`; then delete task, feature and plan branches (`git push origin --delete <branch>`, `git branch -d <branch>`).
+
+## Planbranch (Loop 1)
+- **ACT-02.64:** in the plan-werkmap `cd <H>/.worktrees/plan-<S> && git add <plan documents> && git commit` (Dutch message, trailers with `Jira: PLAN-<S>`), then `git push -u origin <planbranch>`. No PR.
+- The planbranch stays until ACT-34.9.
 
 ## Resume and idempotency
-Every push and PR action gets a Jira comment (step, branch, commit). On resume: `git status --porcelain` (foreign changes: stop and report; the install changes named in your order are not foreign), remove `.git/index.lock` only when no git process runs, abort an unfinished merge, look up the PR by branch name, then repeat the step.
+Every push and PR action gets a Jira comment (step, branch, commit). On resume: in the worktree of the step `git status --porcelain` (foreign changes: stop and report), remove `.git/index.lock` only when no git process runs, abort an unfinished merge, look up the PR by branch name, then repeat the step. The tools are idempotent (`al_aanwezig`, `al_opgeruimd`, `al_gemerged`).
 
 ## Unverified
-Branch protection on the repo; a loop account that may push and is collaborator for Sentinel but has no merge rights. Without it "no merge" is only an agreement. Requesting Carlo as reviewer only works with such a separate account.
+Branch protection on the repo; a loop account without merge rights. Without it "no merge" is only an agreement.
 
 ## Validation
-No second PR per branch; no force push, rebase after push, refspec to another branch or push to main; merge commits only, with Dutch message and trailers; no content commit; review request only with no other open; task merge only when the featurebranch is checked out nowhere; main merged before the feature PR; Klaar voor merge only with security review passed (or skipped by Carlo) and green CI.
+No second PR per branch; no force push, rebase, refspec to another branch or push to main; merge commits only, Dutch with trailers; no content commit outside ACT-02.64; a review request only with none open; never a checkout in the hoofdworktree.

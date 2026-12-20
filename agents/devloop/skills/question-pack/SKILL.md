@@ -1,47 +1,48 @@
 ---
 name: question-pack
-description: Routes and bundles questions from agents during the build into one question pack for Carlo. Use in the main session when an agent returns a question that code, docs or the decision log cannot answer.
+description: Routes and judges questions from agents during the build, and composes the overview for Carlo (PRC-38). Use in the main session when an agent returns a question that code, docs or the decision log cannot answer, and when the overview is due (end of slice, stilstand, Carlo asks).
 ---
 
-# Question pack
+# Questions and the overview
 
-**Status:** concept in staging.
-**Language:** questions are for Carlo: Dutch, plain language. Every question starts with "Het gaat om".
+**Language:** everything for Carlo is Dutch, plain language. Every question starts with "Het gaat om".
+
+Nothing waits for a dialog: a question gets its recommended choice applied, or the task is parked; Carlo answers in the overview when he is there.
 
 ## Step 1: answer it yourself
-Search code, docs and the decision log (`decision-log`: `.devloop/besluiten.md`, else the `BES-` comments on the epic). Found: record it with `decision-log`, ask nothing.
+Search code, docs and the decision log (`decision-log`: `.devloop/besluiten.md`, else the `BES-` comments on the epic) and the open VR. Found: record it with `decision-log`, ask nothing.
 
 ## Step 2: route
-Sort each question to the document where the answer belongs; in doubt it is a product question.
-
 | Question is about | Route |
 |---|---|
 | intent of a requirement, use case or business rule | socrates-licht first; if it cannot answer literally from the document, Socrates |
 | a paginabrief | Socrates |
 | design or implementation (model, contract, plan) | Atlas |
-| product choice, or doubt | Carlo, in the pack |
+| product choice, or doubt | Carlo |
 
 The main session never decides on content.
 
-## Step 3: the pack
-For what remains: one pack per plan, at most 6 questions. Per question:
+## Step 3: hard or not (ACT-27.8)
+Use `risk-triggers`. **Hard** = irreversible or risky (security, data loss, production); a product choice without advice; schema, contract or package outside the plan. A product choice with advice is not hard.
+- **Not hard (ACT-27.9):** apply the recommended choice. You assign the number; AGT-32 places `VR-<nr>` with status `aangenomen` on the epic (`status-report`) and sets `wacht-op-carlo`; record a BES `aanname (open)`. No epic: a session message instead.
+- **Hard:** park the task (feature level: the epic); no epic: BES `open (wacht)` and a session message, the loop waits.
+- **Loop 1 questions during the build** (GOV-06, GOV-17, GOV-18, grill rounds): a session message; that slice's planning waits.
 
-| Field | Content |
-|---|---|
-| Vraag | "Het gaat om …", one sentence, plain language |
-| Waarom | what depends on it |
-| Standaardantwoord | what the loop does without an answer; only for a technical, reversible choice. A choice that hits a risk trigger keeps blocking (check with `risk-triggers`) |
-| Blokkerend | only the dependent task waits |
-| Risicovol of onomkeerbaar | then never continue on the assumption. Red = blocking and (risky or irreversible); red only when also blocking |
-
-A product choice gets no default answer: the task stays put. More than 6 questions: prioritise; the rest waits or becomes a task question in Loop 1.
-
-## Step 4: placing
-AGT-32 places each question as `VR-<nr> op <epic>` (`status-report`). You ask the questions in the session in the fixed form: at most 6 per pack, in at most two question dialogs of at most 4; red at once, the rest at the next stop point. Record answers and assumptions with `decision-log` (`Antwoord op:`). Only an open, non-blocking **technical and reversible** question with a default answer becomes a marked assumption (`Status: aanname (open)` in the log). A product choice stays an open question; only the dependent task waits (AGT-32 sets `geblokkeerd`).
+## Step 4: the overview (ACT-38.1)
+**When:** end of the slice, stilstand (with an alert), or on Carlo's request; not after every parking.
+**Content:** VR with status `aangenomen`; parked tasks and epics, each with its reason and choices (`dev-loop-orchestration/references/overview.md`); tasks with `wacht-op-akkoord`; tasks waiting on Loop 1; stuck review requests; disruptions; a pause; waiting Loop 1 questions; an open planbranch without a feature. Previously closed VR not again.
+**Form:** one session message, sorted by consequence (what blocks most first). Per point:
+```
+<nr>. Het gaat om … (<VR-n | taak <KEY> geparkeerd | epic <KEY> geparkeerd>)
+Waarom: …
+Toegepast of reden: …
+Keuzes: A … (aanbevolen) / B … / C …
+```
+Show the diff for "vingerafdruk klopt niet" and "DoD van de feature ongeldig". AGT-32 posts the overview on the epic. Every answer: `decision-log`; the main session follows `overview.md`.
 
 ## Limits
-- Interactive grilling only when Carlo starts a session himself, never agent against agent.
-- Product and grill questions while preparing a slice in Loop 1 follow `vragen-en-akkoordrondes`, not this skill. Approvals of documents stay questions in the session.
+- Interactive grilling only when Carlo starts it himself, never agent against agent.
+- Approvals of Loop 1 documents follow `vragen-en-akkoordrondes`, as messages during the build.
 
 ## Validation
-Route set before the pack; every question starts with "Het gaat om"; no default answer on a product choice or risky choice; at most 6.
+Route set before judging; every question starts with "Het gaat om"; no applied choice on a hard question; every parked point has its choices.
