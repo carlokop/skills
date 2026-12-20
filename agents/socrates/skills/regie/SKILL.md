@@ -9,6 +9,8 @@ Deze skill is voor **de hoofdsessie** (jij, in gesprek met de gebruiker). Socrat
 
 Het backlog en de stand doe je met `backlog-regie`. Laad die skill bij het openen of hervatten van de sessie van een klantproject.
 
+In de loop-sessie (met de limiet-poort): begin vóór de eerste Agent-aanroep met ACT-25.1 en volg bij een melding van de limiet-poort de tabel met codes, beide uit `devloop:dev-loop-orchestration` (`references/limit-resume.md`). Bij `LIMIET-HARD` dus de pauze met geplande hervatting (ACT-25.10), geen vraag aan de gebruiker.
+
 ## De agents
 
 | Agent | Model | Voor |
