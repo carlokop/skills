@@ -35,8 +35,8 @@ Each order from the main session names a moment (M1..M5) with its step list, or 
   |---|---|
   | step comment | `… <ACT-id> <KEY> r<n> <sha7>` (round and head; `-` where none applies) |
   | Reviewverzoek | `… ACT-33.15 <KEY> Reviewverzoek <type> <sha7> <verzoek-id>` |
-  | Reviewuitkomst | `… ACT-33.9 <KEY> Reviewuitkomst <type> <sha7>` |
-  | integration outcome | `… ACT-37.11 <EPIC> <featurebranch sha7>` |
+  | Reviewuitkomst | `… ACT-33.9 <KEY> Reviewuitkomst <type> <sha7> <verzoek-id>` (id of the last request) |
+  | integration outcome | `… ACT-37.11 <EPIC> <featurebranch sha7> run<n>` (run number, so a repeat after a disruption is posted) |
   | `Basis:`, `Planbranch:` | `… ACT-30.7 <EPIC> Basis <sha7>` (ACT-30.12 the same), `… ACT-02.60 <EPIC> Planbranch <naam>`; line 2 `Basis: <sha>` or `Planbranch: <naam>` |
   | vingerafdruk | `… ACT-02.61 <KEY> GOV-18 <sha7>` (after "huidige tekst accepteren": `… ACT-38.5 <KEY> vingerafdruk <sha7>`); line 2 `vingerafdruk <sha256>` |
   | parking, release | `… ACT-37.7 <KEY> r<n> <reden kort>`, `… ACT-38.5 <KEY> BES-<nr>` |
@@ -78,7 +78,7 @@ Tasks of an epic: `parent = {epic}`. Subtasks are a checklist only; never change
 
 ## Exports for `itemplan`
 Write them with Write, only under `<root>/.devloop/`; never with content you invented.
-- **`.devloop/<epic>/graaf.json`** (ACT-02.61, ACT-30.11): `{"epic": "<KEY>", "taken": [{"key", "titel", "statuscategorie": "new|indeterminate|done", "beschrijving": "<description verbatim>", "geblokkeerd_door": ["<KEY>", …]}], "buiten_epic": [{"key", "titel", "epic": "<KEY>|null", "statuscategorie"}], "epic_item": {"key": "<epic KEY>", "titel", "beschrijving": "<epic description verbatim>"}}`. `taken`: all tasks of the epic, no subtasks. `buiten_epic`: every task outside the epic that a "wordt geblokkeerd door" link points to. `epic_item`: the epic itself (not one of `taken`); always include it, otherwise `itemplan` lists the epic concept as `ontbreekt_in_jira`.
+- **`.devloop/<epic>/graaf.json`** (ACT-02.61, ACT-30.11): `{"epic": "<KEY>", "taken": [{"key", "titel", "statuscategorie": "new|indeterminate|done", "beschrijving": "<description verbatim>", "geblokkeerd_door": ["<KEY>", …]}], "buiten_epic": [{"key", "titel", "epic": "<KEY>|null", "statuscategorie"}], "epic_item": {"key": "<epic KEY>", "titel", "beschrijving": "<epic description verbatim>"}}`. `taken`: all tasks of the epic, no subtasks. `buiten_epic`: every task outside the epic that a "wordt geblokkeerd door" link points to. `epic_item`: the epic itself (not one of `taken`); include `epic_item` when the epic title starts with `<slice>-EPIC – `; an old epic without it: leave the field out (without it a new epic concept lands in `ontbreekt_in_jira`).
 - **`.devloop/<epic>/<taak>/item.md`** (M1): the task description verbatim. Return the Jira title and the sha256 from line 2 (`vingerafdruk <64 hex>`) of the last vingerafdruk comment, or `geen`.
 - **`.devloop/<epic>/<epic>/item.md`** (ACT-34.1): the epic description verbatim; return the sha the same way.
 
@@ -155,7 +155,7 @@ Eerste verzoek: <ISO-tijd van het eerste verzoek van deze review>
 
 **Reviewuitkomst** (ACT-33.9, ACT-33.17; also used by `verdict-normalization`):
 ```
-[backlog-manager] ACT-33.9 <KEY> Reviewuitkomst <type> <sha7>
+[backlog-manager] ACT-33.9 <KEY> Reviewuitkomst <type> <sha7> <verzoek-id>
 Type: <code|security>
 PR: <url>
 Head: <sha>
