@@ -27,9 +27,9 @@ Proef 1b (twee features tegelijk) volgt pas vóór PRC-35 aan gaat (214-6.1b).
 ## 3. Voorbereiding door Carlo
 1. De eerste commit pushen: `cd ~/Development/test-devloop && git push -u origin main`. De hoofdsessie mag niet naar `main` pushen.
 2. De Sentinel-app `ck-sentinel` op `carlokop/test` installeren, als dat bij het aanmaken nog niet is gebeurd.
-3. De instellingen installeren: `instellingen-loop.json` en `instellingen-proef.json` uit `werkmiddelen-staging/stap6-toestemmingen/` kopiëren naar `~/.config/devloop/`.
-4. Akkoord geven op de allowlist (§4). Daarna schrijft de hoofdsessie `~/.config/devloop/allowlist-test-devloop.json`.
-5. Testdrempels zetten in `~/.config/devloop/limiet-poort.json`. Kies `hard_pct` net boven het verbruik bij de start, zodat de harde stand (punt 7) binnen de proef valt. Daarna terugzetten.
+3. ~~Instellingen installeren~~: gedaan 2026-12-20 door de hoofdsessie (backup `instellingen-loop.json.bak-voor-fase5-*`).
+4. ~~Allowlist~~: geschreven 2026-12-20 op verzoek van Carlo; `gate-runner valideer` OK.
+5. Testdrempels: zonder `limiet-poort.json` gelden 80/92. Voor punt 7 van OPEN-234 schrijft de bouwsessie op Carlos teken `{"zacht_pct": 1, "hard_pct": 2}` en haalt het bestand daarna weg. De proefsessie mag `~/.config/devloop/**` zelf niet schrijven.
 6. Starten in een nieuwe terminal: `cd ~/Development/test-devloop && claude --settings ~/.config/devloop/instellingen-proef.json`. Controleer met `/agents` dat `devloop:morpheus` er staat en `devloop:poll-subagent` niet.
 
 ## 4. Allowlist (ter goedkeuring)
