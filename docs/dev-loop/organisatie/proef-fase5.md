@@ -1,0 +1,81 @@
+# Draaiboek proef fase 5 (dev-loop CHG-214..218)
+
+Status: concept · Datum: 2026-12-20 · Door: hoofdsessie
+Bronnen: voorstel-chg-214.md §6 stap 1 en 1b, OPEN-232, OPEN-234 (punten 1-15, punt 18 uit 215 r.426), OPEN-237 (215 r.790), OPEN-238 (216 r.287), ASM-264/265 (215 §4), doorvoer-fase4.md §3 en §4 (O3, O10, O15), limiet-poort/SPEC.md (BP-punten).
+
+## 1. Doel en slaagcriterium
+Eén feature met 2 bouwers en 2 testers (N = M = 2) loopt van wens tot feature-PR. De proef slaagt als aan alles hieronder is voldaan:
+- er komt nul keer een toestemmingsvraag;
+- er komen nul onbedoelde weigeringen. Weigeringen van de limiet-poort en van de bedoelde weigerregels tellen niet mee;
+- elk soort commando draait minstens één keer: TDD-tests, commit, mergeconflict ACT-33.12, push door AGT-32, installatie, gate-runner, taak-merge, worktree-lifecycle, één Trace;
+- alle punten van §5 zijn getoetst (214-6.1).
+
+Proef 1b (twee features tegelijk) volgt pas vóór PRC-35 aan gaat (214-6.1b).
+
+## 2. Testproject
+| Wat | Waarde |
+|---|---|
+| Repo | `carlokop/test`, privé, sha256 |
+| Hoofdworktree | `/home/carlo/Development/test-devloop` |
+| Basisbranch | `main`: eerste commit `d6460bc` is lokaal gemaakt en nog niet gepusht |
+| Jira | project `TEST` (websitediewerkt) |
+| Stack | Next.js 16.5.3 (App Router, `src/`), vitest 5 met jsdom; geen Playwright |
+| Scripts | `lint`, `typecheck` (`next typegen && tsc --noEmit`), `test` (vitest run), `build`, `dev` |
+| Genegeerd | `.devloop/` en `.worktrees/` staan in `.gitignore` (koude start stap 2) |
+| Secret-scan | `gitleaks git --redact --no-banner .` (8.30.1, groen op de eerste commit) |
+
+## 3. Voorbereiding door Carlo
+1. De eerste commit pushen: `cd ~/Development/test-devloop && git push -u origin main`. De hoofdsessie mag niet naar `main` pushen.
+2. De Sentinel-app `ck-sentinel` op `carlokop/test` installeren, als dat bij het aanmaken nog niet is gebeurd.
+3. De instellingen installeren: `instellingen-loop.json` en `instellingen-proef.json` uit `werkmiddelen-staging/stap6-toestemmingen/` kopiëren naar `~/.config/devloop/`.
+4. Akkoord geven op de allowlist (§4). Daarna schrijft de hoofdsessie `~/.config/devloop/allowlist-test-devloop.json`.
+5. Testdrempels zetten in `~/.config/devloop/limiet-poort.json`. Kies `hard_pct` net boven het verbruik bij de start, zodat de harde stand (punt 7) binnen de proef valt. Daarna terugzetten.
+6. Starten in een nieuwe terminal: `cd ~/Development/test-devloop && claude --settings ~/.config/devloop/instellingen-proef.json`. Controleer met `/agents` dat `devloop:morpheus` er staat en `devloop:poll-subagent` niet.
+
+## 4. Allowlist (ter goedkeuring)
+```json
+{
+  "exact": ["gitleaks git --redact --no-banner ."],
+  "secret_scan": "gitleaks git --redact --no-banner .",
+  "gates_snel": ["lint=npm run lint", "typecheck=npm run typecheck", "suite=npm test", "build=npm run build"],
+  "dev_server": "npm run dev",
+  "omgeving": {"basis": 21000, "stap": 10, "aantal": 14,
+               "variabelen": {"WORKTREE_ID": "{id}", "PORT": "{basis}"}}
+}
+```
+- `gates_volledig` ontbreekt. De volledige set is dus gelijk aan de snelle set (216 §6.3 punt 5).
+- `PORT` laat `next dev` per worktree een eigen poort kiezen. Dat is nodig voor punt 10 van §5.
+
+## 5. Proefpunten
+Elk punt krijgt een uitkomst (geslaagd, mislukt of niet getoetst) en bewijs: een regel uit de sessie, een bestand of een Jira-sleutel. Een mislukt punt wordt een herstelpunt in §7.
+
+| # | Punt | Bron | Uitkomst |
+|---|---|---|---|
+| 1 | Loop 1 in de loopsessie: Socrates en Atlas, sliceplan, Morpheus maakt de items, plan-PR, merge door Carlo | 215 ASM-141/142 | |
+| 2 | Morpheus laadt `socrates:vragen-en-akkoordrondes` uit een andere plugin | O10 | |
+| 3 | Itemtekst komt ongewijzigd terug uit Jira: twee keer lezen geeft dezelfde vingerafdruk (`itemplan vergelijk --controleer`) | OPEN-237 | |
+| 4 | Epic- en itemsjabloon gaan heen en terug via Jira | OPEN-238 | |
+| 5 | Model van Morpheus (Sonnet, high): kwaliteit en duur van de items | ASM-264/265 | |
+| 6 | Weigerregel `./docs/**` blokkeert de hoofdworktree, maar niet `.worktrees/plan-*/docs/**` | O3, P-10 | |
+| 7 | Groottegrens: `taken_met_plan` wordt geteld, X12 werkt | CHG-218 | |
+| 8 | Koude start: ignore-controle, `app_slug`, allowlist met `omgeving` | start-resume.md | |
+| 9 | Elk soort commando één keer, zonder toestemmingsvraag (lijst in §1) | 214-6.1 | |
+| 10 | Haalt Node een ontbrekend pakket stil uit de `node_modules` van de hoofdworktree? | 214-6.1 | |
+| 11 | Mergeconflict ACT-33.12, opgelost door Neo in de taakworktree | 214-6.1 | |
+| 12 | Voorgangerstest door Trace (ACT-32.2) en featuretests (ACT-34.3) | 216 §6 | |
+| 13 | Review-poll zonder agent; Sentinel-review in delen | 214 vraag 51; ASM-255 | |
+| 14 | SendMessage hervat Trace met context, ook na compactie, `autoContinue` en wachten in de zachte stand | OPEN-234 punt 18 | |
+| 15-29 | De 15 punten van OPEN-234: `rate_limits`, versheid, weigering op Agent/SendMessage/Workflow, Subagent-hooks, zacht 1 van 2, compactie, harde stand met CronCreate, geen tweede bouwer, hookfout blokkeert, poorten van twee worktrees, koppeling key en `agent_id` (BP-11), klaar tijdens pauze, stop zonder SubagentStop, sessielock, verbruik van Sentinel | OPEN-234 1-15 | |
+| 30 | `git switch` wordt niet gebruikt (dan gaat de regel eruit) | O15 | |
+| 31 | Berichten blokkeren de sessie niet | 214-6.1 | |
+
+**Meting** (214-6.1): geheugen en schijf per worktree, met een schatting voor N en M = 5. Verder de duur per stap en het aantal agents tegelijk.
+
+## 6. Wens voor de proef
+"Takenlijst: een taak toevoegen, afvinken en verwijderen, en filteren op open of klaar. De lijst wordt bewaard in localStorage."
+
+Die wens is klein, maar geeft 3 tot 5 taken. Daarbij zit een afhankelijkheid (opslag vóór UI), een schermtaak en een gedeeld bestand (`page.tsx`). Dat gedeelde bestand geeft een kans op het mergeconflict van punt 11.
+
+## 7. Logboek en herstel
+| Datum | Punt | Bevinding | Herstel |
+|---|---|---|---|
