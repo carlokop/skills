@@ -1,11 +1,11 @@
 ---
 name: architect-implementation-plan
-description: Maakt per slice het implementatieplan met werkpakketten, op opdracht van de aanroeper, en toetst de backlog-items van de slice tegen die werkpakketten. Gebruik ook als een developer vraagt om een plan voor een onderdeel of use case die nog niet is uitgewerkt. Redeneert hoe het werk in het bestaande ontwerp past en past zo nodig de modellen aan (met overleg). Eisen en use cases komen uit de goedgekeurde documenten.
+description: Maakt per slice het implementatieplan met werkpakketten, op opdracht van de aanroeper, en toetst de itemconcepten van Morpheus tegen model, klassediagram, contract en werkpakketten. Gebruik ook als een developer vraagt om een plan voor een onderdeel of use case die nog niet is uitgewerkt. Redeneert hoe het werk in het bestaande ontwerp past en past zo nodig de modellen aan (met overleg). Eisen en use cases komen uit de goedgekeurde documenten.
 ---
 
 # Architect: implementatieplan voor een nieuwe of nog niet uitgewerkte use case
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project. Noemt de opdracht een plan-werkmap, dan zijn alle paden relatief aan die map (absoluut pad uit de opdracht); in de hoofdworktree schrijf je niets.
 
 Dit gebeurt per slice, na het bouwcontract, op opdracht van de aanroeper. In de bouwfase kan ook een developer-agent (of de gebruiker) om een plan vragen, voor een opdracht waarvoor het ontwerp nog niet bestaat of niet past. Het plan bepaalt **hoe het in de architectuur past**, past de modellen aan als dat nodig is en levert een plan waarmee een developer kan bouwen zonder zelf architectuurkeuzes te hoeven maken. **Wat** het systeem moet doen (eisen, use cases, bedrijfsregels, acceptatiecriteria) staat vast in de goedgekeurde documenten en wordt hier niet bepaald.
 
@@ -51,7 +51,7 @@ Redeneer in deze volgorde en kies steeds de eenvoudigste oplossing die de bestaa
 1. **Past het bestaande ontwerp?** Gebruik bestaande klassen, services en uitbreidingspunten (bijv. een nieuwe implementatie van een bestaande interface) voordat je nieuwe concepten toevoegt.
 2. **Domeinmodel** (`uml-domain-modelling`): bevat de use case concepten, attributen of relaties die nog niet bestaan? Pas `model/domain-model.json` aan.
 3. **Sequentiediagram** (`uml-sequence-diagrams`): maak er een voor deze use case (hoofdscenario + belangrijkste alternatieven) in `model/sequences.json`. Controleer de GRASP-verdeling: dunne controller, logica in service/domeinobject, afhankelijkheden via interfaces.
-4. **Klassendiagram** (`uml-class-diagram`): voeg klassen of methoden toe en houd je aan het framework en de bestaande namespaces. Gebruik design patterns alleen bij concrete variatie. Voeg een interface alleen toe als er een tweede variant verwacht wordt of het een systeemgrens is. Controleer dat je geen cyclische afhankelijkheden tussen namespaces maakt.
+4. **Klassendiagram** (`uml-class-diagram`): voeg klassen of methoden toe en houd je aan het framework en de bestaande namespaces. Na dit plan is het diagram volledig voor de slice: elke klasse en publieke methode die een werkpakket nodig heeft, staat erin. Gebruik design patterns alleen bij concrete variatie. Voeg een interface alleen toe als er een tweede variant verwacht wordt of het een systeemgrens is. Controleer dat je geen cyclische afhankelijkheden tussen namespaces maakt.
 5. **Database** (`architect-database`): kies de kleinste schemawijziging (nieuwe tabel of kolom, index). Denk aan: migratievolgorde, bestaande data, standaardwaarden voor bestaande rijen, zero-downtime (eerst toevoegen, dan gebruiken, dan opruimen), indexen voor nieuwe queries. Pas `model/database.json` aan.
 6. Genereer de bestanden opnieuw met het script van de betreffende deelskill (elke deelskill beschrijft het commando en het schema). Bewerk gegenereerde bestanden nooit handmatig.
 7. Genereer de bijgewerkte pagina's opnieuw met `ontwerppagina` en vermeld de paden, samen met die van de `.md`-bestanden, in je eindbericht; de aanroeper publiceert een pagina als Claude-artifact als de gebruiker dat wil of het project het voorschrijft.
@@ -147,19 +147,22 @@ Migraties in volgorde (tabel/kolom, type, null, default, index, FK + delete-gedr
 Welke fouten, hoe afgehandeld, welke HTTP-statuscodes/meldingen, concurrency, idempotentie, validatieregels.
 
 ## 7. Volgorde en werkpakketten
-Genummerde werkpakketten (WP-1, WP-2, …) in uitvoervolgorde. De hoofdsessie deelt ze op in taken. Per werkpakket:
+Genummerde werkpakketten (WP-1, WP-2, …) in uitvoervolgorde, hoogstens 10 per slice. Morpheus werkt elk werkpakket uit tot een taak. Per werkpakket:
 - **ID en titel** (werkwoord eerst), **doel** in één zin
-- **Bestanden/klassen** die geraakt worden
-- **Afhankelijk van:** werkpakket-ID('s)
+- **Klassen of modules:** als naam met verwijzing naar het klassediagram, het componentontwerp of het contract. Bestanden en hotspots bepaalt Morpheus
+- **Afhankelijk van:** werkpakket-ID('s), elk met de inhoudelijke reden (bijv. "gebruikt `OrderRepository` uit WP-2"); een voorganger in een andere slice met slice en WP-ID
+- **Omvang:** geschatte gewijzigde regels, geteld zoals Sentinel (`git diff --numstat` met de uitsluitingen van Sentinel; tests, migraties, documentatie en gegenereerde code tellen mee; bij P1 niet de configuratie en content in de CMS-database). Mik op circa 400; geen harde grens en geen reden nodig bij meer
 - **Klaar als (acceptatiecriteria):** controleerbaar, bijv. "POST /x met geldige data geeft 201 en een rij in `y`". Noem de AC-ID's van de use case.
 - **Pagina** (alleen frontendpakket): paginabrief en paginatype
 - **Tests:** welke (unit, feature, integratie) en welke gevallen
 - **Compatibiliteit:** raakt dit pakket een breaking change (zie sectie 3)? Zo ja: welke afnemer, welke overgangsregel, en welke test bewijst dat oude clients/data blijven werken
 - **Opruimen vanaf** (alleen opruimpakket na een breaking change): de trigger of datum uit sectie 3
 Werkpakketten zijn zo klein dat ze in één sessie af kunnen en parallel uit te voeren zijn waar de afhankelijkheden dat toelaten.
+Per scherm met backendwerk twee werkpakketten: een frontendpakket dat het scherm bouwt met mockdata (met paginabrief en paginatype), en een backendpakket dat ervan afhangt. Backendwerk is het werk achter het OpenAPI-deel van het contract: bij P2 en P3 API-routes of serveracties, services, gegevenstoegang, database en migraties, autorisatie en koppelingen; bij P1 alleen eigen endpoints of plugincode, koppelingen en de API van een headless CMS. Een scherm zonder backendwerk, en bij P1 zonder OpenAPI-deel template, blokken en contentmodel, is één frontendpakket. Een backendpakket voor meer schermen hangt af van al hun frontendpakketten; backendwerk zonder scherm is een eigen pakket zonder die afhankelijkheid. De mockdata volgen het contract en zitten achter dezelfde aanroep als de echte gegevens.
+**Groottegrens:** mik voor de slice op hoogstens circa 4000 gewijzigde regels, inclusief de plandocumenten (richtlijn, geen harde eis).
 
 ## 8. Testplan
-Hoe wordt de use case als geheel getoetst (scenario's uit de use case, foutgevallen, niet-functionele eisen zoals prestaties), plus de contract- en regressietests en de migratietest (heen en terug) uit de breaking-changeaanpak.
+Per use case: hoe wordt ze als geheel getoetst (scenario's uit de use case, foutgevallen, niet-functionele eisen zoals prestaties), plus de contract- en regressietests en de migratietest (heen en terug) uit de breaking-changeaanpak. Elk scenario krijgt een nummer `S<n>` en een markering: `WP-<n>` (getest in de taak van dat werkpakket) of `feature` (pas te toetsen na meer taken).
 
 ## 9. Risico's en open punten
 ## 10. Definition of done
@@ -168,6 +171,8 @@ De definition of done staat in `CONSTRAINTS.md`. Specifiek voor dit plan: code v
 
 ### 7. Overdracht aan de aanroeper
 - Het plan bestaat uit **werkpakketten**, niet uit taken. Jij maakt geen taken of backlog-items aan.
+- **Slice te groot:** meer dan 10 werkpakketten, of naar jouw oordeel ruim boven de richtlijn van circa 4000 regels: stop en meld "slice te groot" in je eindbericht, met een voorstel om de slice te splitsen (`architect-vertical-slices`). Na het akkoord op het gesplitste sliceplan werk je het ontwerp per slice en het bouwcontract bij (ACT-02.7 en 02.8), vóór het akkoord op het bouwcontract (GOV-06); na 2 rondes zonder passende slice gaat het naar de gebruiker als escalatie (GOV-08). Na "toch bouwen" bij het akkoord op het sliceplan ga je verder met de slice zoals ze is.
+- **Kolom "hangt af van slice":** loop die in het sliceplan na voor deze slice. Klopt ze niet meer, meld dat in je eindbericht; het bijgewerkte sliceplan gaat langs het akkoord op het sliceplan.
 - Beschrijf elk werkpakket zelfstandig leesbaar met afhankelijkheden en AC-verwijzingen. Een frontendpakket verwijst naar een paginabrief en een paginatype.
 - Zet in je eindbericht: samenvatting, paden naar plan en gewijzigde modellen, en de lijst werkpakketten.
 - Geef je eindbericht terug met de status (klaar of wacht op antwoorden).
@@ -193,9 +198,18 @@ Dit gaat voor stappen hierboven die er anders over zeggen.
 - **Trigger:** een opdracht van de aanroeper voor een slice, of namens een developer of de gebruiker. Output: **werkpakketten** met afhankelijkheden en AC-verwijzingen, geen taken. Taken of backlog-items aanmaken hoort niet bij deze skill.
 - **Ontwerp per slice.** Een stap binnen het globale ontwerp, per profiel (`architectuurprofielen`): P1 templates, blokken en configuratie van de slice (`architect-cms-configuratie`); P2 componenten, routes en de sequenties van nieuwe flows (`architect-componentontwerp`); P3 modules, componenten, interfaces en zo nodig sequentie- en klassendiagram (`uml-sequence-diagrams`, `uml-class-diagram`). Input zijn ook de paginabrieven en ontwerpen. Het bouwcontract (`architect-api-contracts`) volgt op het ontwerp per slice. Raakt de slice het globale ontwerp of het profiel, dan stop je en meld je in je eindbericht dat eerst het globale ontwerp of profiel bijgewerkt moet worden, met het ontwerpbesluit.
 - **Voorwaardelijk akkoord.** Stap 5 verwijst naar het akkoord op het bouwcontract per slice. Geldt een voorwaarde (breaking change, niet-compatibele wijziging, nieuwe afhankelijkheid, gevolgen voor beveiliging, privacy, kosten of prestaties, onduidelijk gedrag, grote wijziging), dan zijn ontwerp per slice en plan onderdeel van dat akkoord en noem je de voorwaarde.
-- **Taken toetsen tegen de werkpakketten**, altijd vóór het akkoord op het backlog. Lees de taak- en epicbestanden van de slice (standaard in `docs/backlog/todo/`, of de plek die het project voorschrijft) en controleer: is elk werkpakket gedekt, kloppen de afhankelijkheden, passen de taken in het globale ontwerp, verwijst elke frontendtaak naar een brief ("frontendtaak zonder brief") en noemt ze het paginatype uit het plan, en noemt elke opruimtaak "Opruimen vanaf" zoals in het plan? Uitkomst in je eindbericht: "geen opmerkingen", of opmerkingen die elk het werkpakket of de taak noemen. Jij hebt het laatste woord op technische punten. Na 2 toetsrondes, of bij een conflict over iets niet-technisch, beslist de gebruiker: zet het verschil als open vraag in je eindbericht. Klaar als elk werkpakket en elke taak van de slice is nagelopen.
-- **Nacontrole van de backlog-items.** Week een antwoord van de gebruiker op het backlog af van het advies, dan laat de aanroeper jou de verwerking nakijken: is elk afwijkend antwoord goed verwerkt in de taken, en is er geen nieuwe keuze over het hoofd gezien? Een nieuwe keuze wordt een vraag, geen afkeuring. Uitkomst: "verwerking in orde", of opmerkingen. Klaar als elk afwijkend antwoord is nagelopen en de uitkomst in je eindbericht staat.
+- **De concepten van Morpheus toetsen**, altijd vóór het akkoord op het backlog. Lees de itemconcepten en het epic-item in `.devloop/plan-<slice>/` (absoluut pad uit de opdracht) en het graafbestand, en controleer tegen model, klassediagram, contract en werkpakketten:
+  - is elk werkpakket gedekt, en passen de taken in het globale ontwerp;
+  - staan klassen en methoden zoals in het klassediagram, en is wat nieuw is alleen publiek en opgenomen in het diagram;
+  - kloppen "Afhankelijk van … – <reden>" en "Mag parallel met" met de afhankelijkheden van de werkpakketten;
+  - verwijst elke frontendtaak naar een brief ("frontendtaak zonder brief") en noemt ze het paginatype uit het plan, en noemt elke opruimtaak "Opruimen vanaf" zoals in het plan;
+  - deel A: elke voorgangersrij tegen het contract en het klassediagram, en elke rij "n.v.t." op haar reden (is de afhankelijkheid echt niet inhoudelijk?);
+  - het epic-item: de featurecriteria tegen §8 van het plan en de use cases;
+  - hoogstens 10 taken met plan, of een grootte-akkoord.
+
+  Meldt Morpheus een nieuwe klasse of publieke methode, neem die dan op in het klassediagram (dit plan bijwerken) vóór het akkoord; hij verzint ze niet zelf. Uitkomst in je eindbericht: "geen opmerkingen", of opmerkingen die elk het werkpakket of het item noemen; Morpheus verwerkt ze. Jij hebt het laatste woord op technische punten. Na 2 toetsrondes, of bij een conflict over iets niet-technisch, beslist de gebruiker: zet het verschil als open vraag in je eindbericht. Klaar als elk werkpakket en elke taak van de slice is nagelopen.
+- **Nacontrole van de backlog-items.** Week een antwoord van de gebruiker op het backlog af van het advies, dan laat de aanroeper jou de verwerking nakijken: is elk afwijkend antwoord goed verwerkt in de itemconcepten, en is er geen nieuwe keuze over het hoofd gezien? Een nieuwe keuze wordt een vraag, geen afkeuring. Uitkomst: "verwerking in orde", of opmerkingen. Klaar als elk afwijkend antwoord is nagelopen en de uitkomst in je eindbericht staat.
 - **Per profiel:** de werkpakketten volgen het profiel; bij P1 vooral configuratie-, thema-, plugin- en contentpakketten.
-- **Kwaliteitscriteria:** elk werkpakket heeft AC-ID's en afhankelijkheden; elk frontendpakket verwijst naar brief en paginatype; elk opruimpakket noemt "Opruimen vanaf"; geen taken of backlog-items door Atlas; de controle op breaking changes (4b) blijft verplicht; bij een voorwaarde staat die bij het akkoord op het bouwcontract.
-- **Voorbeeld:** werkpakket WP-2 "Orders-tabel en repository" (AC-03.1, AC-03.2), hangt af van WP-1. Frontendpakket WP-4 "Winkelwagen" (brief *Winkelwagen*, paginatype overzicht). Bij de toets: "Taak *Create orders table* mist de afhankelijkheid van WP-1." En: "Taak *Build cart page* verwijst niet naar de brief *Winkelwagen*, en noemt paginatype detail; het plan zegt overzicht."
+- **Kwaliteitscriteria:** elk werkpakket heeft AC-ID's, afhankelijkheden met reden, klassen of modules met verwijzing en een omvang; hoogstens 10 werkpakketten per slice, of het grootte-akkoord ("toch bouwen") bij het sliceplan; per scherm met backendwerk een frontend- en een backendpakket; elk scenario in §8 heeft `S<n>` en een markering; elk frontendpakket verwijst naar brief en paginatype; elk opruimpakket noemt "Opruimen vanaf"; geen taken of backlog-items door Atlas; de controle op breaking changes (4b) blijft verplicht; bij een voorwaarde staat die bij het akkoord op het bouwcontract.
+- **Voorbeeld:** werkpakket WP-2 "Orders-tabel en repository" (AC-03.1, AC-03.2), hangt af van WP-1. Frontendpakket WP-4 "Winkelwagen" (brief *Winkelwagen*, paginatype overzicht). Bij de toets: "Item S01-002 *Create orders table* mist 'Afhankelijk van: S01-001' (WP-2 hangt af van WP-1)." En: "Item S01-004 *Build cart page* verwijst niet naar de brief *Winkelwagen*, en noemt paginatype detail; het plan zegt overzicht."
 - Use cases zijn van Socrates; het opdelen in taken hoort niet bij deze skill.

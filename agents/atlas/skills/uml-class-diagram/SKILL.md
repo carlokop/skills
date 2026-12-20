@@ -118,6 +118,12 @@ Leg in `grasp` per klasse vast welk principe de plaatsing rechtvaardigt:
 8. Goedkeuringsmoment. Na akkoord: zet in `STATUS.md` de fase op goedgekeurd, meld in je eindbericht dat de volgende stap `architect-database` is, met de open vraag of je daarmee mag beginnen.
 
 
+## Per slice en per werkpakket
+
+- **Volledig per slice.** Na het implementatieplan van een slice staat elke klasse en publieke methode die een werkpakket van die slice nodig heeft in het diagram. Morpheus neemt per taak de klassen en methoden over zoals ze hier staan; hij verzint niets.
+- **Filter per werkpakket.** Het implementatieplan (§7) noemt per werkpakket de klassen als naam met verwijzing naar dit diagram (modelbestand en klassenaam). Die lijst is het filter: zo leest Morpheus per taak alleen het deel dat hij nodig heeft.
+- **Melding van Morpheus.** Meldt Morpheus een klasse of methode die ontbreekt, neem die dan op, met alleen de publieke methoden, vóór het akkoord op het backlog (`architect-implementation-plan`).
+
 ## Geen eigen stop, akkoord via het pakket
 
 Dit gaat voor het eigen goedkeuringsmoment hierboven.

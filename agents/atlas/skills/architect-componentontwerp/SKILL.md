@@ -23,8 +23,9 @@ Eén document voor het akkoord op het technisch ontwerp: componenten- en routeon
 3. Leg de datastroom vast: welke gegevens elke component nodig heeft, en uit welke brief.
 4. Maak een sequentiediagram per kernflow met `uml-sequence-diagrams`, binnen dit document.
 5. Is er een eigen database, maak dan datamodel en databaseontwerp met `architect-database` (zonder klassendiagram). Bij een headless CMS leg je het contentmodel vast.
-6. Controleer het document met de kwaliteitscriteria.
-7. Leg de keuzes uit het document voor als open vragen in je eindbericht, één per keuze (`vragen-en-akkoordrondes`). Een akkoord op alle vragen is het akkoord op het technisch ontwerp. Bij afkeuring herzie je het document en leg je het opnieuw voor.
+6. Het implementatieplan noemt per werkpakket de klassen of modules als naam met verwijzing hierheen, en Morpheus neemt ze per taak over zoals ze hier staan.
+7. Controleer het document met de kwaliteitscriteria.
+8. Leg de keuzes uit het document voor als open vragen in je eindbericht, één per keuze (`vragen-en-akkoordrondes`). Een akkoord op alle vragen is het akkoord op het technisch ontwerp. Bij afkeuring herzie je het document en leg je het opnieuw voor.
 
 ## De pagina voor de gebruiker
 Maak de pagina met `ontwerppagina`, soort componentontwerp. Eén pagina voor het hele document. Schrijf het HTML-bestand en vermeld het pad in je eindbericht; de aanroeper publiceert het als Claude-artifact als de gebruiker dat wil of het project het voorschrijft. Bewaar een URL die de aanroeper teruggeeft in het statusbestand. Leg de keuzes voor als open vragen in je eindbericht (`vragen-en-akkoordrondes`).

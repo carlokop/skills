@@ -31,7 +31,7 @@ De drie bestanden in de root van de klantrepo, en hun paden in je eindbericht.
 1. **Lees de bestaande bestanden.** Bestaat een bestand al (bijvoorbeeld van de gebruiker), dan vul je het aan en vervang je niets. Wil je een bestaande regel wijzigen, of botst een bestaande regel met een goedgekeurde NFR, dan wordt dat een open vraag aan de gebruiker in je eindbericht (`vragen-en-akkoordrondes`), zodat de lat niet stilzwijgend zakt.
 2. **`CONSTRAINTS.md`** met `constraint-driven-development`, zonder interview. Elke grens komt uit een goedgekeurde NFR (noem het ID); zonder NFR geldt de vloer van de skill (meten en vasthouden). Een ontbrekend getal dat ertoe doet, wordt een open vraag met advies. Neem de definition of done per taak op.
 3. **`AGENTS.md`** met werkregels voor de bouw die niet aan één tool gebonden zijn:
-   - Een taak verhuist van `docs/backlog/todo/` naar `in-progress/` en `done/` alleen door de gebruiker of zijn bouwsessie.
+   - Alleen de gebruiker of de backlog-manager van de dev-loop verandert de status van een taak in Jira na To Do (In Progress, Tests, In Review, Klaar voor merge, Done).
    - Een implementatievraag of een vraag over het ontwerp gaat naar Atlas.
    - Een vraag over een eis of paginabrief gaat naar Socrates.
    - Een nieuw component zonder goedgekeurd ontwerp is een vraag aan de ontwerper (nu de gebruiker).
