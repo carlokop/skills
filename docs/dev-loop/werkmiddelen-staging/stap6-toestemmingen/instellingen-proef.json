@@ -85,6 +85,7 @@
       "Bash(git push)",
       "Bash(git push -u origin:*)",
       "Bash(git push origin --delete:*)",
+      "Bash(git branch -d:*)",
       "Bash(gh pr create:*)",
       "Bash(gh pr view:*)",
       "Bash(gh pr list:*)",

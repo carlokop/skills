@@ -9,7 +9,7 @@ Het bestand [instellingen-loop.json](instellingen-loop.json) bevat de regels voo
 | Onderdeel | Inhoud | Waarom |
 |---|---|---|
 | `defaultMode: acceptEdits` | bestanden wijzigen in het project zonder vraag | anders stopt de loop bij elke wijziging van Neo of Trace |
-| Toegestaan zonder vraag: git | status, diff, log, show, rev-parse, merge-base, check-ignore, worktree list, fetch, switch, add, commit, `merge --no-ff`, `merge --abort`, `push`, `push -u origin`, `push origin --delete` | de stappen van `pr-lifecycle` en `jira-taakstroom` |
+| Toegestaan zonder vraag: git | status, diff, log, show, rev-parse, merge-base, check-ignore, worktree list, fetch, switch, add, commit, `merge --no-ff`, `merge --abort`, `push`, `push -u origin`, `push origin --delete`, `branch -d` (alleen gemergde branches; ACT-34.9) | de stappen van `pr-lifecycle` en `jira-taakstroom` |
 | Toegestaan zonder vraag: gh | `pr create`, `view`, `list`, `checks`, `comment` (dit is ook het reviewverzoek `@<APP_SLUG> <type> review`), en het lezen van het tijdstip van een comment | idem; review-poll |
 | Werkmiddelen | `python3 -I ~/.config/devloop/bin/{taak-merge,review-poll,worktree-lifecycle,gate-runner,itemplan}.py` (limiet-poort alleen in de proefinstellingen) | ook het vaste installatiepad (open punt vóór stap 12); de gate-runner draait goedgekeurde build- en testcommando's en daarmee projectcode met jouw rechten; geen sandbox. Hij leest alleen een allowlist onder `~/.config/devloop/` |
 | Testen en bouwen (Neo, Trace) | `npm test`, `npm run`, `npx --no-install vitest`, `npx --no-install playwright test`, `dotnet test --no-restore`, `dotnet build --no-restore` | CHG-214 vragen 43 en 47: niets stil ophalen; kale `npx` blijft vragen |
