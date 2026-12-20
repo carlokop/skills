@@ -1,6 +1,6 @@
 # Doorvoer fase 4: instructies en instellingen (CHG-214..218)
 
-Status: werklijst, ter goedkeuring · Datum: 2026-12-20 · Door: hoofdsessie (subagent)
+Status: uitgevoerd 2026-12-20 (commits 8149901..7f28204), behalve de beschermde agents (voorstellen in fase4-beschermd/, wachten op akkoord per bestand) · Datum: 2026-12-20 · Door: hoofdsessie (subagent)
 Bouwt op: voorstel-chg-214.md v0.11, -215 v0.9, -216 v0.3, -217 v0.1, -218 v1.0 (alle goedgekeurd); `werkmiddelen-staging/WIJZIGINGEN-CHG-214-216-SPEC.md` v0.4; doorvoerlijst v0.13; fase 4E (commit 8149901: review-poll en worktree-lifecycle accepteren sha 40|64, `parts=1..12`, `too_big` met `lines`/`parts`).
 
 **Bronafkortingen:** `214-6.5` = voorstel-chg-214.md §6 punt 5; `215-13.5` = voorstel-chg-215.md §13 punt 5; `216-12.5` = voorstel-chg-216.md §12 punt 5; `217-3` = voorstel-chg-217.md §3; `218-4` = voorstel-chg-218.md §4; `SPEC-6` = WIJZIGINGEN-SPEC §6; `IP` = `itemplan/SPEC.md`; `LP` = `limiet-poort/SPEC.md`; `DL` = doorvoerlijst. r. = regel in het huidige bestand; ✓ = met grep gecontroleerd op 2026-12-20.
