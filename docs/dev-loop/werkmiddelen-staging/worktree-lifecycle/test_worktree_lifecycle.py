@@ -2105,5 +2105,18 @@ class Aanroep(Basis):
         self.assertNotIn("Traceback", r.stdout + r.stderr)
 
 
+class EisSha(unittest.TestCase):
+    def test_sha1_en_sha256_geldig_rest_niet(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("wtl_sha", SCRIPT)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        for n in ("a" * 40, "b" * 64):
+            m.eis_sha(n)
+        for n in ("a" * 39, "a" * 41, "a" * 63, "A" * 40, None):
+            with self.subTest(n=n), self.assertRaises(m.Invoerfout):
+                m.eis_sha(n)
+
+
 if __name__ == "__main__":
     unittest.main(warnings="ignore")

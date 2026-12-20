@@ -649,7 +649,8 @@ class Verzoekregel(unittest.TestCase):
 
     def test_andere_toevoegingen_zijn_invoerfout(self):
         for body in ("@ck-sentinel code review parts=", "@ck-sentinel code review parts=x", "@ck-sentinel code review extra",
-                     "@ck-sentinel code review parts=3 parts=4"):
+                     "@ck-sentinel code review parts=3 parts=4", "@ck-sentinel code review parts=13",
+                     "@ck-sentinel code review parts=0"):
             with self.subTest(body=body):
                 klok, gh, o = start()
                 gh.verzoek_body = body
@@ -674,6 +675,18 @@ class Fouten(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(uit["uitkomst"], "too_big")
         self.assertEqual(gh.geplaatst, [])
+
+    def test_too_big_geeft_lines_en_parts_door(self):
+        klok, gh, o = start()
+        gh.voeg("Te groot\n" + fout_marker("too_big").replace(" -->", ";lines=4368;parts=11 -->"), 60)
+        uit = draai(klok, gh, o)[1]
+        self.assertEqual((uit["uitkomst"], uit["lines"], uit["parts"]), ("too_big", 4368, 11))
+
+    def test_too_big_zonder_getallen_blijft_too_big(self):
+        klok, gh, o = start()
+        gh.voeg(fout_marker("too_big").replace(" -->", ";lines=veel -->"), 60)
+        uit = draai(klok, gh, o)[1]
+        self.assertEqual((uit["uitkomst"], uit["lines"], uit["parts"]), ("too_big", None, None))
 
     def test_fout_van_ander_type_of_sha_telt_niet(self):
         klok, gh, o = start()
@@ -1341,7 +1354,7 @@ class Cli(CliBasis):
     def test_invoerfouten_geven_exit_2_en_json(self):
         gevallen = {
             "type": ["--type", "style"], "pr": ["--pr", "abc"], "repo": ["--repo", "geen-slash"],
-            "head": ["--head", "xyz"], "slug": ["--app-slug", "a b;c"], "interval": ["--interval", "0"],
+            "head": ["--head", "xyz"], "head63": ["--head", "a" * 63], "slug": ["--app-slug", "a b;c"], "interval": ["--interval", "0"],
         }
         for naam, extra in gevallen.items():
             with self.subTest(naam):
@@ -1354,6 +1367,14 @@ class Cli(CliBasis):
                 self.assertEqual(code, 2)
                 self.assertEqual(uit["uitslag"], "INVOERFOUT")
                 self.assertEqual(self.gh_aanroepen(), [])
+
+    def test_sha256_head_wordt_geaccepteerd(self):
+        h64 = "b" * 64
+        self.scenario(commentaren=[klaar_bericht("ok\n" + marker(sha=h64))])
+        args = self.args()
+        args[args.index("--head") + 1] = h64
+        code, uit, r = self.run_poll(*args)
+        self.assertEqual((code, uit["uitkomst"]), (0, "ontvangen"), r.stderr)
 
     def test_eerste_verzoek_en_na_nieuw_verzoek_plaatsen_niets(self):
         code, uit, r = self.run_poll(*self.args("--eerste-verzoek", "2000-01-01T00:00:00Z", "--na-nieuw-verzoek"))

@@ -183,7 +183,10 @@ def soort(marker, typ, head):
     if v.get("type") != typ or v.get("sha") != head:
         return None
     if "error" in v:
-        return ("fout", {"fout": v["error"]}) if v["error"] in FOUTCODES else None
+        if v["error"] not in FOUTCODES:
+            return None
+        # too_big meldt lines en parts; een ongeldig getal valt weg, de fout blijft
+        return ("fout", {"fout": v["error"], **{k: _getal(v[k]) for k in ("lines", "parts") if _getal(v.get(k)) is not None}})
     if "skip" in v:
         return ("skip", {}) if v["skip"] == "no-new-commits" else None
     if v.get("verdict") not in VERDICTEN:
@@ -225,7 +228,7 @@ def controleer_verzoek(c, o):
     """None als het commentaar bij deze PR hoort en de verzoektekst bevat, anders de reden."""
     if not re.search(r"/repos/%s/issues/%d\Z" % (re.escape(o["repo"]), o["pr"]), c.get("issue_url") or "", re.I):
         return "--verzoek-id hoort niet bij deze PR (issue_url komt niet overeen)"
-    if not re.search(r"(?m)^@%s %s review(?: parts=\d+)?[ \t]*$" % (re.escape(o["app_slug"]), o["type"]), (c.get("body") or "").replace("\r", "")):
+    if not re.search(r"(?m)^@%s %s review(?: parts=(?:[1-9]|1[0-2]))?[ \t]*$" % (re.escape(o["app_slug"]), o["type"]), (c.get("body") or "").replace("\r", "")):
         return "--verzoek-id bevat niet de verzoektekst '@%s %s review'" % (o["app_slug"], o["type"])
     return None
 
@@ -350,7 +353,7 @@ def _draai(o, gh, klok, mt):
                 elif s[0] == "skip":
                     skips.append((b, m))
                 elif b["sleutel"] not in afgehandeld and b["tijd"] > t0:
-                    fouten.append((b, s[1]["fout"], m, None))
+                    fouten.append((b, s[1]["fout"], m, s[1]))
 
             # 1. uitkomst, 2. skip, 3. fout; pas daarna eyes (ADR-007 besluit 3)
             if uitkomsten:
@@ -371,7 +374,8 @@ def _draai(o, gh, klok, mt):
                               skip_url=b["url"], marker_ruw=m["ruw"] if m else None)
             for b, code, m, d in fouten:
                 if code == "too_big":
-                    return gemeld("too_big", "de PR is te groot voor de review; geen nieuw verzoek", fout=code, review_url=b["url"])
+                    return gemeld("too_big", "de PR is te groot voor de review; geen nieuw verzoek", fout=code, review_url=b["url"],
+                                  lines=d.get("lines"), parts=d.get("parts"))
             for b, code, m, d in fouten:
                 afgehandeld.add(b["sleutel"])
                 if code == "incomplete":
@@ -556,8 +560,8 @@ def _main(argv):
     a = maak_parser().parse_args(argv)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", a.repo):
         invoerfout("--repo moet owner/naam zijn")
-    if not re.fullmatch(r"[0-9a-f]{40}", a.head):
-        invoerfout("--head moet een volledige sha van 40 hexadecimale tekens zijn")
+    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", a.head):
+        invoerfout("--head moet een volledige sha van 40 (sha1) of 64 (sha256) hexadecimale tekens zijn")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*", a.app_slug):
         invoerfout("--app-slug bevat ongeldige tekens")
     if len(a.key) > 32 or not JIRA_KEY.fullmatch(a.key):

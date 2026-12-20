@@ -108,8 +108,8 @@ def eis_jira(n, wat):
 
 
 def eis_sha(n):
-    if not (isinstance(n, str) and re.fullmatch(r"[0-9a-f]{40}", n)):
-        raise Invoerfout("--sha moet 40 hexadecimale tekens (kleine letters) zijn")
+    if not (isinstance(n, str) and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", n)):
+        raise Invoerfout("--sha moet 40 (sha1) of 64 (sha256) hexadecimale tekens (kleine letters) zijn")
     return n
 
 
