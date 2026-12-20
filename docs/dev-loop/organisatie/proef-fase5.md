@@ -79,3 +79,5 @@ Die wens is klein, maar geeft 3 tot 5 taken. Daarbij zit een afhankelijkheid (op
 ## 7. Logboek en herstel
 | Datum | Punt | Bevinding | Herstel |
 |---|---|---|---|
+| 2026-12-20 | 1, 15-29 (sessielock) | Eerste Agent-aanroep van Loop 1 geweigerd: `SESSIELOCK reden=geen_lock`. `socrates:regie` en `backlog-regie` noemen ACT-25.1 (`limiet-poort.py sessie`) niet; alleen `dev-loop-orchestration` (`limit-resume.md`) doet dat bij Loop 2. De proefsessie nam de lock daarna zelf, op de gedocumenteerde manier. | Voorstel: `regie` begint in een loopsessie met ACT-25.1 en volgt bij codes van de limiet-poort de tabel van `limit-resume.md`. Wacht op akkoord van Carlo. |
+| 2026-12-20 | 15-29 (harde stand, punt 7) | `LIMIET-HARD` op het echte zevendaagse venster (95% ≥ `hard_pct` 92), reset 2026-12-21 11:00. De poort weigerde zonder toestemmingsvraag; `stand` gaf venster en resetmoment. Geen testdrempels nodig geweest. Proef staat stil tot de reset. | Geen; wachten. |
