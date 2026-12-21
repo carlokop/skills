@@ -90,7 +90,7 @@ const verifieer = async () => {
   phase('Controle')
   const [g, guard, ac] = await parallel([
     () => agent(`${WERK}
-Draai de volledige gates met gate-runner (alleen dit werkmiddel, geen eigen commando's): \`python3 -I ~/.config/devloop/bin/gate-runner.py run --worktree ${werkmap} --key ${slice} --basis ${basis} --log-dir ${werkmap}/.devloop/${slice}-gates --allowlist ${allowlist} --eis-schoon ${gateArgs}\`.
+Maak eerst de map ${werkmap}/.devloop aan als die ontbreekt (mkdir -p; hij staat in .gitignore, gate-runner eist hem). Draai daarna de volledige gates met gate-runner (alleen dit werkmiddel, geen eigen commando's): \`python3 -I ~/.config/devloop/bin/gate-runner.py run --worktree ${werkmap} --key ${slice} --basis ${basis} --log-dir ${werkmap}/.devloop/${slice}-gates --allowlist ${allowlist} --eis-schoon ${gateArgs}\`.
 Vertaal de uitslag: GROEN, ROOD (met de falende gates en de eerste foutregels in fouten) of INFRA (time-out, programma niet gevonden, geweigerd: geen herstelronde). Verzin niets: alleen wat het script meldt.`, { model: 'haiku', schema: GATES, label: 'gates' }),
     () => agent(`${WERK}
 Controleer of de bouw tests of checks heeft afgezwakt. Vergelijk ${red.red_sha}..HEAD:
