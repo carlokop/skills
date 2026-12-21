@@ -168,7 +168,8 @@ Laat Sentinel de ${type === 'code' ? 'code' : 'security'}review van PR #${pr.num
   const stuk = ['code', 'security'].filter((t) => !rev[t] || ['incomplete', 'too_big', 'fout'].includes(rev[t].verdict))
   if (stuk.length) return { status: 'REVIEW_ONVOLLEDIG', stuk, pr, rev, hint: 'alleen de review opnieuw aanvragen; geen fixrondes voor incomplete' }
   const hoog = ['code', 'security'].flatMap((t) => rev[t].bevindingen.filter((b) => b.prioriteit === 'P0' || b.prioriteit === 'P1').map((b) => ({ ...b, review: t })))
-  if (rev.code.verdict === 'approved' && rev.security.verdict === 'approved') break
+  // Een P0 of P1 gaat nooit door, ook niet bij verdict approved: eerst een fixronde of een open punt voor Carlo.
+  if (rev.code.verdict === 'approved' && rev.security.verdict === 'approved' && !hoog.length) break
   uit = await bijwerken([{ soort: 'review', detail: hoog.length ? hoog : [rev.code, rev.security] }], 'review', fixes)
   if (uit) return { ...uit, pr, rev }
 }

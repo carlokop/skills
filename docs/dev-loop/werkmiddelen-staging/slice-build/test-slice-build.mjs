@@ -65,4 +65,12 @@ assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(calls.filter((x) => x =
 let k = 0
 ;({ r, calls } = await run(A, (l, c) => (l === 'gates' && k++ === 0 ? { uitslag: 'ROOD', fouten: ['lint'], logmap: '' } : ok(l, c))))
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.fixrondes, 1); assert.equal(calls.filter((x) => x === 'ac-verificatie').length, 1)
+// P1 bij verdict approved: toch een fixronde, daarna door
+let p = 0
+;({ r, calls } = await run(A, (l, c) => (l === 'review-code' && p++ === 0 ? { verdict: 'approved', head: 'h1', review_url: '', bevindingen: [{ prioriteit: 'P1', titel: 'x', bestand: 'f', regel: 1 }], vragen: [] } : ok(l, c))))
+assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.fixrondes, 1); assert.ok(calls.some((x) => x.startsWith('neo-fix')))
+
+// P1 blijft na twee fixrondes: geblokkeerd, niet klaar
+;({ r } = await run(A, (l, c) => (l === 'review-code' ? { verdict: 'approved', head: 'h1', review_url: '', bevindingen: [{ prioriteit: 'P1', titel: 'x', bestand: 'f', regel: 1 }], vragen: [] } : ok(l, c))))
+assert.equal(r.status, 'GEBLOKKEERD'); assert.match(r.reden, /2 fixrondes/)
 console.log('slice-build droogtest: ok')
