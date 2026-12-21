@@ -128,9 +128,11 @@ Reden voor Loop 1 in het geheel: de nulmeting (oude loop, slice S01) gaf in Loop
    **Besluit Carlo (2026-12-21): parallel blijft, om meer taken per uur af te ronden; eerst optie 1 (meerdere onafhankelijke slices tegelijk, elk een eigen worktree en slice-PR), met een maximum aantal en geheugenbewaking.** Optie 2 (parallelle taken binnen een slice) pas als de bouwstap de bottleneck blijkt. Eerste test: twee onafhankelijke slices tegelijk, meten op tijd en geheugen. Plan-PR, taakbrieven en hersteltaken vervallen. Advies: Gevolg bij nee: parallelle features en parallelle taakstroom (PRC-35, PRC-37) blijven bestaan; volgens het advies verbruikt dat vermoedelijk meer van de weeklimiet (niet gemeten).
 
 6. **Infra-controle vóór de dure AC-verificatie.**
+   **Stand (2026-12-21):** uitgevoerd in `slice-build.js` (commit `0bd24f4`) na Carlo's go "ja voer de drie maatregelen door"; geen apart besluit op dit nummer vastgelegd.
    Advies: laat de controlefase stoppen bij een infra-uitkomst van de gates. De bekende infra-fouten zijn hersteld, maar dit is goedkope bescherming. Gevolg bij nee: een nieuwe infra-fout laat de Opus-verificatie opnieuw voor niets draaien (ongeveer een zevende van de 58%, schatting).
 
 7. **Sentinel S-A (lock per soort review, twee tegelijk) en S-C (time-out geeft "onvolledig") eerst uitrollen.**
+   **Stand (2026-12-21):** S-A tot en met S-E zijn uitgerold in de Sentinel-stap van de afgesproken volgorde; geen apart besluit op dit nummer vastgelegd. Sentinel-modellen niet aanpassen is een uitspraak van Carlo, geen besluit in deze lijst.
    Advies: ja. Gevolg bij nee: time-outs geven onterecht "changes" en de workflow gaat fixen; reviews lopen vermoedelijk na elkaar (standaardwaarde CONCURRENCY=1; uitgerolde waarde niet vastgesteld).
 
 8. **Eerst de proef afmaken en vergelijken met de nulmeting, dan pas modelleren (stap 11).**
