@@ -1,6 +1,6 @@
 # SL-1 – Takenlijst (spec voor de proef slice-build)
 
-Status: **Concept** (niet gemerged) · Versie: 0.1 · Datum: 2026-12-21 · Doel: dezelfde slice als S01 van de proef fase 5, nu met één spec in plaats van een backlog.
+Status: **Ter goedkeuring** (de merge van de spec-PR is het akkoord van Carlo) · Versie: 0.2 · Datum: 2026-12-21 · Doel: dezelfde slice als S01 van de proef fase 5, nu met één spec in plaats van een backlog.
 Bij de proef staat dit bestand als `docs/slices/SL-1.md` op main van `carlokop/test`; de spec-PR is het akkoord van Carlo.
 
 ## 1. Opdracht
@@ -103,7 +103,7 @@ Handcontroles door Carlo bij oplevering, niet door de workflow (`CONSTRAINTS.md`
 
 | Nr | Aanname | Gevolg als het niet klopt |
 |---|---|---|
-| A-1 | Impeccable bepaalt hier geen visuele richting: de afspraken uit het ontwerp (browserkleuren, één smalle kolom) gaan voor. | Carlo past dit aan vóór de spec-PR; anders ontwerpt Impeccable een eigen stijl en breekt dat ontwerppunt 35. |
+| A-1 | Impeccable bepaalt hier geen visuele richting: de afspraken uit het ontwerp (browserkleuren, één smalle kolom) gaan voor. | Bevestigd door Carlo op 2026-12-21. Anders ontwerpt Impeccable een eigen stijl en breekt dat ontwerppunt 35. |
 | A-2 | De vier werkpakketten na elkaar bouwen is genoeg; parallel is niet nodig voor ~1100 regels. | Geen. |
 | A-3 | De rode tests mogen op een ontbrekende module falen, zolang paden en namen uit het bouwcontract komen. | Trace vraagt een vraag aan Atlas bij een pad dat het contract niet vastlegt. |
 | A-4 | De volgorde van de meldingen en de focusregels zijn zoals in `component-design.md` v0.4 (inleesmelding boven bewaarmelding; focus naar het invoerveld na verwijderen of verdwijnen door het filter). | Geen. |
