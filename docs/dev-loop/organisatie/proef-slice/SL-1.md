@@ -1,7 +1,7 @@
 # SL-1 – Takenlijst (spec voor de proef slice-build)
 
 Status: **Ter goedkeuring** (de merge van de spec-PR is het akkoord van Carlo) · Versie: 0.2 · Datum: 2026-12-21 · Doel: dezelfde slice als S01 van de proef fase 5, nu met één spec in plaats van een backlog.
-Bij de proef staat dit bestand als `docs/slices/SL-1.md` op main van `carlokop/test`; de spec-PR is het akkoord van Carlo.
+Bij de proef staat dit bestand als `docs/slices/SL-1.md` op main van `carlokop/test-slice` (basis: inhoud van `carlokop/test` 5865d1d); de spec-PR is het akkoord van Carlo.
 
 ## 1. Opdracht
 
