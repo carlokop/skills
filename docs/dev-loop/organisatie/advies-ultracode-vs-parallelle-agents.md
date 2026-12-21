@@ -119,7 +119,7 @@ Reden voor Loop 1 in het geheel: de nulmeting (oude loop, slice S01) gaf in Loop
    **Besluit Carlo (2026-12-21): ja.** Regel `Workflow(slice-build)` staat in `~/.claude/settings.json`; het script staat ook in `~/.claude/workflows/` en moet na een wijziging opnieuw gekopieerd worden. Advies: alleen voor slice-build. Gevolg bij nee: elke run vraagt om goedkeuring; de run kan dus niet zonder jou starten.
 
 3. **Loop 1 blijft bij hoofdsessie en gewone agents.**
-   Advies: ja. Gevolg bij nee: de vragen en alle akkoorden (GOV-10 akkoord analysepakket, GOV-17 akkoord sliceplan, GOV-06 akkoord bouwcontract, GOV-18 akkoord backlog) moeten via stoppen en hervatten, wat slecht past (nulmeting: 32 vragen in 8 dialogen).
+   **Besluit Carlo (2026-12-21): ja.** Advies: ja. Gevolg bij nee: de vragen en alle akkoorden (GOV-10 akkoord analysepakket, GOV-17 akkoord sliceplan, GOV-06 akkoord bouwcontract, GOV-18 akkoord backlog) moeten via stoppen en hervatten, wat slecht past (nulmeting: 32 vragen in 8 dialogen).
 
 4. **De limiet-poort blijft; N, M en planninggrenzen niet verhogen en niet schrappen voordat een proef dat onderbouwt (met N en M gelijk aan 3 en een vaste geheugengrens).**
    **Besluit Carlo (2026-12-21): ja, met een maximum aantal.** Geheugenbewaking is belangrijk: een OOM sluit de workflow af. Schijfruimte is geen beperking zolang de schijf niet vol raakt. Advies: Gevolg bij nee: zonder poort verlies je de enige rem die op je abonnement reageert; schrappen zonder geheugengrens laat de machine onbewaakt (CHG-213 haalde die bewaking weg).
@@ -134,7 +134,7 @@ Reden voor Loop 1 in het geheel: de nulmeting (oude loop, slice S01) gaf in Loop
    Advies: ja. Gevolg bij nee: time-outs geven onterecht "changes" en de workflow gaat fixen; reviews lopen vermoedelijk na elkaar (standaardwaarde CONCURRENCY=1; uitgerolde waarde niet vastgesteld).
 
 8. **Eerst de proef afmaken en vergelijken met de nulmeting, dan pas modelleren (stap 11).**
-   Advies: ja. Gevolg bij nee: het model rust op schattingen (12-18 agentruns) die niet gemeten zijn, en `slice-build` is nog nooit volledig geslaagd gedraaid.
+   **Besluit Carlo (2026-12-21): ja.** De vergelijking staat in proef-fase5.md; de modellering kan starten en de schone tweede run draait als eerste echte slice. Advies: ja. Gevolg bij nee: het model rust op schattingen (12-18 agentruns) die niet gemeten zijn, en `slice-build` is nog nooit volledig geslaagd gedraaid.
 
 **Vraag aan jou (geen besluit):** welk abonnement heb je (Pro, Max of Team)? Dat bepaalt de standaardgrootte van workflows en of de run zelf kan hervatten na een limiet.
 
