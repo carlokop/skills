@@ -143,3 +143,13 @@ Wat de cijfers niet zeggen:
 - De run was een proef met vier stops op de omgeving (zie het logboek hierboven en `slice-build/README.md`), alle vier opgelost. Een schone tweede run is nodig voor een zuivere meting van tijd en tokens.
 
 Open vragen uit de run, voor Carlo: code aanpassen aan het ontwerp of het ontwerp aan de code (typenamen, `TaskApp`-leden, constanten, `readonly`); ids boven `MAX_SAFE_INTEGER` als onleesbaar (ADR-0003); een grootte-limiet op titels; een kort threat model voor localStorage; de handmatige controles NFR-001, 002, 003, 005 en 007.
+
+### Afronding slice-build SL-1 (2026-12-21)
+
+- Carlo besloot: de code volgt het ontwerp. Commit `ad6e000` hernoemt naar `StatusFilter`, `TitleError`, `TASKS_KEY` en `UNREADABLE_KEY_PREFIX`, zet de `TaskApp`-leden gelijk aan het klassediagram, houdt de `Storage` van de start vast en gebruikt `Task[]` in plaats van `readonly Task[]`. Tests ongewijzigd, 92 groen.
+- Sentinel op `104c180..ad6e000`: code review approved (0 bevindingen, 1 info over `readonly Task[]`), security review approved (1 P3: id-gat). CI groen. Carlo mergede PR #7 van carlokop/test-slice.
+- Beide reviews beoordelen alleen de laatste range; de rest van de slice is gereviewd op `104c180` (beide approved).
+- Maatregelen in `slice-build.js` na de proef (`0bd24f4`, `1c6e131`): gate-proef vóór rood en bouw, AC-verificatie pas na groene gates en een schone guard, INFRA stopt direct (alleen een time-out krijgt één herhaling), een P0 of P1 gaat nooit door bij `approved`.
+- Gemeten verspilling (uit de transcripten): 6 van de 7 Opus-AC-verificaties draaiden op dezelfde commit terwijl de gates INFRA gaven: 180k van 370k uitvoertokens (48,6%) en 25,3 M van 38,4 M cache-lezen (66,0%). Alle 7 gaven alleen PASS.
+
+Open punten voor de modellering (Carlo besliste nog niet): ids boven `MAX_SAFE_INTEGER` (ADR-0003), grootte-limiet op titels, threat model voor localStorage, handmatige controles NFR-001, 002, 003, 005 en 007, `readonly Task[]` terug in het model, en een proef sonnet tegenover Opus voor de AC-verificatie. De besluiten uit `advies-ultracode-vs-parallelle-agents.md` §7 zijn nog niet genomen.
