@@ -35,3 +35,12 @@ Geen meting van duur en tokens in het script (Workflow kent geen klok; lees ze u
 ## Test
 
 `node test-slice-build.mjs`: droogtest van de besturing met nepagents (happy path, afzwakken, ONZEKER, incomplete, changes met één fix, productvraag, rode tests zonder dekking). Dit bewijst de besturing, niet de prompts.
+
+## Omgeving en volgorde van de controle
+
+- De hoofdworktree heeft een `.devloop`-map (gate-runner eist hem; de gate-agent maakt hem aan, hij staat in `.gitignore`).
+- De allowlist heet `allowlist-<projectnaam>.json` (gate-runner koppelt de naam aan het project); geef het pad mee in `args.allowlist`.
+- De secrets-poort is vast: `secret_scan=gitleaks git --redact --no-banner .`.
+- **Gate-proef:** vóór rood en bouw draaien de gates één keer op de basis. INFRA of rood stopt de run daar (`stap: 'gate-proef'`), voordat een dure agent start.
+- **Controle:** gates en guard draaien eerst; de Opus-AC-verificatie (Trace) pas als de gates GROEN zijn en de guard geen afzwakking meldt.
+- **INFRA in de controle:** direct stoppen. Alleen een time-out krijgt één herhaling.

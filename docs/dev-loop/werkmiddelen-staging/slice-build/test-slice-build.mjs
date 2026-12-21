@@ -14,6 +14,7 @@ const ok = (l, c) => l.startsWith('neo-fix') ? { ok: true, commits: ['f'], gates
   'trace-rood': { ok: true, ran_red: true, red_sha: 'r', bestanden: ['a.test.ts'], per_ac: [{ ac: 'AC-01.1', test: 'a' }, { ac: 'AC-01.2', test: 'b' }], opmerking: '' },
   'neo-WP1': { ok: true, commits: ['c'], gates_snel: 'groen', productvraag: '', opmerking: '' },
   'gates': { uitslag: 'GROEN', fouten: [], logmap: '' },
+  'gate-proef': { uitslag: 'GROEN', fouten: [], logmap: '' },
   'guard': { ok: true, afgezwakt: [] },
   'ac-verificatie': { per_ac: [{ ac: 'AC-01.1', uitslag: 'PASS', bewijs: 'x' }, { ac: 'AC-01.2', uitslag: 'PASS', bewijs: 'x' }] },
   'slice-pr': { ok: true, nummer: 7, head: 'h1', regels: 500, parts: 2, reden: '' },
@@ -47,4 +48,21 @@ assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.fixrondes, 1)
 assert.equal(r.status, 'WACHT_OP_CARLO')
 ;({ r } = await run(A, (l, c) => (l === 'trace-rood' ? { ...ok(l), per_ac: [] } : ok(l, c))))
 assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'rood')
+// gate-proef INFRA: stop vóór rood en bouw; geen enkele Opus- of bouwagent draait
+;({ r, calls } = await run(A, (l, c) => (l === 'gate-proef' ? { uitslag: 'INFRA', fouten: ['allowlist'], logmap: '' } : ok(l, c))))
+assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'gate-proef'); assert.ok(!calls.includes('trace-rood') && !calls.includes('ac-verificatie'))
+
+// gates INFRA in de controle: direct stoppen, AC-verificatie draait niet
+;({ r, calls } = await run(A, (l, c) => (l === 'gates' ? { uitslag: 'INFRA', fouten: ['.devloop ontbreekt'], logmap: '' } : ok(l, c))))
+assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'gates'); assert.ok(!calls.includes('ac-verificatie'))
+
+// time-out: één herhaling, daarna groen
+let m = 0
+;({ r, calls } = await run(A, (l, c) => (l === 'gates' && m++ === 0 ? { uitslag: 'INFRA', fouten: ['time-out'], logmap: '' } : ok(l, c))))
+assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(calls.filter((x) => x === 'ac-verificatie').length, 1)
+
+// gates ROOD: AC-verificatie slaat over tot de fix is gedaan
+let k = 0
+;({ r, calls } = await run(A, (l, c) => (l === 'gates' && k++ === 0 ? { uitslag: 'ROOD', fouten: ['lint'], logmap: '' } : ok(l, c))))
+assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.fixrondes, 1); assert.equal(calls.filter((x) => x === 'ac-verificatie').length, 1)
 console.log('slice-build droogtest: ok')

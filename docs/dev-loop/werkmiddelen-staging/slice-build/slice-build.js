@@ -4,6 +4,7 @@ export const meta = {
   whenToUse: 'Na een gemergede spec-PR. args: {slice:"SL-1", repo:"owner/naam", werkmap:"/pad/hoofdworktree", basis:"<sha>", allowlist:"~/.config/devloop/allowlist-<project>.json"}',
   phases: [
     { title: 'Preflight', detail: 'spec op origin/main, schone hoofdworktree, branch slice/SL-n' },
+    { title: 'Gate-proef', detail: 'gates één keer op de basis vóór de bouw; INFRA of rood stopt hier' },
     { title: 'Rood', detail: 'Trace schrijft per AC een falende test; de tests liggen daarna vast' },
     { title: 'Bouw', detail: 'Neo per werkpakket, Impeccable bij UI' },
     { title: 'Controle', detail: 'gates + gitleaks, afzwakcontrole, AC-verificatie; hoogstens 2 fixrondes' },
@@ -61,6 +62,16 @@ const expand = (lijst) => {
 const ACS = expand(pre.acs)
 if (!ACS.length) return { status: 'GEBLOKKEERD', stap: 'preflight', reden: 'geen AC-id\'s herkend in pre.acs', pre }
 
+// ---- Gate-proef: de gates één keer op de basis, vóór de dure rondes. Omgevingsfouten (INFRA) komen zo goedkoop boven; de basis moet groen zijn.
+const SECRET_GATE = 'secret_scan=gitleaks git --redact --no-banner .'
+const gateArgs = pre.gates.map((g) => (/^secret/.test(g) ? SECRET_GATE : g)).map((g) => `--gate '${g}'`).join(' ')
+const gatesAgent = (label) => agent(`${WERK}
+Maak eerst de map ${werkmap}/.devloop aan als die ontbreekt (mkdir -p; hij staat in .gitignore, gate-runner eist hem). Draai daarna de volledige gates met gate-runner (alleen dit werkmiddel, geen eigen commando's): \`python3 -I ~/.config/devloop/bin/gate-runner.py run --worktree ${werkmap} --key ${slice} --basis ${basis} --log-dir ${werkmap}/.devloop/${slice}-gates --allowlist ${allowlist} --eis-schoon ${gateArgs}\`.
+Vertaal de uitslag: GROEN, ROOD (met de falende gates en de eerste foutregels in fouten) of INFRA (time-out, programma niet gevonden, geweigerd: geen herstelronde). Verzin niets: alleen wat het script meldt.`, { model: 'haiku', schema: GATES, label })
+phase('Gate-proef')
+const proef = await gatesAgent('gate-proef')
+if (!proef || proef.uitslag !== 'GROEN') return { status: 'GEBLOKKEERD', stap: 'gate-proef', reden: 'gates niet groen op de basis vóór de bouw (omgeving of basis)', proef }
+
 // ---- Rood
 phase('Rood')
 const red = await agent(`${WERK}
@@ -85,15 +96,11 @@ Draai vóór de oplevering de snelle gates (lint, typecheck, de tests van dit we
 }
 
 // ---- Controle en review in één lus; samen hoogstens MAX_FIX fixrondes
-// De secrets-poort staat vast op het commando van de allowlist (`secret_scan`); de preflight (haiku) mag hem niet zelf verzinnen.
-const SECRET_GATE = 'secret_scan=gitleaks git --redact --no-banner .'
-const gateArgs = pre.gates.map((g) => (/^secret/.test(g) ? SECRET_GATE : g)).map((g) => `--gate '${g}'`).join(' ')
+// De secrets-poort staat vast op het commando van de allowlist (`secret_scan`); zie de gate-proef.
 const verifieer = async () => {
   phase('Controle')
-  const [g, guard, ac] = await parallel([
-    () => agent(`${WERK}
-Maak eerst de map ${werkmap}/.devloop aan als die ontbreekt (mkdir -p; hij staat in .gitignore, gate-runner eist hem). Draai daarna de volledige gates met gate-runner (alleen dit werkmiddel, geen eigen commando's): \`python3 -I ~/.config/devloop/bin/gate-runner.py run --worktree ${werkmap} --key ${slice} --basis ${basis} --log-dir ${werkmap}/.devloop/${slice}-gates --allowlist ${allowlist} --eis-schoon ${gateArgs}\`.
-Vertaal de uitslag: GROEN, ROOD (met de falende gates en de eerste foutregels in fouten) of INFRA (time-out, programma niet gevonden, geweigerd: geen herstelronde). Verzin niets: alleen wat het script meldt.`, { model: 'haiku', schema: GATES, label: 'gates' }),
+  const [g, guard] = await parallel([
+    () => gatesAgent('gates'),
     () => agent(`${WERK}
 Controleer of de bouw tests of checks heeft afgezwakt. Vergelijk ${red.red_sha}..HEAD:
 - de vaste tests (${vast}): elke wijziging of verwijdering is afgezwakt (alleen toevoegen in nieuwe bestanden is toegestaan);
@@ -101,23 +108,30 @@ Controleer of de bouw tests of checks heeft afgezwakt. Vergelijk ${red.red_sha}.
 - verwijderde of verlaagde assertions, drempels in CONSTRAINTS.md, lint- of tsconfig-regels, vitest/jest-config, CI-bestanden, package.json-scripts;
 - nieuwe pakketten die niet in de spec staan.
 ok=true alleen als er niets is. Lees niet wat de bouwer beweert; lees de diff.`, { model: 'sonnet', schema: GUARD, label: 'guard' }),
-    () => agent(`${WERK}
-Je bent Trace. Verifieer per AC (${pre.acs.join(', ')}) met bewijs uit een test die je zelf draait of uit code die je leest: PASS, FAIL of ONZEKER. ONZEKER telt als FAIL. Lees de spec en test het gedrag, niet de bedoeling van de bouwer. Gebruik verification-before-completion en conformity-check. Bij UI: controleer de paginabrief en draai de browsercheck als een browser beschikbaar is, anders ONZEKER met de reden.`,
-      { agentType: 'trace:trace', schema: AC, label: 'ac-verificatie' }),
   ])
+  // De dure AC-verificatie (Opus) pas als de gates groen zijn en niets is afgezwakt: anders toetst hij code die toch terug moet.
+  const ac = g && g.uitslag === 'GROEN' && guard && guard.ok
+    ? await agent(`${WERK}
+Je bent Trace. Verifieer per AC (${pre.acs.join(', ')}) met bewijs uit een test die je zelf draait of uit code die je leest: PASS, FAIL of ONZEKER. ONZEKER telt als FAIL. Lees de spec en test het gedrag, niet de bedoeling van de bouwer. Gebruik verification-before-completion en conformity-check. Bij UI: controleer de paginabrief en draai de browsercheck als een browser beschikbaar is, anders ONZEKER met de reden.`,
+      { agentType: 'trace:trace', schema: AC, label: 'ac-verificatie' })
+    : null
   const open = []
   if (!g || g.uitslag === 'INFRA') open.push({ soort: 'infra', detail: g ? g.fouten : 'gates gaf geen resultaat' })
   else if (g.uitslag === 'ROOD') open.push({ soort: 'gates', detail: g.fouten })
   if (!guard || !guard.ok) open.push({ soort: 'afgezwakt', detail: guard ? guard.afgezwakt : 'guard gaf geen resultaat' })
-  const slecht = ac ? ac.per_ac.filter((a) => a.uitslag !== 'PASS') : [{ ac: '*', uitslag: 'ONZEKER', bewijs: 'geen resultaat' }]
-  if (slecht.length || (ac && ACS.some((a) => !ac.per_ac.some((x) => x.ac === a)))) open.push({ soort: 'ac', detail: slecht })
+  if (ac) {
+    const slecht = ac.per_ac.filter((a) => a.uitslag !== 'PASS')
+    if (slecht.length || ACS.some((a) => !ac.per_ac.some((x) => x.ac === a))) open.push({ soort: 'ac', detail: slecht })
+  } else if (!open.length) open.push({ soort: 'ac', detail: [{ ac: '*', uitslag: 'ONZEKER', bewijs: 'geen resultaat' }] })
   return open
 }
 const fix = (open, bron) => agent(`${WERK}
 Je bent Neo. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Draai de snelle gates, commit op ${branch}. Geen push.`,
   { agentType: 'neo:neo', schema: BOUW, label: `neo-fix-${bron}` })
 const bijwerken = async (open, bron, fixes) => {
-  if (open.some((o) => o.soort === 'infra') && fixes.infra++ >= 1) return { status: 'GEBLOKKEERD', stap: 'gates', reden: 'infrastructuurfout, geen herstelronde', open }
+  const infra = open.filter((o) => o.soort === 'infra')
+  // Een inrichtingsfout verdwijnt niet bij herhalen: direct stoppen. Alleen een time-out krijgt één herhaling.
+  if (infra.length && (!infra.every((o) => /time-?out/i.test(JSON.stringify(o.detail))) || fixes.infra++ >= 1)) return { status: 'GEBLOKKEERD', stap: 'gates', reden: 'infrastructuurfout, geen herstelronde', open }
   if (open.every((o) => o.soort === 'infra')) return null // alleen opnieuw draaien
   if (fixes.n >= MAX_FIX) return { status: 'GEBLOKKEERD', stap: bron, reden: `nog open na ${MAX_FIX} fixrondes`, open }
   fixes.n++
