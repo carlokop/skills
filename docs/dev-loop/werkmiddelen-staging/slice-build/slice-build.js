@@ -54,7 +54,7 @@ if (pre.productvragen.length) return { status: 'WACHT_OP_CARLO', vragen: pre.pro
 phase('Rood')
 const red = await agent(`${WERK}
 Je bent Trace. Schrijf per acceptatiecriterium uit de spec (${pre.acs.join(', ')}) minstens één falende test, volgens het testplan in de spec. Lees GEEN productiecode van de bouwer (die is er nog niet); gebruik alleen de spec, het contract en bestaande testconventies.
-Draai de tests en toon dat ze rood zijn om de juiste reden (ontbrekend gedrag, geen syntaxfout of ontbrekende import). Commit alleen testbestanden op ${branch} als "test(${slice}): rode tests per AC" en geef red_sha. Verifieer volgens verification-before-completion: ran_red=true alleen met echte uitvoer. Geen push.`,
+Draai de tests en toon dat ze rood zijn om de juiste reden: gedrag of een module die het contract vastlegt bestaat nog niet. Een fout in de test zelf (syntaxfout, verkeerd pad dat het contract niet noemt) is geen rood: herstel die. Commit alleen testbestanden op ${branch} als "test(${slice}): rode tests per AC" en geef red_sha. Verifieer volgens verification-before-completion: ran_red=true alleen met echte uitvoer. Geen push.`,
   { agentType: 'trace:trace', schema: RED, label: 'trace-rood' })
 const gedekt = red && pre.acs.every((a) => red.per_ac.some((t) => t.ac === a))
 if (!red || !red.ok || !red.ran_red || !gedekt) return { status: 'GEBLOKKEERD', stap: 'rood', red, ontbrekend: red ? pre.acs.filter((a) => !red.per_ac.some((t) => t.ac === a)) : pre.acs }
