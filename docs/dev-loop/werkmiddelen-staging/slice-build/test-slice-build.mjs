@@ -10,12 +10,12 @@ const run = (args, fake) => {
 }
 const A = { slice: 'SL-1', repo: 'o/r', werkmap: '/w', basis: 'abc1234' }
 const ok = (l, c) => l.startsWith('neo-fix') ? { ok: true, commits: ['f'], gates_snel: 'groen', productvraag: '', opmerking: '' } : ({
-  'preflight': { ok: true, reden: '', spec_sha: 's', regels_schatting: 500, stack: 'nextjs', gates: ['test=npm test'], acs: ['AC-1'], werkpakketten: [{ id: 'WP1', titel: 't', ui: false }], productvragen: [] },
-  'trace-rood': { ok: true, ran_red: true, red_sha: 'r', bestanden: ['a.test.ts'], per_ac: [{ ac: 'AC-1', test: 'a' }], opmerking: '' },
+  'preflight': { ok: true, reden: '', spec_sha: 's', regels_schatting: 500, stack: 'nextjs', gates: ['test=npm test'], acs: ['AC-01.1 t/m AC-01.2 (groep zoals de preflight die levert)'], werkpakketten: [{ id: 'WP1', titel: 't', ui: false }], productvragen: [] },
+  'trace-rood': { ok: true, ran_red: true, red_sha: 'r', bestanden: ['a.test.ts'], per_ac: [{ ac: 'AC-01.1', test: 'a' }, { ac: 'AC-01.2', test: 'b' }], opmerking: '' },
   'neo-WP1': { ok: true, commits: ['c'], gates_snel: 'groen', productvraag: '', opmerking: '' },
   'gates': { uitslag: 'GROEN', fouten: [], logmap: '' },
   'guard': { ok: true, afgezwakt: [] },
-  'ac-verificatie': { per_ac: [{ ac: 'AC-1', uitslag: 'PASS', bewijs: 'x' }] },
+  'ac-verificatie': { per_ac: [{ ac: 'AC-01.1', uitslag: 'PASS', bewijs: 'x' }, { ac: 'AC-01.2', uitslag: 'PASS', bewijs: 'x' }] },
   'slice-pr': { ok: true, nummer: 7, head: 'h1', regels: 500, parts: 2, reden: '' },
   'review-code': { verdict: 'approved', head: 'h1', review_url: '', bevindingen: [{ prioriteit: 'P3', titel: 't', bestand: 'f', regel: 1 }], vragen: [] },
   'review-security': { verdict: 'approved', head: 'h1', review_url: '', bevindingen: [], vragen: [] },
@@ -30,7 +30,7 @@ assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.open_p2_p3.length, 1)
 assert.equal(r.status, 'GEBLOKKEERD'); assert.match(r.reden, /2 fixrondes/)
 
 // ONZEKER telt als FAIL
-;({ r } = await run(A, (l, c) => (l === 'ac-verificatie' ? { per_ac: [{ ac: 'AC-1', uitslag: 'ONZEKER', bewijs: '' }] } : ok(l, c))))
+;({ r } = await run(A, (l, c) => (l === 'ac-verificatie' ? { per_ac: [{ ac: 'AC-01.1', uitslag: 'ONZEKER', bewijs: '' }, { ac: 'AC-01.2', uitslag: 'PASS', bewijs: '' }] } : ok(l, c))))
 assert.equal(r.status, 'GEBLOKKEERD')
 
 // incomplete: geen fix, wel melding

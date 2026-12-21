@@ -49,6 +49,17 @@ Preflight, alleen controleren en voorbereiden:
 Voer geen code uit buiten deze controles.`, { model: 'haiku', schema: PRE, label: 'preflight' })
 if (!pre || !pre.ok) return { status: 'GEBLOKKEERD', stap: 'preflight', pre }
 if (pre.productvragen.length) return { status: 'WACHT_OP_CARLO', vragen: pre.productvragen }
+// De preflight levert soms groepen ("AC-01.1 t/m AC-01.12 (..)") in plaats van losse id's: breid ze uit tot één id per AC.
+const expand = (lijst) => {
+  const ids = new Set()
+  for (const t of lijst) {
+    for (const m of t.matchAll(/AC-(\d+)\.(\d+)\s*t\/m\s*AC-\1\.(\d+)/g)) for (let i = +m[2]; i <= +m[3]; i++) ids.add(`AC-${m[1]}.${i}`)
+    for (const m of t.matchAll(/AC-\d+\.\d+/g)) ids.add(m[0])
+  }
+  return [...ids]
+}
+const ACS = expand(pre.acs)
+if (!ACS.length) return { status: 'GEBLOKKEERD', stap: 'preflight', reden: 'geen AC-id\'s herkend in pre.acs', pre }
 
 // ---- Rood
 phase('Rood')
@@ -56,8 +67,8 @@ const red = await agent(`${WERK}
 Je bent Trace. Schrijf per acceptatiecriterium uit de spec (${pre.acs.join(', ')}) minstens één falende test, volgens het testplan in de spec. Lees GEEN productiecode van de bouwer (die is er nog niet); gebruik alleen de spec, het contract en bestaande testconventies.
 Draai de tests en toon dat ze rood zijn om de juiste reden: gedrag of een module die het contract vastlegt bestaat nog niet. Een fout in de test zelf (syntaxfout, verkeerd pad dat het contract niet noemt) is geen rood: herstel die. Commit alleen testbestanden op ${branch} als "test(${slice}): rode tests per AC" en geef red_sha. Verifieer volgens verification-before-completion: ran_red=true alleen met echte uitvoer. Geen push.`,
   { agentType: 'trace:trace', schema: RED, label: 'trace-rood' })
-const gedekt = red && pre.acs.every((a) => red.per_ac.some((t) => t.ac === a))
-if (!red || !red.ok || !red.ran_red || !gedekt) return { status: 'GEBLOKKEERD', stap: 'rood', red, ontbrekend: red ? pre.acs.filter((a) => !red.per_ac.some((t) => t.ac === a)) : pre.acs }
+const gedekt = red && ACS.every((a) => red.per_ac.some((t) => t.ac === a))
+if (!red || !red.ok || !red.ran_red || !gedekt) return { status: 'GEBLOKKEERD', stap: 'rood', red, ontbrekend: red ? ACS.filter((a) => !red.per_ac.some((t) => t.ac === a)) : ACS }
 const vast = red.bestanden.join(', ')
 
 // ---- Bouw
@@ -97,7 +108,7 @@ Je bent Trace. Verifieer per AC (${pre.acs.join(', ')}) met bewijs uit een test 
   else if (g.uitslag === 'ROOD') open.push({ soort: 'gates', detail: g.fouten })
   if (!guard || !guard.ok) open.push({ soort: 'afgezwakt', detail: guard ? guard.afgezwakt : 'guard gaf geen resultaat' })
   const slecht = ac ? ac.per_ac.filter((a) => a.uitslag !== 'PASS') : [{ ac: '*', uitslag: 'ONZEKER', bewijs: 'geen resultaat' }]
-  if (slecht.length || (ac && pre.acs.some((a) => !ac.per_ac.some((x) => x.ac === a)))) open.push({ soort: 'ac', detail: slecht })
+  if (slecht.length || (ac && ACS.some((a) => !ac.per_ac.some((x) => x.ac === a)))) open.push({ soort: 'ac', detail: slecht })
   return open
 }
 const fix = (open, bron) => agent(`${WERK}
