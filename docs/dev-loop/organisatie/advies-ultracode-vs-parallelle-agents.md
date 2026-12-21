@@ -93,7 +93,7 @@ Reden voor Loop 1 in het geheel: de nulmeting (oude loop, slice S01) gaf in Loop
 - **Loop 1 en Loop 2 apart geteld:** transcripten 26 en 88 agents; nulmeting 38 en 76. Zelfde totaal; waarom het verschilt, is niet gevonden.
 - **Workflow slice-build (SL-1 in test-slice):** 30 agents, ongeveer 25 minuten, 0,15 M uitvoertokens (inclusief mislukte pogingen). De grootste run, nooit meer dan 3 tegelijk. Het hoogste aantal tegelijk was 7, in een ontwerp-run van 8 agents; een onderzoeksrun had 4 agents tegelijk.
 - **Stops:** poging 1 stopte op de AC-groepen (die werden niet uitgebreid tot losse id's). Daarna gaven de gates 6 keer INFRA (3 oorzaken, elk 2 keer: `.devloop` ontbrak, allowlist met verkeerde naam, gitleaks niet op de allowlist). Ronde 7 was groen. Geen enkele stop was een inhoudelijke afkeuring; het waren eenmalige inrichtingsfouten, nu hersteld. Poging 5 liep bij de meting nog.
-- **Verspilling:** de dure Opus-AC-verificatie draaide in alle 7 rondes, ook toen de gates niet liepen. Die 7 runs zijn samen 58% van de uitvoertokens en 73% van de cache-lezen van de workflow. Zes daarvan liepen voor niets; per infra-stop gaat het dus om ongeveer een zevende van die 58%.
+- **Verspilling:** de dure Opus-AC-verificatie draaide in alle 7 rondes, ook toen de gates niet liepen. Die 7 runs zijn samen 58% van de uitvoertokens en 77% van de cache-lezen van de workflow (gemeten: 57,8% en 76,6%). Zes daarvan liepen voor niets: samen 48,6% van de uitvoertokens en 66,0% van de cache-lezen; per infra-stop gaat het dus om ongeveer een zevende van die 58%.
 - **Nulmeting oude loop (slice S01):** 114 agentruns, 2,16 M uitvoertokens, Loop 2 in 2 u 34 min.
 - **Nog niet vergelijkbaar:** de bouw was niet af (gates groen, slice-PR #7 gemaakt, code- en securityreview liepen nog). De 0,15 M telt de hoofdsessie en cloud-Sentinel niet mee. De cijfers komen uit een lopende run en kunnen nog veranderen.
 - **Abonnement:** het weekvenster stond op 95% en de loop stond stil tot de reset. Dat was de echte rem, niet het aantal agents.
@@ -113,19 +113,19 @@ Reden voor Loop 1 in het geheel: de nulmeting (oude loop, slice S01) gaf in Loop
 ## 7. Besluiten die Carlo moet nemen
 
 1. **Ultracode-modus uit laten; slice-build starten als eigen Workflow-run.**
-   Advies: ja. Gevolg bij nee: elke taak kan meerdere workflows opleveren, je limiet raakt sneller op en de waarschuwing voor grote runs verdwijnt.
+   **Besluit Carlo (2026-12-21): ja.** Reden: tokens zijn geen probleem, snelheid wel; hij wil voorkomen dat ultracode de gemodelleerde workflow omzeilt. Advies: Gevolg bij nee: elke taak kan meerdere workflows opleveren, je limiet raakt sneller op en de waarschuwing voor grote runs verdwijnt.
 
 2. **Toestemming voor de Workflow-aanroep (regel `Workflow` in de permissies).**
-   Advies: ja, alleen voor slice-build. Gevolg bij nee: elke run vraagt om goedkeuring; de run kan dus niet zonder jou starten.
+   **Besluit Carlo (2026-12-21): ja.** Regel `Workflow(slice-build)` staat in `~/.claude/settings.json`; het script staat ook in `~/.claude/workflows/` en moet na een wijziging opnieuw gekopieerd worden. Advies: alleen voor slice-build. Gevolg bij nee: elke run vraagt om goedkeuring; de run kan dus niet zonder jou starten.
 
 3. **Loop 1 blijft bij hoofdsessie en gewone agents.**
    Advies: ja. Gevolg bij nee: de vragen en alle akkoorden (GOV-10 akkoord analysepakket, GOV-17 akkoord sliceplan, GOV-06 akkoord bouwcontract, GOV-18 akkoord backlog) moeten via stoppen en hervatten, wat slecht past (nulmeting: 32 vragen in 8 dialogen).
 
 4. **De limiet-poort blijft; N, M en planninggrenzen niet verhogen en niet schrappen voordat een proef dat onderbouwt (met N en M gelijk aan 3 en een vaste geheugengrens).**
-   Advies: ja. Gevolg bij nee: zonder poort verlies je de enige rem die op je abonnement reageert; schrappen zonder geheugengrens laat de machine onbewaakt (CHG-213 haalde die bewaking weg).
+   **Besluit Carlo (2026-12-21): ja, met een maximum aantal.** Geheugenbewaking is belangrijk: een OOM sluit de workflow af. Schijfruimte is geen beperking zolang de schijf niet vol raakt. Advies: Gevolg bij nee: zonder poort verlies je de enige rem die op je abonnement reageert; schrappen zonder geheugengrens laat de machine onbewaakt (CHG-213 haalde die bewaking weg).
 
-5. **Loop 2 vereenvoudigen via één slice-PR, niet via meer parallel.**
-   Advies: ja, na de proef. Gevolg bij nee: parallelle features en parallelle taakstroom (PRC-35, PRC-37) blijven bestaan; volgens het advies verbruikt dat vermoedelijk meer van de weeklimiet (niet gemeten).
+5. **Loop 2 vereenvoudigen via één slice-PR per slice, met parallel werken op sliceniveau.**
+   **Besluit Carlo (2026-12-21): parallel blijft, om meer taken per uur af te ronden; eerst optie 1 (meerdere onafhankelijke slices tegelijk, elk een eigen worktree en slice-PR), met een maximum aantal en geheugenbewaking.** Optie 2 (parallelle taken binnen een slice) pas als de bouwstap de bottleneck blijkt. Eerste test: twee onafhankelijke slices tegelijk, meten op tijd en geheugen. Plan-PR, taakbrieven en hersteltaken vervallen. Advies: Gevolg bij nee: parallelle features en parallelle taakstroom (PRC-35, PRC-37) blijven bestaan; volgens het advies verbruikt dat vermoedelijk meer van de weeklimiet (niet gemeten).
 
 6. **Infra-controle vóór de dure AC-verificatie.**
    Advies: laat de controlefase stoppen bij een infra-uitkomst van de gates. De bekende infra-fouten zijn hersteld, maar dit is goedkope bescherming. Gevolg bij nee: een nieuwe infra-fout laat de Opus-verificatie opnieuw voor niets draaien (ongeveer een zevende van de 58%, schatting).
