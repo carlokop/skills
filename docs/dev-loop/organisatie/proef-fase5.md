@@ -117,3 +117,29 @@ Wat de oude loop extra kostte en wat een slice-build moet verslaan of ook vinden
 - Geen enkele toestemmingsvraag; de enige weigeringen waren bedoeld (`git -C`) of kwamen van de auto mode in Loop 1.
 
 Vergelijkingspunten voor stap 9: duur van brief tot merge-klare slice, agentruns, uitvoertokens, aantal reviewrondes, aantal bevindingen dat tot extra werk leidt, en of de ids boven 2^53 en de testhygiëne nu vóór de review zijn gevonden.
+
+### Uitkomst slice-build SL-1 en vergelijking met de nulmeting (2026-12-21, stap 9)
+
+Bron: journal en agenttranscripten van workflow `wf_4e4251f4-51d` (drie segmenten: eerste run, stops op de omgeving, hervatting na de sessielimiet), PR #7 van carlokop/test-slice. Dezelfde basis (46 bestanden, ontwerp, bouwcontract) en dezelfde slice (S01, 41 AC's).
+
+| Maat | Oude loop (nulmeting) | slice-build |
+|---|---|---|
+| Looptijd | Loop 1 ± 3 u, Loop 2 2 u 34 min (plus nacht wachten op plan-PR) | 14:29 tot 16:04 = 1 u 35 min muurtijd, inclusief de pauze door de sessielimiet en de tijd voor de vier stops |
+| Agentruns | 114 | 31 |
+| Uitvoertokens agents | 1,80 M | 0,37 M |
+| Vragen aan Carlo tijdens het werk | 32 in 8 dialogen | 0 tijdens de run; 11 gebundeld aan het eind |
+| Taken, hersteltaken | 4 plus 4 | 0 taken, 0 hersteltaken, 0 fixrondes |
+| PR's | 6 | 1 (slice-PR #7, 1285 regels, 4 delen) |
+| Reviews | 7 codereviews, 2 securityreviews | 1 code- en 1 securityreview in delen; beide approved |
+| Open na de review | 5 lage punten, waarvan 2 tot herstel leidden | 5 P2 en 6 P3, geen fix nodig volgens de run |
+| Tests | 153 | 92 |
+| Ids boven 2^53 | gevonden in de securityreview | gevonden in de codereview én de securityreview |
+
+Wat de cijfers niet zeggen:
+- De spec (SL-1) en het ontwerp stonden al; die tijd zit niet in de slice-build. De oude loop telt Loop 1 wel mee. Een eerlijke vergelijking van Loop 1 volgt pas met een slice vanaf nul.
+- De tokens van de hoofdsessie (opdrachten, reparaties van de vier stops) zijn niet meegeteld; de 0,37 M zijn alleen agents. Het totaal van de oude loop was 2,16 M inclusief 0,37 M hoofdsessie.
+- 31 agentruns zijn gemeten over alle drie de segmenten. Een deel daarvan (verificaties die voor niets liepen door infrastructuurstops) is verspild.
+- 92 tegen 153 tests: de slice-build bouwde minder testcode. De P2 "saveTasks dan loadTasks niet getest" en de ontwerpafwijkingen (`Filter` tegenover `StatusFilter`, ontbrekend `TitleError`, `readonly Task[]`, andere constantnamen) laten zien dat het ontwerp minder strikt is gevolgd. De oude loop kreeg dat via taakbrieven en plantoetsen.
+- De run was een proef met vier stops op de omgeving (zie het logboek hierboven en `slice-build/README.md`), alle vier opgelost. Een schone tweede run is nodig voor een zuivere meting van tijd en tokens.
+
+Open vragen uit de run, voor Carlo: code aanpassen aan het ontwerp of het ontwerp aan de code (typenamen, `TaskApp`-leden, constanten, `readonly`); ids boven `MAX_SAFE_INTEGER` als onleesbaar (ADR-0003); een grootte-limiet op titels; een kort threat model voor localStorage; de handmatige controles NFR-001, 002, 003, 005 en 007.
