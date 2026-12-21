@@ -90,3 +90,30 @@ Die wens is klein, maar geeft 3 tot 5 taken. Daarbij zit een afhankelijkheid (op
 | 2026-12-20 | 1, 9 (modus) | Commit en push van de planbranch (ACT-02.64, `cd .worktrees/plan-S01 && git add -A && git commit … && git push -u origin plan/S01-takenlijst`) geweigerd door de **auto mode**-controle; ook de eerdere Bash-kopie kwam daar vandaan. De proefsessie stond in auto mode, niet in `acceptEdits` uit de instellingen; de allow-regels staan alle drie commando's toe. Telt niet als fout in de regels. | Carlo zet de proefsessie op "accept edits" (shift+tab). Draaiboek §3 stap 6: auto mode uit. |
 | 2026-12-20 | 3, 12 (itemplan) | Drie bevindingen van de sessie: (a) deel A, kolom case-type accepteert alleen `happy`, `grens`, `fout`; (b) AC-dekking matcht op taakcriterium-ID's, niet op de use-case-AC's; (c) scenariobron moet `UC-nn §8 Sn` zijn, het sliceplan nummert S1..S12 per slice. itemplan gaf uiteindelijk GROEN. | Na de proef: (b) is bedoeld (`--acs` matcht AC-id of `Bron`), uitleg in backlog-regie; (a) en (c) toetsen tegen SPEC en task-allocation. |
 | 2026-12-20 | 1, 3 | **Loop 1 klaar.** Plan-PR carlokop/test#2 open (3557 planregels), epic TEST-5 met TEST-6..9, terugleescontrole GROEN na herstel. Bevindingen: (a) Jira zet `~` om in `\~`, vingerafdruk eerst rood (OPEN-237 deels: normalisatie nodig); (b) backlog-manager schreef de export van TEST-9 uit geheugen, niet uit Jira (hoofdsessie corrigeerde graaf.json); (c) `opruim` (ACT-02.67) wist ook de itemconcepten in `.devloop/plan-S01/` (bedoeld); (d) commits van de backlog-manager hebben trailer Haiku 5.5 (zijn eigen model, geen fout). | (a) normalisatie `\~` in itemplan `vergelijk`; (b) jira-taakstroom: export altijd uit een verse Jira-lees. |
+
+### Nulmeting van de oude loop (2026-12-21, referentie voor de proef slice-build)
+
+Bron: `.devloop/proef-log.md`, `git log` en de sessietranscripten van test-devloop. Slice S01 Takenlijst, 41 AC's, 4 taken met plan.
+
+| Maat | Waarde |
+|---|---|
+| Loop 1 (analyse tot plan-PR #2) | 2026-12-20 ± 18:00 tot 21:12, ± 3 uur; 38 agentruns; 32 vragen aan Carlo in 8 dialogen; 5 controlerondes socrates-licht |
+| Wachttijd op merge plan-PR | 21:12 tot 10:52 de volgende dag (nacht, limiet) |
+| Loop 2 (koude start tot einde) | 10:54 tot 13:28 = 2 u 34 min; 76 agentruns |
+| Totaal agentruns | 114 (38 + 76) |
+| Tokens | uitvoer: agents 1,80 M (0,91 M Loop 1, 0,88 M Loop 2), hoofdsessie 0,37 M; samen 2,16 M. Cache-aanmaak 12,3 M, cache-lezen 237 M |
+| Taken | 4 uit het plan (TEST-6..9) plus 4 hersteltaken (TEST-10..13) |
+| PR's | taak-PR's #3, #4, #5, #6, #8 plus feature-PR #7; 7 codereviews en 2 securityreviews, alle approved |
+| Reviewbevindingen die werk opleverden | PR #5: extra velden in Task (TEST-10); PR #6: 5 testnamen (TEST-11); securityreview: 5 lage punten, waarvan 1 (TEST-12) en daarna een inspringing (TEST-13) tot herstel leidden |
+| Resultaat | 153 tests; lint, typecheck, build en secret-scan groen; `src` +1547 regels (waarvan 1215 in testbestanden) |
+| Duur per taak | ± 25 tot 60 min van brief tot merge; de taken liepen deels parallel (N = 2) |
+
+Wat de oude loop extra kostte en wat een slice-build moet verslaan of ook vinden:
+- Een cosmetische P3 op een hersteltaak zette de hele featureafsluiting opnieuw in gang (gates, featuretest, Atlas, securityreview).
+- Gevonden bij de review en niet eerder: ids boven 2^53 (gat in ADR-0003) en de hersteltaken TEST-11 en TEST-12. De SL-1-spec neemt die bewust niet over.
+- Open voor Carlo na de proef: vijf handcontroles (Firefox, Safari desktop, Safari iPhone, schermlezer, browser sluiten).
+- Open voor Loop 1: sectie "Dreigingen en aannames", `handleFilter` uit het model, `afterEach(cleanup)` in de conventies, meetmethode First Load JS.
+- Draaiboekbevindingen (trailers, `gh pr edit`, `git -C`, haiku-trailer van AGT-32) staan in het proeflog.
+- Geen enkele toestemmingsvraag; de enige weigeringen waren bedoeld (`git -C`) of kwamen van de auto mode in Loop 1.
+
+Vergelijkingspunten voor stap 9: duur van brief tot merge-klare slice, agentruns, uitvoertokens, aantal reviewrondes, aantal bevindingen dat tot extra werk leidt, en of de ids boven 2^53 en de testhygiëne nu vóór de review zijn gevonden.
