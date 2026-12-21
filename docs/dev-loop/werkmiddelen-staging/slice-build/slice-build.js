@@ -85,7 +85,9 @@ Draai vóór de oplevering de snelle gates (lint, typecheck, de tests van dit we
 }
 
 // ---- Controle en review in één lus; samen hoogstens MAX_FIX fixrondes
-const gateArgs = pre.gates.map((g) => `--gate '${g}'`).join(' ')
+// De secrets-poort staat vast op het commando van de allowlist (`secret_scan`); de preflight (haiku) mag hem niet zelf verzinnen.
+const SECRET_GATE = 'secret_scan=gitleaks git --redact --no-banner .'
+const gateArgs = pre.gates.map((g) => (/^secret/.test(g) ? SECRET_GATE : g)).map((g) => `--gate '${g}'`).join(' ')
 const verifieer = async () => {
   phase('Controle')
   const [g, guard, ac] = await parallel([
