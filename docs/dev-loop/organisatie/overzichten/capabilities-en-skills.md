@@ -1,6 +1,6 @@
 # Capabilities en skills dev-loop
 
-**Afgeleid uit:** [../register.yaml](../register.yaml) (`capabilities`, `skills`, `werkmiddelen`, `raci`), versie 0.19, Goedgekeurd (2026-12-22, Carlo; CHG-221, B-215; CHG-222, B-216); daarvoor 0.17, Goedgekeurd (2026-12-21, Carlo; CHG-220b, B-212, B-213); daarvoor Goedgekeurd (2026-12-21, Carlo; CHG-220, B-211; CHG-219, B-210; eerder CHG-208..213). CHG-219: slice-build (PRC-39); taakstroom en hersteltaken vervallen; AC-verificatie op Sonnet medium. CHG-220: Jira licht terug voor planning per slice (CAP-87, jira-taakstroom ombouwen); code- en daarna securityreview; Sentinel 5 tegelijk; geen npm-lock (vraag 37 nee). Status volgens bpmn-conventies.
+**Afgeleid uit:** [../register.yaml](../register.yaml) (`capabilities`, `skills`, `werkmiddelen`, `raci`), versie 0.20, Goedgekeurd (2026-12-22, Carlo; CHG-223, B-217: skills Engels, verdict-normalization verwijderd); daarvoor 0.19 (2026-12-22, Carlo; CHG-221, B-215; CHG-222, B-216); daarvoor 0.17, Goedgekeurd (2026-12-21, Carlo; CHG-220b, B-212, B-213); daarvoor Goedgekeurd (2026-12-21, Carlo; CHG-220, B-211; CHG-219, B-210; eerder CHG-208..213). CHG-219: slice-build (PRC-39); taakstroom en hersteltaken vervallen; AC-verificatie op Sonnet medium. CHG-220: Jira licht terug voor planning per slice (CAP-87, jira-taakstroom ombouwen); code- en daarna securityreview; Sentinel 5 tegelijk; geen npm-lock (vraag 37 nee). Status volgens bpmn-conventies.
 **Legenda:** CAP capability · AGT agent · ACT activiteit · FND bevinding · PRP voorstel · OPEN open vraag · ASM aanname. Status: bestaat · uitbreiden · koppelen · nieuw · onbekend. Externe skills staan op onbekend tot Carlo werking en koppeling bevestigt (ASM-206, OPEN-206). Werkmiddelen zijn scripts, geen skills (ASM-203).
 
 ## Per capability (geldend)
@@ -36,7 +36,7 @@
 | CAP-87 | Jira-planning per slice (terug in lichte vorm, CHG-220) | jira-taakstroom (uitbreiden: ombouwen), status-report (uitbreiden) | — |
 | CAP-91 | afzwakcontrole (nieuw) | constraint-driven-development (koppelen) | slice-build (ACT-39.10) |
 
-**Vervallen (CHG-219):** CAP-61 taakbrief en DoR (task-brief vervallen in Loop 2, task-allocation vervallen); CAP-87 (in CHG-220 licht terug, zie boven); CAP-89 reviewbevindingen beoordelen (review-triage vervallen); CAP-90 taken in de feature integreren (taak-merge vervallen). Eerder vervallen: CAP-67 (CHG-208). verdict-normalization vervalt in de loop.
+**Vervallen (CHG-219):** CAP-61 taakbrief en DoR (task-brief vervallen in Loop 2, task-allocation vervallen); CAP-87 (in CHG-220 licht terug, zie boven); CAP-89 reviewbevindingen beoordelen (review-triage vervallen); CAP-90 taken in de feature integreren (taak-merge vervallen). Eerder vervallen: CAP-67 (CHG-208). verdict-normalization verwijderd (CHG-223).
 
 ## Nieuwe of gewijzigde skills: wat ze moeten kunnen (CHG-219)
 

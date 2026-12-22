@@ -1,6 +1,6 @@
 # Agent-skillmatrix dev-loop
 
-**Afgeleid uit:** [../register.yaml](../register.yaml) (`agents`, `skills`, `raci`), versie 0.19, Goedgekeurd (2026-12-22, Carlo; CHG-221, B-215; CHG-222, B-216); daarvoor 0.17, Goedgekeurd (2026-12-21, Carlo; CHG-220b, B-212, B-213); daarvoor Goedgekeurd (2026-12-21, Carlo; CHG-220, B-211; CHG-219, B-210; eerder CHG-208..213). Loop 2 = PRC-39 (slice-build). Mensen (geen agent): ROL-01 Carlo en, in een team, ROL-32 developers; zij mergen, nooit een agent.
+**Afgeleid uit:** [../register.yaml](../register.yaml) (`agents`, `skills`, `raci`), versie 0.20, Goedgekeurd (2026-12-22, Carlo; CHG-223, B-217: skills Engels, geen koppeling gewijzigd); daarvoor 0.19 (2026-12-22, Carlo; CHG-221, B-215; CHG-222, B-216); daarvoor 0.17, Goedgekeurd (2026-12-21, Carlo; CHG-220b, B-212, B-213); daarvoor Goedgekeurd (2026-12-21, Carlo; CHG-220, B-211; CHG-219, B-210; eerder CHG-208..213). Loop 2 = PRC-39 (slice-build). Mensen (geen agent): ROL-01 Carlo en, in een team, ROL-32 developers; zij mergen, nooit een agent.
 **Legenda:** AGT agent · FND bevinding · PRP voorstel · OPEN open vraag. Kolommen: **beschikbaar** (in de definitie voorgeladen of genoemd) · **vereist** (in `raci` bij een geldende activiteit waar de agent R is) · **optioneel** (gebruiker in het register, niet in `raci`) · **ontbrekend** (status nieuw of uitbreiden) · **nog te valideren** (status onbekend of koppelen). **Beschermd** = definitie alleen wijzigen na apart akkoord van Carlo.
 
 | Agent | Beschikbaar | Vereist | Optioneel | Ontbrekend | Nog te valideren | Let op |

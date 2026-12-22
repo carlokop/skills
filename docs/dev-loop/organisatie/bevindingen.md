@@ -1,6 +1,6 @@
 # Bevindingen dev-loop (Loop 2)
 
-**Status:** Goedgekeurd (2026-12-22, Carlo), versie 0.19 (CHG-222, B-216: FND-316..319 nieuw, FND-295 opgelost; onderaan). Versie 0.18 (CHG-221, B-215: FND-314, FND-315 nieuw; onderaan). Versie 0.17 (CHG-220b (B-212, B-213): FND-307..313 besloten, doorvoer open; FND-285, 286 bijgewerkt; onderaan). Versie 0.15 (CHG-220, B-211: FND-300..306 nieuw, FND-296 opgelost, FND-299 met meetpunt; onderaan). Versie 0.14 (CHG-219, B-210: FND-282..299 nieuw). Versie 0.11 (CHG-211, B-203: stand van FND-257). Versie 0.10 (CHG-210, B-202: stand van FND-237 en FND-238). Versie 0.9 (CHG-209, B-201: FND-275..278 nieuw, FND-252 besloten; onderaan). Versie 0.8 (CHG-208, B-200; FND-242..274). Versie 0.7 (2026-12-10): alle vragen beantwoord (afwijkend: 4b, 11, 23, 32); ASM-210 bevestigd. **Bron van waarheid:** [register.yaml](register.yaml).
+**Status:** Goedgekeurd (2026-12-22, Carlo), versie 0.20 (CHG-223, B-217: FND-324..330 besloten; onderaan). Versie 0.19 (CHG-222, B-216: FND-316..319 nieuw, FND-295 opgelost; onderaan). Versie 0.18 (CHG-221, B-215: FND-314, FND-315 nieuw; onderaan). Versie 0.17 (CHG-220b (B-212, B-213): FND-307..313 besloten, doorvoer open; FND-285, 286 bijgewerkt; onderaan). Versie 0.15 (CHG-220, B-211: FND-300..306 nieuw, FND-296 opgelost, FND-299 met meetpunt; onderaan). Versie 0.14 (CHG-219, B-210: FND-282..299 nieuw). Versie 0.11 (CHG-211, B-203: stand van FND-257). Versie 0.10 (CHG-210, B-202: stand van FND-237 en FND-238). Versie 0.9 (CHG-209, B-201: FND-275..278 nieuw, FND-252 besloten; onderaan). Versie 0.8 (CHG-208, B-200; FND-242..274). Versie 0.7 (2026-12-10): alle vragen beantwoord (afwijkend: 4b, 11, 23, 32); ASM-210 bevestigd. **Bron van waarheid:** [register.yaml](register.yaml).
 **Legenda:** FND bevinding · ACT activiteit · ROL rol · AGT agent · GOV goedkeuringsmoment van Carlo (ROL-01) · PRP voorstel · OPEN open vraag · ASM aanname · G-xx gate uit pakket 1 · m01..m09 procesmodel uit pakket 1. Ernst: **hoog**, **midden**, **laag**. Stand: *besloten* (met vraagnummer uit de besluitenlijst in [open-vragen.md](open-vragen.md)), *open*, of *restrisico* (bewust aanvaard). Nummers volgens de hernummering van vraag 2 (register `meta.hernummering_vraag_2`); FND-236 en hoger komen uit de verwerking van de besluiten (CHG-203).
 
 ## Bevindingen
@@ -193,4 +193,18 @@ Bron: [voorstel-chg-222.md](voorstel-chg-222.md) v1.0 §1 en §5 (B-216).
 | FND-317 | midden | Morpheus nog in de teksten | AGT-22 heeft geen taak in het geldende model, maar de Loop 1-teksten en atlas.md beschrijven hem nog; regie start hem | voorstel-chg-222.md feit 5 | PRP-265 | besloten (B-216 vraag 96, 101); open: Loop 1-doorvoer |
 | FND-318 | laag | ongebruikte agents en skills | ongebruikte agents en skills staan in elke sessie in de lijst en kunnen per vergissing gekozen worden | voorstel-chg-222.md feit 18 | PRP-268 | besloten (B-216 vraag 99); open: verwijderen na een go per bestand |
 | FND-319 | laag | behoud_skills botst met afschaffen | de regel behoud_skills voor AGT-20 botst met afschaffen; Neo-licht heeft geen eigen skills, er verdwijnt geen skill | voorstel-chg-222.md feit 14 | PRP-267 | besloten (B-216 vraag 96): de regel vervalt alleen voor AGT-20 |
+
+## Bevindingen uit CHG-223 (versie 0.20)
+
+Bron: [voorstel-chg-223.md](voorstel-chg-223.md) v1.1 §1 en §6 (B-217). Het voorstel geeft per bevinding een soort, geen ernst; daarom staat hier de kolom Soort. FND-320..323 zijn niet gebruikt (vervallen in CHG-222 v0.1).
+
+| ID | Soort | Naam | Bevinding (kort) | Bewijs | Voorstel | Stand |
+|---|---|---|---|---|---|---|
+| FND-324 | kosten | skills groot en dubbel in de lijst | 65 skills, 456,5 kB; beschrijvingen 19,2-20,1 kB (naar meetwijze) in elke sessie; de vijf gedeelde skills staan twee keer in de sessielijst | voorstel-chg-223.md feit 1, 4; §2 B | PRP-269, PRP-276 | besloten (B-217) |
+| FND-325 | consistentie | ongeldige YAML in beschrijvingen | in de bron zijn 18 beschrijvingen (17 skills) ongeldige YAML | voorstel-chg-223.md feit 5 | PRP-269 | besloten (B-217) |
+| FND-326 | dode verwijzing | regie verwijst naar verwijderd bestand | `regie` r.12 verwijst naar een verwijderd bestand en ACT-25.1 | voorstel-chg-223.md feit 16 | — | besloten (B-217 vraag 108): opgelost in de Loop 1-doorvoer (§2 E) |
+| FND-327 | consistentie | agentbestanden achter op skills | `trace.md`, `atlas.md` en `backlog-manager.md` lopen achter op `conformity-check` en `jira-taakstroom` | voorstel-chg-223.md feit 16 | — | besloten (B-217): opgelost volgens §2 E |
+| FND-328 | tegenspraak | verdict-normalization bewaren of niet | beschrijving en register "niet gebruikt", CHG-222 §2 E "bewaren" | voorstel-chg-223.md feit 12 | PRP-274 | besloten (B-217) |
+| FND-329 | kosten | skill-router door niets geladen | skill-router wordt door niets geladen | voorstel-chg-223.md feit 13 | PRP-275 | besloten (B-217) |
+| FND-330 | consistentie | regelnummers verschuiven door vertaling | regelnummerverwijzingen naar skills verschuiven door de vertaling | voorstel-chg-223.md feit 18 | — (ASM-304) | besloten (B-217): ASM-304 |
 
