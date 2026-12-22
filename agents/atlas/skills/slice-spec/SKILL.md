@@ -7,7 +7,7 @@ description: Assembles per slice the spec `docs/slices/SL-n.md` in the fixed for
 
 Output to the user is Dutch; the spec template below stays Dutch.
 
-> The paths in this skill are the default. If the project prescribes other places (CLAUDE.md, AGENTS.md, docs/README.md), follow the project. If the order names a plan-werkmap, all paths are relative to that folder (absolute path from the order); write nothing in the hoofdworktree.
+> The paths in this skill are the default. If the project prescribes other places (CLAUDE.md, AGENTS.md, docs/README.md), follow the project. In Loop 1 you write only in the plan-werkmap (absolute path from the order), the contextverslag in `<werkmap>/.devloop/`; in the hoofdworktree you write nothing. All paths are relative to that folder.
 
 ## Goal
 One spec `docs/slices/SL-n.md` per slice in a fixed form: the output of Loop 1 before the slice build; no backlog items, itemplan or plan-PR. The backlog-manager makes the epic and slice-taak in Jira; the slice-taak refers to this file. The slice-build workflow reads the fixed fields; Trace writes a failing test per AC from it and Neo builds the werkpakketten.
@@ -22,7 +22,7 @@ You own the fixed form. Take content from approved documents: Socrates's ACs, Tr
 The sliceplan (the slice and its UC and AC IDs); approved use cases with ACs; Trace's testplan per AC; your implementatieplan with the werkpakketten; the bouwcontract with version; the paginabrieven of the UI werkpakketten; the conventiebestand and `CONSTRAINTS.md`. For a change also the valid spec and the decision.
 
 ## Output
-`docs/slices/SL-n.md` at the project's document location; give the path in your final message. The hoofdsessie opens the spec-PR. After the merge the spec is on main; only then can the slice be built.
+`docs/slices/SL-n.md` at the project's document location; give the path in your final message. The hoofdsessie commits, does her fixed checks, then atlas-licht checks the spec with the eenvoudscheck; the hoofdsessie opens the spec-PR from the planbranch with all documents the doorloop made or changed. After the merge the spec is on main; only then can the slice be built.
 
 ## Template (fixed form)
 
@@ -31,7 +31,7 @@ The sliceplan (the slice and its UC and AC IDs); approved use cases with ACs; Tr
 Versie: <n> · Datum: <datum>
 
 ## 1. Opdracht
-Wat de slice bouwt, in 2 tot 5 regels. Bronnen met versie: use cases, paginabrieven, ontwerp, implementatieplan, bouwcontract, ADR's, conventiebestand, CONSTRAINTS.md. Verwijs, kopieer niet.
+Wat de slice bouwt, in 2 tot 5 regels. Bronnen met pad en versie: sliceplan, use cases, paginabrieven, ontwerp, implementatieplan, bouwcontract (ook de inhoudshash), ADR's, conventiebestand, CONSTRAINTS.md. Verwijs, kopieer niet.
 
 ## 2. Acceptatiecriteria en testplan
 Per groep samenhangende AC's (bijvoorbeeld per use case, of AC's die dezelfde code of data raken) een tabel:
@@ -69,7 +69,7 @@ Alleen echte productkeuzes die nog open zijn, of "Geen".
 4. Refer to the bouwcontract with version. If something doesn't fit the contract or design, make a question or wijzigingsverzoek (`architect-api-contracts`, step 6); change nothing silently in the spec.
 5. Fill in stack, poorten, schatting and breaking changes. There is no line limit: the schatting is information only.
 6. Choices: what you filled in yourself and isn't a product choice becomes an aanname in section 9. A real product choice goes as an open question in your final message (`vragen-en-akkoordrondes`) and you process it after the answer. If a product question is still open in section 10 at the merge, the build stops at the preflight until the answer is there.
-7. Submit: the path in your final message. atlas-licht checks the spec before the merge and does the eenvoudscheck in the same call (`ontwerp-controle`); the hoofdsessie puts the line "eenvoudscheck: …" from atlas-licht's last run, after your processing, literally in the PR text; the hoofdsessie does her fixed checks and opens the spec-PR. The user merges (in a team the product owner): that merge is the akkoord on bouwcontract and spec together. If the spec-PR isn't merged, you revise the spec in Loop 1. Done when the path and open questions are in your final message. Eenvoudscheck (CHG-222 §2 C, ASM-296): RECHTVAARDIGEN becomes an aanname in §9 of the spec; a refused SCHRAPPEN or VEREENVOUDIGEN becomes an open vraag aan ROL-01 (Carlo).
+7. Submit: the path in your final message. The hoofdsessie commits, does her fixed checks, then atlas-licht checks the spec and does the eenvoudscheck in the same call (`ontwerp-controle`); the hoofdsessie opens the spec-PR from the planbranch with all documents the doorloop made or changed, and puts the line "eenvoudscheck: …" from atlas-licht's last run, after your processing, literally in the PR text. The user merges (in a team the product owner): that merge is the akkoord on bouwcontract and spec together. If the spec-PR isn't merged, you revise the spec in Loop 1. Done when the path and open questions are in your final message. Eenvoudscheck (CHG-222 §2 C, ASM-296): RECHTVAARDIGEN becomes an aanname in §9 of the spec; a refused SCHRAPPEN or VEREENVOUDIGEN becomes an open vraag aan ROL-01 (Carlo).
 8. Change after the merge: update the spec (`documenten-bijwerken`) and state in your final message whether ACs change (then the vervolgrun builds from the red tests). The changed spec goes via a new spec-PR with the same check and merge.
 
 ## Aanpak per werkpakket

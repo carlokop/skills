@@ -119,9 +119,9 @@ Record in `grasp` per class which principle justifies the placement:
 
 ## Per slice and per work package
 
-- **Complete per slice.** After the implementation plan of a slice, every class and public method a work package of that slice needs is in the diagram. Morpheus copies per task the classes and methods as they stand here; he invents nothing.
-- **Filter per work package.** The implementation plan (§7) names per work package the classes as name with reference to this diagram (model file and class name). That list is the filter: Morpheus reads per task only the part he needs.
-- **Report from Morpheus.** If Morpheus reports a missing class or method, add it, with only the public methods, before the akkoord op het backlog (`architect-implementation-plan`).
+- **Complete per slice.** After the implementation plan of a slice, every class and public method a work package of that slice needs is in the diagram. The builder uses per werkpakket the classes and methods as they stand here; he invents nothing.
+- **Filter per work package.** The implementation plan (§7) names per work package the classes as name with reference to this diagram (model file and class name). That list is the filter: the builder reads per werkpakket only the part he needs.
+- **Report from atlas-licht.** If atlas-licht reports a missing class or method, add it with only the public methods before the merge of the spec-PR (`architect-implementation-plan`). From a run it follows the route of `architect-implementation-plan` step 8 (ACT-39.18, wijzigingsverzoek, GOV-45, Loop 1, new spec-PR).
 
 ## No own stop, approval via the package
 

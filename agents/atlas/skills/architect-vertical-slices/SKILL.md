@@ -18,7 +18,7 @@ Caller's order: slice split after akkoord on the profile's technical design; for
 - Extension: the extension, requirements, approved paginabrieven and designs, visie, technical design. Also read existing slices.
 
 ## Output
-A slice file at the project's document location; give the path in your final message. Per slice: epic, pages, UC and AC IDs, technical order, dependencies, the fixed column "hangt af van slice" (slice IDs or "geen"), and what the slice demonstrably makes work. If the order names a plan-werkmap, write there at the absolute path given. Slice 1's content and the slice order are part of the sliceplan akkoord, not of the bouwcontract.
+A slice file at the project's document location; give the path in your final message. Per slice: epic, pages, UC and AC IDs, technical order, dependencies, the fixed column "hangt af van slice" (slice IDs or "geen"), and what the slice demonstrably makes work. In Loop 1 you write only in the plan-werkmap (absolute path from the order), the contextverslag in `<werkmap>/.devloop/`; in the hoofdworktree you write nothing. Slice 1's content and the slice order are part of the sliceplan akkoord, not of the bouwcontract.
 
 ## Steps
 1. Read use cases, ACs, paginalijst or briefs, visie, design.
@@ -53,4 +53,4 @@ Approved technical design of the profile (P3: `architect-modeling`); `vragen-en-
 Webshop, "nu" pages *Productoverzicht*, *Productdetail*, *Winkelwagen*. Slice 1 (epic *Bestellen*): *Productoverzicht* and *Winkelwagen* with main path of UC-01 and UC-02, one payment method, no discounts. Slice 2 (epic *Bestellen*): alternative paths and discounts (AC-03.4); hangt af van slice 1.
 
 ## Residual risk
-The caller has atlas-licht check your work before akkoord; beyond that the split of later slices has no independent checker. A check on the tasks checks the tasks, not the split.
+The caller has atlas-licht check your work before akkoord; beyond that the split of later slices has no independent checker.

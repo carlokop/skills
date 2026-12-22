@@ -25,7 +25,7 @@ One document for the akkoord op het technisch ontwerp: component and route desig
 3. Record the data flow: which data each component needs, and from which brief.
 4. Make a sequence diagram per core flow with `uml-sequence-diagrams`, inside this document.
 5. With an own database, make data model and database design with `architect-database` (no class diagram). With a headless CMS record the content model.
-6. The implementation plan names per work package the classes or modules as a name with a reference here, and Morpheus takes them over per task as they stand here.
+6. The implementation plan names per work package the classes or modules as a name with a reference here, and the builder uses them as they stand here.
 7. Check the document against the quality criteria.
 8. Put the document's choices as open questions in your final message, one per choice (`vragen-en-akkoordrondes`). An akkoord on all questions is the akkoord op het technisch ontwerp. On afkeuring revise and put again.
 

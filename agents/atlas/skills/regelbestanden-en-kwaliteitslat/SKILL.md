@@ -15,7 +15,7 @@ Give the project's build sessions their rules: `CONSTRAINTS.md` with the kwalite
 | Bestand | Bevat |
 | --- | --- |
 | conventiebestand (`docs/architecture/`, `architect-conventions`) | de afspraak: codestijl, structuur, teststrategie, UI |
-| `CONSTRAINTS.md` (root) | de kwaliteitslat en de definition of done per taak |
+| `CONSTRAINTS.md` (root) | de kwaliteitslat en de definition of done per werkpakket |
 | `AGENTS.md` (root) | hoe een bouwsessie werkt, met verwijzingen naar de andere bestanden |
 | `CLAUDE.md` (root) | de commands, de indeling van `docs/`, en verwijzingen met een vast leesmoment |
 
@@ -31,9 +31,9 @@ The three files in the client repo's root, and their paths in your final message
 
 ## Steps
 1. **Read the existing files.** If a file already exists (e.g. from the user), add to it and replace nothing. To change an existing rule, or if an existing rule conflicts with an approved NFR, make it an open question to the user in your final message (`vragen-en-akkoordrondes`) so the bar doesn't silently drop.
-2. **`CONSTRAINTS.md`** with `constraint-driven-development`, no interview. Every limit comes from an approved NFR (name the ID); without NFR the skill's floor applies (measure and hold). A missing number that matters becomes an open question with advice. Include the definition of done per taak.
+2. **`CONSTRAINTS.md`** with `constraint-driven-development`, no interview. Every limit comes from an approved NFR (name the ID); without NFR the skill's floor applies (measure and hold). A missing number that matters becomes an open question with advice. Include the definition of done per werkpakket.
 3. **`AGENTS.md`** with build work rules not tied to one tool:
-   - Only the user or the dev-loop's backlog-manager changes a task's status in Jira after To Do (In Progress, Tests, In Review, Klaar voor merge, Done).
+   - Only the user or the dev-loop's backlog-manager changes a task's status in Jira after To Do (In Progress, In Review, Klaar voor merge, Done).
    - An implementation question or a design question goes to Atlas.
    - A question about an eis or paginabrief goes to Socrates.
    - A new component without approved design is a question to the designer (now the user).
@@ -45,9 +45,9 @@ The three files in the client repo's root, and their paths in your final message
    - the commands (build, test, start), marked provisional: derived from the chosen technique; the first build session may correct them, with a notice to Atlas;
    - the layout of `docs/`: user documentation in `docs/user/`, the rest technical;
    - under a heading "Voor de bouw" these three sentences, literally, with the conventiebestand's real path:
-     - "Lees `AGENTS.md` bij de start van elke taak."
+     - "Lees `AGENTS.md` bij de start van elk werkpakket."
      - "Lees `<pad van het conventiebestand>` voordat je code schrijft."
-     - "Lees `CONSTRAINTS.md` voordat je een taak afrondt."
+     - "Lees `CONSTRAINTS.md` voordat je een werkpakket afrondt."
 
    Use no imports (`@pad`): `CLAUDE.md` only refers. If the user already has an import, leave it.
 5. **Check** the three files against the quality criteria. Done when every criterion holds and the paths and any open questions are in your final message.
