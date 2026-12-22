@@ -1,5 +1,5 @@
 # PRC-02 – Spec per slice (tot CHG-087: backlog vullen per slice)
-Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11; gewijzigd met CHG-056, B-47; B-48; CHG-081, B-58; CHG-082, B-59); Loop 1 zoals doorgevoerd met CHG-087 (B-62 = dev-loop B-218 vraag 129 en 134, zonder eigen akkoord) · Versie: 1.0.21
+Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11; gewijzigd met CHG-056, B-47; B-48; CHG-081, B-58; CHG-082, B-59); Loop 1 zoals doorgevoerd met CHG-087 (B-62 = dev-loop B-218 vraag 129 en 134); CHG-087 Goedgekeurd (2026-12-22, Carlo) · Versie: 1.0.21
 
 **Legenda.**
 - **Codes:** PRC = proces · ACT = stap · G = beslispunt · GOV = akkoordmoment van Carlo · GS = grill-moment · ROL / AGT = rol / agent · ASM = aanname · OPEN = open vraag · FND = bevinding · B = besluit van Carlo. Codes met "dev-loop" staan in `docs/dev-loop/organisatie/register.yaml`.
@@ -352,7 +352,7 @@ sequenceDiagram
 - **Open:**
   - OPEN-13: drempel voor een aparte agent naast Atlas;
   - OPEN-55: Jira-koppeling in de hoofdsessie;
-  - dev-loop OPEN-255 (overstap Atlassian-endpoint), OPEN-267 (Jira bij een leeg project), OPEN-268 (issuetype bij Create), OPEN-269 (signaal "niets te doen").
+  - dev-loop OPEN-255 (overstap Atlassian-endpoint), OPEN-267 (Jira bij een leeg project), OPEN-268 (issuetype bij Create), OPEN-269 (signaal "niets te doen"), OPEN-270 (lokale planbranch na het opruimen); voorstel CHG-225 van de dev-loop (Concept).
 - **Bekende risico's:**
   - FND-018: Atlas als knelpunt;
   - FND-097: slice 1 twee keer goedgekeurd;
@@ -380,3 +380,4 @@ sequenceDiagram
 | 1.0 (CHG-081) | 2026-12-11 | Het backlog in Jira (B-58, voorstel-model-chg081.md): doel, einde, systemen en input; ACT-02.11 maakt een concept (ASM-128) met één taak per werkpakket en subtaken; ACT-02.54 op het concept; nieuw ACT-02.59 (Jira-project vragen), ACT-02.60 (in Jira zetten), ACT-02.61 (controleren), G-02.15 en G-02.16 met hun grenzen; G-02.11 ja → G-02.15; GOV-18 akkoord → ACT-02.60; uitzonderingen "Jira niet bereikbaar" en "Herstel in Jira"; diagrammen; kop "K1 t/m K10"; aannames, open vragen en risico's. Trigger dagstart (r.15) telt in Jira; CHG-080 (Concept) schrapt die regel. De skills volgen samen met de dev-loop. | AGT-02 |
 | 1.0.20 (CHG-082) | 2026-12-15 | Model 1.0 volgt de dev-loop (B-59, voorstel-model-chg082.md): triggers alleen verzoek, signaal van de backlog-manager (ASM-129) en einde PRC-01; weekmoment en dagstart vervallen; "Gestart door"; ACT-02.9 met de splitsing per scherm en taken van circa 400 regels (ASM-130, ASM-131); G-02.1, G-02.15 en "Jira niet bereikbaar" met de melding bij openen; trigger tijdens een lopende doorloop; flowlimiet; beide diagrammen; aannames. | AGT-02 |
 | 1.0.21 (CHG-087) | 2026-12-22 | Loop 1 zoals doorgevoerd (B-62 = dev-loop B-218 vraag 129 en 134; zonder eigen akkoord): naam "Spec per slice"; doel, triggers, start, einde, lanes, systemen, input en output; nieuw ACT-02.66, 02.63, 02.68, 02.64, 02.69, 02.67; ACT-02.60 en 02.61 maken en lezen epic en slice-taken na GOV-17; ACT-02.53 met inhoudshash en controle 4, vóór de spec-PR; ACT-02.11 en 02.54 vervallen; G-02.8, G-02.11, G-02.14, G-02.15, G-02.16, het pakket en GOV-18 (merge van de spec-PR; GOV-06 valt samen); de controle van de spec door AGT-10 met eenvoudscheck; uitzonderingen (voorwaarden werkmap, open planbranch, slice te groot, planwijziging); beide diagrammen opnieuw; aannames en risico's. | AGT-02 |
+| 1.0.21 (CHG-087 akkoord) | 2026-12-22 | CHG-087 Goedgekeurd (Carlo): antwoorden op vraag 129 en 134 (B-62) en zijn akkoord op CHG-087. Alleen de statusregel; inhoud ongewijzigd. | AGT-02 |

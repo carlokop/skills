@@ -2,11 +2,11 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); skillstatus per stap bijgewerkt voor PRP-085 en de naam van ACT-04.4 (CHG-069, CHG-070); `regie`, `backlog-regie` en `vragen-en-akkoordrondes` op b na fase 1, `requirements-analysis` en `requirements-validation` op b na CHG-076 (CHG-077); de skills van Atlas op b na fase 2 en 3 (CHG-078); de toelichting tussen haakjes noemt wat is doorgevoerd; model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): ACT-02.59 t/m 02.61 erbij, ACT-01.2 met `backlog-regie`, `backlog-regie` op u (doorvoeren samen met de dev-loop); CHG-082 (B-59): ACT-07.1 t/m 07.3 vervallen, ACT-07.4 heet "Melding bij openen uitvoeren", `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle` op u; CHG-083 (B-60): `requirements-clarification` op u bij ACT-04.3 en 04.4 |
+| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); skillstatus per stap bijgewerkt voor PRP-085 en de naam van ACT-04.4 (CHG-069, CHG-070); `regie`, `backlog-regie` en `vragen-en-akkoordrondes` op b na fase 1, `requirements-analysis` en `requirements-validation` op b na CHG-076 (CHG-077); de skills van Atlas op b na fase 2 en 3 (CHG-078); de toelichting tussen haakjes noemt wat is doorgevoerd; model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): ACT-02.59 t/m 02.61 erbij, ACT-01.2 met `backlog-regie`, `backlog-regie` op u (doorvoeren samen met de dev-loop); CHG-082 (B-59): ACT-07.1 t/m 07.3 vervallen, ACT-07.4 heet "Melding bij openen uitvoeren", `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle` op u; CHG-083 (B-60): `requirements-clarification` op u bij ACT-04.3 en 04.4; CHG-087 (B-62, Goedgekeurd 2026-12-22): PRC-02 "spec per slice" met ACT-02.63, 02.64, 02.66 t/m 02.69 erbij en ACT-02.11, 02.54 vervallen; `backlog-regie`, `architect-implementation-plan` en `regelbestanden-en-kwaliteitslat` op b; `slice-spec` b; uit de plugin devloop `testplan-economy` en `jira-taakstroom` (status in het dev-loop register, d); bij GOV-18 controleert AGT-10 |
 | Afgeleid uit | `register.yaml` (`raci`: velden `cap` en `skills`) |
 | Datum | 2026-11-25 |
 
-**Legenda.** ACT = stap · CAP = capability (namen in `capabilities-en-skills.md`) · AGT = agent · PRP = voorstel · OPEN = open vraag. Status per skill bij deze stap: **b** = bestaat, **u** = uitbreiden, **n** = nieuw, **o** = onbekend (andere plugin, OPEN-33). "maker" = AGT-02, AGT-03, of AGT-08 bij GOV-18; "controleur" = AGT-09 of AGT-10, bij GOV-18 AGT-03. Alle 85 stappen van PRC-01 t/m PRC-07 staan erin (88 tot CHG-082, 85 tot CHG-081). De vervallen stappen ACT-07.1 t/m 07.3 staan alleen als naslag onder PRC-07.
+**Legenda.** ACT = stap · CAP = capability (namen in `capabilities-en-skills.md`) · AGT = agent · PRP = voorstel · OPEN = open vraag. Status per skill bij deze stap: **b** = bestaat, **u** = uitbreiden, **n** = nieuw, **o** = onbekend (andere plugin, OPEN-33), **d** = skill uit de plugin devloop, status in het dev-loop register (CHG-087). "maker" = AGT-02 of AGT-03 (tot CHG-087 AGT-08 bij GOV-18); "controleur" = AGT-09 of AGT-10, bij GOV-18 AGT-10 met de eenvoudscheck (tot CHG-087 AGT-03). Alle 89 stappen van PRC-01 t/m PRC-07 staan erin (85 tot CHG-087, 88 tot CHG-082, 85 tot CHG-081). De vervallen stappen ACT-07.1 t/m 07.3 staan alleen als naslag onder PRC-07.
 
 ## PRC-01 nieuwe klant tot ontwerp en sliceplan (22 stappen)
 
@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- |
 | ACT-01.1 | Opdracht geven | ROL-01 | CAP-16 | n.v.t. (mens) |
 | ACT-01.52 | Design systeem maken en aanleveren | ROL-01 | CAP-25 | n.v.t. (mens) |
-| ACT-01.2 | Opdracht vastleggen en doorgeven aan de analist | AGT-08 | CAP-01, 36, 37 | `regie` b, `backlog-regie` u (Jira-project vragen, B-58) |
+| ACT-01.2 | Opdracht vastleggen en doorgeven aan de analist | AGT-08 | CAP-01, 36, 37 | `regie` b, `backlog-regie` b (Jira-project vragen, B-58; plan-werkmap via ACT-02.66, CHG-087) |
 | ACT-01.3 | Plan, bedrijf en domein onderzoeken | AGT-02 | CAP-02, 17 | `requirements-analysis` b, `domain-analysis` b, `vragen-en-akkoordrondes` b, `grilling` o, `idea-refine` o |
 | ACT-01.6 | Analysedocument opstellen | AGT-02 | CAP-02 | `requirements-analysis` b (PRP-078 doorgevoerd, CHG-076), `domain-analysis` b, `domain-modeling` o, `spec-driven-development` o |
 | ACT-01.26 | Visie en projecttype vastleggen | AGT-02 | CAP-02 | `requirements-analysis` b, `architectuurprofielen` b, `idea-refine` o |
@@ -33,13 +33,14 @@
 | ACT-01.13 | Klassendiagram opstellen bij maatwerk (P3) | AGT-03 | CAP-08, 39 | `architect-modeling` b, `uml-class-diagram` b (PRP-082 doorgevoerd, CHG-078), `ontwerppagina` b |
 | ACT-01.24 | Databaseontwerp kern opstellen bij maatwerk (P3) | AGT-03 | CAP-09, 21, 39 | `architect-database` b, `architect-modeling` b, `ontwerppagina` b, `domain-modeling` o, `doubt-driven-development` o |
 | ACT-01.16 | Voorlopig sliceplan opstellen | AGT-03 | CAP-10 | `architect-vertical-slices` b (PRP-079 doorgevoerd, CHG-078), `planning-and-task-breakdown` o |
-| ACT-01.29 | Later-pagina's op uitbreidingslijst zetten | AGT-08 | CAP-13, 20 | `backlog-regie` u (PRP-077) |
+| ACT-01.29 | Later-pagina's op uitbreidingslijst zetten | AGT-08 | CAP-13, 20 | `backlog-regie` b (PRP-077; CHG-087) |
 
-## PRC-02 backlog vullen per slice (23 stappen; 20 tot CHG-081)
+## PRC-02 spec per slice (27 stappen; 23 tot CHG-087, 20 tot CHG-081)
 
 | ACT | Naam | Uitvoerder | CAP | Skills |
 | --- | --- | --- | --- | --- |
-| ACT-02.1 | Volgende slice of wens bepalen | AGT-08 | CAP-20 | `backlog-regie` u |
+| ACT-02.66 | Plan-werkmap maken | AGT-08 | CAP-13 | `regie` b, `backlog-regie` b (CHG-087) |
+| ACT-02.1 | Volgende slice of wens bepalen | AGT-08 | CAP-20 | `backlog-regie` b |
 | ACT-02.2 | Volgende slice of wens kiezen | ROL-01 | CAP-16 | n.v.t. (mens) |
 | ACT-02.3 | Eisen van de wens analyseren | AGT-02 | CAP-02, 17 | `requirements-analysis` b (PRP-078 doorgevoerd, CHG-076), `domain-analysis` b, `vragen-en-akkoordrondes` b, `grilling` o |
 | ACT-02.12 | Use cases van de wens opstellen | AGT-02 | CAP-03 | `uml-use-cases` b, `vragen-en-akkoordrondes` b, `grilling` o |
@@ -48,20 +49,25 @@
 | ACT-02.16 | Pagina's en nieuwe patronen ontwerpen | ROL-01 | CAP-25 | n.v.t. (mens) |
 | ACT-02.56 | Brieven en ontwerp van wens afstemmen | AGT-02 | CAP-24 | `paginalijst-en-paginabrieven` b |
 | ACT-02.5 | Wens opdelen in slices en sliceplan bijwerken | AGT-03 | CAP-10 | `architect-vertical-slices` b, `architectuurprofielen` b, `planning-and-task-breakdown` o |
-| ACT-02.6 | Globaal ontwerp of profiel bijwerken | AGT-03 | CAP-05 t/m 09 | `architect-architecture-choice` b, `architectuurprofielen` b, de skills van het profiel, `documenten-bijwerken` b, `ontwerppagina` b (bij een gewijzigd document met akkoord); bij een nieuwe NFR of afspraak ook `regelbestanden-en-kwaliteitslat` u (CHG-082) en `architect-conventions` b |
+| ACT-02.6 | Globaal ontwerp of profiel bijwerken | AGT-03 | CAP-05 t/m 09 | `architect-architecture-choice` b, `architectuurprofielen` b, de skills van het profiel, `documenten-bijwerken` b, `ontwerppagina` b (bij een gewijzigd document met akkoord); bij een nieuwe NFR of afspraak ook `regelbestanden-en-kwaliteitslat` b (CHG-087) en `architect-conventions` b |
 | ACT-02.55 | Ontwerpbesluit vastleggen bij wijziging | AGT-03 | CAP-21 | `documentation-and-adrs` o |
-| ACT-02.7 | Ontwerp per slice opstellen | AGT-03 | CAP-07, 08, 26, 27 | `architect-implementation-plan` u (CHG-082; PRP-082 doorgevoerd, CHG-078), skills van het profiel, `ontwerppagina` b (als het meegaat in GOV-06); bij een nieuwe NFR of afspraak ook `regelbestanden-en-kwaliteitslat` u (CHG-082) en `architect-conventions` b |
+| ACT-02.7 | Ontwerp per slice opstellen | AGT-03 | CAP-07, 08, 26, 27 | `architect-implementation-plan` b (CHG-087; PRP-082 doorgevoerd, CHG-078), skills van het profiel, `ontwerppagina` b (als het meegaat in GOV-18, bij een voorwaarde); bij een nieuwe NFR of afspraak ook `regelbestanden-en-kwaliteitslat` b (CHG-087) en `architect-conventions` b |
 | ACT-02.8 | Bouwcontract opstellen | AGT-03 | CAP-11, 39 | `architect-api-contracts` b (PRP-079 en PRP-074 doorgevoerd, CHG-078), `ontwerppagina` b, `api-and-interface-design` o, `deprecation-and-migration` o, `doubt-driven-development` o |
 | ACT-02.58 | Leesbare versie opnieuw maken | AGT-03 | CAP-11 | `architect-api-contracts` b |
-| ACT-02.57 | Conventiebestand, kwaliteitslat en regelbestanden opstellen (slice 1) | AGT-03 | CAP-22 | `regelbestanden-en-kwaliteitslat` u (CHG-082; PRP-084, nieuw in fase 3, CHG-078), `architect-conventions` b (PRP-074 en PRP-084 doorgevoerd, CHG-078), `constraint-driven-development` o, `context-engineering` o |
-| ACT-02.9 | Implementatieplan opstellen | AGT-03 | CAP-12, 21 | `architect-implementation-plan` u (CHG-082: splitsing per scherm, taken van circa 400 regels; PRP-082 doorgevoerd, CHG-078), `planning-and-task-breakdown` o, `documentation-and-adrs` o |
-| ACT-02.53 | Vaste controles uitvoeren | AGT-08 | CAP-14 | `backlog-regie` u |
-| ACT-02.59 | Jira-project vragen en vastleggen | AGT-08 | CAP-13, 36 | `backlog-regie` u |
-| ACT-02.11 | Backlog-items maken uit de werkpakketten | AGT-08 | CAP-13 | `backlog-regie` u |
-| ACT-02.54 | Backlog gereed controleren | AGT-08 | CAP-14 | `backlog-regie` u |
-| ACT-02.60 | Backlog-items in Jira zetten | AGT-08 | CAP-13 | `backlog-regie` u |
-| ACT-02.61 | Backlog in Jira controleren | AGT-08 | CAP-14 | `backlog-regie` u |
-| ACT-02.17 | Uitbreidingslijst en stand bijwerken | AGT-08 | CAP-20, 37 | `backlog-regie` u |
+| ACT-02.57 | Conventiebestand, kwaliteitslat en regelbestanden opstellen (slice 1) | AGT-03 | CAP-22 | `regelbestanden-en-kwaliteitslat` b (CHG-087; PRP-084, nieuw in fase 3, CHG-078), `architect-conventions` b (PRP-074 en PRP-084 doorgevoerd, CHG-078), `constraint-driven-development` o, `context-engineering` o |
+| ACT-02.9 | Implementatieplan opstellen | AGT-03 | CAP-12, 21 | `architect-implementation-plan` b (CHG-087: splitsing per scherm, aanpak per werkpakket; PRP-082 doorgevoerd, CHG-078), `planning-and-task-breakdown` o, `documentation-and-adrs` o |
+| ACT-02.63 | Testplan deel A opstellen | AGT-31 | CAP-35 | `testplan-economy` d (CHG-087) |
+| ACT-02.68 | Slice-spec samenstellen | AGT-03 | CAP-12 | `slice-spec` b (CHG-087) |
+| ACT-02.64 | Plan-werkmap vastleggen (commit) | AGT-08 | CAP-13 | `regie` b (CHG-087) |
+| ACT-02.53 | Vaste controles uitvoeren | AGT-08 | CAP-14 | `backlog-regie` b |
+| ACT-02.69 | Spec-PR openen | AGT-08 | CAP-13, 15 | `regie` b (CHG-087) |
+| ACT-02.59 | Jira-project vragen en vastleggen | AGT-08 | CAP-13, 36 | `backlog-regie` b |
+| ACT-02.60 | Epic en slice-taken in Jira maken | AGT-32 | CAP-13 | `jira-taakstroom` d (Create; CHG-087) |
+| ACT-02.61 | Epic en slice-taken teruglezen | AGT-08 | CAP-14 | `backlog-regie` b |
+| ACT-02.17 | Uitbreidingslijst en stand bijwerken | AGT-08 | CAP-20, 37 | `backlog-regie` b |
+| ACT-02.67 | Plan-werkmap opruimen | AGT-08 | CAP-13 | `regie` b, `backlog-regie` b (CHG-087) |
+
+Vervallen met CHG-087 (naslag, niet meegeteld): ACT-02.11 Backlog-items maken uit de werkpakketten (CAP-13), ACT-02.54 Backlog gereed controleren (CAP-14); beide `backlog-regie`.
 
 ## PRC-03 akkoord-poort van de project owner (14 stappen)
 
@@ -69,7 +75,7 @@
 | --- | --- | --- | --- | --- |
 | ACT-03.1 | Document ter goedkeuring indienen | maker | CAP-15 | `vragen-en-akkoordrondes` b; bij AGT-08 `regie` b |
 | ACT-03.5 | Controle laten uitvoeren | AGT-08 | CAP-01, 23, 37 | `regie` b |
-| ACT-03.6 | Controle uitvoeren | controleur | CAP-35 | AGT-09: `requirements-validation` b (CHG-076); AGT-10: `ontwerp-controle` u (CHG-082; PRP-074, nieuw in fase 2, CHG-078); AGT-03: `architect-implementation-plan` u (CHG-082; PRP-080 doorgevoerd, CHG-078) |
+| ACT-03.6 | Controle uitvoeren | controleur | CAP-35 | AGT-09: `requirements-validation` b (CHG-076); AGT-10: `ontwerp-controle` u (CHG-082; PRP-074, nieuw in fase 2, CHG-078; bij GOV-18 met de rij eenvoudscheck, CHG-087). Tot CHG-087 bij GOV-18 AGT-03: `architect-implementation-plan` |
 | ACT-03.7 | Bevindingen verwerken | maker | CAP-15 | `vragen-en-akkoordrondes` b, `documenten-bijwerken` b |
 | ACT-03.8 | Vragen aan de project owner stellen | AGT-08 | CAP-36 | `regie` b |
 | ACT-03.2 | Document beoordelen en besluiten | ROL-01 | CAP-16 | n.v.t. (mens) |
@@ -77,7 +83,7 @@
 | ACT-03.9 | Antwoorden letterlijk teruggeven | AGT-08 | CAP-36 | `regie` b |
 | ACT-03.3 | Antwoorden verwerken | maker | CAP-15 | `documenten-bijwerken` b, `vragen-en-akkoordrondes` b |
 | ACT-03.12 | Verwerking laten nacontroleren | AGT-08 | CAP-01 | `regie` b (PRP-081) |
-| ACT-03.14 | Verwerking nacontroleren | controleur | CAP-35 | als ACT-03.6: `requirements-validation` b; `ontwerp-controle` en `architect-implementation-plan` u (CHG-082) (PRP-081 doorgevoerd, CHG-076 en CHG-078) |
+| ACT-03.14 | Verwerking nacontroleren | controleur | CAP-35 | als ACT-03.6: `requirements-validation` b; `ontwerp-controle` u (CHG-082) (PRP-081 doorgevoerd, CHG-076 en CHG-078); `architect-implementation-plan` niet meer bij GOV-18 (CHG-087) |
 | ACT-03.13 | Goedkeuring vastleggen | maker | CAP-15, 37 | `vragen-en-akkoordrondes` b; de stand: `regie` b |
 | ACT-03.10 | Vastgelopen controle voorleggen | AGT-08 | CAP-18 | `regie` b (PRP-081) |
 | ACT-03.11 | Besluit over de controle doorgeven | AGT-08 | CAP-18, 23 | `regie` b |
@@ -126,14 +132,15 @@
 
 | ACT | Naam | Uitvoerder | CAP | Skills |
 | --- | --- | --- | --- | --- |
-| ACT-07.4 | Melding bij openen uitvoeren (tot CHG-082: Dagstart uitvoeren) | AGT-08 | CAP-20, 37 | `backlog-regie` u (ASM-105) |
+| ACT-07.4 | Melding bij openen uitvoeren (tot CHG-082: Dagstart uitvoeren) | AGT-08 | CAP-20, 37 | `backlog-regie` b (ASM-105; CHG-087); het lezen van een epic door AGT-32 met `jira-taakstroom` d |
 
 Vervallen met B-59 (naslag, niet meegeteld): ACT-07.1 Weekmoment uitvoeren (CAP-20, 37), ACT-07.2 Cron-taak controleren en zo nodig opnieuw aanzetten (CAP-38), ACT-07.3 Gemist weekmoment melden (CAP-20); alle drie `backlog-regie`.
 
 ## Samenvatting
 
-- **85 stappen** (88 tot CHG-082; 85 tot CHG-081): 7 van Carlo (n.v.t.), 1 zonder skill met een open vraag (ACT-06.1, OPEN-46), 77 met minstens één skill.
-- **Van die 77:** 19 stappen hebben een skill met status u (17 tot CHG-083):
+- **89 stappen** (85 tot CHG-087; 88 tot CHG-082; 85 tot CHG-081): 7 van Carlo (n.v.t.), 1 zonder skill met een open vraag (ACT-06.1, OPEN-46), 81 met minstens één skill.
+- **Van die 81 (CHG-087):** 4 stappen hebben een skill met status u: `ontwerp-controle` (CHG-082) bij ACT-03.6 en 03.14; `requirements-clarification` (CHG-083) bij ACT-04.3 en 04.4. `backlog-regie`, `architect-implementation-plan` en `regelbestanden-en-kwaliteitslat` staan op b (doorgevoerd in dev-loop CHG-219..224). ACT-02.60 en 02.63 gebruiken een skill uit de plugin devloop (d).
+- **Tot CHG-087** (naslag): van 77 stappen hadden er 19 een skill met status u (17 tot CHG-083):
   - `backlog-regie` (uitbreiden sinds CHG-081, B-58; doorvoeren samen met de dev-loop) bij ACT-01.2, 01.29, 02.1, 02.11, 02.17, 02.53, 02.54, 02.59, 02.60, 02.61 en 07.4;
   - `architect-implementation-plan` (CHG-082, B-59) bij ACT-02.7, 02.9, 03.6 en 03.14;
   - `regelbestanden-en-kwaliteitslat` (CHG-082) bij ACT-02.6, 02.7 en 02.57;

@@ -221,7 +221,7 @@ Bron: [voorstel-chg-224.md](voorstel-chg-224.md) v1.0 §2, §4 en §7 (B-218). D
 | PRP-282 | Eenvoudscheck en vaste controles na elke wijziging van de spec en in de nacontrole; regel uit de laatste run in de PR-tekst | FND-316 | regie, slice-spec, ontwerp-controle | doorgevoerd in 8e3002c (B-218 vraag 131) |
 | PRP-283 | Eindontwerp bijwerken (volgorde controle en spec-PR, eenvoudscheck, plan-werkmap) | FND-333 | eindontwerp.html | doorgevoerd: eindontwerp 0.22, geen nieuw akkoord (B-218 vraag 132); controle socrates-licht open |
 | PRP-284 | skill-router blijft; alleen r.74 | FND-329 | skill-router | doorgevoerd in 3777b73 (B-218 vraag 133) |
-| PRP-285 | Model 1.0 met een eigen CHG daar | — | organisatie/ (model 1.0) | doorgevoerd als CHG-087 in model 1.0 (B-62), zonder eigen akkoord (B-218 vraag 134; zie vraag aan Carlo); controle socrates-licht open |
+| PRP-285 | Model 1.0 met een eigen CHG daar | — | organisatie/ (model 1.0) | doorgevoerd als CHG-087 in model 1.0 (B-62; B-218 vraag 134); CHG-087 Goedgekeurd (2026-12-22, Carlo); weergaven van model 1.0 bijgewerkt (2026-12-22); controle socrates-licht open |
 | PRP-286 | Agentbestanden per bestand (go gegeven), versies ook bij alleen een agentbestand (trace 0.2.0), volgorde en commits | FND-327, FND-334, FND-335 | atlas.md, backlog-manager.md, neo.md, neo-licht.md, trace.md, morpheus.md, simplicity-guard.md; plugin.json | doorgevoerd: 8e3002c, 03eb5ee, 3777b73, 4efd0e0, d1ab9df; atlas en socrates 0.4.0, neo 0.3.0, devloop 0.6.0, trace 0.2.0, bijgewerkt in de installatie (B-218 vraag 135-144, 146); v2-endpoint in backlog-manager.md nog open (OPEN-255) |
 | PRP-287 | Kleine tweede plan-werkmap voor een specwijziging van een slice in de bouw | — | worktree-lifecycle, regie | later, eigen voorstel na de eerste echte slices (vraag 147 vervallen) |
 | PRP-288 | Vervolgrun na een nieuwe spec-PR: vlag spec_gewijzigd, eerst origin/main in de slice-branch, nieuwe basis | FND-339 | slice-build.js, PRC-39, dev-loop-orchestration | aangenomen als eigen voorstel (B-218 vraag 148); later, go op het script; tot dan wacht een specwijziging van een slice in de bouw |
@@ -229,3 +229,14 @@ Bron: [voorstel-chg-224.md](voorstel-chg-224.md) v1.0 §2, §4 en §7 (B-218). D
 | PRP-290 | Uitbreidingslijst altijd in `<root>/.devloop/` | — | backlog-regie, dev-loop-orchestration | doorgevoerd in 8e3002c en 4efd0e0 (B-218 vraag 150) |
 | PRP-291 | Keuze "niets": PR met alleen al goedgekeurde documenten | — | backlog-regie, regie | doorgevoerd in 8e3002c (B-218 vraag 151) |
 | PRP-292 | Alleen merge commits per klantrepo op GitHub | FND-340 | repo-instelling (Carlo) | aangenomen (B-218 vraag 152); instelling door Carlo per klantrepo |
+
+## Voorstellen uit CHG-225 (Concept)
+
+Bron: [voorstel-chg-225.md](voorstel-chg-225.md) v0.2 §2 (Concept, 2026-12-22; controle socrates-licht en atlas-licht verwerkt). Nog niet voorgelegd; niets doorgevoerd.
+
+| ID | Voorstel | Open vraag | Raakt | Stand |
+|---|---|---|---|---|
+| PRP-293 | Opdracht Inspect in jira-taakstroom; projecttabel in twee delen: deel 1 zonder issue, deel 2 alleen status-id's, gevuld in Create uit de eerste net gemaakte slice-taak; overgang per wissel via `to.id`; ontbrekende statussen vooraf melden | OPEN-267 | jira-taakstroom, backlog-regie, backlog-manager.md | Concept (vraag 153, 157) |
+| PRP-294 | Issuetype met naam en id in de projecttabel, gevuld door Inspect: epic = epic-niveau, slice-taak = Task of Taak op het gewone niveau; anders vragen; Create met de naam | OPEN-268 | jira-taakstroom | Concept (vraag 154) |
+| PRP-295 | Signaal "niets te doen" schrappen | OPEN-269 | TERMS.md, backlog-manager.md | Concept (vraag 155, 157) |
+| PRP-296 | Lokale planbranch na elk opruimen verwijderen als hij een voorganger is van `origin/<basis>` (uitkomst 0; 1: de gebruiker vragen; anders fout); remote via de GitHub-instelling "Automatically delete head branches" | OPEN-270 | backlog-regie, regie; repo-instelling (Carlo) | Concept (vraag 156) |

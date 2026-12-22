@@ -376,7 +376,20 @@ Bron: [voorstel-chg-224.md](voorstel-chg-224.md) v1.0 §8; de volledige vraagtek
 | OPEN-266 | wie leest de S<n>-markering in §8 van het implementatieplan nog? | **beantwoord** (Atlas, vóór commit A): de markering WP-<n> of feature/slice vervalt in `ontwerp-controle` r.41 en `architect-implementation-plan` r.176; scenario's houden S<n>; §8 gaat niet naar Trace. Doorgevoerd in 8e3002c | AGT-03 (Atlas) |
 | OPEN-255 | overstap naar het nieuwe Atlassian-endpoint vóór 2027-03-01 | open: vraag 137 is gedeeltelijk doorgevoerd: `backlog-manager.md` is in 4efd0e0 licht gemaakt, de overstap naar het v2-endpoint nog niet | hoofdsessie |
 | OPEN-258 | plugins bijwerken in de installatie | **gesloten** (2026-12-22): atlas 0.4.0, socrates 0.4.0, neo 0.3.0, devloop 0.6.0, trace 0.2.0 | ROL-01 |
-| OPEN-267 | `jira-taakstroom` "First time" haalt de statusovergangen uit een bestaand issue; in een leeg Jira-project maakt Create het eerste epic vóór `.devloop/jira.json` bestaat | open (punt van atlas-licht bij de doorvoer) | hoofdsessie, ROL-01 |
-| OPEN-268 | Create in `jira-taakstroom` noemt geen issuetype voor epic en slice-taak | open (punt van atlas-licht) | hoofdsessie, ROL-01 |
-| OPEN-269 | het signaal `niets te doen` van de backlog-manager heeft geen lezer meer | open (punt van atlas-licht) | hoofdsessie, ROL-01 |
-| OPEN-270 | bij "niets" zonder goedgekeurde documenten blijft de lokale planbranch staan; een latere `maak-plan` met dezelfde naam weigert (`bestaat_lokaal`) | open (punt van socrates-licht) | hoofdsessie, ROL-01 |
+| OPEN-267 | `jira-taakstroom` "First time" haalt de statusovergangen uit een bestaand issue; in een leeg Jira-project maakt Create het eerste epic vóór `.devloop/jira.json` bestaat | open (punt van atlas-licht bij de doorvoer); voorstel CHG-225 (Concept): PRP-293, vraag 153 en 157 | hoofdsessie, ROL-01 |
+| OPEN-268 | Create in `jira-taakstroom` noemt geen issuetype voor epic en slice-taak | open (punt van atlas-licht); voorstel CHG-225 (Concept): PRP-294, vraag 154 | hoofdsessie, ROL-01 |
+| OPEN-269 | het signaal `niets te doen` van de backlog-manager heeft geen lezer meer | open (punt van atlas-licht); voorstel CHG-225 (Concept): PRP-295, vraag 155 en 157 | hoofdsessie, ROL-01 |
+| OPEN-270 | bij "niets" zonder goedgekeurde documenten blijft de lokale planbranch staan; een latere `maak-plan` met dezelfde naam weigert (`bestaat_lokaal`) | open (punt van socrates-licht); voorstel CHG-225 (Concept): PRP-296, vraag 156 | hoofdsessie, ROL-01 |
+
+## Vragen bij voorstel CHG-225 (Concept, nog niet voorgelegd)
+
+Bron: [voorstel-chg-225.md](voorstel-chg-225.md) v0.2 §8; de volledige vraagteksten staan daar. B-219 gereserveerd.
+
+| # | Vraag (kort) | Antwoord | Waar |
+|---|---|---|---|
+| H153 | leeg Jira-project: eerst projectgegevens zonder issue, statussen uit de eerste slice-taak, overgang per wissel opzoeken, ontbrekende statussen aan jou vragen | open | PRP-293, OPEN-267, ASM-319, ASM-322 |
+| H154 | issuetype: epic = epic-type, slice-taak = Taak (Task), naam en nummer per project vastgelegd, anders vragen | open | PRP-294, OPEN-268, ASM-320 |
+| H155 | signaal "niets te doen" schrappen | open | PRP-295, OPEN-269 |
+| H156 | planbranch lokaal verwijderen na het opruimen als hij op main staat, anders vragen; per klantrepo "gemergde branch vanzelf weg" aan | open | PRP-296, OPEN-270, ASM-321, ASM-323 |
+| H157 | go backlog-manager.md (Inspect erbij, signaal eruit) | open | PRP-293, PRP-295 |
+| H158 | doorvoer: per plugin één vastlegging (devloop 0.6.1, socrates 0.4.1), proef in een leeg project, model 1.0 met CHG-088 | open | voorstel §3, §4 |
