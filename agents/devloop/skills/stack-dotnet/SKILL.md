@@ -1,6 +1,6 @@
 ---
 name: stack-dotnet
-description: "Stack rules for .NET tasks (ASP.NET Core Web API, EF Core, tests). Use for Neo, Neo-licht, Neo-diep and Trace when the taakbrief names stack dotnet."
+description: "Stack rules for .NET tasks (ASP.NET Core Web API, EF Core, tests). Use for Neo, Neo-diep and Trace when the taakbrief names stack dotnet."
 ---
 
 # Stack: .NET
@@ -32,7 +32,7 @@ Use the project's commands (scripts, `CONSTRAINTS.md`). None: `dotnet build --no
 | snel | `build=dotnet build -warnaserror`, `format=dotnet format --verify-no-changes`, one `suite-<n>=dotnet test <path to test project>` per test project (not `--filter`) |
 | volledig | the snelle set |
 
-## Hotspots (for Morpheus and the checkers)
+## Hotspots (for the checkers)
 - **Serie** (never two tasks at once; always a dependency), the list of `itemplan`: `global.json`, `nuget.config`, `*.csproj`, `Directory.Packages.props`, `packages.lock.json`, `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `**/Migrations/**`, `**/migrations/**`. A project adds its own in `.devloop/hotspots.json` as `{"serie": ["<glob>", …]}` (e.g. generated contract client or a schema).
 - **Registratie** (shared files where each task adds a line: `Program.cs`, DI registration, `appsettings*.json`): a dependency, or `Mag parallel met` with the reason; a merge conflict there is solved by the builder.
 

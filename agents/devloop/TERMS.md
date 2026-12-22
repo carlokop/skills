@@ -6,11 +6,8 @@ Keep these Dutch terms verbatim in skills and output; do not translate them:
 
 | Dutch term (verbatim) | Meaning |
 |---|---|
-| taakbrief | task brief: made by `itemplan brief` from the item, or by Morpheus for a task without plan |
+| taakbrief | task brief: made by `itemplan brief` from the item |
 | item, item-ID | backlog item (task) in Jira; its own number like `S03-004`, first in the title |
-| taakplan | the plan of a task written by Morpheus in Loop 1 |
-| Morpheus | tech lead agent (AGT-22, formerly task-planner) |
-| vingerafdruk | sha256 of the approved item text, in the GOV-18 comment |
 | taakbranch / featurebranch / planbranch | task branch / feature branch / branch with the plan documents of a slice |
 | hoofdworktree | the main worktree; stays on the base branch; holds `.devloop/` |
 | taakworktree, integratieworktree, featureworktree, plan-werkmap | `.worktrees/<epic>-<taak>`, detached `.worktrees/<epic>-integratie`, temporary `.worktrees/<epic>-feature`, `.worktrees/plan-<slice>` |
@@ -18,7 +15,7 @@ Keep these Dutch terms verbatim in skills and output; do not translate them:
 | poortblok | fixed range of ports per worktree |
 | lopend-merkteken | marker of a running gate run, installation or review-poll in `.devloop/lopend/` |
 | M1..M5 | fixed moments with one order to the backlog-manager |
-| groottegrens | at most 10 tasks with plan per feature; about 4000 changed lines as guideline |
+| groottegrens | at most 10 werkpakketten per slice; no line limit |
 | voorgangerstest, FAIL-VOORGANGER | test of a task against the real code of its predecessor; its outcome when the predecessor deviates from its own plan |
 | DoD van de feature | feature criteria `<slice>-F<n>` in the epic |
 | snelle set, volledige set | gate sets after each merge / at feature closing |
@@ -35,10 +32,9 @@ Keep these Dutch terms verbatim in skills and output; do not translate them:
 | Klaar voor merge | Jira status after the feature security review and green CI |
 | ONVOLLEDIG | review outcome that cannot be used |
 | geslaagd / afgekeurd / onvolledig / overgeslagen / mislukt / tijd op / te groot | values for a review outcome in Jira |
-| echt / onterecht / bewust | triage verdict per P2/P3 finding |
 | conform / afwijking; aanvaardbaar / code terug / fout in de voorganger / grote afwijking | conformity results (Trace / Atlas) |
 | Feature Brief, Open vragen, eenvoudscheck | fixed headings |
-| niets te doen, laatste epic | fixed signals of the backlog-manager |
+| niets te doen | fixed signal of the backlog-manager |
 | Herstel n, Herstel feature n, Antwoord VR-n | titles of a hersteltaak (task level; feature level) and an antwoordtaak |
 | mergeconflict | merge conflict |
 | Reviewverzoek, Reviewuitkomst, Gate-uitslag | fixed Jira/PR comment headings |

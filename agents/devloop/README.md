@@ -1,13 +1,13 @@
 # devloop: plugin voor de dev-loop
 
-**Status: versie 0.4.0, in de marketplace `carlokop` (`/.claude-plugin/marketplace.json`).** Inhoud volgens CHG-214..218 (fase 4, 2026-12-20); nog niet beproefd (fase 5).
+**Status: versie 0.6.0, in de marketplace `carlokop` (`/.claude-plugin/marketplace.json`).** Inhoud volgens CHG-214..218 en CHG-224 (fase 4, 2026-12-20); nog niet beproefd (fase 5).
 
 ## Wat zit erin
 
 | Onderdeel | Inhoud |
 |---|---|
-| `.claude-plugin/plugin.json` | manifest: naam `devloop`, versie `0.5.0` |
-| `agents/` | `morpheus.md` (AGT-22, tech lead; was `task-planner`), `backlog-manager.md` (AGT-32), `simplicity-guard.md` (AGT-23) |
+| `.claude-plugin/plugin.json` | manifest: naam `devloop`, versie `0.6.0` |
+| `agents/` | `backlog-manager.md` (AGT-32) |
 | `skills/` | 12 skills; naam in de frontmatter = mapnaam |
 | `TERMS.md` | taalregel en vaste Nederlandse termen |
 
@@ -25,5 +25,4 @@ De loop gebruikt zes werkmiddelen: `gate-runner`, `worktree-lifecycle`, `taak-me
 `claude plugin disable devloop` of `claude plugin uninstall devloop` (nieuwe sessie).
 
 ## Bekende open punten
-- Morpheus laadt `socrates:vragen-en-akkoordrondes` (plugin socrates) en `planning-and-task-breakdown` (extern, U7). Niet bewezen dat een agent een skill uit een andere plugin of een externe skill voorlaadt; proefpunt in fase 5.
 - Sentinel (`sentinel:sentinel`) kan geen `devloop:`-skills laden: hij heeft geen Skill-tool.

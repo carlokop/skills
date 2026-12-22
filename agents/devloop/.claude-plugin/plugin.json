@@ -1,7 +1,7 @@
 {
   "name": "devloop",
-  "version": "0.5.0",
-  "description": "Dev-loop: agents and skills for planning tasks in Loop 1 and building Ready Jira tasks in Loop 2.",
+  "version": "0.6.0",
+  "description": "Dev-loop: agents and skills for the Jira slice tasks and building slices (slice-build).",
   "author": {
     "name": "Carlo Kop"
   },

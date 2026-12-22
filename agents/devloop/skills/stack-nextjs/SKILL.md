@@ -1,6 +1,6 @@
 ---
 name: stack-nextjs
-description: "Stack rules for Next.js (App Router) tasks, incl. UI tasks and the frontend-first route with mock data. Use for Neo, Neo-licht, Neo-diep and Trace when the taakbrief names stack nextjs."
+description: "Stack rules for Next.js (App Router) tasks, incl. UI tasks and the frontend-first route with mock data. Use for Neo, Neo-diep and Trace when the taakbrief names stack nextjs."
 ---
 
 # Stack: Next.js
@@ -31,7 +31,7 @@ Only scripts that exist in `package.json` at the base.
 | snel | `lint=npm run lint`, `build=npm run build`, `suite=npm test`; `typecheck=npm run typecheck` if that script exists |
 | volledig | the snelle set plus `e2e=npm run test:e2e` if that script exists |
 
-## Hotspots (for Morpheus and the checkers)
+## Hotspots (for the checkers)
 - **Serie** (never two tasks at once; always a dependency), the list of `itemplan`: `global.json`, `nuget.config`, `*.csproj`, `Directory.Packages.props`, `packages.lock.json`, `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `**/Migrations/**`, `**/migrations/**`. A project adds its own in `.devloop/hotspots.json` as `{"serie": ["<glob>", …]}` (e.g. generated contract client or a schema).
 - **Registratie** (shared files where each task adds a line: `next.config.*`, route or navigation registries, shared providers): a dependency, or `Mag parallel met` with the reason; a merge conflict there is solved by the builder.
 

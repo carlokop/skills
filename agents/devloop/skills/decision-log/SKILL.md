@@ -1,6 +1,6 @@
 ---
 name: decision-log
-description: Records a human's answer, an applied choice or a decision in .devloop/besluiten.md. Use in the main session after every answer to a question bundle (GOV-45), every escalation outcome (GOV-37), and before asking a new question.
+description: Records a human's answer, an applied choice or a decision in .devloop/besluiten.md. Use in the main session after every answer to a question bundle (GOV-45), every escalation outcome (GOV-37) and Atlas' verdict at ACT-39.2 and ACT-39.18, and before asking a new question.
 ---
 
 # Decision log

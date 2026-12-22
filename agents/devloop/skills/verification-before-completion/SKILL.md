@@ -1,6 +1,6 @@
 ---
 name: verification-before-completion
-description: Forbids "klaar", "geslaagd" or "werkt" without output from a check that ran; records evidence per criterion. Use for Neo, Neo-licht and Neo-diep before delivery and for Trace in the test report.
+description: Forbids "klaar", "geslaagd" or "werkt" without output from a check that ran; records evidence per criterion. Use for Neo and Neo-diep before delivery and for Trace in the test report.
 ---
 
 # Verification before "done"

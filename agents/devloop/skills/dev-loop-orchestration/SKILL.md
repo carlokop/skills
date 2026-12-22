@@ -64,7 +64,7 @@ An answer that touches code or spec, or a run that waited, gives a vervolgrun on
 A human merges (GOV-42). Then the cleanup of `pr-lifecycle` (work folder, port block, local branch), and AGT-32 sets the task Done. A stopped slice: same cleanup, task To Do with the reason.
 
 ## Files
-`.devloop/` in the hoofdworktree, outside git, Dutch, never overwritten: `besluiten.md` (you; `decision-log`), `<slice>-gates/` (gate-runner), `lopend/`, `omgeving/`, `poortblokken.json`, `limiet-poort/` (tools, never edit), `jira.json` (AGT-32, per machine and developer). Never a secret in a message, report, Jira or PR text.
+`.devloop/` in the hoofdworktree, outside git, Dutch, never overwritten: `besluiten.md` (you; `decision-log`), `<slice>-gates/` (gate-runner), `lopend/`, `omgeving/`, `poortblokken.json`, `limiet-poort/` (tools, never edit), `jira.json` (AGT-32, per machine and developer), `stand-van-de-keten.md` and `uitbreidingslijst.md` (you, Loop 1). Never a secret in a message, report, Jira or PR text.
 
 ## Before the first real run
 OPEN-242: the human confirms Sentinel v0.1.5 on the NAS. Then the first slice alone (OPEN-240), then 2 at a time (OPEN-244), then up to 3. Measure duration, tokens, memory peak and npm processes; report after each slice (`status-report`).

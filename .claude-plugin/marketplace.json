@@ -33,7 +33,7 @@
     {
       "name": "devloop",
       "source": "./agents/devloop",
-      "description": "Dev-loop: agents Morpheus, backlog-manager en simplicity-guard en 12 skills voor het plannen (Loop 1) en bouwen (Loop 2) van backlog-items."
+      "description": "Dev-loop: agent backlog-manager en 12 skills voor de slice-taken in Jira (Loop 1) en het bouwen van slices (Loop 2)."
     }
   ]
 }
