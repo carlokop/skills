@@ -1,6 +1,6 @@
 # Besluitenlijst organisatiemodel dev-loop (was: open vragen)
 
-**Status:** Goedgekeurd (2026-12-22, Carlo), versie 0.20: vragen van CHG-223 (H106-H110, H121-H127, B-217) beantwoord, alle volgens het advies; na de rooktest (2026-12-22): OPEN-259 en OPEN-261 gesloten, OPEN-262 en OPEN-263 open voor later (onderaan). Versie 0.19: vragen van CHG-221 (H91-H95, B-215) en CHG-222 (H96-H104, B-216) beantwoord, alle volgens het advies; geen open vragen (onderaan). Versie 0.17: vragen van CHG-220b (H65-H90) beantwoord (B-212, B-213; H68 omgedraaid, H86 vervallen, H85 met 180 min; onderaan); H41 bevestigd; eindontwerp 0.17 goedgekeurd (B-214); geen open vragen. Versie 0.15: vragen van CHG-220 (H38-H64) en H37 (nee) beantwoord (B-211). Versie 0.14: vragen van CHG-219 (H1-H36) beantwoord (B-210; H17 afwijkend). Versie 0.11: besluiten bij stap 8 (S8-C1..C9) en vragen van CHG-211 (G1-G8) beantwoord (B-203, onderaan). Versie 0.10: vragen van CHG-210 (E1, E2) en het besluit over de padhook (E3) beantwoord (B-202, onderaan); vraag 33 vervallen. Versie 0.9: F1 beantwoord; C18, C19 en C20 bijgesteld door ADR-007 en CHG-209; vragen van CHG-209 (D1, D2) beantwoord (B-201, onderaan). Versie 0.8: de 37 vragen van voorstel CHG-208 (hier C1..C37) beantwoord volgens het advies (B-200). Versie 0.7 (2026-12-10): Beantwoord door Carlo (ROL-01) op 2026-12-09, in de chat, doorgegeven door de aanroeper: de 40 vragen van versie 0.3 (vraag 4 in twee delen beantwoord, dus 41 rijen), vraag 32-34 (3 rijen) en vraag 35-38 (5 rijen): 49 beantwoorde rijen. Afwijkend van het advies: 4b, 11, 23, 32. Geen open vragen voor dit akkoord; OPEN-206 en OPEN-219 wachten op pakket 2. ASM-210 (GOV-07, 11 en 15 blijven vragen in de sessie) is bevestigd met het akkoord van Carlo op 2026-12-10.
+**Status:** Goedgekeurd (2026-12-22, Carlo), versie 0.21: vragen van CHG-224 (H128-H146, H148-H152, B-218) beantwoord, alle volgens het advies; H147 vervallen; OPEN-262 beantwoord; OPEN-264 en OPEN-265 beantwoord; OPEN-263 en OPEN-266 open (onderaan). Versie 0.20: vragen van CHG-223 (H106-H110, H121-H127, B-217) beantwoord, alle volgens het advies; na de rooktest (2026-12-22): OPEN-259 en OPEN-261 gesloten, OPEN-262 en OPEN-263 open voor later (onderaan). Versie 0.19: vragen van CHG-221 (H91-H95, B-215) en CHG-222 (H96-H104, B-216) beantwoord, alle volgens het advies; geen open vragen (onderaan). Versie 0.17: vragen van CHG-220b (H65-H90) beantwoord (B-212, B-213; H68 omgedraaid, H86 vervallen, H85 met 180 min; onderaan); H41 bevestigd; eindontwerp 0.17 goedgekeurd (B-214); geen open vragen. Versie 0.15: vragen van CHG-220 (H38-H64) en H37 (nee) beantwoord (B-211). Versie 0.14: vragen van CHG-219 (H1-H36) beantwoord (B-210; H17 afwijkend). Versie 0.11: besluiten bij stap 8 (S8-C1..C9) en vragen van CHG-211 (G1-G8) beantwoord (B-203, onderaan). Versie 0.10: vragen van CHG-210 (E1, E2) en het besluit over de padhook (E3) beantwoord (B-202, onderaan); vraag 33 vervallen. Versie 0.9: F1 beantwoord; C18, C19 en C20 bijgesteld door ADR-007 en CHG-209; vragen van CHG-209 (D1, D2) beantwoord (B-201, onderaan). Versie 0.8: de 37 vragen van voorstel CHG-208 (hier C1..C37) beantwoord volgens het advies (B-200). Versie 0.7 (2026-12-10): Beantwoord door Carlo (ROL-01) op 2026-12-09, in de chat, doorgegeven door de aanroeper: de 40 vragen van versie 0.3 (vraag 4 in twee delen beantwoord, dus 41 rijen), vraag 32-34 (3 rijen) en vraag 35-38 (5 rijen): 49 beantwoorde rijen. Afwijkend van het advies: 4b, 11, 23, 32. Geen open vragen voor dit akkoord; OPEN-206 en OPEN-219 wachten op pakket 2. ASM-210 (GOV-07, 11 en 15 blijven vragen in de sessie) is bevestigd met het akkoord van Carlo op 2026-12-10.
 **Legenda:** OPEN open vraag · PRP voorstel · FND bevinding · ASM aanname · CHG wijziging. Nummers volgens de hernummering van vraag 2. De vraagteksten van versie 0.3 staan in de vorige versie van dit bestand (CHG-202); hier staat per vraag de kern.
 
 ## Organisatieanalyse
@@ -332,5 +332,45 @@ Bron: voorstel-chg-223.md v1.1 §4 (stand) en §6. Vragen 106-110 en 121-127 zij
 |---|---|---|---|
 | OPEN-259 | kiest Claude Code bij een Nederlands verzoek de juiste Engelse skill? | **gesloten** (rooktest 2026-12-22, besluit van Carlo): 5 van 7 juist; de twee afwijkingen komen niet door de vertaling (overlap regie/requirements-analysis → OPEN-262; skilllijst ingekort door het budget, ook bij sentinel-review en architect-architecture-choice → OPEN-263); niet terugdraaien, geen kernwoorden toevoegen | ROL-01 |
 | OPEN-261 | plugins bijwerken in de installatie van Carlo | **gesloten** (2026-12-22): rooktest liep met atlas en socrates 0.3.0, sentinel 0.5.0, neo 0.2.0, devloop 0.5.0 | ROL-01 |
-| OPEN-262 | overlap in de beschrijvingen van socrates:regie en socrates:requirements-analysis; voorstel: in de beschrijving van regie de zin over "een nieuwe wens uitwerken" vervangen door "als de gebruiker Loop 1 van begin tot eind wil laten lopen" | open; oplossen in de Loop 1-doorvoer (CHG-222 stap 5), waar regie toch wordt aangepast | ROL-01 |
+| OPEN-262 | overlap in de beschrijvingen van socrates:regie en socrates:requirements-analysis; voorstel: in de beschrijving van regie de zin over "een nieuwe wens uitwerken" vervangen door "als de gebruiker Loop 1 van begin tot eind wil laten lopen" | **beantwoord** (B-218 vraag 130): nieuwe beschrijving van regie; doorvoer in deel CHG-224 commit A | ROL-01 |
 | OPEN-263 | skilllijstbudget: `skillListingBudgetFraction` in `~/.claude/settings.json` van 0,01 naar bijv. 0,015, zodat beschrijvingen niet tot de naam worden ingekort | open; instelling van Carlo, alleen met zijn go | ROL-01 |
+
+## Vragen bij voorstel CHG-224 (B-218, beantwoord 2026-12-22)
+
+Bron: [voorstel-chg-224.md](voorstel-chg-224.md) v1.0 §8; de volledige vraagteksten staan daar. Alle 24 ja (128-146 en 148-152), volgens het advies; geen nacontrole nodig. Vraag 147 is vervallen en wordt niet hergebruikt. H136-H144 zijn elk de go op één agentbestand.
+
+| # | Vraag (kort) | Antwoord | Waar |
+|---|---|---|---|
+| H128 | wat de doorvoer omvat: Loop 1-werkinstructies naar de goedgekeurde werkwijze, Morpheus, Neo-licht en simplicity-guard eruit, epic en slice-taken maken | ja (advies) | PRP-279, ASM-309..313, ASM-316, ASM-317 |
+| H129 | de spec-PR bevat alle documenten van de ronde, uit een eigen werkmap | ja (advies) | PRP-280, OPEN-264, ASM-315, ASM-318, FND-332, FND-338 |
+| H130 | nieuwe omschrijving van regie | ja (advies) | PRP-281, OPEN-262 |
+| H131 | eenvoudscheck en vaste controles na elke wijziging van de spec, uitkomstregel in de PR-tekst | ja (advies) | PRP-282, ASM-314 |
+| H132 | eindontwerp bijwerken zonder nieuw akkoord | ja (advies) | PRP-283, FND-333 |
+| H133 | skill-router bewaren | ja (advies) | PRP-284, PRP-275 |
+| H134 | model 1.0 aanpassen na de werkinstructies | ja (advies) | PRP-285 |
+| H135 | versie ook omhoog bij alleen een agentbestand (trace 0.2.0) | ja (advies) | PRP-286 |
+| H136 | go atlas.md (wijzigen) | ja, go (advies) | PRP-286, FND-327 |
+| H137 | go backlog-manager.md (wijzigen, met de endpoint-overstap) | ja, go (advies) | PRP-286, OPEN-255 |
+| H138 | go neo.md (wijzigen, alleen Neo-licht) | ja, go (advies) | PRP-286 |
+| H139 | go neo-licht.md (verwijderen) | ja, verwijderen (advies) | PRP-286 |
+| H140 | neo-diep.md niet wijzigen | ja (advies) | PRP-286 |
+| H141 | go trace.md (wijzigen, alleen §0) | ja, go (advies) | PRP-286 |
+| H142 | sentinel.md niet wijzigen | ja (advies) | PRP-286 |
+| H143 | go morpheus.md (verwijderen) | ja, verwijderen (advies) | PRP-286, FND-335 |
+| H144 | go simplicity-guard.md (verwijderen) | ja, verwijderen (advies) | PRP-286, FND-335 |
+| H145 | oude begrippen in Loop 2-teksten later | ja (advies) | FND-331 |
+| H146 | volgorde: model, per plugin één vastlegging, ADR-011 apart, tests, terugdraaien in omgekeerde volgorde | ja (advies) | PRP-286 |
+| H147 | *vervallen* (tweede werkmap; later PRP-287) | — | PRP-287 |
+| H148 | vervolgrun na een nieuwe spec-PR als eigen voorstel; tot dan wacht een specwijziging van een slice in de bouw | ja (advies) | PRP-288, FND-339 |
+| H149 | inhoudshash als revisie van het contract | ja (advies) | PRP-289, FND-340 |
+| H150 | uitbreidingslijst buiten git (`.devloop/`) | ja (advies) | PRP-290, ASM-315 |
+| H151 | keuze "niets": PR met alleen al goedgekeurde documenten | ja (advies) | PRP-291, OPEN-265 |
+| H152 | alleen merge commits per klantrepo | ja (advies) | PRP-292, FND-340 |
+
+## Open vragen bij CHG-224
+
+| ID | Vraag (kort) | Stand | Wie |
+|---|---|---|---|
+| OPEN-264 | plek van de Loop 1-documenten en de inhoud van de spec-PR | **beantwoord** (B-218 vraag 129): PRP-280 | ROL-01 |
+| OPEN-265 | route bij de keuze "niets" | **beantwoord** (B-218 vraag 151): PRP-291 | ROL-01 |
+| OPEN-266 | wie leest de S<n>-markering in §8 van het implementatieplan nog? | open; ontwerpvraag aan Atlas, vóór deel CHG-224 commit A | AGT-03 (Atlas) |

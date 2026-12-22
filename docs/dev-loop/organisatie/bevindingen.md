@@ -1,6 +1,6 @@
 # Bevindingen dev-loop (Loop 2)
 
-**Status:** Goedgekeurd (2026-12-22, Carlo), versie 0.20 (CHG-223, B-217: FND-324..330 besloten; onderaan). Versie 0.19 (CHG-222, B-216: FND-316..319 nieuw, FND-295 opgelost; onderaan). Versie 0.18 (CHG-221, B-215: FND-314, FND-315 nieuw; onderaan). Versie 0.17 (CHG-220b (B-212, B-213): FND-307..313 besloten, doorvoer open; FND-285, 286 bijgewerkt; onderaan). Versie 0.15 (CHG-220, B-211: FND-300..306 nieuw, FND-296 opgelost, FND-299 met meetpunt; onderaan). Versie 0.14 (CHG-219, B-210: FND-282..299 nieuw). Versie 0.11 (CHG-211, B-203: stand van FND-257). Versie 0.10 (CHG-210, B-202: stand van FND-237 en FND-238). Versie 0.9 (CHG-209, B-201: FND-275..278 nieuw, FND-252 besloten; onderaan). Versie 0.8 (CHG-208, B-200; FND-242..274). Versie 0.7 (2026-12-10): alle vragen beantwoord (afwijkend: 4b, 11, 23, 32); ASM-210 bevestigd. **Bron van waarheid:** [register.yaml](register.yaml).
+**Status:** Goedgekeurd (2026-12-22, Carlo), versie 0.21 (CHG-224, B-218: FND-331..340 besloten; stand van FND-316..318, 326, 327; onderaan). Versie 0.20 (CHG-223, B-217: FND-324..330 besloten). Versie 0.19 (CHG-222, B-216: FND-316..319 nieuw, FND-295 opgelost; onderaan). Versie 0.18 (CHG-221, B-215: FND-314, FND-315 nieuw; onderaan). Versie 0.17 (CHG-220b (B-212, B-213): FND-307..313 besloten, doorvoer open; FND-285, 286 bijgewerkt; onderaan). Versie 0.15 (CHG-220, B-211: FND-300..306 nieuw, FND-296 opgelost, FND-299 met meetpunt; onderaan). Versie 0.14 (CHG-219, B-210: FND-282..299 nieuw). Versie 0.11 (CHG-211, B-203: stand van FND-257). Versie 0.10 (CHG-210, B-202: stand van FND-237 en FND-238). Versie 0.9 (CHG-209, B-201: FND-275..278 nieuw, FND-252 besloten; onderaan). Versie 0.8 (CHG-208, B-200; FND-242..274). Versie 0.7 (2026-12-10): alle vragen beantwoord (afwijkend: 4b, 11, 23, 32); ASM-210 bevestigd. **Bron van waarheid:** [register.yaml](register.yaml).
 **Legenda:** FND bevinding · ACT activiteit · ROL rol · AGT agent · GOV goedkeuringsmoment van Carlo (ROL-01) · PRP voorstel · OPEN open vraag · ASM aanname · G-xx gate uit pakket 1 · m01..m09 procesmodel uit pakket 1. Ernst: **hoog**, **midden**, **laag**. Stand: *besloten* (met vraagnummer uit de besluitenlijst in [open-vragen.md](open-vragen.md)), *open*, of *restrisico* (bewust aanvaard). Nummers volgens de hernummering van vraag 2 (register `meta.hernummering_vraag_2`); FND-236 en hoger komen uit de verwerking van de besluiten (CHG-203).
 
 ## Bevindingen
@@ -207,4 +207,23 @@ Bron: [voorstel-chg-223.md](voorstel-chg-223.md) v1.1 §1 en §6 (B-217). Het vo
 | FND-328 | tegenspraak | verdict-normalization bewaren of niet | beschrijving en register "niet gebruikt", CHG-222 §2 E "bewaren" | voorstel-chg-223.md feit 12 | PRP-274 | besloten (B-217) |
 | FND-329 | kosten | skill-router door niets geladen | skill-router wordt door niets geladen | voorstel-chg-223.md feit 13 | PRP-275 | besloten (B-217) |
 | FND-330 | consistentie | regelnummers verschuiven door vertaling | regelnummerverwijzingen naar skills verschuiven door de vertaling | voorstel-chg-223.md feit 18 | — (ASM-304) | besloten (B-217): ASM-304 |
+
+**Stand na CHG-224 (B-218):** FND-316, FND-317, FND-318, FND-326: besloten in CHG-224 (regie, morpheus.md, simplicity-guard.md, neo-licht.md: go gegeven); opgelost na de doorvoer van deel CHG-224. FND-327: voor `atlas.md` en `backlog-manager.md` go gegeven (B-218 vraag 136, 137), doorvoer in commit A en C; het deel over `trace.md` (achterstand op `conformity-check`) gaat naar FND-331.
+
+## Bevindingen uit CHG-224 (versie 0.21)
+
+Bron: [voorstel-chg-224.md](voorstel-chg-224.md) v1.0 §1 en §7 (B-218). Soort in plaats van ernst, zoals bij CHG-223.
+
+| ID | Soort | Naam | Bevinding (kort) | Bewijs | Voorstel | Stand |
+|---|---|---|---|---|---|---|
+| FND-331 | consistentie | oude taakbegrippen in Loop 2-teksten | taakbrief, taakbranch, hersteltaak, frontend eerst, `itemplan` en Jira-taakbegrippen staan nog in stack-dotnet, stack-nextjs, risk-triggers r.22-23, r.33, neo.md, neo-diep.md, trace.md (ook het deel van FND-327) en TERMS.md | voorstel-chg-224.md feit 14 | — | besloten (B-218 vraag 145): later, Loop 2-doorvoer of eigen voorstel |
+| FND-332 | hiaat | plek van de Loop 1-documenten | waar Loop 1 schrijft en hoe de documenten van een doorloop op main komen, was niet vastgelegd | voorstel-chg-224.md feit 6 | PRP-280 | besloten (B-218 vraag 129) |
+| FND-333 | weergave | eindontwerp wijkt af | spec-PR vóór de controle, zonder eenvoudscheck; versie 0.19 tegen register 0.20 | voorstel-chg-224.md feit 8 | PRP-283 | besloten (B-218 vraag 132); bijwerken na de werkinstructies |
+| FND-334 | consistentie | toch bouwen en 4000 regels | "toch bouwen", 4000 regels en het signaal "laatste epic" in regie, backlog-regie, atlas.md en TERMS.md, na B-212 vraag 65 en B-213 vraag 80 | voorstel-chg-224.md feit 11 | PRP-279, PRP-286 | besloten (B-218 vraag 128, 136) |
+| FND-335 | consistentie | agentbestanden laden verwijderde skills | morpheus.md en simplicity-guard.md laden verwijderde skills; register en doorvoerlijst liepen achter | voorstel-chg-224.md feit 12 | PRP-286 | besloten (B-218 vraag 143, 144) |
+| FND-336 | hiaat | jira-taakstroom kan niets maken | geen opdracht om een epic of slice-taak te maken | voorstel-chg-224.md feit 7 | PRP-279 | besloten (B-218 vraag 128) |
+| FND-337 | consistentie | takenstroom in Atlas-skills | plan per UC, parallel bouwen, §8-markering "feature", plan aanpassen tijdens de bouw, "per taak", status Tests, check op taken | voorstel-chg-224.md feit 20 | PRP-279 | besloten (B-218 vraag 128); de lezer van de S<n>-markering open (OPEN-266) |
+| FND-338 | tegenspraak | ADR-011 alleen de spec | ADR-011 besluit 2 (r.13, 42, 50): "eigen spec-PR met alleen de spec" | voorstel-chg-224.md feit 6 | PRP-280 | besloten (B-218 vraag 129); aanvulling ADR-011 in commit A2 |
+| FND-339 | hiaat | vervolgrun op de oude basis | een vervolgrun na een nieuwe spec-PR leest oude spec, contract en plan | voorstel-chg-224.md feit 24 | PRP-288 | besloten (B-218 vraag 148): eigen voorstel, later |
+| FND-340 | hiaat | revisie als commit-hash | de commit-hash bestaat niet in één run van Atlas; `is-ancestor` herkent een squash-merge niet | voorstel-chg-224.md feit 23 | PRP-289, PRP-292 | besloten (B-218 vraag 149, 152) |
 
