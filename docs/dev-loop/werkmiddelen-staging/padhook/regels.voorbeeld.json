@@ -1,0 +1,20 @@
+{
+  "versie": 1,
+  "feature": "f1-001",
+  "hoofdcheckout": "/PLAATSHOUDER/klantrepo",
+  "worktree": "/PLAATSHOUDER/klantrepo-worktrees/f1-001",
+  "verdictmap": "docs/architecture/verdicts",
+  "testmappen": ["tests", "test", "src/*.Tests"],
+  "actief": true,
+  "hoofdsessie_verboden": [],
+  "agents": {
+    "sentinel:sentinel":        {"rol": "sentinel", "rapportpad": ".devloop/f1-001/T1/review-report-code-r1.md"},
+    "atlas:atlas":              {"rol": "atlas",    "rapportpad": "docs/architecture/verdicts/f1-001/T1/atlas-verdict-r1.md"},
+    "trace":                    {"rol": "trace",    "rapportpad": ".devloop/f1-001/T1/test-report-run-r1.md"},
+    "neo":                      {"rol": "neo",      "rapportpad": ".devloop/f1-001/T1/dev-report-r1.md"},
+    "neo-licht":                {"rol": "neo",      "rapportpad": ".devloop/f1-001/T1/dev-report-r1.md"},
+    "neo-diep":                 {"rol": "neo",      "rapportpad": ".devloop/f1-001/T1/dev-report-r1.md"},
+    "devloop:simplicity-guard": {"rol": "guard"},
+    "devloop:task-planner":     {"rol": "planner"}
+  }
+}

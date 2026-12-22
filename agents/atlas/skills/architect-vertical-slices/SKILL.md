@@ -1,51 +1,56 @@
 ---
 name: architect-vertical-slices
-description: Deelt een goedgekeurd technisch ontwerp (nieuwe klant) of een gekozen uitbreiding op in vertical slices, met technische volgorde en afhankelijkheden. Legt de indeling voor als open vragen voor het akkoord op het sliceplan. Gebruik wanneer de aanroeper vraagt om de opdeling in slices (na het akkoord op het technisch ontwerp, of bij een uitbreiding om te bepalen wat nu gebouwd wordt).
+description: Splits an approved technical design (new client) or chosen extension into vertical slices (epic per slice, order, dependencies, size limit) and submits it as open questions for the akkoord op het sliceplan. Use when the caller asks for the slice split (after technical-design akkoord, for an extension to decide what to build now, or when a slice is too big).
 ---
 
-# Opdelen in vertical slices
+# Splitting into vertical slices
 
-## Doel
-Een goedgekeurd technisch ontwerp (nieuw project) of een gekozen uitbreiding opdelen in vertical slices. Elke slice werkt van begin tot eind. Jij bepaalt de technische volgorde. Het resultaat is het (voorlopige) sliceplan, een document met een eigen akkoord van de gebruiker; geen taken of issues.
+All output to the user is Dutch.
+
+## Goal
+Split an approved technical design (new project) or chosen extension into vertical slices; each works end to end. You decide the technical order. Result: the (provisional) sliceplan, a document with its own user akkoord; no tasks or issues.
 
 ## Trigger
-Een opdracht van de aanroeper: de opdeling in slices na het akkoord op het technisch ontwerp van het profiel, of bij een uitbreiding de vraag wat nu gebouwd wordt.
+Caller's order: slice split after akkoord on the profile's technical design; for an extension, what to build now; or a too-big slice (route "slice te groot" in `architect-implementation-plan`).
 
 ## Input
-- Nieuw project: het technisch ontwerp, de eisen, de paginalijst (de "nu"-pagina's) en de visie.
-- Uitbreiding: de uitbreiding, de eisen, de goedgekeurde paginabrieven en ontwerpen, de visie en het technisch ontwerp. Lees ook de slices die er al zijn.
+- New project: technical design, requirements, paginalijst ("nu" pages), visie.
+- Extension: the extension, requirements, approved paginabrieven and designs, visie, technical design. Also read existing slices.
 
 ## Output
-Een slice-indeling als bestand op de documentlocatie van het project; vermeld het pad in je eindbericht. Per slice: de pagina's, de UC- en AC-ID's, de technische volgorde, de afhankelijkheden en wat de slice aantoonbaar laat werken. De inhoud van slice 1 en de volgorde van de slices zijn onderdeel van het akkoord op het sliceplan, niet van het bouwcontract.
+A slice file at the project's document location; give the path in your final message. Per slice: epic, pages, UC and AC IDs, technical order, dependencies, the fixed column "hangt af van slice" (slice IDs or "geen"), and what the slice demonstrably makes work. In Loop 1 you write only in the plan-werkmap (absolute path from the order), the contextverslag in `<werkmap>/.devloop/`; in the hoofdworktree you write nothing. Slice 1's content and the slice order are part of the sliceplan akkoord, not of the bouwcontract.
 
-## Werkwijze
-1. Lees de use cases, de AC's, de paginalijst of de brieven, de visie en het ontwerp.
-2. Zoek het kleinste stuk dat van begin tot eind werkt. Dat wordt slice 1. Bij een nieuw project kies je het uit de "nu"-pagina's.
-3. Verdeel de overige AC's over slices. Elke AC komt in precies één slice. Noem per slice de pagina's.
-4. Bepaal per slice de technische volgorde en de afhankelijkheden.
-5. Toets de indeling aan de kwaliteitscriteria hieronder.
-6. Bij een uitbreiding beslis je daarna of de uitbreiding het globale ontwerp raakt of een zwaarder profiel vraagt; zo ja, dan werk je eerst het globale ontwerp bij en gaan die documenten samen met het sliceplan naar de akkoorden. Klaar als je die beslissing in je eindbericht noemt.
-7. Leg het sliceplan voor (`vragen-en-akkoordrondes`): het pad in je eindbericht en open vragen over de keuzes die je zelf invulde, met in elk geval de inhoud van slice 1 en de volgorde van de slices. Een akkoord op alle vragen is het akkoord op het sliceplan. Keurt de gebruiker af, dan herzie je de indeling en leg je hem opnieuw voor. Klaar als de vragen in je eindbericht staan en de status "wacht op antwoorden" is.
-8. Wijzigt de indeling later (bijvoorbeeld bij een wens of een slice die het globale ontwerp raakt), dan gaat het bijgewerkte sliceplan opnieuw langs dit akkoord. Na het akkoord volgen per slice het ontwerp per slice waar nodig (`architect-implementation-plan`) en het bouwcontract (`architect-api-contracts`). Klaar als het bijgewerkte sliceplan met zijn vragen is ingediend, of als je in je eindbericht noemt dat de indeling niet verandert.
+## Steps
+1. Read use cases, ACs, paginalijst or briefs, visie, design.
+2. Find the smallest end-to-end piece: slice 1 (new project: pick from the "nu" pages).
+3. Spread the remaining ACs over slices; each AC in exactly one slice. Name the pages per slice.
+4. Per slice set technical order and dependencies, fill "hangt af van slice". Keep each slice within the size limit by rough estimate: at most 10 werkpakketten. The limit stays until the first real slice with slice-build shows how long a run takes. No line limit; an estimated size is at most a note.
+5. Give each slice exactly one epic in column "epic": a coherent piece of functionality that becomes a Jira epic. An epic may have several slices. An epic that is part of a larger epic is its own epic, naming the epic it belongs to (a Jira link); no epic in an epic. The column is "epic", not "feature" (in the skills that means the feature-PR).
+6. Check against the quality criteria below.
+7. For an extension, decide next whether it affects the global design or needs a heavier profile; if so, update the global design first and those documents go to the akkoorden with the sliceplan. Done when you state that decision in your final message.
+8. Submit the sliceplan (`vragen-en-akkoordrondes`): path in final message plus open questions on your own choices, at least slice 1's content, the slice order and the epics. When splitting a too-big slice, the question submits the split. "Toch bouwen" no longer exists: a slice over 10 werkpakketten is not built. Akkoord on all questions is the akkoord op het sliceplan. If the user rejects, revise and resubmit. Done when the questions are in your final message and the status is "wacht op antwoorden".
+9. If the split changes later (e.g. a wens or slice touching the global design), the updated sliceplan goes through this akkoord again. After akkoord, per slice follow: design per slice where needed (`architect-implementation-plan`), bouwcontract (`architect-api-contracts`), spec (`slice-spec`). Done when the updated sliceplan with its questions is submitted, or you state in your final message that the split doesn't change.
 
 ## Grill-moment
-Geen vaste sessie; het akkoord loopt via de open vragen van stap 7. Komt er een vraag op die je niet zelf kunt beslissen, dan bereid je die voor als grill-sessie (`vragen-en-akkoordrondes`): genummerd, elk met een aanbevolen antwoord, in je eindbericht.
+No fixed session; akkoord runs via the open questions of step 8. A question you can't decide yourself: prepare it as grill-sessie (`vragen-en-akkoordrondes`): numbered, each with a recommended answer, in your final message.
 
-## Kwaliteitscriteria
-- Elke AC van de kern of de uitbreiding zit in precies één slice.
-- Slice 1 is van begin tot eind te testen.
-- Geen slice hangt af van een latere slice.
-- De volgorde van de wensen van de gebruiker blijft staan.
-- De volgorde van de slices past bij de prioriteit van de gebruiker (criterium voor het akkoord op het sliceplan).
+## Quality criteria
+- Every AC of the core or extension is in exactly one slice.
+- Slice 1 is testable end to end.
+- No slice depends on a later slice; every slice has column "hangt af van slice".
+- Every slice has exactly one epic; a deel-epic is its own epic linked to its parent epic, no epic in an epic.
+- Every slice stays within at most 10 werkpakketten by rough estimate.
+- The order of the user's wensen stays.
+- Slice order fits the user's priority (criterion for the akkoord op het sliceplan).
 
-## Sjabloon
-Tabel: slice × pagina × UC/AC × afhankelijkheid.
+## Template
+Table: slice × epic × pagina × UC/AC × afhankelijkheid × hangt af van slice.
 
-## Afhankelijkheden
-Het goedgekeurde technisch ontwerp van het profiel (bij P3 `architect-modeling`); `vragen-en-akkoordrondes` (het akkoord op het sliceplan); daarna `architect-api-contracts` en `architect-implementation-plan` (werkpakketten per slice).
+## Dependencies
+Approved technical design of the profile (P3: `architect-modeling`); `vragen-en-akkoordrondes` (akkoord op het sliceplan); then `architect-api-contracts`, `architect-implementation-plan` (werkpakketten per slice) and `slice-spec`.
 
-## Voorbeeld
-Webshop met de "nu"-pagina's *Productoverzicht*, *Productdetail* en *Winkelwagen*. Slice 1: *Productoverzicht* en *Winkelwagen* met het hoofdpad van UC-01 en UC-02, één betaalmethode, geen kortingen. Slice 2: de alternatieve paden en kortingen (AC-03.4); hangt af van slice 1.
+## Example
+Webshop, "nu" pages *Productoverzicht*, *Productdetail*, *Winkelwagen*. Slice 1 (epic *Bestellen*): *Productoverzicht* and *Winkelwagen* with main path of UC-01 and UC-02, one payment method, no discounts. Slice 2 (epic *Bestellen*): alternative paths and discounts (AC-03.4); hangt af van slice 1.
 
-## Restrisico
-De aanroeper laat je werk vóór het akkoord controleren door atlas-licht; daarbuiten heeft de opdeling van latere slices geen onafhankelijke controleur. Een toets op de taken controleert de taken, niet de opdeling.
+## Residual risk
+The caller has atlas-licht check your work before akkoord; beyond that the split of later slices has no independent checker.

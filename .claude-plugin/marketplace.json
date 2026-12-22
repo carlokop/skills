@@ -13,7 +13,7 @@
     {
       "name": "neo",
       "source": "./agents/neo",
-      "description": "Development-agents Neo, Neo-licht en Neo-diep."
+      "description": "Development-agents Neo en Neo-diep."
     },
     {
       "name": "trace",
@@ -29,6 +29,11 @@
       "name": "atlas",
       "source": "./agents/atlas",
       "description": "Systeemarchitect Atlas."
+    },
+    {
+      "name": "devloop",
+      "source": "./agents/devloop",
+      "description": "Dev-loop: agent backlog-manager en 12 skills voor de slice-taken in Jira (Loop 1) en het bouwen van slices (Loop 2)."
     }
   ]
 }

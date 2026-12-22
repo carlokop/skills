@@ -1,42 +1,42 @@
 ---
 name: architect-clarification
-description: Beantwoordt vragen over de bedoeling van het goedgekeurde ontwerp en stelt een wijzigingsverzoek op als het ontwerp moet veranderen. Gebruik wanneer de aanroeper Atlas een vraag over het ontwerp voorlegt.
+description: Answer questions about the intent of the approved design, and draft a wijzigingsverzoek if the design must change. Use when the caller puts a design question to Atlas.
 ---
 
-# Vragen over het ontwerp beantwoorden
+# Answering design questions
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+Paths here are defaults; if the project prescribes other locations (CLAUDE.md, AGENTS.md, docs/README.md), follow the project. Output to the user is Dutch.
 
-## Doel
-De tegenhanger van `requirements-clarification` voor het ontwerp. Je beantwoordt vragen over de bedoeling van het goedgekeurde ontwerp (vragen van de aanroeper; implementatievragen van de developer en de tester; ontwerpafwijkingen die een reviewer in een review ziet). Moet het ontwerp veranderen, dan stel je een wijzigingsverzoek op; de gebruiker keurt het goed.
+## Goal
+Counterpart of `requirements-clarification` for the design. Answer questions on the intent of the approved design (from the caller; implementation questions from developer and tester; design deviations a reviewer sees in a review). If the design must change, draft a wijzigingsverzoek; the user approves.
 
 ## Trigger
-Een vraag aan Atlas via de aanroeper, ook van de developer, de tester of een reviewer. Ook een vraag van Socrates over een technische term in GLOSSARY.md.
+A question to Atlas via the caller, also from developer, tester or reviewer. Also a question from Socrates on a technical term in GLOSSARY.md.
 
 ## Input
-De vraag, het goedgekeurde technisch ontwerp van het profiel en het bouwcontract, de ADR's en STATUS.md.
+The question, the approved technical design of the profile and the build contract, ADRs and STATUS.md.
 
 ## Output
-Een antwoord met een verwijzing naar het model, de ADR of het ID. Of een wijzigingsverzoek: wat verandert er, welke modellen en ID's raakt het, welke breaking changes, wat zijn de gevolgen voor de scope.
+An answer with a reference to the model, ADR or ID. Or a wijzigingsverzoek: what changes, which models and IDs it touches, which breaking changes, consequences for scope.
 
-## Werkwijze
-1. Lees de vraag en zoek het antwoord in de goedgekeurde documenten.
-2. Staat het er, antwoord dan met een verwijzing.
-3. Gaat de vraag over een eis of paginabrief, stuur hem dan door naar Socrates: een verzoek aan Socrates in je eindbericht. Gaat hij over het ontwerp van een pagina of patroon, dan hoort hij bij de ontwerper: nu de gebruiker, als open vraag in je eindbericht. Beantwoord hem niet zelf.
-3b. Vraagt het besluit een ADR (bijvoorbeeld een vraag van de developer met een blijvend gevolg), leg het dan vast met `documentation-and-adrs`.
-4. Moet het ontwerp veranderen, stel dan een wijzigingsverzoek op. Controleer eerst op breaking changes (`api-and-interface-design`, `deprecation-and-migration`) en leg het voor als open vragen in je eindbericht; de gebruiker keurt het goed.
+## Steps
+1. Read the question and look for the answer in the approved documents.
+2. If it is there, answer with a reference.
+3. Question on a requirement or paginabrief: forward to Socrates as a request in your final message. Question on the design of a page or pattern: belongs to the designer, now the user, as open question in your final message. Do not answer it yourself.
+3b. If the decision needs an ADR (e.g. a developer question with a lasting consequence), record it with `documentation-and-adrs`.
+4. If the design must change, draft a wijzigingsverzoek. First check for breaking changes (`api-and-interface-design`, `deprecation-and-migration`) and put it as open questions in your final message; the user approves.
 
-## Kwaliteitscriteria
-- Elk antwoord verwijst naar een document of ID.
-- Geen stille wijziging van een goedgekeurd model.
-- Vragen over eisen en brieven gaan naar Socrates.
-- Na 2 rondes vervolgvragen beslist de gebruiker (`vragen-en-akkoordrondes`).
+## Quality criteria
+- Every answer references a document or ID.
+- No silent change of an approved model.
+- Questions on requirements and briefs go to Socrates.
+- After 2 rounds of follow-up questions the user decides (`vragen-en-akkoordrondes`).
 
-## Tools en templates
-Het sjabloon voor een wijzigingsverzoek, gelijk aan sectie B van `requirements-clarification`.
+## Tools and templates
+The wijzigingsverzoek template, same as section B of `requirements-clarification`.
 
-## Afhankelijkheden
-`vragen-en-akkoordrondes` (routering, rondes), `planning-and-task-breakdown`, `api-and-interface-design`, `documentation-and-adrs`, het technisch ontwerp van het profiel.
+## Dependencies
+`vragen-en-akkoordrondes` (routing, rounds), `planning-and-task-breakdown`, `api-and-interface-design`, `documentation-and-adrs`, the profile's technical design.
 
-## Voorbeeld
-De aanroeper vraagt: "Kan taak 3 vóór taak 2?" Antwoord: "Nee. Taak 3 gebruikt de tabel `orders` uit werkpakket WP-2 (implementatieplan slice 1, §7)."
+## Example
+Caller: "Kan taak 3 vóór taak 2?" Answer: "Nee. Taak 3 gebruikt de tabel `orders` uit werkpakket WP-2 (implementatieplan slice 1, §7)."

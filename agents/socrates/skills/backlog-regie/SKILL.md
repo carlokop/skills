@@ -1,134 +1,109 @@
 ---
 name: backlog-regie
-description: Werk van de hoofdsessie rond het backlog en het ritme van een klantproject: werkpakketten van Atlas omzetten in taak- en epicbestanden in docs/backlog/, de vaste controles en "backlog gereed", de uitbreidingslijst, de stand van de keten, en het ritme (weekmoment, dagstart, inhaalcheck). Gebruik bij het openen of hervatten van de sessie van een klantproject, na het akkoord op een bouwcontract, op het weekmoment en bij een verzoek om een volgende slice of wens.
+description: "Main-session work around a client project's Loop 1: the stand, the plan-werkmap and planbranch, the Jira project with epic and slice tasks (read back once), fixed checks on the slice-spec before the spec-PR, uitbreidingslijst, opening notice. Use when opening or resuming a client-project session, after the akkoord op het sliceplan, before a spec-PR, on a request for the next slice or wens, and when all slice tasks of an epic are picked up."
 ---
 
 # Backlog-regie
 
-Deze skill is voor **de hoofdsessie** van een klantproject, naast `regie`. `regie` stuurt de keten van Socrates en Atlas; deze skill doet het werk dat de hoofdsessie zelf uitvoert: het backlog, de stand en het ritme. Je beslist niets namens de gebruiker en je bouwt niets.
+For **the main session** of a client project, next to `regie`. `regie` drives the chain of Socrates, Atlas, Trace and the backlog-manager; this skill is the work the main session does itself: the stand, the plan-werkmap and planbranch, the fixed checks, the Jira read-back and the uitbreidingslijst. You decide nothing for the user and build nothing. The backlog-manager (`devloop:backlog-manager`) writes only in Jira; git you do yourself (plan-werkmap, planbranch, spec-PR). All output to the user is Dutch.
 
-> De paden zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+> Paths are the default. If the project prescribes other places (CLAUDE.md, AGENTS.md, docs/README.md), follow the project. `<root>` is the main worktree of the client repo; `<werkmap>` is the plan-werkmap `<root>/.worktrees/plan-<slice>` (`plan-SL-1` for a new project, `plan-<wens>` for a wens).
 
 ## De bestanden
 
 | Bestand | Wat | Wie schrijft |
 | --- | --- | --- |
-| `docs/stand-van-de-keten.md` | de stand van de keten (zie hieronder) | alleen de hoofdsessie |
-| `docs/backlog/todo/`, `in-progress/`, `done/` | per taak één bestand, per slice één epic-bestand; de map is de status | de hoofdsessie maakt bestanden in `todo/`; alleen de gebruiker (of zijn bouwsessie) verplaatst ze |
-| `docs/uitbreidingslijst.md` | later-pagina's uit de paginalijst en wensen van de gebruiker, in zijn volgorde | de hoofdsessie, de volgorde bepaalt de gebruiker |
+| `<root>/.devloop/stand-van-de-keten.md` | the stand of the chain (below); outside git, never in a PR | only the main session |
+| `<root>/.devloop/uitbreidingslijst.md` | later-pages from the paginalijst and user wensen, in his order; outside git, never in a PR | only the main session, the user decides the order |
+| Jira | per epic an epic, per slice one slice task (`devloop:jira-taakstroom`); status lives only in Jira | the backlog-manager |
 
-**De stand** heeft zes secties:
+In Loop 1 never write in the main worktree, except `<root>/.devloop/`. You make the plan-werkmap with `worktree-lifecycle` (ACT-02.66), after the conditions and the start-point guard from `regie` ("Plan-werkmap en planbranch"); at most one at a time.
+
+**The stand** has six sections:
 - **Lopende stap:** proces, stap, maker, datum.
-- **Akkoorden:** per akkoord de datum, het document met versie, de letterlijke vragen en antwoorden van de gebruiker, en of er een nacontrole was. Dit is het bewijs van een akkoord.
-- **Rondes:** per controle of vragenloop de rondes, met of zonder voortgang.
-- **Afkeuringen:** per document het aantal.
-- **Blokkades:** reden, eigenaar, eerste of tweede melding.
-- **Doorloop:** de lopende doorloop van het backlog per slice (hoogstens één tegelijk), en de datum van het laatste weekmoment.
+- **Akkoorden:** per akkoord the date, the document with version, the user's literal questions and answers, and whether there was a nacontrole. This is the proof of an akkoord.
+- **Rondes:** per check or question loop the rounds, with or without progress.
+- **Afkeuringen:** per document the count.
+- **Blokkades:** reason, owner, first or second report.
+- **Doorloop:** the running doorloop (at most one), the plan-werkmap and planbranch, and the Jira project key.
 
-Atlas houdt daarnaast `STATUS.md` voor zijn eigen documenten. Bij een verschil is de stand leidend. De agents lezen de stand; alleen jij schrijft erin. Werk hem bij na elke stap die een sectie raakt, niet aan het eind van de dag.
+Atlas also keeps `STATUS.md` for his own documents. On a difference the stand wins. Agents read the stand; only you write in it. Update it after every step that touches a section.
 
 ## Bij het openen of hervatten van de sessie
 
-Doe dit eerst, vóór ander werk:
+Do this first, before other work:
 
-1. **Lees de stand.** Ontbreekt `docs/stand-van-de-keten.md`, maak hem dan aan met de zes secties.
-2. **Controleer de geplande taak van het weekmoment.** Bekijk de geplande taken (in Claude Code: `CronList`). Ontbreekt de taak "weekmoment" (maandag 12:00 Nederlandse tijd), zet hem dan opnieuw aan (`CronCreate`, met als opdracht: voer het weekmoment uit volgens `backlog-regie`) en meld dat aan de gebruiker. Een geplande taak vuurt alleen in een open sessie als Claude niets doet, en haalt een gemist moment niet in.
-3. **Inhaalcheck.** Is er sinds de datum van het laatste weekmoment in de stand een maandag 12:00 voorbijgegaan, dan is het weekmoment gemist. Meld dat en vraag de gebruiker of het alsnog moet; voer het alleen uit bij ja. Staat er nog geen datum, dan is er niets gemist.
-4. **Dagstart** (zie hieronder).
+1. **Read the stand** in `<root>/.devloop/`. Missing: create it with the six sections.
+2. **Melding bij openen.** Report in at most one screen what waits on the user: open questions (also waiting Loop 1 questions), akkoorden, escalations, blockades, a doorloop waiting on Jira, an epic whose slice tasks are all picked up, and a planbranch on origin that is not on main (after `git fetch origin`, as in `regie`). For that planbranch the user chooses: wait (recommended), merge it himself, or delete. Also name a local planbranch the user chose to keep ("Planbranch en opruimen") and a merged planbranch still on origin; for the latter the user chooses before the next `maak-plan` whether it goes. Whether all slice tasks of an epic are picked up is not in the stand: have the backlog-manager read the epic's slice tasks (Read in `devloop:jira-taakstroom`). In plain words, from the stand and that read.
+3. **A doorloop waiting on Jira**: retry that step: the Jira project (ACT-02.59), the epic and slice tasks, or the read-back check.
 
-Klaar als de stand gelezen is, de taak van het weekmoment bestaat, een gemist weekmoment gemeld is en de dagstart is gedaan.
-
-## Dagstart
-
-1. **Tel** de taakbestanden van de lopende slice in `docs/backlog/todo/` en `docs/backlog/in-progress/`. Epic-bestanden tellen niet mee.
-2. **Bij 10 of minder** start je een doorloop voor de volgende slice (zie "Volgende slice of wens"), tenzij er al een doorloop loopt.
-3. **Meld** in hoogstens één scherm wat op de gebruiker wacht: open vragen, akkoorden, escalaties en blokkades, uit de stand, in gewone woorden.
-
-Klaar als de telling gedaan is, een doorloop zo nodig gestart is en de melding gegeven is.
-
-## Weekmoment
-
-Uitgevoerd door de geplande taak op maandag 12:00, of als de gebruiker een gemist weekmoment alsnog wil.
-1. Ga de volgorde na: het sliceplan, de uitbreidingslijst en wat er loopt.
-2. Meld hoe lang uitbreidingen op Atlas wachten. Dat is een melding, geen besluit.
-3. Start een doorloop voor de volgende slice of wens als er geen loopt, ook boven de drempel van de dagstart.
-4. Zet de datum van het weekmoment in de stand.
-
-Klaar als de datum in de stand staat.
-
-Komen weekmoment en dagstart samen, dan start alleen de eerste een doorloop; de tweede ziet dat er al een loopt.
+You start no new doorloop here. Done when the stand is read, the notice given and a waiting Jira step retried.
 
 ## Volgende slice of wens
 
-1. **Loopt er al een doorloop**, dan start er niets. Een verzoek van de gebruiker zet je bovenaan de uitbreidingslijst; meld dat.
-2. **Kies** de volgende slice uit het goedgekeurde sliceplan. Is het plan leeg, neem dan de bovenste wens van de uitbreidingslijst, of de wens uit het verzoek van de gebruiker.
-3. **Is dat niet duidelijk**, of is er niets meer, vraag de gebruiker dan om een keuze, met "niets" als een van de antwoorden. Bij "niets" eindigt de doorloop zonder backlog. Antwoordt hij niet, dan wacht de doorloop en noemt de dagstart de open vraag.
-4. Leg de doorloop vast in de stand en geef de slice of wens door volgens `regie`.
+A doorloop starts only on user request (for a new project: the opdracht, before the analysis). Slice 1 of a new project continues in the same doorloop.
 
-Klaar als de doorloop in de stand staat en Atlas (of bij een wens Socrates) is gestart, of als de gebruiker "niets" koos.
+1. **A doorloop already running**: nothing starts. A user request goes at the top of `<root>/.devloop/uitbreidingslijst.md`; report that.
+2. **Plan-werkmap.** Make it yourself with `worktree-lifecycle maak-plan` (ACT-02.66), after the conditions and the start-point guard in `regie` (first `git fetch`): from `origin/<basis>`; map `.worktrees/plan-<slice>` (new project `plan-SL-1`, wens `plan-<wens>`; the first slice of a wens continues in `plan-<wens>`), planbranch per the project's branch pattern.
+3. **Choose** the next slice from the approved sliceplan. Plan empty: take the top wens of the uitbreidingslijst, or the wens from the user's request.
+4. **Unclear**, or nothing left: ask the user for a choice, with "niets" as one of the answers. On "niets" the doorloop ends without spec. With approved documents in the werkmap: commit and push the planbranch and open a PR with only those already approved documents (PR text "Al goedgekeurd", with date); the user merges it; then clean up the werkmap (ACT-02.67, as in `regie`, "Opruimen") and the planbranch ("Planbranch en opruimen"). Without approved documents: nothing is pushed; first commit or discard what is in the werkmap (the tool refuses a dirty werkmap), then clean it up and the planbranch too ("Planbranch en opruimen"; the tool never deletes a planbranch, and a later `maak-plan` with the same name refuses: `bestaat_lokaal`). If he does not answer, the doorloop waits with its werkmap and the melding bij openen names the open question.
+5. Record the doorloop in the stand and pass the slice or wens on per `regie`.
+
+Done when the doorloop is in the stand and Atlas (or for a wens or new project Socrates) is started, or the user chose "niets".
 
 ## Uitbreidingslijst
 
-- Na het akkoord op het sliceplan van een nieuw project: zet de later-pagina's uit de paginalijst en de eigen wensen van de gebruiker op de lijst.
-- Een nieuwe wens van de gebruiker zet je op de lijst. De volgorde bepaalt hij; jij wijzigt inhoud en volgorde niet.
-- Na het goedgekeurde backlog van een wens: zet die wens op afgehandeld en voeg de nieuwe later-pagina's toe.
+- After the akkoord on the sliceplan of a new project: put the later-pages from the paginalijst and the user's own wensen on the list.
+- A new user wens goes on the list. He decides the order; you change neither content nor order. A planwijziging goes on top.
+- After the merge of the last spec-PR of a wens: mark that wens afgehandeld and add the new later-pages (ACT-02.17).
 
-Per regel: de wens of pagina, de reden "later" en een verwijzing naar de paginalijst. De lijst heeft geen controleur; de inhoud en de volgorde zijn van de gebruiker.
+Per line: the wens or page, the reason "later" and a reference to the paginalijst. The list has no checker; content and order are the user's.
 
-Klaar als elke later-pagina en elke wens van de gebruiker op de lijst staat.
+Done when every later-page and every user wens is on the list.
 
-## Na het akkoord op een bouwcontract
+## Na het akkoord op het sliceplan: Jira
 
-### 1. Vaste controles
-Op het goedgekeurde bouwcontract, de werkpakketten en het OpenAPI-bestand:
-1. elk werkpakket verwijst naar een eis, use case of acceptatiecriterium;
-2. er staat geen nieuwe eis of scope in;
-3. de revisie van het OpenAPI-bestand is gelijk aan die in het goedgekeurde contract: de commit-hash bovenaan de leesbare versie is die van de laatste commit die het OpenAPI-bestand wijzigde (niet bij een CMS-project zonder API).
+Is there a usable Jira project in the stand (key known; types, statuses and links per `devloop:jira-taakstroom`)? No: ask the user directly for the key and record it in the stand; have the backlog-manager run Inspect (`devloop:jira-taakstroom`). An answer without usable project counts as an attempt; after 2 attempts the user gets the options project aanpassen, ander project or doorloop stoppen.
 
-Slaagt een controle niet:
-- (1) terug naar Atlas voor het implementatieplan;
-- (2) een vraag via de vragenloop; een nieuwe eis is een wijzigingsverzoek aan de gebruiker;
-- (3) Atlas maakt een nieuwe leesbare versie en beslist of de wijziging blijft; daarna gaat het contract opnieuw langs het akkoord.
+Then the backlog-manager makes the epic and all its slice tasks (Create in `devloop:jira-taakstroom`). Its read-back is the only read round: compare it once with the sliceplan (keys, parent, links, type, status To Do). A difference goes back to the backlog-manager. If Inspect or Create reports a missing status (In Review, Klaar voor merge): ask the user to add it to the project's workflow before the first build run; Create does not wait for it.
 
-Na 2 rondes, of als (3) voor dezelfde slice een tweede keer faalt, leg je het aan de gebruiker voor. Klaar als alle drie de controles slagen.
+Jira unreachable or waiting: the doorloop waits and the melding bij openen names it. Done when the project is usable and the read-back matches the sliceplan.
 
-### 2. Backlog-items maken
-Per taak die je uit een werkpakket maakt één bestand in `docs/backlog/todo/`, met de naam `<slice>-<nr>-<korte-titel>.md` (bijvoorbeeld `S01-003-inlogpagina.md`). Het bestand begint met:
+## Vóór de spec-PR
 
-```markdown
-# <titel>
+### 1. Vaste controles (ACT-02.53)
+On the slice-spec, the bouwcontract, the werkpakketten and the OpenAPI file in the werkmap, before the spec-PR, on a clean werkmap (after your commit, `regie`); again after every change of the spec (`regie`, "De spec-PR"):
+1. every werkpakket refers to an eis, use case or acceptatiecriterium;
+2. no new eis or scope;
+3. the OpenAPI file revision equals that in the approved contract: the content hash atop the readable version (`git hash-object <path>`) equals that of the OpenAPI file on the planbranch (`git rev-parse <ref>:<path>`) (not for a CMS project without API);
+4. for slice 1: the conventiebestand, `CONSTRAINTS.md`, `CLAUDE.md` and `AGENTS.md` exist in the werkmap.
 
-- Slice: S01
-- Werkpakket: <ID, naam en pad van het implementatieplan>
-- Paginabrief: <pad of ID, of "n.v.t." bij een taak zonder pagina>
-- Paginatype: <uit het plan, of "n.v.t." bij een taak zonder pagina>
-- Opruimen vanaf: <trigger of datum uit het plan; alleen bij een opruimtaak>
-- Acceptatiecriteria: <AC-ID's>
-- Afhankelijkheden: <taaknummers of "geen">
-- Lees eerst: CLAUDE.md, AGENTS.md, <pad van het conventiebestand>, CONSTRAINTS.md
-```
+A check fails:
+- (1) back to Atlas for the implementatieplan; a werkpakket unclear: ask Atlas in a session (`regie`);
+- (2) a question via the question loop; a new eis is a wijzigingsverzoek to the user;
+- (3) Atlas makes a new readable version and decides whether the change stays; then the contract passes the akkoord again;
+- (4) back to Atlas for the missing file (`architect-conventions`, `regelbestanden-en-kwaliteitslat`).
 
-Werkpakket, brief, paginatype, het opruimmoment en de acceptatiecriteria komen uit het plan van Atlas; nummer en titel geef jij. Een opruimtaak haalt na een breaking change het oude weg; neem het moment letterlijk over uit het plan. De afhankelijkheden komen uit het plan: de taken van de werkpakketten waarvan dit pakket afhangt. De status staat alleen in de map, niet in het bestand. Maak de mappen `todo/`, `in-progress/` en `done/` aan als ze ontbreken.
+After 2 rounds, or if (3) fails a second time for the same slice, put it to the user. Done when all checks pass; then atlas-licht checks the spec (`regie`).
 
-Per slice één epic-bestand `<slice>-epic-<korte-titel>.md` in `todo/`, met het doel van de slice en de lijst van zijn taken.
+### 2. Planbranch en opruimen
+You commit in the werkmap (ACT-02.64) and open the spec-PR as in `regie`. After the merge of the spec-PR (GOV-31): update the uitbreidingslijst and the stand (ACT-02.17), then clean up the werkmap with `worktree-lifecycle opruim --repo <root> --pad <werkmap> --archief <dir>` (ACT-02.67; `regie`, "Opruimen").
 
-Is een werkpakket onduidelijk, stel Atlas dan een vraag via de vragenloop (`vragen-en-akkoordrondes`); jij bent dan de vrager.
+After every cleanup of a plan-werkmap (here, after the PR with only approved documents, and on "niets" without approved documents) the planbranch: `git fetch origin`, then `git merge-base --is-ancestor <planbranch> origin/<basis>`.
+- Exit 0: `git branch -D <planbranch>`. `-D`, not `-d`: `-d` tests against the main worktree, which can lag behind `origin/<basis>`; this check replaces that test.
+- Exit 1: ask the user whether the branch with unmerged work may go. On no it stays and the melding bij openen names it.
+- Any other exit is an error, not a no: stop and report.
 
-### 3. Backlog gereed
-Klaar als:
-- elk taakbestand de velden hierboven heeft;
-- het epic alle taken noemt;
-- elk werkpakket door taken gedekt is;
-- elke paginataak een paginabrief en een paginatype noemt, en elke opruimtaak "Opruimen vanaf";
-- bij slice 1 het conventiebestand, CONSTRAINTS.md, CLAUDE.md en AGENTS.md bestaan.
+On origin the planbranch disappears at the merge when the user turned on "Automatically delete head branches" for the client repo (next to merge commits only). Is it still on origin, report it before the next `maak-plan` (melding bij openen). A planbranch that was never pushed has no remote.
 
-Daarna laat je de items toetsen door Atlas en volgt het akkoord op het backlog (`regie`).
+Done when the spec-PR is merged and the werkmap and the planbranch are cleaned up.
 
-### 4. Afsluiten
-Na het akkoord op het backlog: werk de uitbreidingslijst bij en sluit de doorloop af in de stand. Klaar als de doorloop in de stand als afgesloten staat.
+### 3. Afsluiten (ACT-02.17)
+After the merge of the spec-PR and the cleanup record the closing of the doorloop in `<root>/.devloop/stand-van-de-keten.md`. Done when the doorloop is in the stand as afgesloten.
 
 ## Grenzen
 
-- Je maakt bestanden alleen in `todo/`. De gebruiker (of zijn bouwsessie) verplaatst ze naar `in-progress/` als de bouw begint en naar `done/` na de merge, en ook het epic als al zijn taken in `done/` staan.
-- Slice, wens, volgorde en productkeuzes legt de gebruiker vast; jij stelt voor en vraagt.
-- De backlog-items krijgen een tweede lezer (Atlas). Je overige werk hier (vaste controles, uitbreidingslijst, stand en ritme) heeft bewust geen tweede lezer.
+- You make no epics or tasks and write nothing in Jira; the backlog-manager puts slice tasks only in To Do. After To Do the dev-loop sets the status.
+- Git only for the plan-werkmap, the planbranch and the spec-PR.
+- Slice, wens, order and product choices are the user's; you propose and ask.
+- The spec gets a second reader (atlas-licht). Your other work here (fixed checks, Jira read-back, uitbreidingslijst, stand) deliberately has no second reader.

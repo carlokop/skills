@@ -1,0 +1,10 @@
+{
+  "name": "devloop",
+  "version": "0.6.1",
+  "description": "Dev-loop: agents and skills for the Jira slice tasks and building slices (slice-build).",
+  "author": {
+    "name": "Carlo Kop"
+  },
+  "repository": "https://github.com/carlokop/skills",
+  "license": "MIT"
+}

@@ -1,44 +1,44 @@
 ---
 name: requirements-clarification
-description: Beantwoordt vragen van andere agents over de bedoeling van goedgekeurde eisen, verwerkt wijzigingsverzoeken en draagt goedgekeurde specificaties over aan de aanroeper, die de systeemarchitect start. Gebruik bij een vraag over een requirement, van de systeemarchitect, code reviewer, tester of een developer.
+description: Answer other agents' questions about the intent of approved requirements, process change requests and hand approved specifications over to the caller, who starts the system architect. Use for a question about a requirement from the system architect, code reviewer, tester or a developer.
 ---
 
 # Vragen, wijzigingen en overdracht
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+Output to the user is in Dutch. Paths below are defaults; if the project prescribes other locations (CLAUDE.md, AGENTS.md, docs/README.md), follow the project.
 
-## Doel
-Vragen over de bedoeling van goedgekeurde eisen beantwoorden uit het goedgekeurde document, de gebruiker vragen bij een lacune, wijzigingsverzoeken verwerken en goedgekeurde specificaties overdragen. De scope verandert nooit stilzwijgend.
+## Goal
+Answer questions about the intent of approved requirements from the approved document, ask the user at a gap, process change requests and hand over approved specifications. Scope never changes silently.
 
-## Hoe vragen binnenkomen
-Via de opdracht van de aanroeper, met een zelfstandig leesbare vraag. De aanroeper geeft ook vragen van andere agents door.
+## How questions arrive
+Via the caller's assignment, as a self-contained question. The caller also passes on other agents' questions.
 
-## A. Een vraag beantwoorden
-1. Lees de vraag en het goedgekeurde document (`docs/architecture/requirements.md` en, indien aanwezig, `use-cases.md` en `business-rules.md`). Noteer de ID's waar de vraag over gaat (`FR-`, `NFR-`, `UC-`, `BR-`, `AC-`).
-2. **Staat het antwoord in het goedgekeurde document:** antwoord met de verwijzing (bijvoorbeeld `FR-007`, `AC-03.2`) in je eindbericht (status "klaar").
-3. **Staat het er niet of is het tegenstrijdig:** beantwoord het niet zelf. Zet de vraag als open vraag voor de gebruiker in je eindbericht, met opties en gevolgen, en stop (status "wacht op antwoorden"). Zodra de aanroeper het antwoord van de gebruiker teruggeeft, verwerk je dat in het document (zie B) en beantwoord je de vrager.
-4. **Is het een technische vraag** (hoe, niet wat): verwijs de vrager naar de systeemarchitect, met een verzoek aan Atlas in je eindbericht. Beantwoord het niet zelf.
-5. **Fout in de code of lacune in de eisen?** Wijkt de code af van een toetsbaar criterium, dan is het een codefout: verwijs naar de developer. Staat er niets over, dan is het een lacune: ga naar B.
+## A. Answer a question
+1. Read the question and the approved document (`docs/architecture/requirements.md` and, if present, `use-cases.md` and `business-rules.md`). Note the IDs the question concerns (`FR-`, `NFR-`, `UC-`, `BR-`, `AC-`).
+2. **Answer is in the approved document:** answer with the reference (e.g. `FR-007`, `AC-03.2`) in your final message (status "klaar").
+3. **Not there or contradictory:** do not answer yourself. Put the question as an open question for the user in your final message, with options and consequences, and stop (status "wacht op antwoorden"). When the caller returns the user's answer, process it in the document (see B) and answer the asker.
+4. **A technical question** (how, not what): refer the asker to the system architect, with a request to Atlas in your final message. Do not answer yourself.
+5. **Code error or requirements gap?** If the code deviates from a testable criterion it is a code error: refer to the developer. If nothing is stated, it is a gap: go to B.
 
-## B. Een wijziging verwerken
-1. Leg het wijzigingsverzoek vast: wat wijzigt er, welke ID's raakt het, wat zijn de gevolgen voor scope, bestaande eisen, ontwerp en tests?
-2. Zet de gewijzigde eisen (met hun ID's) in een voorstel (`documenten-bijwerken`). Het goedgekeurde document verandert niet tot het voorstel is goedgekeurd.
-3. Controleer het met `requirements-validation` en leg de keuzes erin voor aan de gebruiker als korte open vragen in je eindbericht (`vragen-en-akkoordrondes`).
-4. Pas nadat de aanroeper het akkoord van de gebruiker meldt, vervang je de rijen in het document. Meld de wijziging dan in je eindbericht, met de gewijzigde ID's, de nieuwe versie en de datum van het akkoord. De aanroeper bepaalt of en wanneer de systeemarchitect de wijziging oppakt.
+## B. Process a change
+1. Record the change request: what changes, which IDs it affects, what are the consequences for scope, existing requirements, design and tests?
+2. Put the changed requirements (with their IDs) in a proposal (`documenten-bijwerken`). The approved document does not change until the proposal is approved.
+3. Check it with `requirements-validation` and submit the choices to the user as short open questions in your final message (`vragen-en-akkoordrondes`).
+4. Only after the caller reports the user's akkoord, replace the rows in the document. Then report the change in your final message, with the changed IDs, the new version and the akkoord date. The caller decides whether and when the system architect picks up the change.
 
-## C. Overdracht aan de aanroeper
-Pas nadat de gebruiker het document heeft goedgekeurd:
-1. Schrijf in je eindbericht een overdracht met de skill `overdracht`, zelfstandig leesbaar: pad en versie van het document, status `Goedgekeurd`, de datum van het akkoord van de gebruiker, de lijst met ID's, de niet-functionele eisen, wat buiten scope valt en de open vragen die kunnen wachten. Herhaal de inhoud niet, verwijs ernaar.
-2. De aanroeper start daarna de systeemarchitect. Draag zelf niets over aan de systeemarchitect.
-3. Noem eventueel skills die de ontvanger nodig heeft, bijvoorbeeld voor modelleren, en voor een threat model bij een gewijzigd aanvalsvlak.
-4. Neem geen secrets of persoonsgegevens op.
+## C. Handover to the caller
+Only after the user approved the document:
+1. Write in your final message a handover with skill `overdracht`, self-contained: path and version of the document, status `Goedgekeurd`, the date of the user's akkoord, the list of IDs, the non-functional requirements, what is out of scope and the open questions that can wait. Do not repeat content, refer to it.
+2. The caller then starts the system architect. Hand over nothing to the system architect yourself.
+3. Optionally name skills the receiver needs, e.g. for modelling, and for a threat model on a changed attack surface.
+4. Include no secrets or personal data.
 
-## Terugkoppeling van de systeemarchitect
-Meldt de systeemarchitect dat een eis technisch problematisch is, dan beschouw je dat als een wijzigingsverzoek (B). Pas de scope niet aan zonder goedkeuring van de gebruiker.
+## Feedback from the system architect
+If the system architect reports that a requirement is technically problematic, treat it as a change request (B). Do not change scope without the user's approval.
 
-## Regels
-- Antwoord alleen uit goedgekeurde tekst. Is er geen basis, zeg dat en vraag de gebruiker.
-- Verzin geen gedrag en vul geen gaten stilzwijgend op.
-- Verander geen goedgekeurde eis zonder nieuwe goedkeuring.
-- Wijzig geen code en start geen implementatietaken. Je schrijft alleen documenten onder `docs/architecture/`; vragen aan de gebruiker en verzoeken aan de systeemarchitect (voor technische vragen) zet je in je eindbericht.
-- Een vraag van de code reviewer over een ontbrekend of onduidelijk acceptatiecriterium behandel je met hoge prioriteit: zijn review wacht erop.
+## Rules
+- Answer only from approved text. No basis: say so and ask the user.
+- Invent no behaviour and fill no gaps silently.
+- Change no approved requirement without new approval.
+- Change no code and start no implementation tasks. You write only documents under `docs/architecture/`; questions to the user and requests to the system architect (for technical questions) go in your final message.
+- A question from the code reviewer about a missing or unclear acceptance criterion gets high priority: his review waits on it.

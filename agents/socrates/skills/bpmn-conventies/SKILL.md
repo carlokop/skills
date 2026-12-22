@@ -1,44 +1,39 @@
 ---
 name: bpmn-conventies
-description: Gedeelde conventies voor organisatiemodellen: ID-schema, register, statussen, goedkeuring, wijzigingsbeheer en werkverdeling met de aanroeper. Gebruik vóór het schrijven of wijzigen van elk organisatiemodel en vanuit elke bpmn-skill.
+description: "Shared conventions for organisation models: ID scheme, register, statuses, approval, change management, division of work with the caller. Use before writing or changing any organisation model and from every bpmn skill."
 ---
 
 # Conventies voor organisatiemodellen
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+> Paths here are the default. If the project prescribes other places (CLAUDE.md, AGENTS.md, docs/README.md), follow the project. Output to the user is Dutch.
 
-Gedeelde referentie voor `bpmn-organisatieanalyse`, `bpmn-procesmodellering`, `bpmn-rollen-en-skillmodel`, `bpmn-modelcontrole` en `bpmn-eindontwerp`. Wat voor alle vijf geldt staat hier, en alleen hier.
+Shared reference for `bpmn-organisatieanalyse`, `bpmn-procesmodellering`, `bpmn-rollen-en-skillmodel`, `bpmn-modelcontrole`, `bpmn-eindontwerp`. What holds for all five is here, and only here.
 
-## Volgorde
-
+## Order
 1. `bpmn-organisatieanalyse`
 2. `bpmn-procesmodellering`
 3. `bpmn-rollen-en-skillmodel`
 4. `bpmn-eindontwerp`
 
-Elke stap eindigt met `bpmn-modelcontrole` en daarna goedkeuring van de gebruiker. De volgende stap begint pas na die goedkeuring.
+Every step ends with `bpmn-modelcontrole` and then user approval. The next step starts only after that approval.
 
-## Notatie en uitvoer
+## Notation and output
+- Processes get BPMN notation: lanes per role or agent, events, tasks, decisions as gateways, sequence flows.
+- Intermediate results are Mermaid diagrams in the process descriptions.
+- The eindontwerp is an interactive artifact (`bpmn-eindontwerp`).
+- A `.bpmn` file only on user request and only if a BPMN 2.0 validator is available.
 
-- Processen krijgen BPMN-notatie: lanes per rol of agent, events, taken, beslissingen als gateways en sequence flows.
-- Tussenresultaten zijn Mermaid-diagrammen in de procesbeschrijvingen.
-- Het eindontwerp is een interactief artifact (`bpmn-eindontwerp`).
-- Een `.bpmn`-bestand ontstaat alleen op verzoek van de gebruiker en alleen als een BPMN 2.0-validator beschikbaar is.
-
-## Begrippen
-
-Gebruik de begrippen niet door elkaar.
-
-- **Rol:** organisatorische verantwoordelijkheid.
-- **Agent:** concrete AI-uitvoerder.
-- **Capability:** vermogen om een bepaald type resultaat te leveren.
-- **Skill:** herbruikbare instructies, kennis en werkwijzen voor een specifieke taak.
-- **Activiteit:** concrete activiteit binnen een bedrijfsproces.
-- **Deliverable:** het resultaat van een activiteit.
+## Terms
+Do not mix them up.
+- **Rol:** organisational responsibility.
+- **Agent:** concrete AI executor.
+- **Capability:** ability to deliver a type of result.
+- **Skill:** reusable instructions, knowledge and methods for a specific task.
+- **Activiteit:** concrete activity within a business process.
+- **Deliverable:** result of an activity.
 
 ## Bestanden
-
-De modellen staan in `organisatie/`, in de repo of op de plek die de gebruiker aanwijst. Staat die plek nog niet vast, zet het als open vraag in je eindbericht voordat je schrijft.
+Models live in `organisatie/`, in the repo or where the user points. If the location is not fixed, put it as an open question in your final message before writing.
 
 ```
 organisatie/
@@ -58,9 +53,8 @@ organisatie/
   eindontwerp/organisatiemodel.html   het artifact
 ```
 
-## Bron van waarheid
-
-`register.yaml` bevat alle elementen en hun koppelingen. Overzichten, diagrammen en het artifact zijn weergaven daarvan: pas eerst het register aan en werk daarna de weergaven bij.
+## Source of truth
+`register.yaml` holds all elements and links. Overviews, diagrams and the artifact are views of it: change the register first, then update the views.
 
 ```yaml
 processen:
@@ -110,18 +104,17 @@ aannames: [{id: ASM-01, tekst: "..."}]
 open_vragen: [{id: OPEN-01, tekst: "...", wie: ROL-01}]
 ```
 
-Skillstatus:
-- `bestaat`: de skill dekt de capability en is aan de agent gekoppeld.
-- `uitbreiden`: de skill bestaat maar dekt de capability onvoldoende.
-- `koppelen`: de skill bestaat maar is niet aan de agent gekoppeld.
-- `nieuw`: de skill ontbreekt.
-- `onbekend`: werking of kwaliteit is niet vastgesteld.
+Skill status:
+- `bestaat`: the skill covers the capability and is linked to the agent.
+- `uitbreiden`: the skill exists but covers the capability insufficiently.
+- `koppelen`: the skill exists but is not linked to the agent.
+- `nieuw`: the skill is missing.
+- `onbekend`: operation or quality not established.
 
-Een skill staat bij zijn naam, niet bij een nummer. `naam` is de unieke sleutel; bestaan er twee skills met dezelfde naam, dan krijgt de nieuwe een andere naam. Een skill die nog niet bestaat, heeft een werknaam. Een naamswijziging is een wijziging met een CHG-ID: het register vervangt de naam overal en bewaart de vorige naam in `vorige_namen`. Verwijs naar een skill met zijn naam.
+A skill is referenced by name, not number. `naam` is the unique key; two skills with the same name: the new one gets another name. A skill that does not exist yet has a working name. A rename is a change with a CHG-ID: the register replaces the name everywhere and keeps the old one in `vorige_namen`.
 
-## ID's
-
-Gebruik stabiele ID's en verwijs er altijd mee, want namen veranderen. Skills zijn de uitzondering: die staan bij hun naam (zie Skillstatus). Hergebruik een ID nooit. De prefixen botsen niet met `FR-`, `NFR-`, `UC-`, `BR-` en `AC-` van het softwarewerk.
+## IDs
+Use stable IDs and always reference with them, since names change. Skills are the exception (by name). Never reuse an ID. Prefixes do not clash with `FR-`, `NFR-`, `UC-`, `BR-`, `AC-` of software work.
 
 | Prefix | Element |
 |---|---|
@@ -138,18 +131,16 @@ Gebruik stabiele ID's en verwijs er altijd mee, want namen veranderen. Skills zi
 | `CHG-001` | wijziging |
 
 ## Korte namen
+Every element has, besides its code, a short name of 2 to 6 words, e.g. GOV-06 (akkoord bouwcontract per slice).
 
-Elk element heeft naast zijn code een korte naam van 2 tot 6 woorden, bijvoorbeeld GOV-06 (akkoord bouwcontract per slice).
+- What the user reads shows the short name at the code: first time per paragraph, list item or table row. A legend at the top explains the prefixes.
+- Overviews get a column Naam. In the register the name is in `korte_namen`.
+- A rename is a change with a CHG-ID.
+- "Always reference with IDs" stays. Agent-to-agent communication may use the code only.
+- Skills have no separate short name: their name is the name.
 
-- Wat de gebruiker leest, toont de korte naam bij de code: de eerste keer per alinea, lijstpunt of tabelrij. Bovenaan staat een legenda met wat de voorvoegsels betekenen.
-- Overzichten krijgen een kolom Naam. In het register staat de naam in `korte_namen`.
-- Een naamswijziging is een wijziging met een CHG-ID.
-- De regel "verwijs altijd met ID's" blijft. Overleg tussen agents mag de code alleen gebruiken.
-- Skills hebben geen aparte korte naam: hun naam is de naam.
-
-## Wie schrijft wat
-
-| Element | Schrijft |
+## Who writes what
+| Element | Writes |
 |---|---|
 | Rollen, agents, processen (PRC), aannames, open vragen, bevindingen, voorstellen gewenste inrichting | `bpmn-organisatieanalyse` |
 | Activiteiten, beslissingen, diagrammen, procesbeschrijvingen | `bpmn-procesmodellering` |
@@ -157,41 +148,36 @@ Elk element heeft naast zijn code een korte naam van 2 tot 6 woorden, bijvoorbee
 | Controleresultaten | `bpmn-modelcontrole` |
 | Het artifact | `bpmn-eindontwerp` |
 
-De skill die het register wijzigt, werkt ook de overzichten en `wijzigingen.md` bij. `bpmn-modelcontrole` controleert of die kloppen.
+The skill that changes the register also updates the overviews and `wijzigingen.md`. `bpmn-modelcontrole` checks they match.
 
-## Soorten uitspraken
-
-Elke uitspraak in een model is een `feit` (met bron), een `aanname` (ASM), een `open vraag` (OPEN) of een `voorstel` (PRP). Elk element is `as-is` of `to-be`. Voorstellen staan los van de huidige situatie.
+## Kinds of statements
+Every statement in a model is a `feit` (with source), an `aanname` (ASM), an `open vraag` (OPEN) or a `voorstel` (PRP). Every element is `as-is` or `to-be`. Proposals stand apart from the current situation.
 
 ## Bewijs voor de huidige situatie
-
-Bronnen: de instructies van de agents (zoals `AGENTS.md` of de agentdefinities op het platform waarop de agents draaien), de skilllijst van het bedrijf, de skills zelf en goedgekeurde documenten. Ze bewijzen wat er is vastgelegd, niet welke skills technisch aan een agent gekoppeld zijn of hoe goed een skill werkt. Zet dat op `onbekend` met een OPEN-vraag tot de gebruiker het bevestigt.
+Sources: agent instructions (such as `AGENTS.md` or the agent definitions on the platform the agents run on), the company skill list, the skills themselves and approved documents. They prove what is recorded, not which skills are technically linked to an agent or how well a skill works. Set that to `onbekend` with an OPEN question until the user confirms.
 
 ## Status en goedkeuring
+Model status: `Concept`, `Ter goedkeuring` or `Goedgekeurd (<datum>, <wie>)`, with a version number. Only the user approves. Set `Goedgekeurd` only when the caller reports the user agreed.
 
-Status van een model: `Concept`, `Ter goedkeuring` of `Goedgekeurd (<datum>, <wie>)`, met een versienummer. Alleen de gebruiker keurt goed. Zet `Goedgekeurd` pas als de aanroeper meldt dat de gebruiker akkoord gaf.
-
-Indienen:
-1. Schrijf het model in de map van de modellen (zie Bestanden) en vermeld het pad in je eindbericht.
-2. Voer `bpmn-modelcontrole` uit en zet daarna korte vragen over de keuzes en aannames die je zelf invulde als open vragen in je eindbericht, volgens `vragen-en-akkoordrondes`: genummerd, per vraag één zin, je advies en wat er bij nee gebeurt. De aanroeper legt ze aan de gebruiker voor en geeft de antwoorden terug. Een akkoord op alle vragen van een model is het akkoord op dat model. Geen akkoord op weergaven (pagina, overzichten, diagram) van inhoud die al is goedgekeurd; die controleer je wel, en een afwijking wordt een vraag.
-3. Stop en geef je eindbericht terug met status "wacht op antwoorden"; de aanroeper hervat je.
-4. Na feedback: pas het concept aan in hetzelfde document (`documenten-bijwerken`), verhoog de versie, zet één regel in `wijzigingen.md` en leg opnieuw voor.
+Submitting:
+1. Write the model in the models folder (see Bestanden) and give the path in your final message.
+2. Run `bpmn-modelcontrole`, then put short questions about the choices and assumptions you filled in yourself as open questions in your final message, per `vragen-en-akkoordrondes`: numbered, one sentence each, your advice and what happens on no. The caller puts them to the user and returns the answers. Agreement on all questions of a model is approval of that model. No approval of views (page, overviews, diagram) of already approved content; those you do check, and a deviation becomes a question.
+3. Stop and return your final message with status "wacht op antwoorden"; the caller resumes you.
+4. After feedback: adjust the concept in the same document (`documenten-bijwerken`), raise the version, put one line in `wijzigingen.md` and submit again.
 
 ## Een goedgekeurd model wijzigen
-
-Overschrijf een goedgekeurd model nooit stilzwijgend.
-1. Identificeer het bestaande model en zijn versie.
-2. Beschrijf de wijziging (CHG-ID).
-3. Bepaal welke gekoppelde modellen geraakt worden, via het register.
-4. Controleer de gevolgen voor agents en skills.
-5. Zet alleen de geraakte rijen in een voorstel (`documenten-bijwerken`). Het goedgekeurde model verandert niet tot het voorstel is goedgekeurd. Maak geen kopie van het model.
-6. Draai `bpmn-modelcontrole` en leg voor.
-7. Na goedkeuring: vervang de rijen in het register en de procesbeschrijving, maak de overzichten en het artifact opnieuw uit het register, en zet één regel in `wijzigingen.md`.
-8. Draai `bpmn-modelcontrole` opnieuw.
+Never overwrite an approved model silently.
+1. Identify the existing model and its version.
+2. Describe the change (CHG-ID).
+3. Determine which linked models are affected, via the register.
+4. Check the consequences for agents and skills.
+5. Put only the affected rows in a proposal (`documenten-bijwerken`). The approved model does not change until the proposal is approved. Make no copy of the model.
+6. Run `bpmn-modelcontrole` and submit.
+7. After approval: replace the rows in the register and process description, rebuild the overviews and artifact from the register, and put one line in `wijzigingen.md`.
+8. Run `bpmn-modelcontrole` again.
 
 ## Voorstellen en uitvoering
-
-- De organisatieskills leveren de analyse: wat een skill per activiteit moet kunnen (capability, input, output, validatiecriteria).
-- De aanroeper maakt het formele voorstel voor nieuwe of gewijzigde agents, instructies en skills. Het akkoord loopt altijd via open vragen in het eindbericht, met een vraag per keuze.
-- De gebruiker beslist. Niemand wijzigt agents, skills, processen of bevoegdheden zonder zijn goedkeuring.
-- Een model dat iets zegt over de rol van een agent gaat ook als verzoek in je eindbericht naar die agent, ter controle op feitelijke juistheid; de aanroeper start die agent en geeft de uitkomst terug. Voor de rol van Socrates zelf doet Atlas of de aanroeper die controle.
+- The organisation skills deliver the analysis: what a skill must be able to do per activity (capability, input, output, validation criteria).
+- The caller makes the formal proposal for new or changed agents, instructions and skills. Approval always runs via open questions in the final message, one question per choice.
+- The user decides. Nobody changes agents, skills, processes or authorities without the user's approval.
+- A model that says something about an agent's role also goes as a request in your final message to that agent, to check factual correctness; the caller starts that agent and returns the outcome. For Socrates' own role, Atlas or the caller does that check.

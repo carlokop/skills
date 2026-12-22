@@ -1,35 +1,37 @@
 ---
 name: bpmn-organisatieanalyse
-description: Analyseert de organisatie van mensen en agents en legt vast hoe doelen, processen, rollen, agents en skills samenhangen, als basis voor procesmodellering. Gebruik bij een nieuwe of veranderde inrichting van de agentorganisatie, bij een vermoeden van hiaten of overlap tussen rollen, of bij een vraag naar de gewenste inrichting (TO-BE).
+description: Analyse the organisation of people and agents and record how goals, processes, roles, agents and skills fit together, as basis for process modelling. Use for a new or changed agent-organisation setup, suspected gaps or overlap between roles, or a question about the desired setup (TO-BE).
 ---
 
 # Organisatieanalyse
 
-## Doel
-De organisatie als samenhangend geheel vastleggen: doelen, processen, rollen, agents, skills en overdrachten. Het resultaat is een onderbouwd model van de huidige situatie (AS-IS), de knelpunten en een apart voorstel voor de gewenste situatie (TO-BE), als basis voor `bpmn-procesmodellering`. Deze skill wijzigt geen agents, skills of processen.
+Output to the user is in Dutch.
 
-## Gebruik wat er al is
-- **Conventies, ID's, register en spelregels:** skill `bpmn-conventies`. Lees die eerst.
-- **Vragen stellen:** skill `grilling`. **Overdracht:** skill `overdracht`.
-- **Voorstellen laten uitvoeren:** zie "Voorstellen en uitvoering" in `bpmn-conventies`.
+## Goal
+Record the organisation as a coherent whole: goals, processes, roles, agents, skills, handovers. Result: a substantiated model of the current situation (AS-IS), the bottlenecks, and a separate proposal for the desired situation (TO-BE), as basis for `bpmn-procesmodellering`. This skill changes no agents, skills or processes.
 
-## Voorwaarde
-Bestaat er al een goedgekeurd organisatiemodel? Volg dan "Een goedgekeurd model wijzigen" in `bpmn-conventies`.
+## Use what exists
+- **Conventions, IDs, register, rules:** skill `bpmn-conventies`. Read it first.
+- **Asking questions:** skill `grilling`. **Handover:** skill `overdracht`.
+- **Having proposals executed:** see "Voorstellen en uitvoering" in `bpmn-conventies`.
 
-## Stappen
-1. **Scope en doelen.** Leg vast: missie en doelen, producten en diensten, belangrijkste activiteiten, gewenste mate van automatisering, en de taken en beslissingen die onder menselijke controle blijven. Bereid de vragen over wat ontbreekt voor met `grilling`: alle vragen die nu te beantwoorden zijn, genummerd, elk met een aanbevolen antwoord, als open vragen in je eindbericht. Klaar als elk onderdeel een antwoord of een OPEN-vraag heeft.
-2. **Inventariseer de huidige situatie.** Lees de bronnen (zie "Bewijs voor de huidige situatie" in `bpmn-conventies`). Leg vast: rollen, agents, verantwoordelijkheden en bevoegdheden, skills, systemen en externe afhankelijkheden, en overdrachtsmomenten tussen agents en mensen. Elk element krijgt een ID in het register, `situatie: as-is` en een bron. Klaar als elke agent en elke genoemde skill in het register staat of als OPEN-vraag is genoteerd.
-3. **Identificeer de processen.** Leid processen af uit doelen en concrete resultaten. Leg per proces vast: ID en naam, doel en gewenste uitkomst, aanleiding en startconditie, eigenaar, betrokken rollen en agents, input en output, afhankelijkheden, belangrijkste risico's en open vragen. Activiteiten en stroom werkt `bpmn-procesmodellering` uit. Klaar als elk doel uit stap 1 door minstens één proces gedekt wordt of een OPEN-vraag heeft.
-4. **Analyseer de inrichting.** Zoek: ontbrekende verantwoordelijkheden, overlappende taken, onduidelijke beslissingsbevoegdheden, onnodige overdrachten, afhankelijkheid van één agent, kansen voor automatisering en taken die menselijke beoordeling vereisen. Elke bevinding krijgt een FND-ID, verwijst naar het bewijs en staat in `bevindingen.md`. Klaar als elk proces uit stap 3 op elk van deze punten is nagelopen.
-5. **Ontwerp de gewenste situatie.** Beschrijf verbeteringen apart van de huidige situatie (`situatie: to-be`) en neem de huidige indeling niet als uitgangspunt. Elk voorstel (PRP-ID) bevat: het vastgestelde probleem (FND), de voorgestelde wijziging, de verwachte verbetering, de benodigde capabilities of skills, de gevolgen voor andere processen en de risico's en onzekerheden. Klaar als elk voorstel naar minstens één FND verwijst. Wat de gebruiker niet zei of de bronnen niet tonen, staat onder aannames of open vragen.
-6. **Controleer en leg voor.** Draai `bpmn-modelcontrole` en leg voor volgens "Status en goedkeuring" in `bpmn-conventies`. Ga niet door zonder goedkeuring.
+## Precondition
+An approved organisation model already exists? Follow "Een goedgekeurd model wijzigen" in `bpmn-conventies`.
 
-## Resultaat
-- `ORGANISATIE.md`: doelen, rollen, agents, systemen en overdrachten.
-- `register.yaml`: rollen, agents, processen, aannames en open vragen.
+## Steps
+1. **Scope and goals.** Record: mission and goals, products and services, main activities, desired degree of automation, and the tasks and decisions that stay under human control. Prepare the questions about what is missing with `grilling`: all questions answerable now, numbered, each with a recommended answer, as open questions in your final message. Done when every item has an answer or an OPEN question.
+2. **Inventory the current situation.** Read the sources (see "Bewijs voor de huidige situatie" in `bpmn-conventies`). Record: roles, agents, responsibilities and authorities, skills, systems and external dependencies, and handover moments between agents and people. Every element gets a register ID, `situatie: as-is` and a source. Done when every agent and every named skill is in the register or noted as an OPEN question.
+3. **Identify the processes.** Derive processes from goals and concrete results. Per process record: ID and name, goal and desired outcome, trigger and start condition, owner, involved roles and agents, input and output, dependencies, main risks and open questions. Activities and flow are worked out by `bpmn-procesmodellering`. Done when every goal from step 1 is covered by at least one process or has an OPEN question.
+4. **Analyse the setup.** Look for: missing responsibilities, overlapping tasks, unclear decision authorities, unnecessary handovers, dependence on a single agent, automation opportunities, and tasks requiring human judgement. Every finding gets an FND-ID, references the evidence and goes in `bevindingen.md`. Done when every process from step 3 is checked on each of these points.
+5. **Design the desired situation.** Describe improvements separately from the current situation (`situatie: to-be`); do not take the current setup as the starting point. Every proposal (PRP-ID) contains: the identified problem (FND), the proposed change, the expected improvement, the needed capabilities or skills, the consequences for other processes, and the risks and uncertainties. Done when every proposal references at least one FND. What the user did not say or the sources do not show goes under assumptions or open questions.
+6. **Check and submit.** Run `bpmn-modelcontrole` and submit per "Status en goedkeuring" in `bpmn-conventies`. Do not continue without approval.
+
+## Result
+- `ORGANISATIE.md`: goals, roles, agents, systems, handovers.
+- `register.yaml`: roles, agents, processes, assumptions, open questions.
 - `overzichten/proces-catalogus.md`, `bevindingen.md`, `voorstellen.md`.
 
-## Regels
-- Feiten, aannames, open vragen en voorstellen staan gescheiden en gemarkeerd.
-- Voorstellen gaan naar de gebruiker. Doorvoeren regelt de aanroeper.
-- Een model over de rol van een agent gaat ook naar die agent, ter controle (`bpmn-conventies`).
+## Rules
+- Facts, assumptions, open questions and proposals are kept separate and marked.
+- Proposals go to the user. The caller handles execution.
+- A model about an agent's role also goes to that agent for review (`bpmn-conventies`).

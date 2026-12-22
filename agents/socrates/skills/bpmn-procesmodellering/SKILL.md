@@ -1,48 +1,48 @@
 ---
 name: bpmn-procesmodellering
-description: Modelleert een bedrijfsproces in BPMN-notatie met activiteiten, rollen, beslissingen, goedkeuringen en loops, met een Mermaid-diagram als tussenresultaat en een procesbeschrijving. Gebruik bij een proces dat nog niet is vastgelegd, bij een wijziging aan een goedgekeurd procesmodel, of bij een vraag hoe werk door de organisatie loopt.
+description: Model a business process in BPMN notation (activities, roles, decisions, approvals, loops) with a Mermaid diagram as interim result and a process description. Use for a process not yet recorded, a change to an approved process model, or a question how work flows through the organisation.
 ---
 
 # Procesmodellering
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+Output to the user is in Dutch. Paths below are defaults; if the project prescribes other locations (CLAUDE.md, AGENTS.md, docs/README.md), follow the project.
 
-## Doel
-Een bedrijfsproces modelleren: hoe werk wordt gestart, uitgevoerd, beoordeeld, overgedragen en afgerond, inclusief de samenwerking tussen mensen en agents, de goedkeuringen en de loops. Het resultaat is een procesbeschrijving met een Mermaid-tussendiagram, gekoppeld aan `register.yaml`. Het eindontwerp als artifact maakt `bpmn-eindontwerp`. Een model beschrijft het proces zoals het moet lopen, ook als de huidige werkwijze afwijkt.
+## Goal
+Model a business process: how work is started, executed, reviewed, handed over and finished, including cooperation between people and agents, approvals and loops. Result: a process description with a Mermaid interim diagram, linked to `register.yaml`. The final design as artifact is made by `bpmn-eindontwerp`. A model describes the process as it should run, even if current practice differs.
 
-## Gebruik wat er al is
-- **Conventies, ID's en register:** skill `bpmn-conventies`. Lees die eerst.
-- **Het proces (PRC), de rollen en de agents** komen uit `bpmn-organisatieanalyse`.
-- **Vragen stellen:** skill `grilling`.
-- **Daarna:** `bpmn-rollen-en-skillmodel` koppelt de activiteiten aan capabilities, skills en verantwoordelijkheden.
+## Use what exists
+- **Conventions, IDs, register:** skill `bpmn-conventies`. Read it first.
+- **The process (PRC), roles and agents** come from `bpmn-organisatieanalyse`.
+- **Asking questions:** skill `grilling`.
+- **Next:** `bpmn-rollen-en-skillmodel` links activities to capabilities, skills and responsibilities.
 
-## Voorwaarde
-Het proces staat als PRC in het register. Is er al een goedgekeurd model? Volg dan "Een goedgekeurd model wijzigen" in `bpmn-conventies`.
+## Precondition
+The process is in the register as PRC. Approved model exists? Follow "Een goedgekeurd model wijzigen" in `bpmn-conventies`.
 
-## BPMN-notatie
-Modelleer met BPMN 2.0-begrippen: pools voor afzonderlijke deelnemers, lanes voor rollen en agents binnen een deelnemer, tasks voor activiteiten, start- en end-events, gateways voor beslissingen en vertakkingen, sequence flows binnen een pool, message flows tussen pools, data objects en data stores voor relevante informatie, en boundary events voor onderbrekingen en fouten. Elk element heeft een functie in het proces.
+## BPMN notation
+Use BPMN 2.0 concepts: pools for separate participants, lanes for roles and agents within a participant, tasks for activities, start and end events, gateways for decisions and branches, sequence flows within a pool, message flows between pools, data objects and data stores for relevant information, boundary events for interruptions and errors. Every element has a function in the process.
 
-## Stappen
-1. **Baken het proces af.** Neem uit het register over: doel, trigger, start- en eindconditie, eigenaar, input, output, betrokken rollen en systemen, relatie met andere processen. Klaar als elk veld gevuld is of een OPEN-vraag heeft.
-2. **Beschrijf het proces in gewone taal**, kort. Klaar als elke stap een rol heeft.
-3. **Leg de activiteiten vast.** Elke activiteit krijgt een ACT-ID, een naam met een concreet werkwoord (bijvoorbeeld "Requirements analyseren", "Architectuurontwerp opstellen", "Securityreview uitvoeren"), de verantwoordelijke rol of agent, de input, het resultaat en de mogelijke vervolgstap. Klaar als elke activiteit deze vijf onderdelen heeft.
-4. **Leg de beslissingen vast.** Elke beslissing heeft een duidelijke vraag, uitgaande routes met voorwaarden (exclusief waar dat zo is) en een afhandeling voor negatieve of afwijkende uitkomsten. Klaar als elke route bij een activiteit of een einde uitkomt.
-5. **Leg uitzonderingen en loops vast** binnen de scope van het proces: afgekeurd ontwerp, ontbrekende informatie, mislukte test, afgewezen review, niet-beschikbare agent, mislukte integratie. Elke terugloop wijst naar een bestaande activiteit en heeft een uitgang. Klaar als geen enkel pad eindeloos kan terugkeren.
-6. **Markeer menselijke controle.** Elke activiteit of poort die goedkeuring vraagt, krijgt een GOV-ID en de bevoegde rol. Een agent krijgt geen bevoegdheid die niet is vastgesteld.
-7. **Teken het tussendiagram in Mermaid** volgens de conventie hieronder. Klaar als elke activiteit zowel in het diagram als in het register staat, en omgekeerd.
-8. **Controleer de proceslogica:** elke activiteit is bereikbaar, elk pad bereikt een einde, parallelle takken komen samen. Een technisch geldig diagram kan nog steeds een onjuist proces tonen: toets het ook aan de beschrijving uit stap 2.
-9. **Werk register en overzichten bij**, draai `bpmn-modelcontrole` en leg voor volgens `bpmn-conventies`.
+## Steps
+1. **Delimit the process.** Take from the register: goal, trigger, start and end condition, owner, input, output, involved roles and systems, relation to other processes. Done when every field is filled or has an OPEN question.
+2. **Describe the process in plain language**, briefly. Done when every step has a role.
+3. **Record the activities.** Each activity gets an ACT-ID, a name with a concrete verb (e.g. "Requirements analyseren", "Architectuurontwerp opstellen", "Securityreview uitvoeren"), the responsible role or agent, the input, the result and the possible next step. Done when every activity has these five parts.
+4. **Record the decisions.** Each decision has a clear question, outgoing routes with conditions (exclusive where applicable) and handling of negative or deviating outcomes. Done when every route ends at an activity or an end.
+5. **Record exceptions and loops** within the process scope: rejected design, missing information, failed test, rejected review, unavailable agent, failed integration. Every loop-back points to an existing activity and has an exit. Done when no path can loop forever.
+6. **Mark human control.** Every activity or gate requiring approval gets a GOV-ID and the authorised role. An agent gets no authority that has not been established.
+7. **Draw the interim diagram in Mermaid** per the convention below. Done when every activity is in both the diagram and the register, and vice versa.
+8. **Check the process logic:** every activity is reachable, every path reaches an end, parallel branches converge. A technically valid diagram can still show a wrong process: also check it against the description from step 2.
+9. **Update register and overviews**, run `bpmn-modelcontrole` and submit per `bpmn-conventies`.
 
-## Mermaid-conventie
-`flowchart TB` met één `subgraph` per rol of agent (lane). Elk label bevat het ID.
+## Mermaid convention
+`flowchart TB` with one `subgraph` per role or agent (lane). Every label contains the ID.
 
-| BPMN-element | Mermaid-vorm |
+| BPMN element | Mermaid shape |
 |---|---|
-| start- en end-event | `([tekst])` |
-| task | `[ACT-… tekst]` |
-| gateway | `{tekst}` |
-| goedkeuring door een mens | `{{GOV-… tekst}}` |
-| terugloop | `-. label .->` |
+| start and end event | `([text])` |
+| task | `[ACT-… text]` |
+| gateway | `{text}` |
+| human approval | `{{GOV-… text}}` |
+| loop-back | `-. label .->` |
 
 ```mermaid
 flowchart TB
@@ -60,11 +60,11 @@ flowchart TB
   G1 -. niet akkoord .-> A1
 ```
 
-## Een .bpmn-bestand (op verzoek)
-Maak alleen een `.bpmn`-bestand als de gebruiker erom vraagt én een BPMN 2.0-validator beschikbaar is. Is er geen validator, meld dan dat BPMN-validatie niet mogelijk is. Sla coördinaten op in BPMN Diagram Interchange. Valideer: geldige elementen en verwijzingen, geldige flows, correct gebruik van gateways, bereikbaarheid, logische start en einde, overeenstemming tussen XML, diagram en beschrijving. Leg het validatieresultaat vast.
+## A .bpmn file (on request)
+Only make a `.bpmn` file if the user asks AND a BPMN 2.0 validator is available. No validator: report that BPMN validation is not possible. Store coordinates in BPMN Diagram Interchange. Validate: valid elements and references, valid flows, correct gateway use, reachability, logical start and end, consistency between XML, diagram and description. Record the validation result.
 
-## Procesbeschrijving
-Één bestand per proces: `organisatie/processen/PRC-xx-<slug>.md`.
+## Process description
+One file per process: `organisatie/processen/PRC-xx-<slug>.md`.
 
 ```markdown
 # PRC-01 – <naam>
@@ -87,6 +87,6 @@ Status: Concept | Ter goedkeuring | Goedgekeurd (<datum>, <wie>) · Versie: 0.1
 | Versie | Datum | Wijziging | Door |
 ```
 
-## Regels
-- Elk element in het model dient het proces, niet de opmaak.
-- Een goedgekeurd model wijzig je via een voorstel met de geraakte rijen, en na het akkoord in hetzelfde document (`documenten-bijwerken`). Geen kopie.
+## Rules
+- Every element in the model serves the process, not the layout.
+- Change an approved model via a proposal with the affected rows, and after approval in the same document (`documenten-bijwerken`). No copy.

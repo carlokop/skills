@@ -1,139 +1,143 @@
 ---
 name: uml-class-diagram
-description: UML Class Diagram: gebruik om een ontwerpklassendiagram te maken uit het domeinmodel en de sequentiediagrammen: alle relevante klassen per namespace, GRASP, design patterns, uitbreidbaarheid via interfaces, lichte controllers en logica in services. Levert .md met Mermaid plus één ontwerppagina (ontwerppagina, opmaak met ELK) en vraagt goedkeuring.
+description: Make the UML design class diagram from the domain model and sequence diagrams (all relevant classes per namespace, GRASP, patterns, extensibility via interfaces, thin controllers). Delivers .md with Mermaid plus one design page (ontwerppagina, ELK layout); asks approval.
 ---
 
-# UML ontwerpklassendiagram
+# UML design class diagram
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+Paths are defaults; if the project prescribes others (CLAUDE.md, AGENTS.md, docs/README.md), follow the project.
 
-Deze skill maakt het **ontwerpklassendiagram**. Ze is fase 4 van `architect-modeling` en kan ook los worden gebruikt om klassen bij te werken (zie `architect-implementation-plan`). Communiceer in het Nederlands.
+Makes the **design class diagram**. Phase 4 of `architect-modeling`; also usable alone to update classes (see `architect-implementation-plan`). Output to the user is Dutch.
 
-Voorwaarde: het domeinmodel en de sequentiediagrammen. Die zijn intern en hebben geen eigen akkoord; je gebruikt ze uit hetzelfde pakket. Ontbreken ze, gebruik dan eerst `uml-domain-modelling` en `uml-sequence-diagrams`.
+Precondition: domain model and sequence diagrams (internal, no own approval; used from the same package). If missing, first use `uml-domain-modelling` and `uml-sequence-diagrams`.
 
-## Taal en naamgeving (verplicht)
-- **Alles wat in modellen en code terechtkomt is Engels:** namen van klassen, interfaces, methoden, attributen, namespaces, tabellen, kolommen, indexen, enums en waarden, domeinconcepten, deelnemers en berichten in sequentiediagrammen, relatielabels, en ook de titels en `description`-velden in de model-JSON. Gebruik gangbare Engelse domeintermen (`Order`, `Customer`, `Invoice`, niet `Bestelling`, `Klant`, `Factuur`).
-- Gebruik de conventies van de taal en het framework: `PascalCase` voor klassen, `camelCase` voor methoden, `snake_case` voor tabellen en kolommen (meervoud voor tabellen), Engelse namespaces.
-- **Nederlands blijft voor het gesprek met de gebruiker** en voor de lopende tekst in reacties en documenten. Elke Engelse domeinterm staat in `GLOSSARY.md` (format van de skill `domain-modeling`: term, korte definitie, `_Avoid_`), met een extra regel `_NL_:` voor de Nederlandse term. Gebruik daarna overal dezelfde Engelse term.
-- Controleer vóór je het script draait en vóór elk goedkeuringsmoment dat er geen Nederlandse identifier of label in een model staat.
+## Language and naming (mandatory)
+- **Everything that ends up in models and code is English:** names of classes, interfaces, methods, attributes, namespaces, tables, columns, indexes, enums and values, domain concepts, participants and messages in sequence diagrams, relation labels, and titles and `description` fields in the model JSON. Use common English domain terms (`Order`, `Customer`, `Invoice`, not `Bestelling`, `Klant`, `Factuur`).
+- Use language/framework conventions: `PascalCase` classes, `camelCase` methods, `snake_case` tables and columns (plural for tables), English namespaces.
+- **Dutch stays for the conversation with the user** and running text in replies and documents. Every English domain term is in `GLOSSARY.md` (format of skill `domain-modeling`: term, short definition, `_Avoid_`), plus a line `_NL_:` with the Dutch term. Then use the same English term everywhere.
+- Before running the script and before each approval moment, check no Dutch identifier or label is in a model.
 
-## Gedeelde werkafspraken
+## Shared working rules
 
-### Eén bron, twee weergaven
-Elk diagram bestaat als **model-JSON** (de bron van waarheid). Het meegeleverde script maakt daaruit een `.md`-bestand met Mermaid en de ontwerppagina. Lees `references/model-json.md` voor het schema. Bewerk de gegenereerde bestanden nooit met de hand; pas de JSON aan en draai opnieuw. Er is niets te installeren: alleen Node. ELK en het lettertype zitten in `scripts/vendor/` en `scripts/fonts/`.
+### One source, two views
+Each diagram is a **model JSON** (source of truth). The bundled script makes a `.md` with Mermaid and the design page from it. Read `references/model-json.md` for the schema. Never edit generated files by hand; change the JSON and rerun. Nothing to install: only Node. ELK and the font are in `scripts/vendor/` and `scripts/fonts/`.
 
 ```sh
-# Mermaid-weergave van één model
+# Mermaid view of one model
 node ${CLAUDE_SKILL_DIR}/scripts/build.mjs docs/architecture/model/class-diagram.json --md docs/architecture/class-diagram.md
 
-# De ontwerppagina van het hele document (Markdown met <!-- gen:naam --> per plaat)
+# The design page of the whole document (Markdown with <!-- gen:naam --> per plate)
 node ${CLAUDE_SKILL_DIR}/scripts/build.mjs page docs/architecture/dcd.md --out klassendiagram.html \
   --overview dcd-modules --check-dir controle/
 
-# Klassendiagram en database als één pagina (ontwerppagina)
+# Class diagram and database as one page (ontwerppagina)
 node ${CLAUDE_SKILL_DIR}/scripts/build.mjs page docs/architecture/dcd.md --out klassendiagram-en-database.html \
   --overview dcd-modules --database docs/architecture/model/database.json --check-dir controle/
 
-# Of: de ontwerppagina van één model (elke namespace een onderdeel)
+# Or: the design page of one model (each namespace a part)
 node ${CLAUDE_SKILL_DIR}/scripts/build.mjs docs/architecture/model/class-diagram.json --html klassendiagram.html --check-dir controle/
 ```
 
-`${CLAUDE_SKILL_DIR}` is de map van deze skill (Claude Code vult die in). Nederlandse namen komen uit `GLOSSARY.md` (`--glossary`, anders gezocht in de map van het document of hoger): bij elke klasse met een term staat die onder de Engelse naam, op elke plaat en in het infopaneel. `--database` zet het ER-model (`kind: "er"`, `architect-database`) op dezelfde pagina: in het overzicht alle tabellen per gebied, en per gebied een plaat bij de module met dezelfde naam (of de naam tussen haakjes, bijv. `Infra (BuildingBlocks)`); een gebied zonder module krijgt een eigen sectie. Het script controleert het model (onbekende klassen, ontbrekende relatie-beschrijvingen) en de tekening (`ontwerppagina`, Controle vóór oplevering) en stopt met exitcode 2 (bron) of 3 (controle) als er iets niet klopt. Bij 3 wordt de pagina niet geschreven; het verslag staat in `controle/controle.md`.
+`${CLAUDE_SKILL_DIR}` is this skill's folder (Claude Code fills it in). Dutch names come from `GLOSSARY.md` (`--glossary`, else searched in the document's folder or above): a class with a term shows it under the English name, on every plate and in the info panel. `--database` puts the ER model (`kind: "er"`, `architect-database`) on the same page: the overview shows all tables per area, and per area a plate at the module with the same name (or the name in parentheses, e.g. `Infra (BuildingBlocks)`); an area without module gets its own section. The script checks the model (unknown classes, missing relation descriptions) and the drawing (`ontwerppagina`, Controle vóór oplevering) and stops with exit code 2 (source) or 3 (check) on failure. On 3 the page is not written; the report is in `controle/controle.md`.
 
-### De ontwerppagina
-Maak de pagina met `ontwerppagina`, soort klassendiagram, via `build.mjs page` hierboven. Eén korte pagina voor het hele document, met de vaste opbouw van `ontwerppagina`: titel, samenvatting, overzicht (afhankelijkheden tussen modules en het volledige diagram), per module de plaat met 1–3 regels, keuzes, open vragen. Geen apart bestand per module. Je schrijft het HTML-bestand; de aanroeper publiceert het als Claude-artifact als de gebruiker dat wil of het project het voorschrijft. Bewaar een URL die de aanroeper teruggeeft in `STATUS.md`.
+### The design page
+Make the page with `ontwerppagina`, kind "Klassendiagram", via `build.mjs page` above. One short page for the whole document, with the `ontwerppagina` Vaste opbouw: title, summary, overview (module dependencies and the full diagram), per module the plate with 1–3 lines, choices, open questions. No separate file per module. You write the HTML file; the caller publishes it as Claude artifact if the user wants or the project prescribes. Store a URL the caller returns in `STATUS.md`.
 
-- **Bron:** het document (bijvoorbeeld `dcd.md`) met de vaste koppen `## Samenvatting`, per module een `##`-sectie, `## Keuzes` (tabel nr | keuze | waarom) en `## Open vragen`. Per plaat `<!-- gen:naam -->` … `<!-- /gen:naam -->` (`model/naam.json`) of een Mermaid-`classDiagram`. Een sectie (`##`) met een plaat met de groepen `Public`/`Internal` (of `Publiek`/`Intern`) is een onderdeel; de eerste alinea erin is de uitleg op de pagina; `<!-- volledig-dcd -->` markeert de plek van het volledige diagram; `--overview` noemt de plaat met de afhankelijkheden tussen modules. Het script zet alleen die secties op de pagina; de rest van het document niet.
-- **Controle:** `build.mjs` doet de toetsbare punten 1 t/m 8 en schrijft per diagram een SVG (licht en donker) in `controle/svg/`. `node ${CLAUDE_SKILL_DIR}/scripts/render-png.mjs controle --theme both` maakt daar PNG's van (overzicht plus tegels op ware grootte). `render-png.mjs` heeft het npm-pakket `sharp` nodig (via `SHARP_PATH` of `node_modules` in de werkmap); het hoort niet bij de skill. Ontbreekt het, installeer het dan niet zelf: sla de beeldcontrole (punt 9) over en meld in je eindbericht dat die niet is gedaan. De aanroeper laat je werk vóór indiening controleren door de lichte variant (atlas-licht); die bekijkt die afbeeldingen (punt 9) en meldt wat het script niet ziet. `node ${CLAUDE_SKILL_DIR}/scripts/test-check.mjs` toont dat de controles fouten vangen.
-- **Oplevering:** de pagina en `controle.md` als bewijs op de documentlocatie van het project; vermeld de paden (ook die van de `.md`-bestanden) in je eindbericht. Leg de keuzes voor als open vragen in je eindbericht (`vragen-en-akkoordrondes`).
+- **Source:** the document (e.g. `dcd.md`) with fixed headings `## Samenvatting`, per module a `##` section, `## Keuzes` (table nr | keuze | waarom) and `## Open vragen`. Per plate `<!-- gen:naam -->` … `<!-- /gen:naam -->` (`model/naam.json`) or a Mermaid `classDiagram`. A `##` section with a plate with groups `Public`/`Internal` (or `Publiek`/`Intern`) is a part; its first paragraph is the explanation on the page; `<!-- volledig-dcd -->` marks the place of the full diagram; `--overview` names the plate with the module dependencies. The script puts only those sections on the page; not the rest of the document.
+- **Controle:** `build.mjs` does the testable points 1 to 8 and writes per diagram an SVG (light and dark) in `controle/svg/`. `node ${CLAUDE_SKILL_DIR}/scripts/render-png.mjs controle --theme both` makes PNGs (overview plus tiles at true size). `render-png.mjs` needs npm package `sharp` (via `SHARP_PATH` or `node_modules` in the working dir); not part of the skill. If missing, do not install it: skip the image check (point 9) and say in your final message it was not done. The caller has your work checked before submission by the light variant (atlas-licht), which views those images (point 9) and reports what the script misses. `node ${CLAUDE_SKILL_DIR}/scripts/test-check.mjs` shows the checks catch errors.
+- **Delivery:** the page and `controle.md` as evidence at the project's document location; give the paths (also of the `.md` files) in your final message. Put the choices as open questions in your final message (`vragen-en-akkoordrondes`).
 
-### Goedkeuringsmoment (elke fase)
-1. Controleer: elk element heeft een beschrijving, elke relatie een `description`, niets verwijst naar iets dat niet bestaat, en alles is te herleiden tot eisen (FR-ID's) of use cases.
-2. Schrijf je eindbericht in het Nederlands: wat is er gemaakt (3 tot 6 regels), de belangrijkste ontwerpkeuzes en afwegingen, wat je niet zeker weet, de paden van de bestanden, en de **open vragen** over de keuzes en aannames die je zelf invulde: genummerd, per vraag één zin, je advies en wat er bij nee gebeurt (`vragen-en-akkoordrondes`). De aanroeper legt ze aan de gebruiker voor en geeft de antwoorden terug; een akkoord op alle vragen van het document is het akkoord op dat document.
-3. Stop en geef je eindbericht terug (status "wacht op antwoorden"); de aanroeper hervat je met de antwoorden.
-4. Bij feedback: pas de JSON aan, genereer opnieuw en leg opnieuw voor. Noteer de nieuwe versie met één regel in `docs/architecture/STATUS.md`.
-5. Bij akkoord (de aanroeper meldt het, met de datum): zet in `STATUS.md` de fase op "Goedgekeurd (datum)" en ga naar de volgende fase.
+### Approval moment (each phase)
+1. Check: every element has a description, every relation a `description`, nothing refers to something nonexistent, everything traces to requirements (FR IDs) or use cases.
+2. Write your final message in Dutch: what was made (3 to 6 lines), main design choices and trade-offs, what you are unsure about, file paths, and the **open vragen** about choices and assumptions you filled in yourself: numbered, one sentence each, your advice and what happens on no (`vragen-en-akkoordrondes`). The caller puts them to the user and returns the answers; approval of all questions of the document is approval of that document.
+3. Stop and return your final message (status "wacht op antwoorden"); the caller resumes you with the answers.
+4. On feedback: change the JSON, regenerate, resubmit. Note the new version in one line in `docs/architecture/STATUS.md`.
+5. On approval (caller reports it, with date): set the phase in `STATUS.md` to "Goedgekeurd (datum)" and go to the next phase.
 
-### Document en notities
-- **Document** (`dcd.md`): alleen wat op de pagina komt (`ontwerppagina`, Vaste opbouw): samenvatting, per module plaat en 1–3 regels, keuzes (nr | keuze | waarom, één regel), open vragen.
-- **Notities** (`design-notes.md`): details voor developers, als tabel met één regel per punt.
-- **Niet herhalen** wat al in het model-JSON staat (klassen, attributen, methoden, relaties met hun `description`, `pattern`, `grasp`). Verwijs naar het model.
-- **Geen geschiedenis** in document of notities: geen secties "Wat … verandert", "Verfijningen", "Afwijkingen", geen W-lijsten, geen "Was: …". De revisies en git bewaren de geschiedenis; per versie één regel in `STATUS.md` (`documenten-bijwerken`).
-- **Antwoorden van de gebruiker of Socrates niet overnemen**: verwijs naar het vraagnummer.
+### Document and notes
+- **Document** (`dcd.md`): only what goes on the page (`ontwerppagina`, Vaste opbouw): summary, per module plate and 1–3 lines, choices (nr | keuze | waarom, one line), open questions.
+- **Notes** (`design-notes.md`): developer details, as table with one line per point.
+- **Do not repeat** what is already in the model JSON (classes, attributes, methods, relations with `description`, `pattern`, `grasp`). Refer to the model.
+- **No history** in document or notes: no sections "Wat … verandert", "Verfijningen", "Afwijkingen", no W-lists, no "Was: …". Revisions and git keep history; one line per version in `STATUS.md` (`documenten-bijwerken`).
+- **Do not copy answers of the user or Socrates**: refer to the question number.
 
-Houd `docs/architecture/STATUS.md` bij als overzicht: per fase status, datum goedkeuring, links naar bestanden, openstaande punten. Start elke sessie door dit bestand te lezen om te weten waar je was.
+Keep `docs/architecture/STATUS.md` as overview: per phase status, approval date, file links, open points. Start each session by reading it.
 
-### Grill-sessies
-Waar in een fase iets onduidelijk is, bereid je een grill-sessie voor als vragenronde: alle vragen die nu te beantwoorden zijn, genummerd, elk met je aanbevolen antwoord, in je eindbericht. Stop daarna; de aanroeper legt ze voor en hervat je met de antwoorden. Na elke ronde spiegel je wat er veranderd is; stop met rondes als het ontwerp er niet meer door verandert. Gebruik de skill `grilling` als die beschikbaar is. Vraag niets wat je uit requirements, code of eerdere antwoorden kunt halen.
+### Grill sessions
+Where a phase is unclear, prepare a grill session as question round: all questions answerable now, numbered, each with your recommended answer, in your final message. Then stop; the caller puts them and resumes you with the answers. After each round mirror what changed; stop rounds when the design no longer changes. Use skill `grilling` if available. Ask nothing you can get from requirements, code or earlier answers.
 
-## Stappen
+## Steps
 
-### Uitgangspunten
-- **Taal van het domein.** Klassenamen voor domeinconcepten komen uit `GLOSSARY.md` (skill `domain-modeling`). Voeg je een nieuw begrip toe of botst een naam met de glossary, werk de glossary dan direct bij.
-- **Framework en stijl volgen.** Lees `requirements.md` (stack) en de bestaande code. Gebruik de conventies en namespaces van het framework. Voorbeelden:
-  - *Laravel:* `App\Http\Controllers`, `App\Http\Requests` (validatie), `App\Models` (Eloquent), `App\Services`, `App\Repositories` (alleen als het echt iets toevoegt), `App\Actions`, `App\Events`/`Listeners`, `App\Jobs`, `App\Policies`, `App\Contracts` (interfaces), `App\Enums`, `App\Data` (DTO's).
-  - *ASP.NET / Clean Architecture:* `Domain`, `Application` (use cases/services, interfaces), `Infrastructure` (EF Core, externe providers), `Web`/`Api` (controllers).
-  - *Andere stacks:* volg de gangbare structuur en de bestaande repository.
-- **Lichte controllers, logica in services.** Een controller doet alleen: invoer valideren (Request/DTO), één service/use-case aanroepen, resultaat omzetten naar een response. Geen bedrijfslogica, geen queries, geen externe aanroepen in controllers.
-- **Domeinlogica waar de gegevens zijn.** Gedrag dat bij één domeinobject hoort (bijv. `Order::totaal()`) staat in dat object. Services coördineren over meerdere objecten en over externe afhankelijkheden.
-- **Afhankelijkheden richten naar binnen/abstractie.** Services hangen van interfaces af, niet van concrete infrastructuur.
-- **Elke klasse één duidelijke verantwoordelijkheid** die je in één zin kunt zeggen. Kun je dat niet, splits.
+### Starting points
+- **Domain language.** Class names for domain concepts come from `GLOSSARY.md` (skill `domain-modeling`). New term or name clash with the glossary: update the glossary immediately.
+- **Follow framework and style.** Read `requirements.md` (stack) and existing code. Use the framework's conventions and namespaces. Examples:
+  - *Laravel:* `App\Http\Controllers`, `App\Http\Requests` (validation), `App\Models` (Eloquent), `App\Services`, `App\Repositories` (only if it really adds something), `App\Actions`, `App\Events`/`Listeners`, `App\Jobs`, `App\Policies`, `App\Contracts` (interfaces), `App\Enums`, `App\Data` (DTOs).
+  - *ASP.NET / Clean Architecture:* `Domain`, `Application` (use cases/services, interfaces), `Infrastructure` (EF Core, external providers), `Web`/`Api` (controllers).
+  - *Other stacks:* follow the usual structure and the existing repository.
+- **Thin controllers, logic in services.** A controller only: validates input (Request/DTO), calls one service/use case, turns the result into a response. No business logic, queries or external calls in controllers.
+- **Domain logic where the data is.** Behaviour belonging to one domain object (e.g. `Order::totaal()`) lives in that object. Services coordinate across objects and external dependencies.
+- **Dependencies point inward/to abstraction.** Services depend on interfaces, not concrete infrastructure.
+- **Each class one clear responsibility** you can state in one sentence. If not, split.
 
-### GRASP: pas het expliciet toe en benoem het
-Leg in `grasp` per klasse vast welk principe de plaatsing rechtvaardigt:
-- **Information Expert**: de verantwoordelijkheid krijgt de klasse die de benodigde informatie heeft.
-- **Creator**: wie `B` maakt: `A` bevat/aggregeert `B`, registreert, gebruikt het nauw of heeft de initialisatiegegevens.
-- **Controller**: een niet-UI-object dat systeemoperaties ontvangt; per use case een lichte controller of use-case-klasse.
-- **Low Coupling / High Cohesion**: weinig afhankelijkheden, samenhangende verantwoordelijkheden.
-- **Polymorphism**: variatie op type via interface/overerving i.p.v. `if/switch` op type.
-- **Pure Fabrication**: een kunstmatige klasse (service, repository) als het domeinobject anders te veel koppeling of te weinig cohesie krijgt.
-- **Indirection**: een tussenlaag om twee onderdelen te ontkoppelen (adapter, mediator).
-- **Protected Variations**: stabiele interface rond een plek waar verandering te verwachten is.
+### GRASP: apply explicitly and name it
+Record in `grasp` per class which principle justifies the placement:
+- **Information Expert**: the class with the needed information gets the responsibility.
+- **Creator**: who makes `B`: `A` contains/aggregates `B`, registers it, uses it closely or has the initialisation data.
+- **Controller**: non-UI object receiving system operations; per use case a thin controller or use-case class.
+- **Low Coupling / High Cohesion**: few dependencies, cohesive responsibilities.
+- **Polymorphism**: variation by type via interface/inheritance instead of `if/switch` on type.
+- **Pure Fabrication**: artificial class (service, repository) when the domain object would get too much coupling or too little cohesion.
+- **Indirection**: intermediate layer to decouple two parts (adapter, mediator).
+- **Protected Variations**: stable interface around a place where change is expected.
 
-### Design patterns en uitbreidbaarheid
-- Zoek in de eisen en domeinbeschrijvingen naar **verwachte variatie** (de "toekomst"-onderdelen uit het requirements-document en de opmerkingen uit fase 2). Waar variatie waarschijnlijk is, introduceer een **interface** met een eerste implementatie, ook al is er nu maar één. Voorbeelden:
-  - betaalproviders → `PaymentProvider` (interface) + `MollieProvider` + `PaymentProviderFactory`/registry, gekozen via configuratie (**Strategy**/**Factory**/**Adapter**),
-  - notificatiekanalen → `NotificationChannel` (mail, sms, push),
-  - bestandsopslag → `FileStorage`, exportformaten → `Exporter`,
-  - berekeningsregels (korting, belasting) → **Strategy** of **Specification**,
-  - meerdere statussen met gedrag → **State**,
-  - externe API's → **Adapter** + **Anti-corruption layer** zodat hun model niet doorlekt,
-  - gebeurtenissen na een actie → **Observer**/events,
-  - complexe aanmaak → **Builder**/**Factory**.
-- Pas een pattern alleen toe als er een **concreet probleem of verwachte variatie** is. Zet de reden in `pattern` en `description` van de klasse. Geen patterns "voor de zekerheid". Eén implementatie zonder verwachte tweede krijgt geen interface, behalve bij een systeemgrens (extern systeem, I/O), daar wel.
-- Leg een patternkeuze alleen vast als ADR in `docs/adr/` als ze moeilijk terug te draaien, verrassend zonder context en het resultaat van een echte afweging is (criteria van `domain-modeling`); anders volstaat `pattern` en `description` in het model.
-- Houd extra klassen voor uitbreidbaarheid zichtbaar en gemarkeerd (`description`: "Uitbreidingspunt: …").
+### Design patterns and extensibility
+- Look in requirements and domain descriptions for **expected variation** (the "toekomst" parts of the requirements document and remarks from phase 2). Where variation is likely, introduce an **interface** with a first implementation, even if there is only one now. Examples:
+  - payment providers → `PaymentProvider` (interface) + `MollieProvider` + `PaymentProviderFactory`/registry, chosen via configuration (**Strategy**/**Factory**/**Adapter**),
+  - notification channels → `NotificationChannel` (mail, sms, push),
+  - file storage → `FileStorage`, export formats → `Exporter`,
+  - calculation rules (discount, tax) → **Strategy** or **Specification**,
+  - several statuses with behaviour → **State**,
+  - external APIs → **Adapter** + **Anti-corruption layer** so their model does not leak,
+  - events after an action → **Observer**/events,
+  - complex creation → **Builder**/**Factory**.
+- Apply a pattern only for a **concrete problem or expected variation**. Put the reason in `pattern` and `description` of the class. No patterns "just in case". One implementation without expected second gets no interface, except at a system boundary (external system, I/O), where it does.
+- Record a pattern choice as ADR in `docs/adr/` only if hard to reverse, surprising without context and the result of a real trade-off (criteria of `domain-modeling`); otherwise `pattern` and `description` in the model suffice.
+- Keep extra classes for extensibility visible and marked (`description`: "Uitbreidingspunt: …").
 
-### Uitvoering
-1. Leid klassen af uit domeinmodel + sequentiediagrammen. Elke deelnemer in de sequenties moet een klasse zijn en elk bericht een methode. Controleer dat beide kanten kloppen, en pas de sequenties aan als je in het ontwerp iets verbetert (meld dat).
-2. Werk **alle relevante klassen** uit, niet alleen de kern: controllers, requests/DTO's, services, domeinobjecten/entiteiten, value objects, enums, repositories, interfaces + implementaties, events/listeners/jobs, policies, adapters/providers, exceptions voor domeinfouten. Voor zeer standaard framework-onderdelen met identiek patroon (bijv. tien gelijkvormige CRUD-controllers) mag je één representatief voorbeeld volledig uitwerken en de rest opsommen in de `description`; benoem dat expliciet.
-3. Per klasse: `name`, `stereotype`, `pattern` (indien van toepassing), `grasp`, `description` (verantwoordelijkheid in één zin + waarom hier), `attributes` en `methods` met zichtbaarheid, parameters en typen in de taal van het project.
-4. **Alle relaties** met `type`, `multiplicity`, `label` en een verplichte `description`. Gebruik `realization` voor interface-implementaties en `dependency` voor "gebruikt tijdelijk".
-5. **Groepeer per namespace** exact zoals de code zal zijn (bijv. `App\Services\Payments`). Eventueel splitsen in meerdere diagrammen (per module) plus één overzichtsdiagram als het te groot wordt. Op de pagina zijn lijnsoorten aan/uit te zetten en is er een weergave "Alleen namen".
-6. Uitvoer:
+### Execution
+1. Derive classes from domain model + sequence diagrams. Every participant in the sequences must be a class and every message a method. Check both sides match, and adjust the sequences if you improve something in the design (report it).
+2. Detail **all relevant classes**, not only the core: controllers, requests/DTOs, services, domain objects/entities, value objects, enums, repositories, interfaces + implementations, events/listeners/jobs, policies, adapters/providers, exceptions for domain errors. For very standard framework parts with identical pattern (e.g. ten similar CRUD controllers) you may detail one representative example and list the rest in the `description`; say so explicitly.
+3. Per class: `name`, `stereotype`, `pattern` (if applicable), `grasp`, `description` (responsibility in one sentence + why here), `attributes` and `methods` with visibility, parameters and types in the project's language.
+4. **All relations** with `type`, `multiplicity`, `label` and a mandatory `description`. Use `realization` for interface implementations and `dependency` for "uses temporarily".
+5. **Group per namespace** exactly as the code will be (e.g. `App\Services\Payments`). Optionally split into several diagrams (per module) plus one overview diagram if too large. On the page, line types can be toggled and there is a "Alleen namen" view.
+6. Output:
    - `docs/architecture/model/class-diagram.json` (`kind: "class"`)
-   - `docs/architecture/class-diagram.md` en de ontwerppagina (klikbaar: klik op een klasse voor beschrijving, GRASP, pattern en relaties; klik op een lijn voor de toelichting)
-   - `docs/architecture/design-notes.md`: de details voor developers als tabel, één regel per punt (onderwerp | afspraak | bron): patterns en uitbreidingspunten (hoe een developer een nieuwe variant toevoegt), zichtbaarheid, transacties, rollen. Zie *Document en notities*.
-7. Toets met de sequenties: loop elk scenario langs de klassen en methoden. Controleer coupling (geen cirkels tussen namespaces), cohesie, en dat controllers dun zijn.
-8. Goedkeuringsmoment. Na akkoord: zet in `STATUS.md` de fase op goedgekeurd, meld in je eindbericht dat de volgende stap `architect-database` is, met de open vraag of je daarmee mag beginnen.
+   - `docs/architecture/class-diagram.md` and the design page (clickable: click a class for description, GRASP, pattern and relations; click a line for the explanation)
+   - `docs/architecture/design-notes.md`: developer details as table, one line per point (onderwerp | afspraak | bron): patterns and extension points (how a developer adds a new variant), visibility, transactions, roles. See *Document and notes*.
+7. Test with the sequences: walk each scenario along the classes and methods. Check coupling (no cycles between namespaces), cohesion, and that controllers are thin.
+8. Approval moment. After approval: set the phase in `STATUS.md` to approved, say in your final message that the next step is `architect-database`, with the open question whether you may start.
 
+## Per slice and per work package
 
-## Geen eigen stop, akkoord via het pakket
+- **Complete per slice.** After the implementation plan of a slice, every class and public method a work package of that slice needs is in the diagram. The builder uses per werkpakket the classes and methods as they stand here; he invents nothing.
+- **Filter per work package.** The implementation plan (§7) names per work package the classes as name with reference to this diagram (model file and class name). That list is the filter: the builder reads per werkpakket only the part he needs.
+- **Report from atlas-licht.** If atlas-licht reports a missing class or method, add it with only the public methods before the merge of the spec-PR (`architect-implementation-plan`). From a run it follows the route of `architect-implementation-plan` step 8 (ACT-39.18, wijzigingsverzoek, GOV-45, Loop 1, new spec-PR).
 
-Dit gaat voor het eigen goedkeuringsmoment hierboven.
+## No own stop, approval via the package
 
-- **Geen eigen stop bij het eerste ontwerp van een nieuw project.** Je werkt door naar het volgende document van het pakket. Het akkoord is het akkoord op het technisch ontwerp van het profiel: één set open vragen per keuze (`vragen-en-akkoordrondes`). Keurt de gebruiker een document af, dan herzie je alleen dat document en leg je het opnieuw voor; latere documenten die erdoor geraakt worden werk je mee bij en komen opnieuw in hetzelfde pakket.
-- **Bij een uitbreiding volgt het akkoord als open vragen per keuze**, samen met het ontwerpbesluit: het akkoord op het ontwerpklassendiagram (met database).
-- **Alleen bij profiel P3** (`architectuurprofielen`).
-- Alleen P3.
-- Kwaliteitscriteria blijven ongewijzigd.
+This overrides the own approval moment above.
 
+- **No own stop at the first design of a new project.** Continue to the next document of the package. Approval is the akkoord op het technisch ontwerp van het profiel: one set of open questions per choice (`vragen-en-akkoordrondes`). If the user rejects a document, revise only that document and resubmit; later documents affected are updated along and come again in the same package.
+- **For an extension, approval follows as open questions per choice**, together with the design decision: the approval of the design class diagram (with database).
+- **Only for profile P3** (`architectuurprofielen`).
+- Only P3.
+- Quality criteria unchanged.
 
-## Eén document met de database, één akkoord
+## One document with the database, one approval
 
-Dit gaat voor alle eerdere regels over akkoord, pagina of document voor dit onderdeel.
+This overrides all earlier rules on approval, page or document for this part.
 
-- Ontwerpklassendiagram en databaseontwerp (`architect-database`) zijn **één document** met **één set open vragen en één akkoord**, ook ter naslag in de documentatie. Het eigen goedkeuringsmoment van dit diagram en "meld dat de volgende stap `architect-database` is en vraag of je daarmee mag beginnen" vervallen: je werkt direct door naar de database.
-- Eén pagina (`ontwerppagina`, soort klassendiagram en database), zoombaar, met beide delen.
-- Bij de open vragen staan ook de keuzes die je in domeinmodel, sequenties, klassendiagram en database zelf invulde en die niet in de eisen of bedrijfsregels staan: elk een vraag met advies en wat er bij nee gebeurt.
-- Bij een uitbreiding vervangen het akkoord op het klassendiagram en dat op het databaseontwerp elkaar niet: er is één akkoord voor het document.
+- Design class diagram and database design (`architect-database`) are **one document** with **one set of open questions and one approval**, also for reference in the documentation. This diagram's own approval moment and "report the next step is `architect-database` and ask whether you may start" lapse: continue directly to the database.
+- One page (`ontwerppagina`, kind "Klassendiagram en database"), zoomable, with both parts.
+- The open questions also include the choices you filled in yourself in domain model, sequences, class diagram and database that are not in the requirements or business rules: each a question with advice and what happens on no.
+- For an extension, the approval of the class diagram and that of the database design do not replace each other: there is one approval for the document.

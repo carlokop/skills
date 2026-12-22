@@ -1,0 +1,8 @@
+{
+  "name": "devloop",
+  "version": "0.1.0",
+  "description": "Dev-loop (Loop 2): de agents task-planner en simplicity-guard en 14 skills voor het bouwen van Ready backlog-items. CONCEPT, niet geactiveerd.",
+  "author": { "name": "Carlo Kop" },
+  "repository": "https://github.com/carlokop/skills",
+  "license": "MIT"
+}

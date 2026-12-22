@@ -1,44 +1,44 @@
 ---
 name: requirements-analysis
-description: Zet een productaanvraag om in een toetsbaar, traceerbaar requirements-document dat de gebruiker goedkeurt, als basis voor de systeemarchitect. Gebruik bij een nieuw systeem, een grote wijziging of een vage wens. De architectuurkeuze zelf hoort hier niet bij.
+description: Turn a product request into a testable, traceable requirements document the user approves, as basis for the system architect. Use for a new system, a major change or a wens. The architecture choice itself is out of scope.
 ---
 
 # Requirements-analyse
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+Output to the user is in Dutch. Paths below are defaults; if the project prescribes other locations (CLAUDE.md, AGENTS.md, docs/README.md), follow the project.
 
-## Doel
-Een productaanvraag omzetten in een toetsbaar, traceerbaar requirements-document dat de gebruiker goedkeurt: wat het systeem moet doen en waarom, vóór er een ontwerp is. Deze skill schrijft geen code, kiest geen architectuur en neemt geen productbeslissingen namens de gebruiker.
+## Goal
+Turn a product request into a testable, traceable requirements document the user approves: what the system must do and why, before any design. This skill writes no code, chooses no architecture and takes no product decisions for the user.
 
-## Gebruik wat er al is
-Deze skill herhaalt de werkwijze van andere skills niet:
-- **Vragen stellen:** skill `grilling`.
-- **Verkennen, aannames scheiden, onderwerpen doorvragen, vage woorden omzetten in getallen:** skill `spec-driven-development` (fase Specify).
-- **Begrippen en glossary:** skill `domain-modeling`.
-- **Use cases met acceptatiecriteria:** skill `uml-use-cases`.
-- **Bedrijfsregels en levenscyclus:** skill `domain-analysis`.
-- **Kwaliteitscontrole:** skill `requirements-validation`.
-- **Vragen, wijzigingen en overdracht:** skill `requirements-clarification`.
+## Use what exists
+Do not repeat other skills' methods:
+- **Asking questions:** skill `grilling`.
+- **Exploring, separating assumptions, probing topics, turning vague words into numbers:** skill `spec-driven-development` (phase Specify).
+- **Concepts and glossary:** skill `domain-modeling`.
+- **Use cases with acceptance criteria:** skill `uml-use-cases`.
+- **Business rules and lifecycle:** skill `domain-analysis`.
+- **Quality check:** skill `requirements-validation`.
+- **Questions, changes and handover:** skill `requirements-clarification`.
 
-Wat niet in deze skill hoort: de architectuurkeuze (drivers, alternatieven, ADR's, context- en containerdiagram). Dat is werk voor de skill `architect-architecture-choice`, nadat dit document is goedgekeurd.
+Out of scope: the architecture choice (drivers, alternatives, ADRs, context and container diagram). That is for skill `architect-architecture-choice`, after this document is approved.
 
-## Voorwaarde
-Bestaat `docs/architecture/requirements.md` al met `Status: Goedgekeurd`? Dan is dit een wijziging: volg sectie B van `requirements-clarification`. Pas een goedgekeurd document niet rechtstreeks aan.
+## Precondition
+`docs/architecture/requirements.md` already exists with `Status: Goedgekeurd`? Then this is a change: follow section B of `requirements-clarification`. Do not edit an approved document directly.
 
-## Stappen
-1. **Verken, scheid en vraag door** volgens `spec-driven-development` (Specify): lees eerst wat er al is, scheid feiten, beslissingen, aannames en open vragen, loop de onderwerpen langs en zet vage woorden om in getallen. Vraag niets wat je zelf kunt vinden. Bereid de vragen voor met `grilling`, alleen als eisen onvolledig, dubbelzinnig of niet toetsbaar zijn, zet ze in je eindbericht en stop (status "wacht op antwoorden"); de aanroeper hervat je met de antwoorden.
+## Steps
+1. **Explore, separate and probe** per `spec-driven-development` (Specify): first read what exists, separate facts, decisions, assumptions and open questions, go through the topics and turn vague words into numbers. Ask nothing you can find yourself. Prepare the questions with `grilling`, only if requirements are incomplete, ambiguous or untestable, put them in your final message and stop (status "wacht op antwoorden"); the caller resumes you with the answers.
 2. (Vervallen: zie stap 1.)
 3. (Vervallen: zie stap 1.)
-4. **Schrijf het document** volgens het sjabloon hieronder. Elke eis heeft een uniek ID, is toetsbaar en heeft een prioriteit (MoSCoW). Eén eis is één ding. Beschrijf wat, niet hoe. Niet-functionele eisen zijn meetbaar en omvatten security, privacy, prestaties en betrouwbaarheid waar relevant. Verzin niets: wat de gebruiker niet zei staat onder aannames of open vragen.
-   - **Juridische keuzes:** loop bij elke analyse, ook van een wens, de juridische keuzes na die uit de opdracht volgen, zoals privacy, bewaartermijnen, voorwaarden en verwerkersafspraken. Leg elke keuze vast als eis of bedrijfsregel en zet er een open vraag aan de gebruiker bij; de keuze is van de gebruiker. Je geeft geen juridisch advies: de vraag maakt de keuze zichtbaar. Klaar als elke juridische keuze een ID en een open vraag heeft.
-   - **Standaardeisen webproject:** neem bij elk webproject in sectie 5 deze twee eisen op, prioriteit Must. *Compatibiliteit:* elke pagina en functie werkt volledig in de huidige en de vorige hoofdversie van Chrome, Edge, Firefox en Safari, ook mobiel (Safari op iOS, Chrome op Android); toets: wanneer een AC wordt getest, slaagt die test in elk van die browserversies. *Toegankelijkheid:* elke pagina voldoet aan WCAG 2.2 niveau AA; toets: wanneer een pagina wordt opgeleverd, meldt axe-core geen AA-overtredingen en is de pagina volledig met het toetsenbord te bedienen en met een schermlezer te volgen.
-5. **Termen:** leg elk nieuw domeinbegrip met de Engelse term vast in `GLOSSARY.md`, volgens `domain-modeling` (inclusief `_NL_`).
-6. **Controleer** met `requirements-validation`.
-7. **Leg de keuzes voor (verplicht).** Leg niet het hele document voor ter beoordeling: de gebruiker krijgt korte vragen, geen documenten. Het document staat als bestand op de documentlocatie (naslag); vermeld het pad in je eindbericht. Zet in je eindbericht genummerde open vragen over de keuzes en aannames die je zelf invulde (elk met één zin, advies en wat er bij nee gebeurt), volgens `vragen-en-akkoordrondes`. De aanroeper laat je werk vóór indiening controleren door de lichte variant (socrates-licht); op de vragen staat alleen "volledig gecontroleerd" of wat ontbreekt. Stop en geef je eindbericht terug (status "wacht op antwoorden"). Ga niet door zonder antwoord.
-8. **Na feedback:** pas aan, verhoog de versie en voeg een regel toe aan de wijzigingshistorie. Leg opnieuw voor.
-9. **Na goedkeuring:** zet `Status: Goedgekeurd (<datum>, <wie>)` pas als de aanroeper meldt dat de gebruiker akkoord gaf. Werk daarna de use cases en acceptatiecriteria uit met `uml-use-cases` en de bedrijfsregels met `domain-analysis`. Draag over volgens sectie C van `requirements-clarification` zodra ook die documenten zijn goedgekeurd.
+4. **Write the document** per the template below. Every requirement has a unique ID, is testable and has a priority (MoSCoW). One requirement is one thing. Describe what, not how. Non-functional requirements are measurable and cover security, privacy, performance and reliability where relevant. Invent nothing: what the user did not say goes under assumptions or open questions.
+   - **Legal choices:** in every analysis, also of a wish, go through the legal choices that follow from the assignment, such as privacy, retention periods, terms and processor agreements. Record each choice as a requirement or business rule and add an open question to the user; the choice is the user's. You give no legal advice: the question makes the choice visible. Done when every legal choice has an ID and an open question.
+   - **Standard web-project requirements:** for every web project include these two in section 5, priority Must. *Compatibiliteit:* every page and function works fully in the current and previous major version of Chrome, Edge, Firefox and Safari, also mobile (Safari on iOS, Chrome on Android); test: when an AC is tested, that test passes in each of those browser versions. *Toegankelijkheid:* every page meets WCAG 2.2 level AA; test: when a page is delivered, axe-core reports no AA violations and the page is fully operable by keyboard and followable with a screen reader.
+5. **Terms:** record every new domain concept with the English term in `GLOSSARY.md`, per `domain-modeling` (including `_NL_`).
+6. **Check** with `requirements-validation`.
+7. **Submit the choices (mandatory).** Do not submit the whole document for review: the user gets short questions, not documents. The document is a file at the document location (reference); state the path in your final message. Put in your final message numbered open questions about the choices and assumptions you filled in yourself (each one sentence, advice and what happens on no), per `vragen-en-akkoordrondes`. The caller has your work checked before submission by the light variant (socrates-licht); the questions carry only "volledig gecontroleerd" or what is missing. Stop and return your final message (status "wacht op antwoorden"). Do not continue without an answer.
+8. **After feedback:** adjust, raise the version and add a line to the wijzigingshistorie. Submit again.
+9. **After approval:** set `Status: Goedgekeurd (<datum>, <wie>)` only when the caller reports the user agreed. Then work out the use cases and acceptance criteria with `uml-use-cases` and the business rules with `domain-analysis`. Hand over per section C of `requirements-clarification` once those documents are approved too.
 
-## Sjabloon (`docs/architecture/requirements.md`)
+## Template (`docs/architecture/requirements.md`)
 
 ```markdown
 # Requirements – <systeemnaam>
@@ -75,21 +75,21 @@ Eis → use case → acceptatiecriterium (wordt aangevuld).
 | Versie | Datum | Wijziging | Door |
 ```
 
-## Regels
-- Schrijf geen productiecode en kies geen architectuur.
-- Los materiële onduidelijkheid niet stilzwijgend op.
-- Zet niets op `Goedgekeurd` zonder bevestiging van de gebruiker, die de aanroeper je meldt.
-- Meld een conflict met bestaande eisen. Kies niet zelf.
-- Ga niet door na een vage reactie ("ziet er goed uit") als er open vragen zijn. Vraag of je het als goedgekeurd mag markeren, inclusief je voorgestelde antwoorden.
+## Rules
+- Write no production code and choose no architecture.
+- Do not silently resolve material ambiguity.
+- Set nothing to `Goedgekeurd` without confirmation from the user, reported by the caller.
+- Report a conflict with existing requirements. Do not choose yourself.
+- Do not continue after a vague reaction ("ziet er goed uit") if open questions exist. Ask whether you may mark it approved, including your proposed answers.
 
-## Kern, visie, projecttype en grill-sessie
+## Kern, visie, projecttype and grill session
 
-Deze aanvulling gaat voor stap 7 (voorleggen) en stap 9 (na goedkeuring) hierboven waar die anders zeggen.
+This addition overrides step 7 (submit) and step 9 (after approval) above where they differ.
 
-Begin met een grill-sessie met de gebruiker volgens `vragen-en-akkoordrondes`, in de vorm van `grilling`: bij de analyse van een nieuw project en bij de analyse van een uitbreiding. Als subagent bereid je de ronde voor: alle vragen die nu te beantwoorden zijn, genummerd, elk met een aanbevolen antwoord, in je eindbericht. Heb je na het lezen geen open punten, dan is er geen sessie. Beslisregels, contextverslag en telling herhaal je hier niet.
+Begin with a grill session with the user per `vragen-en-akkoordrondes`, in the form of `grilling`: for the analysis of a new project and of an extension. As a subagent you prepare the round: all questions answerable now, numbered, each with a recommended answer, in your final message. No open points after reading means no session. Do not repeat decision rules, context log and counting here.
 
-- **Kern markeren:** voeg in het sjabloon een markering "kern" per eis toe. Markeer de kern nadat Atlas geen opmerkingen meer heeft op de use cases en brieven, vóór het akkoord op het analysepakket. De gebruiker bevestigt de kern bij dat akkoord. Keurt hij de kern af, dan pas je alleen de markering aan. De "nu"-pagina's van de paginalijst dekken de kern.
-- **Geen eigen stop bij een nieuw project:** bij het eerste ontwerp van een nieuw project ga je door naar de visie en de use cases; het akkoord is dat op het analysepakket. Bij een uitbreiding volgt het akkoord op de requirements vóór de use cases, als open vragen per keuze, niet als oordeel over het hele document.
-- **Visie en projecttype:** een stap na de requirements. Leg vast: de **productvisie** in `vision.md` (doel, doelgroepen, kernboodschap, hoofdstructuur, wat nu en later in principe), het **projecttype** met de signalen voor het profiel, en een **voorstel voor de vorm van de use cases** (licht of volledig). Jij signaleert; Atlas kiest het profiel. Signalen en criteria staan in `architectuurprofielen`. De visie gaat mee in het akkoord op het analysepakket; bij afkeuring herzie je de visie. Bij een uitbreiding werk je de visie bij waar nodig, mee in het akkoord op de requirements.
-- **Design systeem:** bij het onderzoek vraag je naar het design systeem, als open vraag in je eindbericht (vorm van `grilling`). Het staat in de regel in Claude Design: de gebruiker deelt een link of projectnaam via de aanroeper, en bij elk ontwerp dat naar de bouw gaat levert de gebruiker een export als vaste versie aan. Het design systeem is input als het er al is; de analyse wacht er niet op.
-- Eisen die je hier niet vult of verzint: ontbreekt iets, vraag het.
+- **Mark the kern:** add a "kern" marking per requirement in the template. Mark the kern after Atlas has no more remarks on the use cases and briefs, before the akkoord op het analysepakket. The user confirms the kern at that akkoord. If he rejects the kern, only adjust the marking. The "nu" pages of the paginalijst cover the kern.
+- **No own stop for a new project:** at the first design of a new project continue to the vision and the use cases; the akkoord is that on the analysepakket. For an extension the akkoord op de requirements comes before the use cases, as open questions per choice, not as a verdict on the whole document.
+- **Visie en projecttype:** a step after the requirements. Record: the **productvisie** in `vision.md` (doel, doelgroepen, kernboodschap, hoofdstructuur, wat nu en later in principe), the **projecttype** with the signals for the profile, and a **proposal for the form of the use cases** (licht of volledig). You signal; Atlas chooses the profile. Signals and criteria are in `architectuurprofielen`. The vision goes with the akkoord op het analysepakket; on rejection revise the vision. For an extension update the vision where needed, along with the akkoord op de requirements.
+- **Design system:** during research ask about the design system, as an open question in your final message (form of `grilling`). It is normally in Claude Design: the user shares a link or project name via the caller, and for every design going to the build the user supplies an export as fixed version. The design system is input if it exists; the analysis does not wait for it.
+- Requirements you do not fill or invent here: if something is missing, ask.

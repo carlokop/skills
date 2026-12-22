@@ -1,4 +1,4 @@
-<title>Organisatiemodel 1.0</title>
+<title>Organisatiemodel 1.0 (vervallen)</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{
@@ -111,6 +111,7 @@ select{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--lin
 ul.plain{margin:0;padding-left:18px}
 </style>
 <div class="wrap">
+<p role="alert" style="margin:0 0 16px;padding:12px 16px;border:2px solid #b42318;border-radius:8px;background:#fef3f2;color:#7a271a;font-weight:600">Vervallen (CHG-087, 2026-12-22): geldend is het dev-loop-eindontwerp (<code>docs/dev-loop/organisatie/eindontwerp.html</code>). Deze plaat toont model 1.0 van vóór CHG-087 en wordt niet meer bijgewerkt.</p>
 <div class="top">
 <div>
 <h1>Organisatiemodel 1.0</h1>
@@ -129,7 +130,7 @@ ul.plain{margin:0;padding-left:18px}
 <div class="seg" role="tablist" id="ptabs"></div>
 <div class="card" id="pinfo"></div>
 <div class="btns"><button class="btn" id="prev">Vorige stap</button><button class="btn" id="next">Volgende stap</button><button class="btn" id="play">Speel af</button></div>
-<div class="legend" id="leg-seq"><span>Kolommen: Carlo, hoofdsessie, Socrates, Atlas en de controleurs</span><span>Volle pijl: opdracht, vraag of melding</span><span>Stippelpijl: antwoord of eindbericht</span><span>Kader loop: herhaalde ronde (vragen, toets, controle)</span><span>Kader alt: goedgekeurd of afgekeurd, met de terugkeer</span><span>Kader par: tegelijk</span><span>(K1) t/m (K9): kanaal, zie Communicatie</span><span>Blauw gestippeld kader "Document:": hier ontstaat een document; "leest ..." in een pijl: dat document gaat naar de ander</span></div>
+<div class="legend" id="leg-seq"><span>Kolommen: Carlo, hoofdsessie, Socrates, Atlas en de controleurs</span><span>Volle pijl: opdracht, vraag of melding</span><span>Stippelpijl: antwoord of eindbericht</span><span>Kader loop: herhaalde ronde (vragen, toets, controle)</span><span>Kader alt: goedgekeurd of afgekeurd, met de terugkeer</span><span>Kader par: tegelijk</span><span>(K1) t/m (K10): kanaal, zie Communicatie</span><span>Blauw gestippeld kader "Document:": hier ontstaat een document; "leest ..." in een pijl: dat document gaat naar de ander</span></div>
 <div class="legend" id="leg-flow" hidden><span>Rechthoek: stap</span><span>Ruit: beslispunt</span><span>Zeshoek: akkoord van Carlo (GOV)</span><span>Stippellijn: terugloop of afwijking</span><span>"(PRC-03)" bij een akkoord: dat loopt via de akkoord-poort; zie de knoppen onder het diagram.</span></div>
 <div class="legend"><span>Skillstatus:</span><span class="tag b">bestaat</span><span class="tag u">uitbreiden</span><span class="tag n">nieuw</span><span class="tag o">onbekend (andere plugin, OPEN-33)</span></div>
 <div class="grid">
@@ -155,7 +156,7 @@ ul.plain{margin:0;padding-left:18px}
     GOV17{{"GOV-17 Akkoord voorlopig sliceplan (PRC-03)"}}
   end
   subgraph hs["AGT-08 Hoofdsessie (ROL-02)"]
-    A2["ACT-01.2 Opdracht vastleggen en doorgeven aan de analist"]
+    A2["ACT-01.2 Opdracht vastleggen en doorgeven aan de analist; Jira-project vragen (ASM-126)"]
     A8["ACT-01.8 Architectuur en paginaontwerp laten starten"]
     A29["ACT-01.29 Later-pagina's op uitbreidingslijst zetten"]
   end
@@ -213,6 +214,8 @@ ul.plain{margin:0;padding-left:18px}
     GOVW{{"Pakket: GOV-15 / GOV-11 / GOV-17 (PRC-03)"}}
     GOV06{{"GOV-06 Akkoord bouwcontract per slice (PRC-03)"}}
     GOV18{{"GOV-18 Akkoord backlog per slice (PRC-03)"}}
+    JQ(["Sleutel van het Jira-project (K4)"])
+    GOV08{{"GOV-08 Escalatiebesluit (via ACT-04.53)"}}
   end
   subgraph hs["AGT-08 Hoofdsessie (ROL-02)"]
     G8{"G-02.8 loopt er al een doorloop?"}
@@ -221,8 +224,14 @@ ul.plain{margin:0;padding-left:18px}
     G9{"G-02.9 slice uit het plan of wens?"}
     A53["ACT-02.53 Vaste controles uitvoeren"]
     G11{"G-02.11 slagen de vaste controles?"}
-    A11["ACT-02.11 Backlog-items maken uit de werkpakketten"]
-    A54["ACT-02.54 Backlog gereed controleren"]
+    G15{"G-02.15 Jira-project bekend?"}
+    A59["ACT-02.59 Jira-project vragen en vastleggen"]
+    A11["ACT-02.11 Backlog-items maken uit de werkpakketten (concept: epic, taken, subtaken)"]
+    A54["ACT-02.54 Backlog gereed controleren (concept)"]
+    A60["ACT-02.60 Backlog-items in Jira zetten (To Do)"]
+    A61["ACT-02.61 Backlog in Jira controleren"]
+    G16{"G-02.16 backlog compleet in Jira?"}
+    W(["Doorloop wacht op Jira; melding bij elke opening, daarna opnieuw"])
     A17["ACT-02.17 Uitbreidingslijst en stand bijwerken"]
   end
   subgraph soc["AGT-02 Socrates (ROL-03), begintak"]
@@ -286,14 +295,25 @@ ul.plain{margin:0;padding-left:18px}
   A9 --> GOV06
   GOV06 -. afgekeurd: PRC-05 .-> A8
   GOV06 -- akkoord --> A53 --> G11
-  G11 -- ja --> A11 --> A54 --> GOV18
+  G11 -- ja --> G15
+  G15 -- ja --> A11
+  G15 -- nee --> A59 --> JQ --> G15
+  G15 -. tweede poging zonder bruikbaar project .-> GOV08
+  G15 -. Jira niet bereikbaar .-> W
+  A11 --> A54 --> GOV18
   G11 -. werkpakket .-> A9
   G11 -. revisie wijkt af .-> A58 --> G14
   G14 -- nee --> GOV06
   G14 -. ja: contract herzien .-> A8
   G11 -. nieuwe scope: PRC-04 en GOV-12 .-> A9
   GOV18 -. afgekeurd: PRC-05 .-> A11
-  GOV18 -- akkoord --> A17 --> E(["Backlog gereed"])</pre>
+  GOV18 -- akkoord --> A60 --> A61 --> G16
+  G16 -- ja, concept weg --> A17 --> E(["Backlog gereed in Jira"])
+  G16 -. nee: ontbrekend of fout item .-> A60
+  G16 -. na 2 herstelrondes .-> GOV08
+  G16 -. Jira niet bereikbaar, concept blijft .-> W
+  A60 -. Jira niet bereikbaar .-> W
+  W -. na 2 mislukte pogingen .-> GOV08</pre>
 <pre class="dia-src" id="dia-PRC-03" hidden>flowchart TB
   subgraph maker["Maker: AGT-02, AGT-03, of AGT-08 bij GOV-18"]
     A1["ACT-03.1 Document ter goedkeuring indienen"]
@@ -465,6 +485,9 @@ ul.plain{margin:0;padding-left:18px}
   par G-01.7 tegelijk
     H->>S: ACT-01.2 opdracht vastgelegd, Socrates gestart (K1)
     Note over H: Document: stand van de keten (docs/stand-van-de-keten.md)
+    H->>C: ACT-01.2 welk Jira-project hoort bij dit project? (K4)
+    C-->>H: ACT-01.2 sleutel, Socrates wacht er niet op
+    Note over H: Document: sleutel van het Jira-project in de stand, project nagelopen (ASM-126)
   and design systeem
     Note over C: ACT-01.52 design systeem maken, export in docs/design/ (K5)
     Note over C: Document: design systeem, export als vaste versie (docs/design/)
@@ -689,8 +712,12 @@ ul.plain{margin:0;padding-left:18px}
     Note over H,C: ACT-02.53 via PRC-04, met een contextverslag, naar GOV-12
   end
   Note over C,H: G-02.11 controle 1 na 2 rondes, of controle 3 de tweede keer voor dezelfde slice, dan GOV-08
-  Note over H: ACT-02.11 backlog-items maken in docs/backlog/todo/, leest bouwcontract en werkpakketten (K5)
-  Note over H: Document: per taak een taakbestand en per slice een epic-bestand (docs/backlog/todo/), in de kop verwijzingen naar CLAUDE.md, AGENTS.md, het conventiebestand en CONSTRAINTS.md
+  opt G-02.15 geen bruikbaar Jira-project
+    H->>C: ACT-02.59 welk Jira-project? (K4)
+    C-->>H: ACT-02.59 sleutel, na 2 antwoorden zonder bruikbaar project opties (GOV-08 via ACT-04.53)
+  end
+  Note over H: ACT-02.11 backlog-items maken als concept, leest bouwcontract en werkpakketten (K5)
+  Note over H: Document: concept van epic, taken en subtaken (docs/backlog-concept-S01.md voor slice S01), per taak "Lees eerst" met CLAUDE.md, AGENTS.md, het conventiebestand en CONSTRAINTS.md
   opt vraag over de werkpakketten (ASM-109)
     H->>A: ACT-02.11 vraag aan Atlas (K1 of K3)
     A-->>H: ACT-02.11 antwoord (K2)
@@ -698,7 +725,7 @@ ul.plain{margin:0;padding-left:18px}
   end
   Note over H: ACT-02.54 backlog gereed controleren
   loop GOV-18 toets door Atlas, hoogstens 2 toetsrondes (PRC-03)
-    H->>A: GOV-18 backlog-items toetsen, leest taak- en epicbestanden (K1, volgende ronde K1 of K3, K5)
+    H->>A: GOV-18 backlog-items toetsen, leest het concept (K1, volgende ronde K1 of K3, K5)
     A-->>H: GOV-18 opmerkingen of geen (K2)
     Note over H: ACT-03.7 bij opmerkingen verwerkt de hoofdsessie ze zelf
   end
@@ -706,6 +733,11 @@ ul.plain{margin:0;padding-left:18px}
   H->>C: GOV-18 vragen over de backlog van de slice (K4)
   alt goedgekeurd
     C-->>H: GOV-18 akkoord
+    Note over H: ACT-02.60 items in Jira zetten, To Do (K10), sleutel van het epic in de stand
+    Note over H: ACT-02.61 Jira tegen het concept controleren (G-02.16), na 2 herstelrondes GOV-08, daarna het concept weg
+    opt Jira niet bereikbaar
+      Note over H: wacht op Jira in de stand, melding bij de dagstart, opnieuw bij elke opening, na 2 mislukte pogingen GOV-08 via ACT-04.53
+    end
     Note over H: ACT-02.17 uitbreidingslijst en stand bijwerken, doorloop af
     Note over H: Document: uitbreidingslijst bijgewerkt (ASM-96), doorloop afgesloten in de stand (docs/stand-van-de-keten.md)
   else afgekeurd
@@ -858,8 +890,8 @@ ul.plain{margin:0;padding-left:18px}
       C-->>H: ACT-07.3 ja of nee (G-07.3)
       Note over H: ja, dan eerst ACT-07.1
     end
-    Note over H: ACT-07.4 dagstart, leest de taakbestanden in docs/backlog/todo/ en in-progress/ en de stand (K5), open taken van de lopende slice tellen
-    H->>C: ACT-07.4 melding van wat op jou wacht (K6)
+    Note over H: ACT-07.4 dagstart, leest de open taken van de lopende slice in Jira (K10) en de stand (K5), open taken tellen
+    H->>C: ACT-07.4 melding van wat op jou wacht, ook een doorloop die op Jira wacht (K6)
     opt G-07.2 10 of minder open items
       Note over H: PRC-02 starten (G-02.8)
     end
@@ -899,13 +931,13 @@ const CODES={"ROL-01":"project owner (Carlo)","ROL-02":"regie","ROL-03":"busines
 "FND-005":"veel akkoordpoorten bij Carlo","FND-013":"orchestrator zonder eigen ritme","FND-018":"alles na analyse hangt aan Atlas","FND-022":"opdeling, plan en taken zonder controle","FND-033":"geen ontwerper behalve Carlo","FND-044":"intern ontwerp zonder tweede lezer","FND-088":"regie verbiedt backlog-items","FND-089":"keten van regie past niet op 1.0","FND-090":"socrates-licht dekt brieven niet","FND-091":"atlas-licht dekt ontwerp en plan niet","FND-092":"stand en rondes niet vast bewaard","FND-093":"akkoord zonder eigen bewijs","FND-094":"taken van Dr. Evil zonder skill","FND-095":"juridische keuzes zonder plek","FND-096":"hoofdsessie als enig knooppunt","FND-097":"slice 1 twee keer goedgekeurd","FND-098":"toets van backlog-items alleen op verzoek","FND-099":"nacontrole en uitgang niet in de skills","FND-100":"gedeelde skills in twee kopieën","FND-101":"skills van Atlas botsen met het model","FND-102":"Paperclip-resten in de skills","FND-103":"controleur beoordeelt ontwerpkeuze niet","FND-104":"regelbestanden buiten de grens van Atlas","FND-105":"regelbestanden: laden en lezen",
 "PRP-072":"regie uitbreiden met backlog en slice-loop","PRP-073":"controle socrates-licht uitbreiden","PRP-074":"controle atlas-licht uitbreiden","PRP-075":"stand van de keten in de klantrepo","PRP-076":"cron herstellen en inhaalcheck bij openen","PRP-077":"skill voor backlog-items en controles","PRP-078":"juridische keuzes in de analyse","PRP-079":"slice 1 alleen in het sliceplan-akkoord","PRP-080":"toets van backlog-items standaard","PRP-081":"nacontrole en uitgang in de akkoordskills","PRP-082":"skills van Atlas gelijktrekken","PRP-083":"gedeelde skills gelijk houden","PRP-084":"kwaliteitslat en regelbestanden bij Atlas","PRP-085":"vaste sessie Socrates en Atlas in de skills",
 "OPEN-11":"proefrun van de skills","OPEN-13":"drempel voor aparte agent naast Atlas","OPEN-25":"telregel koppelen","OPEN-31":"desktop-taak zonder open app?","OPEN-32":"melding van achtergrond-subagent","OPEN-33":"skills over plugins heen","OPEN-35":"plek van de ontwerp-export","OPEN-36":"memory voor de stand","OPEN-38":"verloopt een cron-taak?","OPEN-39":"bewaartermijn transcript hoofdsessie","OPEN-40":"cron in VS Code-extensie?","OPEN-41":"cron terwijl Claude bezig is?","OPEN-42":"open werk in Paperclip?","OPEN-43":"export uit Paperclip mogelijk?","OPEN-44":"routines van Dr. Evil nog aan?","OPEN-45":"hoe komt regie in de hoofdsessie?","OPEN-46":"blokkademelding zonder skill genoeg?","OPEN-47":"hoe publiceert de hoofdsessie een Artifact?","OPEN-49":"geneste subagent later te hervatten?","OPEN-50":"agent uit een andere plugin starten?","OPEN-51":"permissieprompts van een geneste subagent?","OPEN-52":"geneste subagent als de starter stopt?","OPEN-53":"starten beperken tot één agent?","ASM-123":"productkeuze in de sessie direct aan Carlo","ASM-124":"vaste sessie Socrates en Atlas met lopend verslag",
-"ASM-26":"oordeel per document bij ontwerppakket","ASM-28":"Carlo is de ontwerper","ASM-39":"uitbreidingslijst zonder controleur","ASM-58":"controleur bij het contextverslag","ASM-79":"eigen hoofdsessie per klantproject","ASM-83":"Atlas toetst backlog-items","ASM-87":"één rol voor de controleurs","ASM-88":"Atlas genereert diagrammen in de keten","ASM-90":"controle vastgelopen na 2 rondes","ASM-96":"uitbreidingslijst in de klantrepo","ASM-102":"naam en inhoud van een taakbestand","ASM-103":"Carlo eindverantwoordelijk via akkoorden","ASM-104":"stand in één bestand van de hoofdsessie","ASM-107":"Paperclip-skills uit de repo","ASM-108":"één doorloop aanbevolen vóór uitzetten","ASM-109":"hoofdsessie mag Atlas vragen stellen","ASM-110":"eigen werk hoofdsessie zonder tweede lezer","ASM-113":"Atlas vult bestaande regelbestanden aan","ASM-117":"CLAUDE.md verwijst, importeert niet","ASM-120":"regelbestanden bijwerken na slice 1","ASM-121":"commands in CLAUDE.md voorlopig",
+"ASM-26":"oordeel per document bij ontwerppakket","ASM-28":"Carlo is de ontwerper","ASM-39":"uitbreidingslijst zonder controleur","ASM-58":"controleur bij het contextverslag","ASM-79":"eigen hoofdsessie per klantproject","ASM-83":"Atlas toetst backlog-items","ASM-87":"één rol voor de controleurs","ASM-88":"Atlas genereert diagrammen in de keten","ASM-90":"controle vastgelopen na 2 rondes","ASM-96":"uitbreidingslijst in de klantrepo","ASM-102":"naam en inhoud van een Jira-taak","ASM-126":"eigen Jira-project per klant","ASM-127":"rest van de loop blijft","ASM-128":"conceptbestand per slice","B-58":"backlog in Jira","FND-107":"Atlas leest Jira niet","OPEN-55":"Jira-koppeling in de hoofdsessie?","G-02.15":"Jira-project bekend?","G-02.16":"backlog compleet in Jira?","ASM-103":"Carlo eindverantwoordelijk via akkoorden","ASM-104":"stand in één bestand van de hoofdsessie","ASM-107":"Paperclip-skills uit de repo","ASM-108":"één doorloop aanbevolen vóór uitzetten","ASM-109":"hoofdsessie mag Atlas vragen stellen","ASM-110":"eigen werk hoofdsessie zonder tweede lezer","ASM-113":"Atlas vult bestaande regelbestanden aan","ASM-117":"CLAUDE.md verwijst, importeert niet","ASM-120":"regelbestanden bijwerken na slice 1","ASM-121":"commands in CLAUDE.md voorlopig",
 "GS1":"grill-sessie bij de analyse","GS2":"grill-sessie bij de use cases","GS3":"grill-sessie bij de toets door Atlas","GS4":"grill-sessie bij de architectuurkeuze","GS9":"grill-sessie bij analyse van wens","GS10":"grill-sessie bij use cases van wens","GS11":"grill-sessie bij toets van wens","GS14":"grill-sessie bij wijziging van architectuur",
-"K1":"agent starten","K2":"eindbericht","K3":"hervatten met SendMessage","K4":"vragendialoog","K5":"bestand in de klantrepo","K6":"gesprek in de hoofdsessie","K7":"cron-taak","K8":"sessie openen of hervatten","K9":"projectinstructies",
-"G-01.7":"opdracht en design systeem tegelijk starten","G-01.4":"toets nieuwe klant: use cases of brieven aanpassen?","G-01.8":"analysepakket en design systeem samenvoegen","G-01.9":"architectuurkeuze en ontwerpen samenvoegen","G-01.6":"welk architectuurprofiel is goedgekeurd?","G-02.8":"loopt er al een doorloop?","G-02.1":"is de volgende slice of wens duidelijk?","G-02.9":"slice uit het plan of wens?","G-02.11":"slagen de vaste controles?","G-02.2":"zijn eisen en brieven al goedgekeurd?","G-02.5":"toets uitbreiding: use cases of brieven aanpassen?","G-02.7":"is er een ontwerp nodig?","G-02.3":"raakt de wens het globale ontwerp?","G-02.12":"ontwerp per slice nodig?","G-02.13":"raakt de slice het globale ontwerp?","G-02.10":"eerste slice van het project?","G-02.14":"blijft er een inhoudelijke wijziging?","G-03.5":"nieuwe keuze uit de verwerking?","G-03.3":"controle naar Carlo?","G-03.6":"antwoord afwijkend van advies?","G-03.2":"volledig gecontroleerd?","G-03.7":"verwerking in orde?","G-03.4":"uitkomst van de beoordeling?","G-04.2":"zijn er nog open punten?","G-04.53":"is Carlo de ontvanger?","G-04.51":"twee rondes zonder voortgang?","G-04.1":"wijziging of productkeuze nodig?","G-04.52":"bevestigt ontvanger het contextverslag?","G-05.1":"is dit de derde afkeuring?","G-05.2":"doorgaan of stoppen?","G-06.3":"tweede melding van dezelfde blokkade?","G-06.2":"kan de hoofdsessie het oplossen?","G-07.1":"weekmoment gemist?","G-07.2":"10 of minder open items?","G-07.3":"gemist weekmoment alsnog?"};
+"K1":"agent starten","K2":"eindbericht","K3":"hervatten met SendMessage","K4":"vragendialoog","K5":"bestand in de klantrepo","K6":"gesprek in de hoofdsessie","K7":"cron-taak","K8":"sessie openen of hervatten","K9":"projectinstructies","K10":"Jira",
+"G-01.7":"opdracht en design systeem tegelijk starten","G-01.4":"toets nieuwe klant: use cases of brieven aanpassen?","G-01.8":"analysepakket en design systeem samenvoegen","G-01.9":"architectuurkeuze en ontwerpen samenvoegen","G-01.6":"welk architectuurprofiel is goedgekeurd?","G-02.8":"loopt er al een doorloop?","G-02.1":"is de volgende slice of wens duidelijk?","G-02.9":"slice uit het plan of wens?","G-02.11":"slagen de vaste controles?","G-02.2":"zijn eisen en brieven al goedgekeurd?","G-02.5":"toets uitbreiding: use cases of brieven aanpassen?","G-02.7":"is er een ontwerp nodig?","G-02.3":"raakt de wens het globale ontwerp?","G-02.12":"ontwerp per slice nodig?","G-02.13":"raakt de slice het globale ontwerp?","G-02.10":"eerste slice van het project?","G-02.14":"blijft er een inhoudelijke wijziging?","G-02.15":"Jira-project bekend?","G-02.16":"backlog compleet in Jira?","G-03.5":"nieuwe keuze uit de verwerking?","G-03.3":"controle naar Carlo?","G-03.6":"antwoord afwijkend van advies?","G-03.2":"volledig gecontroleerd?","G-03.7":"verwerking in orde?","G-03.4":"uitkomst van de beoordeling?","G-04.2":"zijn er nog open punten?","G-04.53":"is Carlo de ontvanger?","G-04.51":"twee rondes zonder voortgang?","G-04.1":"wijziging of productkeuze nodig?","G-04.52":"bevestigt ontvanger het contextverslag?","G-05.1":"is dit de derde afkeuring?","G-05.2":"doorgaan of stoppen?","G-06.3":"tweede melding van dezelfde blokkade?","G-06.2":"kan de hoofdsessie het oplossen?","G-07.1":"weekmoment gemist?","G-07.2":"10 of minder open items?","G-07.3":"gemist weekmoment alsnog?"};
 const PROC={
 "PRC-01":{soort:"primair (UC1)",doel:"Een opdracht voor een website of applicatie omzetten in een goedgekeurde analyse, een goedgekeurde richting met de op de ontwerpen afgestemde paginabrieven, een goedgekeurd technisch ontwerp (bij maatwerk het ontwerpklassendiagram met databasemodel) en een goedgekeurd voorlopig sliceplan.",start:"Carlo geeft de opdracht in de hoofdsessie; de klantrepo bestaat (ASM-79).",einde:"GOV-11 en GOV-17 goedgekeurd; PRC-02 start voor slice 1.",gov:"GOV-10, GOV-15, GOV-11, GOV-17",versie:"1.0.9"},
-"PRC-02":{soort:"primair (UC2, herhaalbaar)",doel:"Voor de volgende slice het program design (ontwerp per slice waar nodig, implementatieplan met werkpakketten, bouwcontract) maken, en daarmee het backlog in docs/backlog/ vullen. Optioneel eerst een nieuwe wens verwerken.",start:"Weekmoment, dagstart, verzoek van Carlo of einde van PRC-01. GOV-17 is goedgekeurd voor dit project, en er loopt geen andere doorloop.",einde:"GOV-18 goedgekeurd: backlog van de slice staat in de klantrepo.",gov:"GOV-07, GOV-06, GOV-18; in de wens-tak ook GOV-10, GOV-15, GOV-11, GOV-17",versie:"1.0.19"},
+"PRC-02":{soort:"primair (UC2, herhaalbaar)",doel:"Voor de volgende slice het program design (ontwerp per slice waar nodig, implementatieplan met werkpakketten, bouwcontract) maken, en daarmee het backlog in Jira vullen (B-58). Optioneel eerst een nieuwe wens verwerken.",start:"Weekmoment, dagstart, verzoek van Carlo of einde van PRC-01. GOV-17 is goedgekeurd voor dit project, en er loopt geen andere doorloop.",einde:"GOV-18 goedgekeurd: backlog van de slice staat in Jira en is gecontroleerd (G-02.16).",gov:"GOV-07, GOV-06, GOV-18; in de wens-tak ook GOV-10, GOV-15, GOV-11, GOV-17",versie:"1.0.19"},
 "PRC-03":{soort:"subproces",doel:"Een deliverable laten goedkeuren of afkeuren door Carlo via korte vragen, na controle door een lichte variant (bij GOV-18 na de toets door Atlas); met nacontrole als een antwoord afwijkt van het advies.",start:"Document ter goedkeuring ingediend; de controle is de eerste stap.",einde:"Goedgekeurd; afgekeurd naar PRC-05 (bij GOV-12 terug naar PRC-04); of escalatiebesluit.",gov:"alle akkoorden; GOV-08",versie:"1.0.10"},
 "PRC-04":{soort:"subproces",doel:"Een vraag, of de context voor een stap, in grill-vorm afhandelen met wie erover gaat, via de hoofdsessie, tot een bevestigd contextverslag, met een uitgang. Ook vragen aan Carlo. Tussen Socrates en Atlas één vaste sessie met één lopend contextverslag; de hoofdsessie geeft elk bericht letterlijk door (B-50, ASM-124). Een productkeuze midden in de sessie gaat direct naar Carlo (ASM-123).",start:"Een agent, of de hoofdsessie bij een vraag aan Atlas over de werkpakketten (ASM-109), heeft een vraag die het werk blokkeert, of begint een stap met een grill-moment.",einde:"Bevestigd contextverslag, wijzigingsverzoek (GOV-12), GOV-08 of blokkade.",gov:"GOV-12, GOV-08",versie:"1.0.28"},
 "PRC-05":{soort:"subproces",doel:"Een afgekeurd document terug naar de maker; bij de derde afkeuring escaleren naar Carlo.",start:"Afkeuring met reden.",einde:"Herzien en opnieuw ter goedkeuring, of escalatie.",gov:"GOV-08",versie:"1.0.9"},
@@ -916,7 +948,7 @@ const STEPS={
 "PRC-01":[
 ["ACT-01.1","Opdracht geven","ROL-01","ROL-01","ROL-01","—","—","AGT-08",[],M],
 ["ACT-01.52","Design systeem maken en aanleveren","ROL-01","ROL-01","ROL-01","— (eigen ontwerp, ASM-28)","—","AGT-08",[],M],
-["ACT-01.2","Opdracht vastleggen en doorgeven aan de analist","AGT-08","ROL-02","—","—","—","ROL-03",[["regie","b"]]],
+["ACT-01.2","Opdracht vastleggen en doorgeven aan de analist","AGT-08","ROL-02","—","—","ROL-01 (Jira-project, B-58)","ROL-03",[["regie","b"],["backlog-regie","u"]]],
 ["ACT-01.3","Plan, bedrijf en domein onderzoeken","AGT-02","ROL-03","—","AGT-09 in PRC-03","ROL-01 (GS1)","AGT-08",[["requirements-analysis","b"],["domain-analysis","b"],["vragen-en-akkoordrondes","b"],["grilling","o"],["idea-refine","o"]]],
 ["ACT-01.6","Analysedocument opstellen","AGT-02","ROL-03","ROL-01 (GOV-10)","AGT-09 in PRC-03","—","AGT-08",[["requirements-analysis","b"],["domain-analysis","b"],["domain-modeling","o"],["spec-driven-development","o"]]],
 ["ACT-01.26","Visie en projecttype vastleggen","AGT-02","ROL-03","ROL-01 (GOV-10)","AGT-09 in PRC-03 (FND-090)","—","AGT-08",[["requirements-analysis","b"],["architectuurprofielen","b"],["idea-refine","o"]]],
@@ -935,9 +967,9 @@ const STEPS={
 ["ACT-01.13","Klassendiagram opstellen bij maatwerk (P3)","AGT-03","ROL-04","ROL-01 (GOV-11)","AGT-10 in PRC-03","—","AGT-08",[["architect-modeling","b"],["uml-class-diagram","b"],["ontwerppagina","b"]]],
 ["ACT-01.24","Databaseontwerp kern opstellen bij maatwerk (P3)","AGT-03","ROL-04","ROL-01 (GOV-11)","AGT-10 in PRC-03","—","AGT-08",[["architect-database","b"],["architect-modeling","b"],["ontwerppagina","b"],["domain-modeling","o"],["doubt-driven-development","o"]]],
 ["ACT-01.16","Voorlopig sliceplan opstellen","AGT-03","ROL-04","ROL-01 (GOV-17)","AGT-10 in PRC-03 (FND-091)","—","AGT-08",[["architect-vertical-slices","b"],["planning-and-task-breakdown","o"]]],
-["ACT-01.29","Later-pagina's op uitbreidingslijst zetten","AGT-08","ROL-02","ROL-01 (volgorde, ASM-96)","— (bewust, ASM-39)","—","ROL-01",[["backlog-regie","b"]]]],
+["ACT-01.29","Later-pagina's op uitbreidingslijst zetten","AGT-08","ROL-02","ROL-01 (volgorde, ASM-96)","— (bewust, ASM-39)","—","ROL-01",[["backlog-regie","u"]]]],
 "PRC-02":[
-["ACT-02.1","Volgende slice of wens bepalen","AGT-08","ROL-02","ROL-02 (G-02.1)","—","—","ROL-01",[["backlog-regie","b"]]],
+["ACT-02.1","Volgende slice of wens bepalen","AGT-08","ROL-02","ROL-02 (G-02.1)","—","—","ROL-01",[["backlog-regie","u"]]],
 ["ACT-02.2","Volgende slice of wens kiezen","ROL-01","ROL-01","ROL-01 (GOV-07)","—","—","AGT-08",[],M],
 ["ACT-02.3","Eisen van de wens analyseren","AGT-02","ROL-03","ROL-01 (GOV-10)","AGT-09 in PRC-03","ROL-01 (GS9)","AGT-08",[["requirements-analysis","b"],["domain-analysis","b"],["vragen-en-akkoordrondes","b"],["grilling","o"]]],
 ["ACT-02.12","Use cases van de wens opstellen","AGT-02","ROL-03","ROL-01 (GOV-10)","AGT-09 in PRC-03; toets AGT-03","ROL-01 (GS10)","AGT-08",[["uml-use-cases","b"],["vragen-en-akkoordrondes","b"],["grilling","o"]]],
@@ -953,10 +985,13 @@ const STEPS={
 ["ACT-02.58","Leesbare versie opnieuw maken","AGT-03","ROL-04","ROL-04 (G-02.14)","AGT-10 in PRC-03 bij GOV-06","—","AGT-08",[["architect-api-contracts","b"]]],
 ["ACT-02.57","Conventiebestand, kwaliteitslat en regelbestanden opstellen (slice 1)","AGT-03","ROL-04","— (geen akkoord)","AGT-10, lichte controle (PRP-074)","—","AGT-08",[["regelbestanden-en-kwaliteitslat","b"],["architect-conventions","b"],["constraint-driven-development","o"],["context-engineering","o"]]],
 ["ACT-02.9","Implementatieplan opstellen","AGT-03","ROL-04","ROL-01 (GOV-06, bij een voorwaarde)","AGT-10 in PRC-03 (FND-091)","—","AGT-08",[["architect-implementation-plan","b"],["planning-and-task-breakdown","o"],["documentation-and-adrs","o"]]],
-["ACT-02.53","Vaste controles uitvoeren","AGT-08","ROL-02","ROL-02 (G-02.11)","— (mechanisch)","—","ROL-04 (bij een fout)",[["backlog-regie","b"]]],
-["ACT-02.11","Backlog-items maken uit de werkpakketten","AGT-08","ROL-02","ROL-01 (GOV-18)","AGT-03 (toets, ASM-83)","ROL-04","ROL-01",[["backlog-regie","b"]]],
-["ACT-02.54","Backlog gereed controleren","AGT-08","ROL-02","ROL-02","AGT-03 (toets, ASM-83)","—","—",[["backlog-regie","b"]]],
-["ACT-02.17","Uitbreidingslijst en stand bijwerken","AGT-08","ROL-02","—","— (ASM-39)","—","ROL-01",[["backlog-regie","b"]]]],
+["ACT-02.53","Vaste controles uitvoeren","AGT-08","ROL-02","ROL-02 (G-02.11)","— (mechanisch)","—","ROL-04 (bij een fout)",[["backlog-regie","u"]]],
+["ACT-02.59","Jira-project vragen en vastleggen","AGT-08","ROL-02","ROL-01 (sleutel)","—","—","—",[["backlog-regie","u"]]],
+["ACT-02.11","Backlog-items maken uit de werkpakketten","AGT-08","ROL-02","ROL-01 (GOV-18)","AGT-03 (toets, ASM-83)","ROL-04","ROL-01",[["backlog-regie","u"]]],
+["ACT-02.54","Backlog gereed controleren","AGT-08","ROL-02","ROL-02","AGT-03 (toets, ASM-83)","—","—",[["backlog-regie","u"]]],
+["ACT-02.60","Backlog-items in Jira zetten","AGT-08","ROL-02","—","— (mechanisch, na GOV-18; ACT-02.61)","—","ROL-01",[["backlog-regie","u"]]],
+["ACT-02.61","Backlog in Jira controleren","AGT-08","ROL-02","ROL-02 (G-02.16)","— (ASM-110)","—","—",[["backlog-regie","u"]]],
+["ACT-02.17","Uitbreidingslijst en stand bijwerken","AGT-08","ROL-02","—","— (ASM-39)","—","ROL-01",[["backlog-regie","u"]]]],
 "PRC-03":[
 ["ACT-03.1","Document ter goedkeuring indienen","maker","rol van de maker","—","controleur van de poort","—","AGT-08",[["vragen-en-akkoordrondes","b"],["regie","b"]],"regie alleen bij AGT-08 als maker (GOV-18)"],
 ["ACT-03.5","Controle laten uitvoeren","AGT-08","ROL-02","—","—","—","maker",[["regie","b"]]],
@@ -1001,15 +1036,15 @@ const STEPS={
 ["ACT-06.5","Blokkade escaleren","AGT-08","ROL-02","—","—","agent","ROL-01",[["regie","b"]]],
 ["ACT-06.7","Escalatiebesluit uitvoeren","AGT-08","ROL-02","ROL-01 (GOV-08)","—","—","agent",[["regie","b"]]]],
 "PRC-07":[
-["ACT-07.1","Weekmoment uitvoeren","AGT-08","ROL-02","ROL-01 (GOV-07, als het plan de volgorde niet bepaalt)","—","—","ROL-01",[["backlog-regie","b"]]],
-["ACT-07.2","Cron-taak controleren en zo nodig opnieuw aanzetten","AGT-08","ROL-02","—","—","—","ROL-01 (als hij opnieuw is aangezet)",[["backlog-regie","b"]]],
-["ACT-07.3","Gemist weekmoment melden","AGT-08","ROL-02","ROL-01 (G-07.3)","—","—","ROL-01",[["backlog-regie","b"]]],
-["ACT-07.4","Dagstart uitvoeren","AGT-08","ROL-02","ROL-02 (G-07.2)","—","—","ROL-01",[["backlog-regie","b"]]]]};
+["ACT-07.1","Weekmoment uitvoeren","AGT-08","ROL-02","ROL-01 (GOV-07, als het plan de volgorde niet bepaalt)","—","—","ROL-01",[["backlog-regie","u"]]],
+["ACT-07.2","Cron-taak controleren en zo nodig opnieuw aanzetten","AGT-08","ROL-02","—","—","—","ROL-01 (als hij opnieuw is aangezet)",[["backlog-regie","u"]]],
+["ACT-07.3","Gemist weekmoment melden","AGT-08","ROL-02","ROL-01 (G-07.3)","—","—","ROL-01",[["backlog-regie","u"]]],
+["ACT-07.4","Dagstart uitvoeren","AGT-08","ROL-02","ROL-02 (G-07.2)","—","—","ROL-01",[["backlog-regie","u"]]]]};
 /* Input en resultaat per stap, uit 'activiteiten' in register.yaml (ingekort) */
 const IO={
 "ACT-01.1":["wens van de klant","opdracht in de hoofdsessie van het project; klantrepo bestaat (ASM-79)"],
 "ACT-01.52":["opdracht, huisstijl van de klant","design systeem in Claude Design, met een export als vaste versie in docs/design/ van de klantrepo (OPEN-35, B-44)"],
-"ACT-01.2":["opdracht","stand van de keten aangemaakt in de klantrepo; Socrates gestart met een zelfstandige opdracht"],
+"ACT-01.2":["opdracht; antwoord van Carlo over het Jira-project","stand van de keten aangemaakt in de klantrepo; Socrates gestart met een zelfstandige opdracht; Carlo gevraagd naar de sleutel van het Jira-project (K4), in de stand en nagelopen (ASM-126); Socrates wacht er niet op (B-58)"],
 "ACT-01.3":["opdracht, design systeem als het er al is","inzicht en vragen; contextverslag als er iets besproken is"],
 "ACT-01.6":["antwoorden, onderzoek","requirements (FR, NFR, juridische keuzes) en bedrijfsregels"],
 "ACT-01.26":["requirements, antwoorden, onderzoek","visie met projecttype en signalen voor het profiel; vorm van de use cases"],
@@ -1046,8 +1081,11 @@ const IO={
 "ACT-02.57":["technisch ontwerp, design systeem, patroonbibliotheek, goedgekeurde NFR's, architectuurkeuze en ADR's, bestaande CLAUDE.md en AGENTS.md","conventiebestand met UI-conventies; CONSTRAINTS.md met kwaliteitslat en definition of done; CLAUDE.md kort, met voorlopige commands, de indeling van docs/ en verwijzingen met leesmoment, zonder imports; AGENTS.md met werkregels voor de bouw"],
 "ACT-02.9":["ontwerp per slice (of het goedgekeurde technisch ontwerp), bouwcontract","werkpakketten met AC-verwijzingen en afhankelijkheden; sectie Breaking changes"],
 "ACT-02.53":["goedgekeurd bouwcontract (GOV-06), werkpakketten, OpenAPI-bestand","uitkomst van drie controles: elk werkpakket verwijst naar FR, UC of AC; geen nieuwe eis of scope; revisie van het OpenAPI-bestand gelijk aan die in het contract (niet bij P1 zonder API); flowlimiet vervalt"],
-"ACT-02.11":["goedgekeurd bouwcontract, werkpakketten","per taak een bestand in docs/backlog/todo/ met titel, slice, werkpakket met het pad van het plan, paginabrief en paginatype (n.v.t. bij een taak zonder pagina), AC-ID's, afhankelijkheden, bij een opruimtaak 'Opruimen vanaf' (B-53), en in de kop verwijzingen naar CLAUDE.md, AGENTS.md, het conventiebestand en CONSTRAINTS.md; per slice een epic-bestand"],
-"ACT-02.54":["taak- en epicbestanden van de slice in docs/backlog/todo/","elk taakbestand heeft de velden van ASM-102; elke paginataak noemt een paginabrief en een paginatype, elke opruimtaak 'Opruimen vanaf' (B-53); het epic noemt alle taken; de slice is gedekt; bij slice 1 bestaan het conventiebestand, CONSTRAINTS.md, CLAUDE.md en AGENTS.md"],
+"ACT-02.11":["goedgekeurd bouwcontract, werkpakketten","het concept in docs/backlog-concept-<slice>.md (ASM-128): één epic, per werkpakket één taak met werkpakket en pad van het plan, paginabrief en paginatype (n.v.t. bij een taak zonder pagina), AC-ID's, afhankelijkheden als 'wordt geblokkeerd door', bij een opruimtaak 'Opruimen vanaf' (B-53), 'Lees eerst' met CLAUDE.md, AGENTS.md, het conventiebestand en CONSTRAINTS.md, en per taak haar subtaken of 'geen' (B-58)"],
+"ACT-02.54":["het concept van de slice","elke taak heeft de velden van ASM-102; elk werkpakket heeft precies één taak; elke taak noemt haar subtaken of 'geen'; elke paginataak noemt een paginabrief en een paginatype, elke opruimtaak 'Opruimen vanaf' (B-53); het epic noemt alle taken; de slice is gedekt; bij slice 1 bestaan het conventiebestand, CONSTRAINTS.md, CLAUDE.md en AGENTS.md"],
+"ACT-02.59":["stand zonder (bruikbaar) Jira-project (G-02.15)","vraag aan Carlo, direct in de vragendialoog (K4); sleutel in de stand, project nagelopen (ASM-126); een antwoord zonder bruikbaar project telt als poging (B-58)"],
+"ACT-02.60":["goedgekeurd concept (GOV-18), sleutel van het Jira-project","in Jira (K10): epic, taken, subtaken en koppelingen, alles in To Do; sleutel van het epic in de stand (B-58)"],
+"ACT-02.61":["goedgekeurd concept, de items in Jira","elk item van het concept staat in Jira, juist en in To Do; zonder tweede lezer (ASM-110)"],
 "ACT-02.17":["goedgekeurd backlog, uitkomst van de doorloop","wens op de uitbreidingslijst afgehandeld, nieuwe later-pagina's erop; doorloop afgesloten in de stand"],
 "ACT-03.1":["document of pakket","document in de klantrepo; eindbericht met één open vraag per keuze en aanname, met advies"],
 "ACT-03.5":["paden en open vragen uit het eindbericht","controleur gestart; rondes en voortgang in de stand"],
@@ -1091,7 +1129,7 @@ const IO={
 "ACT-07.1":["cron-taak maandag 12:00, sliceplan, uitbreidingslijst, stand","volgorde nagegaan; melding hoe lang uitbreidingen op Atlas wachten; PRC-02 gestart; datum van het weekmoment in de stand"],
 "ACT-07.2":["sessie geopend of hervat","cron-taak voor het weekmoment aanwezig; zo nodig opnieuw aangezet en gemeld"],
 "ACT-07.3":["datum van het laatste weekmoment in de stand","melding aan Carlo dat het weekmoment is gemist, met de vraag of het alsnog moet"],
-"ACT-07.4":["taakbestanden in docs/backlog/todo/ en in-progress/, stand","aantal open taakbestanden van de lopende slice; melding van wat op Carlo wacht"]};
+"ACT-07.4":["taken van de lopende slice in Jira (K10), stand","aantal open taken van de lopende slice (To Do en In Progress, zonder subtaken en epic); melding van wat op Carlo wacht, ook een doorloop die op Jira wacht (B-58)"]};
 /* Werkwijze in het oude model 0.18 (Paperclip) per stap, uit 'was_0_18' in 'activiteiten' van register.yaml en de stappen in communicatiemodel.md §2 (B-49). Geen was_0_18 en nieuw_in 1.0.x: de stap bestond niet in 0.18. */
 const OLD_ALG="In 0.18 liep elke opdracht als issue met toewijzing in Paperclip, en wekte Paperclip de agent bij toewijzing (overdracht 3). Het resultaat stond als document en comment op het issue (overdracht 4). Een akkoord was een goedkeuringskaart per document (overdracht 7). Er was geen controleur vóór het akkoord (overdracht 5).";
 const OLD={
@@ -1136,6 +1174,9 @@ const OLD={
 "ACT-02.53":"Door Dr. Evil, met een vierde controle (flowlimieten).",
 "ACT-02.11":"Taken maken en op het backlog zetten, door Dr. Evil: epics en taken als issues met toewijzing (overdracht 14).",
 "ACT-02.54":"Gelijk; daarna de toets door Atlas in ACT-02.14, als review-stage op het epic (overdracht 15).",
+"ACT-02.59":"Paperclip-project aanmaken, door Dr. Evil (nieuw als stap in CHG-081).",
+"ACT-02.60":"Taken op het backlog zetten als issues in Paperclip, door Dr. Evil (nieuw als stap in CHG-081).",
+"ACT-02.61":"Bestond niet in 0.18 (nieuw in CHG-081).",
 "ACT-02.17":"Uitbreidingslijst bijwerken, door Dr. Evil (overdracht 20).",
 "ACT-03.1":"Kaart op het issue.",
 "ACT-03.5":"Bestond niet in 0.18 (nieuw in 1.0.5); er was geen controleur.",
@@ -1186,13 +1227,13 @@ const GOVS=[
 ["GOV-11","ontwerp volgens profiel; bij P3 de keuzes uit alle vier de modellen","alle vragen beantwoord; volledig gecontroleerd","Atlas zet de status; in PRC-01 naar ACT-01.16, in PRC-02 naar G-02.12","PRC-05; bij P3 alleen dat document","als GOV-10"],
 ["GOV-17","inhoud van slice 1, volgorde, afhankelijkheden","alle vragen beantwoord; elk AC in één slice","in PRC-01: einde, slice 1 start; in PRC-02 naar G-02.12","PRC-05: terug naar ACT-01.16 of ACT-02.5","als GOV-10"],
 ["GOV-06","contract; ontwerp per slice en plan bij een voorwaarde","alle vragen beantwoord; waar een OpenAPI-bestand is (P2, P3, of P1 met een echte API) noemt de leesbare versie de revisie","vaste controles (ACT-02.53)","PRC-05 voor wat meeging","als GOV-10; revisieverschil tweede keer: GOV-08"],
-["GOV-18","taak- en epicbestanden met de toets van Atlas","geen opmerkingen van Atlas; backlog gereed","stand bijwerken, doorloop af (ACT-02.17)","PRC-05 met de hoofdsessie als maker","2 toetsrondes of niet-technisch conflict: GOV-08"],
+["GOV-18","het concept van epic, taken en subtaken met de toets van Atlas (B-58)","geen opmerkingen van Atlas; backlog gereed","items in Jira zetten en controleren (ACT-02.60, 02.61), stand bijwerken, doorloop af (ACT-02.17)","PRC-05 met de hoofdsessie als maker","2 toetsrondes of niet-technisch conflict: GOV-08"],
 ["GOV-07","kandidaten en de optie \"niets\"","een keuze","verder naar G-02.9; \"niets\": einde","n.v.t.; geen antwoord: wachten, dagstart meldt","geen"],
 ["GOV-08","open punten, beide standpunten, advies","een besluit","doorgeven, telling op 0","n.v.t.","geen"],
 ["GOV-12","wijzigingsverzoek met gevolgen (bij Atlas breaking changes, ADR); een productkeuze in een sessie gaat direct naar Carlo (ASM-123)","vooraf gecontroleerd; alle vragen beantwoord","eigenaar voert door; vrager krijgt antwoord","document blijft ongewijzigd; geen PRC-05","als GOV-10"]];
 const ROLES=[
 ["ROL-01","mens","Carlo: opdracht, design systeem en paginaontwerp (ASM-28), keuzes, alle akkoorden en escalatiebesluiten; eindverantwoordelijk via de akkoorden (ASM-103).","—"],
-["ROL-02","bestaat (geen agentdefinitie; regie aangepast en backlog-regie nieuw in fase 1: PRP-072, PRP-075, PRP-077, PRP-080, PRP-081)","Regie: start Socrates, Atlas en de controleurs, stelt de vragen aan Carlo, bewaakt volgorde en poorten, maakt de backlog-items en houdt docs/backlog/ bij, draait het ritme, houdt de stand bij (ASM-104). Mag Atlas vragen stellen over de werkpakketten (ASM-109). Beslist niets namens Carlo.","AGT-08 hoofdsessie (hoofdgesprek met de skill regie)"],
+["ROL-02","bestaat (geen agentdefinitie; regie aangepast en backlog-regie nieuw in fase 1: PRP-072, PRP-075, PRP-077, PRP-080, PRP-081)","Regie: start Socrates, Atlas en de controleurs, stelt de vragen aan Carlo, bewaakt volgorde en poorten, maakt de backlog-items en zet ze na GOV-18 in Jira (B-58), draait het ritme, houdt de stand bij (ASM-104). Mag Atlas vragen stellen over de werkpakketten (ASM-109). Beslist niets namens Carlo.","AGT-08 hoofdsessie (hoofdgesprek met de skill regie)"],
 ["ROL-03","bestaat (socrates.md verandert door geen voorstel; r.30 gewijzigd door B-55 vraag 4: regels onder 'Voor de bouw' niet volgen in het voorwerk, CHG-078)","Business analist: requirements, visie, use cases, bedrijfsregels, glossary, paginalijst en brieven, kern; enige bron voor de bedoeling van goedgekeurde eisen.","AGT-02 Socrates (opus, high); AGT-09 Socrates-licht voor vragen over goedgekeurde eisen (ASM-87)"],
 ["ROL-04","bestaat (atlas.md aangepast voor PRP-079, PRP-080 en PRP-084 in fase 2 en 3, en r.30 voor B-55 vraag 4; CHG-078)","Systeemarchitect: toets van use cases en brieven, architectuurkeuze, technisch ontwerp, sliceplan, program design per slice (ontwerp per slice, implementatieplan, bouwcontract), conventiebestand, kwaliteitslat en regelbestanden (ook bijwerken, ASM-120), toets van de backlog-items, een ADR bij elke wijziging van het globale ontwerp, STATUS.md bijhouden, vragen over het ontwerp beantwoorden (PRC-04, ook van de hoofdsessie). Maakt geen backlog-items.","AGT-03 Atlas (opus, high); AGT-10 Atlas-licht voor onderzoek, de betekenis van het goedgekeurde ontwerp en diagrammen uit een goedgekeurd model (ASM-87, ASM-88)"],
 ["ROL-09","bestaat (socrates-licht.md aangepast voor PRP-073, CHG-076; atlas-licht.md voor PRP-074 met de nieuwe skill ontwerp-controle, CHG-078; socrates-licht.md r.26 en atlas-licht.md r.29 voor B-55 vraag 4, CHG-078)","Controleur: controle vóór elk akkoord en nacontrole; wijzigt niets en beslist niets over de inhoud. Bij GOV-18 is Atlas (ROL-04) de tweede lezer (ASM-83).","AGT-09 Socrates-licht (sonnet, alleen lezen); AGT-10 Atlas-licht (sonnet)"]];
@@ -1204,7 +1245,7 @@ const SKILLS=[
 ["requirements-validation","socrates","b","CAP-35","AGT-09, AGT-02","visie, paginalijst en brieven (PRP-073) en nacontrole (PRP-081) doorgevoerd in CHG-076"],
 ["requirements-clarification","socrates","b","CAP-17","AGT-02, AGT-09",""],
 ["regie","socrates","b","CAP-01, 18, 19, 23, 36, 37","AGT-08","PRP-072, 075, 080, 081 en 085 doorgevoerd in fase 1; verbod op backlog-items weg (FND-088)"],
-["backlog-regie","socrates","b","CAP-13, 14, 20, 37, 38","AGT-08","nieuw in fase 1 (PRP-077): backlog-items, vaste controles, backlog gereed, uitbreidingslijst, ritme"],
+["backlog-regie","socrates","u","CAP-13, 14, 20, 36, 37, 38","AGT-08","nieuw in fase 1 (PRP-077): backlog-items, vaste controles, backlog gereed, uitbreidingslijst, ritme. Uitbreiden sinds CHG-081 (B-58): het backlog in Jira; doorvoeren samen met de dev-loop"],
 ["vragen-en-akkoordrondes","socrates en atlas","b","CAP-15, 17, 23","AGT-02, AGT-03","PRP-081 en 085 doorgevoerd in fase 1, in beide kopieën; twee kopieën samen bijwerken (PRP-083)"],
 ["architectuurprofielen","socrates en atlas","b","CAP-02, 05","AGT-02, AGT-03","twee kopieën samen bijwerken (PRP-083)"],
 ["documenten-bijwerken","socrates en atlas","b","CAP-15","AGT-02, AGT-03","twee kopieën samen bijwerken (PRP-083)"],
@@ -1252,11 +1293,12 @@ const KAN=[
 ["K2","Eindbericht","De subagent geeft één eindbericht terug: resultaat, bestanden, open vragen, verzoek aan de ander, status","feit (agentdefinities)"],
 ["K3","Hervatten met SendMessage","Dezelfde subagent hervatten met zijn geschiedenis","feit (feiten §2)"],
 ["K4","Vragendialoog","AskUserQuestion in de hoofdsessie, hoogstens 4 vragen; werkt niet in een subagent","feit (feiten §1)"],
-["K5","Bestand in de klantrepo","Documenten, stand, backlog, uitbreidingslijst, contextverslag, ontwerp-export","feit (feiten §5)"],
+["K5","Bestand in de klantrepo","Documenten, stand, concept van de backlog-items (B-58), uitbreidingslijst, contextverslag, ontwerp-export","feit (feiten §5)"],
 ["K6","Gesprek in de hoofdsessie","Carlo typt opdracht, verzoek of antwoord; de hoofdsessie meldt wat wacht","afleiding (feiten, afleiding 1); OPEN-45"],
 ["K7","Cron-taak","Geplande taak in de hoofdsessie; vuurt alleen als Claude inactief en de sessie open is; haalt niets in","feit (feiten §4)"],
 ["K8","Sessie openen of hervatten","--resume of --continue; bij elke opening draait de dagstart","feit (feiten §5); B-41"],
-["K9","Projectinstructies","CLAUDE.md wordt bij de start van elke sessie geladen; het verwijst met vaste leesmomenten en importeert niets (ASM-117). De bouw leest AGENTS.md, het conventiebestand en CONSTRAINTS.md alleen als een sessie het leesmoment volgt; AGENTS.md wordt bij een aanwezige CLAUDE.md niet vanzelf gelezen","feit (feiten §8). Voorbehoud: dat subagents CLAUDE.md krijgen, komt uit een samenvatting; voor plugin-agents en omitClaudeMd is niets gevonden"]];
+["K9","Projectinstructies","CLAUDE.md wordt bij de start van elke sessie geladen; het verwijst met vaste leesmomenten en importeert niets (ASM-117). De bouw leest AGENTS.md, het conventiebestand en CONSTRAINTS.md alleen als een sessie het leesmoment volgt; AGENTS.md wordt bij een aanwezige CLAUDE.md niet vanzelf gelezen","feit (feiten §8). Voorbehoud: dat subagents CLAUDE.md krijgen, komt uit een samenvatting; voor plugin-agents en omitClaudeMd is niets gevonden"],
+["K10","Jira","Het backlog per klantproject (B-58). De hoofdsessie maakt en leest items via een koppeling; Carlo en zijn bouwsessie werken er rechtstreeks in. Socrates, Atlas en de lichte varianten hebben geen Jira-tool (FND-107)","besloten (B-58); koppeling open (OPEN-55)"]];
 const OVER=[
 ["1","Carlo → hoofdsessie","opdracht voor een nieuwe klant","K6","opdracht-issue en project aanmaken","Paperclip-project en issue-ID's"],
 ["2","Carlo → klantrepo","design systeem en ontwerpen","K5","export als bijlage op het issue","revisies van de bijlage (git neemt het over)"],
@@ -1271,44 +1313,46 @@ const OVER=[
 ["11","Carlo → maker","afkeuring met reden","K4, K3, K5","afgewezen kaart of comment","—"],
 ["12","agent → hoofdsessie","blokkade","K2","status blocked met blocker","automatisch wekken bij oplossing"],
 ["13","hoofdsessie → Carlo","escalatie met opties","K4","escalatie-issue en interactie","—"],
-["14","hoofdsessie → klantrepo","backlog-items","K5","epics en taken als issues","toewijzing en statusworkflow; de map is de status"],
-["15","hoofdsessie → Atlas → hoofdsessie","toets van de backlog-items","K1, K2","review-stage op het epic","—"],
+["14","hoofdsessie → klantrepo → Jira","backlog-items: concept, na GOV-18 in Jira (B-58)","K5, K10","epics en taken als issues","toewijzing; de status staat in Jira, alleen Carlo verandert hem (ASM-100)"],
+["15","hoofdsessie → Atlas → hoofdsessie","toets van de backlog-items; Atlas leest het concept (FND-107)","K1, K2","review-stage op het epic","—"],
 ["16","cron → hoofdsessie","weekmoment, maandag 12:00","K7","routine Weekmoment klaarzetten","draaien zonder open sessie; weekmoment-issue"],
-["17","opening → hoofdsessie","dagstart","K8","routine Dagstart en herinneringsbericht","herinnering als de sessie niet open gaat"],
+["17","opening → hoofdsessie","dagstart","K8; voor de telling K10","routine Dagstart en herinneringsbericht","herinnering als de sessie niet open gaat"],
 ["18","hoofdsessie → Carlo","wat op hem wacht","K6","herinneringsbericht op het weekmoment-issue","bericht buiten de sessie"],
 ["19","Carlo → hoofdsessie","verzoek om een slice of wens","K6","comment of issue voor Dr. Evil","—"],
 ["20","hoofdsessie → klantrepo","uitbreidingslijst","K5","issue per uitbreiding met status backlog","prioriteit als veld"],
-["21","klantrepo → Carlo (buiten scope)","backlog klaar voor de bouw","K5","comment gereed voor bouw op het epic","—"],
-["22","Carlo → klantrepo (buiten scope)","taak in uitvoering of klaar","K5","merge-melding; Dr. Evil zet done","een agent die na de merge opruimt"],
+["21","Jira → Carlo (buiten scope)","backlog klaar voor de bouw","K10","comment gereed voor bouw op het epic","—"],
+["22","Carlo → Jira (buiten scope)","taak in uitvoering of klaar: status In Progress of Done","K10","merge-melding; Dr. Evil zet done","een agent die na de merge opruimt"],
 ["23","Atlas → hoofdsessie → Atlas","ontwerppagina publiceren (optioneel)","open (OPEN-47)","document op het issue","—"],
-["24","hoofdsessie → Atlas → hoofdsessie","vraag over de werkpakketten (ASM-109)","K1 of K3, K2","vraag van Dr. Evil over de opdeling","—"]];
+["24","hoofdsessie → Atlas → hoofdsessie","vraag over de werkpakketten (ASM-109)","K1 of K3, K2","vraag van Dr. Evil over de opdeling","—"],
+["27","hoofdsessie → Carlo","vraag naar het Jira-project (B-58, ASM-126)","K4","Paperclip-project aanmaken","—"]];
 const STAND=[
 ["Lopende stap","proces, stap, maker, datum","de hoofdsessie bij een hervatte of nieuwe sessie"],
 ["Akkoorden","per GOV: datum, document en versie, de letterlijke vragen en antwoorden, nacontrole ja of nee","iedereen; het bewijs in plaats van de kaart (FND-093)"],
 ["Rondes","per controle of vragenloop: rondes, met of zonder voortgang (ASM-90)","de hoofdsessie en de vrager"],
 ["Afkeuringen","per document het aantal (PRC-05)","de maker"],
 ["Blokkades","reden, eigenaar, eerste of tweede melding","de hoofdsessie"],
-["Doorloop","lopende doorloop van PRC-02, datum van het laatste weekmoment","de dagstart en het weekmoment"]];
+["Doorloop","lopende doorloop van PRC-02, datum van het laatste weekmoment; sleutel van het epic, en 'wacht op Jira' met datum en pogingen (B-58)","de dagstart en het weekmoment"],
+["Project","sleutel van het Jira-project (ASM-126, B-58)","de hoofdsessie bij ACT-02.11, 02.60, 02.61 en 07.4"]];
 const LOPEN=[
 ["Socrates of Atlas met Carlo (GS1, GS2, GS4, GS9, GS10, GS14)","K2, K4, K3","geen","contextverslag.md; de laatste vraag is of het verslag klopt (geen akkoord)"],
 ["Sessie tussen Socrates en Atlas (B-50): de toets (GS3, GS11) en vragen tussen hen (PRC-04)","K2, K1 of K3, K2, K3; bij de toets een nieuwe opdracht per toetsronde (K1). De hoofdsessie geeft elk bericht letterlijk door. Productkeuze midden in de sessie: K2, K4, K3 naar Carlo en terug (ASM-123)","toetsrondes hoogstens 2, daarna Carlo; bij vragen rondes zonder voortgang, na 2 escalatie; in de stand. Een vraag aan Carlo telt niet als ronde","één lopend contextverslag.md, na elke ronde bijgewerkt door de vrager (bij de toets Atlas), aan het eind bevestigd door de ontvanger (ASM-124, ASM-58)"],
 ["Vraag van de hoofdsessie aan Atlas over de werkpakketten (ASM-109; overdracht 24)","K1 of K3, K2; de hoofdsessie heeft geen eindbericht nodig (ACT-04.2)","als bij een vraag tussen agents","contextverslag.md, door de hoofdsessie; Atlas bevestigt (ACT-04.55, 04.56)"],
 ["Vraag aan een lichte variant","K1, K2; bij 'start socrates' of 'start atlas' K1 naar de volle variant","geen","geen; het antwoord staat in het eindbericht"],
 ["Controle vóór het akkoord","K1, K2, K3 (maker)","controlerondes zonder voortgang, na 2 escalatie (ASM-90)","in de stand"],
-["Toets van de backlog-items door Atlas (GOV-18)","K1, K2; de hoofdsessie verwerkt zelf; volgende ronde via K1 of K3","na 2 toetsrondes of een niet-technisch conflict beslist Carlo (GOV-08); op technische punten heeft Atlas het laatste woord (ASM-83)","in de stand"]];
+["Toets van de backlog-items door Atlas (GOV-18)","K1 (Atlas leest het concept, B-58), K2; de hoofdsessie verwerkt zelf; volgende ronde via K1 of K3","na 2 toetsrondes of een niet-technisch conflict beslist Carlo (GOV-08); op technische punten heeft Atlas het laatste woord (ASM-83)","in de stand"]];
 const WEG=[
 "Wekken zonder sessie: Paperclip wekte agents bij toewijzing, comment of opgeloste blocker. Nu gebeurt niets zonder open sessie; het weekmoment hangt aan cron, de rest aan het openen van de sessie (FND-013).",
 "De goedkeuringskaart: een akkoord is een antwoord in de vragendialoog, vastgelegd in de stand en als status in het document.",
 "Het bord en de limieten: kolommen, WIP-limieten en budget vallen weg; de flowlimiet vervalt.",
 "Het weekmoment-issue: afname, top 5, retro, focusdoel en limieten vallen weg; het weekmoment gaat de volgorde na en start PRC-02.",
-"Toewijzing en statussen van taken: de map in docs/backlog/ is de status.",
+"Toewijzing en statussen van taken: de status staat in Jira (B-58); tot CHG-081 was de map in docs/backlog/ de status.",
 "Een gedeelde takenlijst over sessies en agents heen bestaat niet; backlog en stand staan in bestanden."];
 const AFBOUW=[
 ["A1","Besluit over de voorstellen","Carlo","genomen in B-46 en B-47","besloten"],
 ["A2","Voorstellen doorvoeren, eerst backlog-regie en regie","hoofdsessie met Socrates en Atlas (PRC-08)","na A1","uitgevoerd (fase 1 t/m 4, 2026-11-25)"],
 ["A3","Open werk uit Paperclip overzetten","hoofdsessie, met Carlo","OPEN-42","open"],
 ["A4","Bewaren wat alleen in Paperclip staat","Carlo","OPEN-43","open"],
-["A5","Eén doorloop in Claude Code","Carlo met de hoofdsessie","na A2; aanbevolen vóór B1 t/m B4 (B-46)","besloten (ASM-108, B-55)"],
+["A5","Eén doorloop in Claude Code","Carlo met de hoofdsessie","na A2; aanbevolen vóór B1 t/m B4 (B-46)","uitgevoerd en goedgekeurd (2026-12-09, B-56; lezing van de hoofdsessie): de items in het sliceplan tot en met het backlog, in asp-facturen"],
 ["B1","Routines verwijderen","Carlo","Carlo beslist zelf of en wanneer (B-55); OPEN-44","feit (0.18), open"],
 ["B2","Agents in Paperclip uitzetten","Carlo","Carlo beslist zelf of en wanneer (B-55)","feit (0.18)"],
 ["B3","Projecten sluiten of archiveren","Carlo","Carlo beslist zelf of en wanneer (B-55)","feit (0.18)"],

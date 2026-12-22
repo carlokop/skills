@@ -1,67 +1,64 @@
 ---
 name: bpmn-modelcontrole
-description: Controleert organisatiemodellen op volledigheid, consistentie en herleidbaarheid vóór indiening en na elke wijziging. Gebruik bij een model met status Concept, bij een gewijzigd goedgekeurd model, bij een eindontwerp-artifact dat nog niet is gecontroleerd, of bij een verzoek om de organisatiemodellen te controleren.
+description: Checks organisation models for completeness, consistency and traceability before submission and after every change. Use for a Concept model, a changed approved model, an unchecked eindontwerp artifact, or a request to check the models.
 ---
 
-# Modelcontrole
+# Model check
 
-## Doel
-Vaststellen of organisatiemodellen compleet, consistent en herleidbaar zijn, voordat ze ter goedkeuring worden ingediend en nadat ze zijn gewijzigd. Deze skill beoordeelt de modellen en past ze niet aan.
+Determine whether organisation models are complete, consistent and traceable, before submission for approval and after changes. You assess the models; you do not change them. Output to the user is Dutch.
 
-## Gebruik wat er al is
-- **Conventies, ID-schema, register en statussen:** skill `bpmn-conventies`.
-- **Voorbeeld van een checklist-controle:** skill `requirements-validation`.
+Conventions, ID scheme, register, statuses: skill `bpmn-conventies`. Example of a checklist check: skill `requirements-validation`.
 
-## Stappen
-1. **Bepaal de scope:** welke modellen zijn nieuw of gewijzigd, en welke gekoppelde modellen worden daardoor geraakt (via het register).
-2. **Voer de checks hieronder uit.** Geef elke check het resultaat `voldoet`, `voldoet niet` (met bewijs: bestand en ID) of `niet te beoordelen` (met reden).
-3. **Schrijf het resultaat** naar `controle/<datum>-<scope>.md`: een tabel met check, resultaat en bewijs; de bevindingen (FND-ID, `blokkerend` of `waarschuwing`); en het oordeel `kan worden ingediend` (geen blokkerende bevindingen) of `terug naar de maker`.
-4. **Meld het oordeel** aan de maker, in je eindbericht. Blokkerende bevindingen staan bovenaan.
+## Steps
+1. **Scope:** which models are new or changed, and which linked models are affected (via the register).
+2. **Run the checks below.** Result per check: `voldoet`, `voldoet niet` (with evidence: file and ID) or `niet te beoordelen` (with reason).
+3. **Write the result** to `controle/<datum>-<scope>.md`: a table with check, result and evidence; the findings (FND-ID, `blokkerend` or `waarschuwing`); and the verdict `kan worden ingediend` (no blocking findings) or `terug naar de maker`.
+4. **Report the verdict** to the maker in your final message, blocking findings first.
 
-Klaar als elke check een resultaat heeft en elk `voldoet niet` een bevinding.
+Done when every check has a result and every `voldoet niet` has a finding.
 
 ## Checks
 
 **Structuur en ID's**
-- ID's zijn uniek, volgen het schema en zijn niet hergebruikt.
-- Elke verwijzing wijst naar een bestaand element.
-- Elk procesmodel heeft een status en een versie.
+- IDs are unique, follow the scheme and are not reused.
+- Every reference points to an existing element.
+- Every process model has a status and a version.
 
 **Procesmodel**
-- Doel, trigger, start- en eindconditie zijn beschreven.
-- Elke belangrijke activiteit heeft een verantwoordelijke rol, input, output en vervolg.
-- Elke beslissing heeft alle uitgaande routes en een afhandeling voor negatieve uitkomsten.
-- Fouten, afwijzingen en herstelroutes binnen de scope zijn gemodelleerd en elke terugloop heeft een uitgang.
-- Elke menselijke goedkeuring is gemarkeerd met een GOV-ID.
+- Goal, trigger, start and end condition are described.
+- Every important activity has a responsible role, input, output and follow-up.
+- Every decision has all outgoing routes and handling of negative outcomes.
+- Errors, rejections and recovery routes within scope are modelled and every loop-back has an exit.
+- Every human approval is marked with a GOV-ID.
 
 **Koppelingen**
-- Elke activiteit heeft een capability en een skill, of een OPEN-vraag.
-- Elke skill heeft een status met bron.
-- Elke skillverwijzing wijst naar een bestaande skillnaam, en elke naam is uniek; een gewijzigde naam staat in `vorige_namen` met een CHG-ID.
-- Elke code die de gebruiker leest heeft een korte naam en er staat een legenda.
-- Elke activiteit heeft een uitvoerder en één verantwoordelijke. De eindverantwoordelijkheid ligt niet automatisch bij een AI-agent.
-- Waar onafhankelijke controle verplicht is, is de controleur niet de uitvoerder.
+- Every activity has a capability and a skill, or an OPEN question.
+- Every skill has a status with source.
+- Every skill reference points to an existing skill name, every name is unique; a changed name is in `vorige_namen` with a CHG-ID.
+- Every code the user reads has a short name and a legend exists.
+- Every activity has an executor and one responsible party. Final responsibility does not automatically lie with an AI agent.
+- Where independent check is mandatory, the checker is not the executor.
 
 **Consistentie**
-- Elke activiteit staat in het diagram, de beschrijving en het register.
-- De overzichten komen overeen met het register.
-- Een `.bpmn`-bestand heeft een validatieresultaat. Ontbreekt de validator, dan is de uitkomst `niet te beoordelen`.
+- Every activity is in the diagram, the description and the register.
+- The overviews match the register.
+- A `.bpmn` file has a validation result. No validator: outcome `niet te beoordelen`.
 
 **Eindontwerp (artifact)**
-- Elk ACT-ID en GOV-ID uit de goedgekeurde modellen staat precies één keer in het artifact.
-- Status, versie en skillstatus in het artifact komen overeen met het register.
-- Het artifact bevat geen gegevens die niet in het register staan.
-- Het artifact laadt zonder fouten. Kun je het niet openen, dan is de uitkomst `niet te beoordelen`.
+- Every ACT-ID and GOV-ID of the approved models appears exactly once in the artifact.
+- Status, version and skill status in the artifact match the register.
+- The artifact contains no data that is not in the register.
+- The artifact loads without errors. Cannot open it: `niet te beoordelen`.
 
 **Kwaliteit**
-- Feiten, aannames, open vragen en voorstellen zijn gescheiden en gemarkeerd.
-- Huidige situatie en gewenste situatie zijn gescheiden.
-- De wijzigingshistorie is bijgewerkt.
-- Een goedgekeurd model is alleen gewijzigd na een akkoord op een voorstel, en alleen in de rijen uit dat voorstel. Er staat geen kopie naast.
+- Facts, assumptions, open questions and proposals are separated and marked.
+- Current and desired situation are separated.
+- The change history is updated.
+- An approved model changed only after approval of a proposal, and only in the rows of that proposal. No copy beside it.
 
 **Verwijzingen naar buiten**
-- Genoemde agents en skills bestaan volgens de bron (instructies en skilllijst). Werking en feitelijke koppeling zijn `niet te beoordelen` tot de gebruiker ze bevestigt.
+- Named agents and skills exist per the source (instructions and skill list). Operation and actual linking are `niet te beoordelen` until the user confirms.
 
-## Regels
-- Een technisch geldig model is niet automatisch inhoudelijk juist. Vermeld in het oordeel wat je niet kon toetsen.
-- Meld alleen wat je kunt aantonen met een bestand en een ID.
+## Rules
+- A technically valid model is not automatically correct in content. State in the verdict what you could not test.
+- Report only what you can show with a file and an ID.

@@ -1,77 +1,77 @@
 ---
 name: skill-router
-description: Analyseert een taak of vraag en wijst alle skills aan die de taak nodig heeft, en laadt ze volledig voordat het werk begint. Gebruik aan het begin van een ontwikkeltaak, bugfix, refactor, review of ontwerpvraag, of wanneer een backlog-item geen skills noemt. Kwaliteit gaat voor tokenbesparing: er is geen maximum aantal skills, en een skill die past wordt altijd geladen.
+description: "Analyses a task or question, selects all skills it needs and loads them fully before work starts. Use at the start of a development task, bugfix, refactor, review or design question, or when a backlog item names no skills. Quality over token saving: no maximum number of skills; a fitting skill is always loaded."
 ---
 
 # Skill-router
 
-Doel: vóór het werk bepalen **welke skills** de taak nodig heeft, die **volledig laden** en pas daarna beginnen. De skills bepalen de kwaliteit van de code. Laat daarom nooit een passende skill achterwege om tokens te besparen.
+Goal: before the work, decide **which skills** the task needs, **load them fully**, then start. Skills determine code quality, so never omit a fitting skill to save tokens.
 
-## Stap 1 — Is de keuze al gemaakt?
-Zoek in de taak, het backlog-item of de opdracht naar een expliciete regel *Skills:* of een genoemde skill. Staat die er, **laad precies die** en sla stap 2 en 3 over (controleer wel stap 4). Een planner kent het ontwerp; zijn keuze gaat voor die van jou.
+## Step 1 — Is the choice already made?
+Look in the task, backlog item or order for an explicit *Skills:* line or a named skill. If present, **load exactly those** and skip steps 2 and 3 (still check step 4). A planner knows the design; their choice outranks yours.
 
-## Stap 2 — Analyseer de taak
-Beantwoord kort, voor jezelf:
-1. **Soort werk:** bouwen, bug, refactor, review, ontwerp/plan, documenteren, uitrollen?
-2. **Wat raakt het:** auth/invoer/secrets, database of migratie, endpoint of contract, UI, pipeline/CI, prestaties, logging, dependencies?
-3. **Hoe zeker is de uitkomst:** vastgelegd ontwerp (uitvoeren) of nog open (ontwerpen)?
-4. **Inzet bij een fout:** laag, of hoog (beveiliging, data, productie)?
+## Step 2 — Analyse the task
+Answer briefly, for yourself:
+1. **Kind of work:** build, bug, refactor, review, design/plan, document, deploy/release?
+2. **What it touches:** auth/input/secrets, database or migration, endpoint or contract, UI, pipeline/CI, performance, logging, dependencies?
+3. **How certain is the outcome:** fixed design (execute) or still open (design)?
+4. **Stakes of an error:** low, or high (security, data, production)?
 
-## Stap 3 — Kies de skills
-Kies per signaal. Neem alleen wat de taak echt raakt.
+## Step 3 — Choose the skills
+Choose per signal. Take only what the task really touches.
 
-**Soort werk**
-| Signaal | Skill |
+**Kind of work**
+| Signal | Skill |
 |---|---|
-| Code schrijven of wijzigen (altijd bij bouwen) | `test-driven-development` |
-| Taak raakt meerdere bestanden | `incremental-implementation` |
-| Test faalt, build breekt, onverwacht gedrag | `debugging-and-error-recovery` |
-| Gedrag behouden, code leesbaarder maken | `code-simplification` |
-| Oude API, systeem of schema vervangen of verwijderen | `deprecation-and-migration` |
-| Commit, branch, PR, conflicten | `git-workflow-and-versioning` |
-| Uitrollen, release, monitoring, rollback | `shipping-and-launch` |
+| Writing or changing code (always when building) | `test-driven-development` |
+| Task touches multiple files | `incremental-implementation` |
+| Test fails, build breaks, unexpected behaviour | `debugging-and-error-recovery` |
+| Preserve behaviour, make code more readable | `code-simplification` |
+| Replace or remove old API, system or schema | `deprecation-and-migration` |
+| Commit, branch, PR, conflicts | `git-workflow-and-versioning` |
+| Deploy (uitrollen), release, monitoring, rollback | `shipping-and-launch` |
 
-**Onderwerp**
-| Signaal | Skill |
+**Subject**
+| Signal | Skill |
 |---|---|
-| Auth, autorisatie, invoer, secrets, externe diensten, persoonsgegevens | `security-and-hardening` |
-| Endpoint, response, contract, module-grens toetsen | `api-and-interface-design` |
+| Auth, authorization, input, secrets, external services, personal data | `security-and-hardening` |
+| Check endpoint, response, contract, module boundary | `api-and-interface-design` |
 | Logging, metrics, traces, alerts | `observability-and-instrumentation` |
-| Traag, N+1, laadtijd, metingen | `performance-optimization` |
-| UI, componenten, toegankelijkheid | `frontend-ui-engineering` |
-| Controle in een echte browser, console, netwerk | `browser-testing-with-devtools` |
-| Pipeline, workflow, kwaliteitspoorten | `ci-cd-and-automation` |
-| Beslissing vastleggen, docs lopen achter | `documentation-and-adrs` |
-| Onbekend framework of bibliotheek, juistheid telt | `source-driven-development` |
+| Slow, N+1, load time, measurements | `performance-optimization` |
+| UI, components, accessibility | `frontend-ui-engineering` |
+| Check in a real browser, console, network | `browser-testing-with-devtools` |
+| Pipeline, workflow, quality gates | `ci-cd-and-automation` |
+| Record a decision, docs lag behind | `documentation-and-adrs` |
+| Unknown framework or library, correctness matters | `source-driven-development` |
 
-**Vóór het bouwen (alleen als het ontwerp nog open is)**
-| Signaal | Skill |
+**Before building (only if the design is still open)**
+| Signal | Skill |
 |---|---|
-| Wens vaag of eisen ontbreken | `interview-me`, dan `spec-driven-development` |
-| Werk opdelen in taken | `planning-and-task-breakdown` |
-| Idee uitwerken of toetsen | `idea-refine` |
-| Hoge inzet en je wilt een beslissing laten tegenspreken | `doubt-driven-development` |
+| Vague wish or missing requirements | `interview-me`, then `spec-driven-development` |
+| Split work into tasks | `planning-and-task-breakdown` |
+| Develop or test an idea | `idea-refine` |
+| High stakes and you want a decision challenged | `doubt-driven-development` |
 
-**Projectskills:** bestaan er in `.claude/skills/` skills voor testen, taken uitvoeren, reviewen of de stack (bijvoorbeeld `dotnet-test`, `implement-sprint-task`, `clerk-auth`), dan **gaan die voor** op de algemene variant.
+**Project skills:** skills in `.claude/skills/` for testing, executing tasks, reviewing or the stack (e.g. `dotnet-test`, `implement-sprint-task`, `clerk-auth`) **take precedence** over the general variant.
 
-## Stap 4 — Volledigheid controleren
-- **Geen maximum.** Elke skill waarvan een signaal in stap 3 past, wordt geladen. Zijn het er zes of tien, dan laad je er zes of tien.
-- **Twijfel = laden.** Past een skill mogelijk, laad hem dan. Een skill te veel kost tokens; een skill te weinig kost kwaliteit.
-- Loop de tabellen nog één keer langs met de vraag: *"Is er een signaal dat ik oversloeg?"* Let vooral op beveiliging, tests, migraties en contracten, waar een fout het duurst is.
-- Er zijn alleen **inhoudelijke** uitzonderingen, nooit om tokens:
-  - **Rol:** een uitvoerende agent (zoals Neo) laadt geen plan-, spec- en interviewskills als het ontwerp al goedgekeurd is. Dat is een rolgrens, geen besparing.
-  - **Onafhankelijkheid:** de bouwer laadt geen review-skills om zijn eigen werk goed te keuren; dat doet een aparte reviewer.
-- **Escalatie:** raakt de taak auth, RLS, tenant-isolatie, een migratie met bestaande data of een hardnekkige fout, meld dan dat een zwaarder model (neo-diep, Opus high) of een reviewer nodig is. Laad de skills wel.
+## Step 4 — Check completeness
+- **No maximum.** Every skill with a matching signal in step 3 is loaded. Six or ten skills: load six or ten.
+- **Doubt = load.** A skill that might fit is loaded. One skill too many costs tokens; one too few costs quality.
+- Walk the tables once more asking: *"Is there a signal I skipped?"* Watch security, tests, migrations and contracts, where an error costs most.
+- Only **substantive** exceptions, never for tokens:
+  - **Role:** an executing agent (like Neo) does not load plan, spec and interview skills when the design is already approved. A role boundary, not a saving.
+  - **Independence:** the builder does not load review skills to approve their own work; a separate reviewer does that.
+- **Escalation:** task touches auth, RLS, tenant isolation, a migration with existing data or a stubborn error: report that a heavier model (neo-diep, Opus high) or a reviewer is needed. Still load the skills.
 
-## Stap 5 — Laad en meld
-1. Laad **alle** gekozen skills met het Skill-tool, **volledig** en **vóór de eerste regel code**, in volgorde van gebruik. Alleen noemen of samenvatten telt niet: lees de instructies en pas ze toe.
-2. Schrijf één regel: `Skills: <lijst> — reden: <korte reden per skill>`.
-3. Begin met het werk. Verandert de taak onderweg (een test faalt onverwacht, het werk raakt ineens auth), loop dan stap 2 tot en met 4 opnieuw en laad wat erbij komt.
-4. Vermeld in de oplevering welke skills je gebruikt hebt en welke je later hebt toegevoegd.
+## Step 5 — Load and report
+1. Load **all** chosen skills with the Skill tool, **fully** and **before the first line of code**, in order of use. Only naming or summarising does not count: read the instructions and apply them.
+2. Write one line: `Skills: <list> — reden: <short reason per skill>`.
+3. Start the work. If the task changes along the way (a test fails unexpectedly, work suddenly touches auth), redo steps 2 to 4 and load what is added.
+4. State in the delivery which skills you used and which you added later.
 
-## Voorbeelden
-- *"Voeg het endpoint toe voor facturen die op de tenant gefilterd worden."* → `test-driven-development`, `api-and-interface-design` (toetsen aan contract), `security-and-hardening`. Tenant-isolatie: escalatie melden.
-- *"Hernoem `Invoice` naar `SalesInvoice` in alle bestanden."* → geen skill nodig, mechanisch (neo-licht). Alleen controlecommando bedenken.
+## Examples
+- *"Voeg het endpoint toe voor facturen die op de tenant gefilterd worden."* → `test-driven-development`, `api-and-interface-design` (check against contract), `security-and-hardening`. Tenant isolation: report escalation.
+- *"Hernoem `Invoice` naar `SalesInvoice` in alle bestanden."* → no skill needed, mechanical. Only devise a check command.
 - *"Test X faalt na de laatste merge."* → `debugging-and-error-recovery`, `test-driven-development`.
-- *"Maak een migratie die een kolom hernoemt in productie."* → `deprecation-and-migration`, `security-and-hardening`, `test-driven-development`; escalatie naar neo-diep.
+- *"Maak een migratie die een kolom hernoemt in productie."* → `deprecation-and-migration`, `security-and-hardening`, `test-driven-development`; escalation to neo-diep.
 - *"Bouw het dashboard-scherm."* → `frontend-ui-engineering`, `test-driven-development`, `browser-testing-with-devtools`.

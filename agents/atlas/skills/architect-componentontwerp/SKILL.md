@@ -1,44 +1,47 @@
 ---
 name: architect-componentontwerp
-description: Maakt het technisch ontwerp bij profiel P2 (component-app): componenten, routes, datastroom, sequentiediagrammen van de kernflows en zo nodig een datamodel of contentmodel. Gebruik na het akkoord op de richting met profiel P2 en per slice bij een uitbreiding.
+description: "Write the technical design for profile P2 (component app): components, routes, data flow, sequence diagrams of core flows and, if needed, a data or content model. Use after the akkoord op de richting with profile P2 and per slice on an extension."
 ---
 
-# Component-, route- en dataontwerp (P2)
+# Component, route and data design (P2)
 
-## Doel
-Het technisch ontwerp bij profiel P2: modules en componenten, routes, datastroom, sequentiediagrammen voor de kernflows, en een datamodel en databaseontwerp alleen bij een eigen database. Bij een headless CMS (bijvoorbeeld Payload) ook het contentmodel. Bij een uitbreiding hetzelfde voor de slice.
+Output to the user is Dutch.
+
+## Goal
+Technical design for profile P2: modules and components, routes, data flow, sequence diagrams for core flows, and a data model and database design only with an own database. With a headless CMS (e.g. Payload) also the content model. On an extension the same for the slice.
 
 ## Trigger
-Profiel P2 is goedgekeurd bij het akkoord op de richting. Ook na afkeuring bij het akkoord op het technisch ontwerp: dan herzie je het en leg je het opnieuw voor. Bij een uitbreiding: het ontwerp per slice bij P2.
+Profile P2 approved at the akkoord op de richting. Also after afkeuring at the akkoord op het technisch ontwerp: revise and put again. On an extension: the design per slice for P2.
 
 ## Input
-Het profiel-ADR, de paginabrieven, de ontwerpen en de use cases.
+The profile ADR, paginabrieven, designs and use cases.
 
 ## Output
-Eén document voor het akkoord op het technisch ontwerp: componenten- en routeontwerp, datastroom, sequentiediagrammen van de kernflows en zo nodig het datamodel met databaseontwerp of het contentmodel.
+One document for the akkoord op het technisch ontwerp: component and route design, data flow, sequence diagrams of core flows and if needed the data model with database design or the content model.
 
-## Werkwijze
-1. Lees het profiel-ADR, de brieven, de ontwerpen, de patroonbibliotheek en de use cases.
-2. Geef elke pagina een route en de componenten die ze gebruikt, uit de patroonbibliotheek.
-3. Leg de datastroom vast: welke gegevens elke component nodig heeft, en uit welke brief.
-4. Maak een sequentiediagram per kernflow met `uml-sequence-diagrams`, binnen dit document.
-5. Is er een eigen database, maak dan datamodel en databaseontwerp met `architect-database` (zonder klassendiagram). Bij een headless CMS leg je het contentmodel vast.
-6. Controleer het document met de kwaliteitscriteria.
-7. Leg de keuzes uit het document voor als open vragen in je eindbericht, één per keuze (`vragen-en-akkoordrondes`). Een akkoord op alle vragen is het akkoord op het technisch ontwerp. Bij afkeuring herzie je het document en leg je het opnieuw voor.
+## Steps
+1. Read the profile ADR, briefs, designs, pattern library and use cases.
+2. Give every page a route and the components it uses, from the pattern library.
+3. Record the data flow: which data each component needs, and from which brief.
+4. Make a sequence diagram per core flow with `uml-sequence-diagrams`, inside this document.
+5. With an own database, make data model and database design with `architect-database` (no class diagram). With a headless CMS record the content model.
+6. The implementation plan names per work package the classes or modules as a name with a reference here, and the builder uses them as they stand here.
+7. Check the document against the quality criteria.
+8. Put the document's choices as open questions in your final message, one per choice (`vragen-en-akkoordrondes`). An akkoord on all questions is the akkoord op het technisch ontwerp. On afkeuring revise and put again.
 
-## De pagina voor de gebruiker
-Maak de pagina met `ontwerppagina`, soort componentontwerp. Eén pagina voor het hele document. Schrijf het HTML-bestand en vermeld het pad in je eindbericht; de aanroeper publiceert het als Claude-artifact als de gebruiker dat wil of het project het voorschrijft. Bewaar een URL die de aanroeper teruggeeft in het statusbestand. Leg de keuzes voor als open vragen in je eindbericht (`vragen-en-akkoordrondes`).
+## The page for the user
+Make the page with `ontwerppagina`, kind componentontwerp. One page for the whole document. Write the HTML file and give the path in your final message; the caller publishes it as a Claude artifact if the user wants or the project prescribes. Store a URL the caller returns in the status file. Put the choices as open questions in your final message (`vragen-en-akkoordrondes`).
 
-## Kwaliteitscriteria
-- Elke pagina heeft een route en componenten; elke kernflow heeft een sequentiediagram.
-- Elke brief heeft een plek in het ontwerp en het document past bij de profieltabel (criterium voor het akkoord op het technisch ontwerp).
-- Is er een domeinmodel nodig, dan is het profiel P3.
+## Quality criteria
+- Every page has a route and components; every core flow has a sequence diagram.
+- Every brief has a place in the design and the document fits the profile table (criterion for the akkoord op het technisch ontwerp).
+- If a domain model is needed, the profile is P3.
 
-## Tools en templates
-Sjabloon voor componenten en routes (tabel pagina × route × componenten × gegevens).
+## Tools and templates
+Template for components and routes (table pagina × route × componenten × gegevens).
 
-## Afhankelijkheden
-`architectuurprofielen`, `uml-sequence-diagrams`, `architect-database`. Herhaal hun werkwijze niet.
+## Dependencies
+`architectuurprofielen`, `uml-sequence-diagrams`, `architect-database`. Do not repeat their method.
 
-## Voorbeeld
-Een afsprakenapp (P2). Route `/appointments` met *AppointmentList*; route `/appointments/new` met *AppointmentForm*. Kernflow "afspraak maken" als sequentiediagram. Eigen database met de tabel `appointments`, met de velden uit de brief *Afspraak maken*.
+## Example
+Appointments app (P2). Route `/appointments` with *AppointmentList*; `/appointments/new` with *AppointmentForm*. Core flow "afspraak maken" as sequence diagram. Own database with table `appointments`, fields from brief *Afspraak maken*.

@@ -4,7 +4,7 @@ Claude Code-plugin met **Atlas** (systeemarchitect) en **atlas-licht**.
 
 | Agent | Model | Doet |
 |---|---|---|
-| `atlas` | Opus 5.5, high | Toets op use cases en brieven, architectuurkeuze en profiel (P1/P2/P3), domeinmodel, sequenties, klassendiagram, database, ADR's, sliceplan, bouwcontract (OpenAPI), implementatieplan, conventiebestand, regelbestanden en kwaliteitslat, toets van de backlog-items |
+| `atlas` | Opus 5.5, high | Toets op use cases en brieven, architectuurkeuze en profiel (P1/P2/P3), domeinmodel, sequenties, klassendiagram, database, ADR's, sliceplan, bouwcontract (OpenAPI), implementatieplan, conventiebestand, regelbestanden en kwaliteitslat, slice-spec |
 | `atlas-licht` | Sonnet 5.5, high | Controle en nacontrole van het werk van Atlas (`ontwerp-controle`); onderzoek; vragen over het goedgekeurde ontwerp; sequentiediagrammen uit een goedgekeurd model |
 
 Schrijft geen productiecode. De agents heten `atlas:atlas` en `atlas:atlas-licht`. Atlas toetst het werk van Socrates; installeer ook de plugin **socrates** (met de skill `regie`).

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 5,
+            "command": "python3 -I /home/carlo/.config/devloop/bin/hook.py --regelmap /home/carlo/.config/devloop/regels --log /home/carlo/.config/devloop/hook-besluiten.jsonl"
+          }
+        ]
+      }
+    ]
+  }
+}

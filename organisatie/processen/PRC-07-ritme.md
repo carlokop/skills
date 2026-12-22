@@ -1,144 +1,94 @@
-# PRC-07 – Ritme: weekmoment en dagstart
-Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11) · Versie: 1.0.11
+# PRC-07 – Melding bij openen
+Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11); teruggebracht tot de melding bij openen (2026-12-15, Carlo, B-59; CHG-082); Loop 1 zoals doorgevoerd met CHG-087 (B-62); CHG-087 Goedgekeurd (2026-12-22, Carlo) · Versie: 1.0.12
 
-**Legenda.** PRC = proces · ACT = stap · G = beslispunt · GOV = akkoordmoment van Carlo · ROL / AGT = rol / agent · ASM = aanname · OPEN = open vraag · FND = bevinding · B = besluit van Carlo.
+Tot CHG-082 heette dit proces "Ritme: weekmoment en dagstart". Weekmoment, cron-taak, inhaalcheck en dagstart met telling zijn vervallen (B-59 – model 1.0 volgt de dev-loop). De vervallen stappen en beslispunten staan in het register met status "vervallen"; hun ID's worden niet hergebruikt. De oude tekst staat in de git-geschiedenis.
+
+**Legenda.** PRC = proces · ACT = stap · G = beslispunt · GOV = akkoordmoment van Carlo · ROL / AGT = rol / agent · ASM = aanname · OPEN = open vraag · FND = bevinding · B = besluit van Carlo · K = kanaal (communicatiemodel).
 
 ## Doel en uitkomst
-- **Weekmoment:** de volgorde van de slices en wensen nagaan, en PRC-02 (backlog vullen per slice) starten als er geen doorloop loopt, ongeacht de drempel.
-- **Dagstart:** de taakbestanden tellen die niet in `docs/backlog/done/` staan, PRC-02 starten bij 10 of minder, en ROL-01 (project owner) melden wat op hem wacht.
+Bij het openen of hervatten van de sessie meldt de hoofdsessie Carlo (ROL-01, project owner) wat op hem wacht: open vragen, akkoorden, escalaties, blokkades, een doorloop die op Jira wacht, een epic waarvan alle slice-taken zijn opgepakt en een planbranch op origin die niet op main staat (CHG-087). Voor een doorloop die op Jira wacht probeert ze de wachtende stap van PRC-02 (spec per slice) opnieuw. Dit proces telt niets en start geen nieuwe doorloop (B-59). PRC-02 start alleen op verzoek van Carlo of na PRC-01 voor slice 1; het signaal van de backlog-manager vervalt (dev-loop B-213 vraag 80; CHG-087).
 
 ## Trigger, start- en eindconditie
-Twee starts:
-
-**A. Weekmoment**
-- Een cron-taak in de hoofdsessie van het project, op maandag om 12:00 Nederlandse tijd (B-40, ASM-85).
-- Hij vuurt alleen als de sessie open is en Claude inactief is, en haalt niets in (feiten §4).
-- Wat er gebeurt als Claude op dat moment bezig is, is OPEN-41.
-
-**B. Openen of hervatten**
-- Carlo opent of hervat de sessie van het project, in de terminal of in de VS Code-extensie. Of cron daar net zo werkt, is OPEN-40.
-- De hoofdsessie controleert de cron-taak, meldt een gemist weekmoment (Carlo beslist of het alsnog gebeurt, B-44) en doet de dagstart (B-41).
-
-**Einde:** PRC-02 is gestart (G-02.8 bewaakt dat er hoogstens één doorloop is), of er is niets nodig. De melding aan Carlo is gedaan.
+- **Start:** Carlo opent of hervat de sessie van het project (K8), in de terminal of in de VS Code-extensie.
+- **Einde:** de melding is gedaan; een wachtende PRC-02-stap is opnieuw geprobeerd.
 
 ## Eigenaar, rollen en systemen
 - **Eigenaar:** ROL-02 (regie), uitgevoerd door AGT-08 (hoofdsessie).
 - **Lanes:** AGT-08 en ROL-01.
 - **Systemen:**
-  - Claude Code: cron (CronCreate), sessie hervatten met `--resume` of `--continue`;
-  - de klantrepo: het backlog in `docs/backlog/` (statusmappen todo, in-progress en done, B-44), de uitbreidingslijst, en de stand met de datum van het laatste weekmoment (ASM-80).
+  - Claude Code: sessie hervatten met `--resume` of `--continue` (K8); geplande taken gebruikt de keten niet meer (B-59);
+  - de klantrepo: de stand in `<root>/.devloop/`, buiten git (ASM-104; CHG-087); `git fetch` voor de open planbranches;
+  - Jira: een doorloop die op Jira wacht, en het lezen van een epic door AGT-32 (backlog-manager) (K10, OPEN-55).
 
 ## Input en output
-- **Input:** het sliceplan, het backlog in `docs/backlog/`, de uitbreidingslijst en de stand.
+- **Input:** de stand.
 - **Output:**
-  - een gestarte doorloop van PRC-02, of niets;
-  - een melding van wat op Carlo wacht: open vragen, akkoorden, escalaties en blokkades;
-  - bij het weekmoment ook de wachttijd op Atlas (ASM-23).
+  - een melding van wat op Carlo wacht: open vragen, akkoorden, escalaties, blokkades, een doorloop die op Jira wacht, een epic waarvan alle slice-taken zijn opgepakt, en een planbranch op origin die niet op main staat (Carlo kiest wachten, mergen of verwijderen);
+  - voor die doorloop een nieuwe poging van de wachtende stap (G-02.15, ACT-02.60 of ACT-02.61).
 
 ## Relatie met andere processen
-- **Start:** PRC-02.
-- **GOV-07** (keuze volgende slice of wens) gebeurt in PRC-02 (ACT-02.2).
+- **Roept aan:** PRC-02, alleen de stap die op Jira wacht (uitzondering "Jira niet bereikbaar"), geen nieuwe doorloop.
+- **Gebruikt door:** G-02.1, G-02.15 en GOV-07 in PRC-02, en PRC-03, PRC-04 en PRC-06: antwoordt Carlo niet, dan noemt de melding bij openen de open vraag of blokkade.
 
 ## Activiteiten
 
 | ID | Activiteit | Rol of agent | Input | Resultaat | Vervolg |
 | --- | --- | --- | --- | --- | --- |
-| ACT-07.1 | Weekmoment uitvoeren | AGT-08 (ROL-02) | cron maandag 12:00 (of de keuze van Carlo bij G-07.3), sliceplan, uitbreidingslijst, stand | volgorde nagegaan; wachttijd op Atlas gemeld (ASM-23, OPEN-13); PRC-02 gestart; datum in de stand | PRC-02; einde, of na G-07.3 verder met ACT-07.4 |
-| ACT-07.2 | Cron-taak controleren en zo nodig opnieuw aanzetten | AGT-08 | sessie geopend of hervat | cron-taak aanwezig, of opnieuw aangezet en gemeld | G-07.1 |
-| ACT-07.3 | Gemist weekmoment melden | AGT-08 | datum van het laatste weekmoment | melding aan Carlo dat het weekmoment is gemist, met de vraag of het alsnog moet (ASM-97 – gemist weekmoment alleen melden) | G-07.3 |
-| ACT-07.4 | Dagstart uitvoeren | AGT-08 | taakbestanden in `docs/backlog/todo/` en `docs/backlog/in-progress/`, stand | aantal taakbestanden van de lopende slice die niet in done staan (ASM-89); melding van wat op Carlo wacht | G-07.2 |
+| ACT-07.4 | Melding bij openen uitvoeren | AGT-08 (ROL-02) | stand (K5); sessie geopend of hervat (K8) | melding van wat op Carlo wacht: open vragen, akkoorden, escalaties, blokkades, een doorloop die op Jira wacht (ASM-104), een epic waarvan alle slice-taken zijn opgepakt (AGT-32 leest het epic) en een planbranch op origin die niet op main staat (na `git fetch`; Carlo kiest wachten, mergen of verwijderen). Voor een doorloop die op Jira wacht probeert de hoofdsessie de wachtende stap van PRC-02 opnieuw (G-02.15, ACT-02.60 of ACT-02.61). Geen telling en geen start van een nieuwe doorloop (B-59) | einde; of de wachtende stap in PRC-02 |
+
+Vervallen met B-59: ACT-07.1 (weekmoment uitvoeren), ACT-07.2 (cron-taak controleren), ACT-07.3 (gemist weekmoment melden).
 
 ## Beslissingen en goedkeuringen
 
-| ID | Vraag | Uitkomsten | Bij afwijzing of afwijking |
-| --- | --- | --- | --- |
-| G-07.1 | Is er sinds de vorige keer een weekmoment gemist? (ROL-02) | ja → ACT-07.3 · nee → ACT-07.4 | — |
-| G-07.3 | Wil Carlo het gemiste weekmoment alsnog? (ROL-01) | ja → ACT-07.1, daarna ACT-07.4 · nee of geen antwoord → ACT-07.4 | B-44, antwoord 10 |
-| G-07.2 | Heeft de lopende slice 10 of minder taakbestanden in todo en in-progress? (ROL-02; B-42) | ja → PRC-02 (G-02.8) · nee → einde | — |
+Geen. Vervallen met B-59: G-07.1 (weekmoment gemist?), G-07.2 (10 of minder open items?), G-07.3 (gemist weekmoment alsnog?). GOV-07 (keuze volgende slice of wens) hoort alleen bij PRC-02.
 
 ## Uitzonderingen en loops
-- **Weekmoment en dagstart tegelijk:** alleen de eerste start een doorloop. De tweede ziet de lopende doorloop (G-02.8, ASM-33, ASM-84).
-- **Sessie dicht op maandag 12:00:** de cron-taak slaat het moment over. Bij de volgende opening meldt ACT-07.3 het, en Carlo beslist of het alsnog gebeurt (B-44, antwoord 10).
-- **Cron-taak weg** (nieuwe sessie zonder hervatten, of verlopen, OPEN-38): ACT-07.2 zet hem opnieuw aan.
-- **Geen sessie open:** er gebeurt niets tot Carlo de sessie opent (FND-013 – orchestrator zonder eigen ritme).
+- **Geen sessie open:** er gebeurt niets tot Carlo de sessie opent; dat geldt voor de hele keten (feiten, afleiding 3).
+- **Jira opnieuw niet bereikbaar:** de teller van mislukte pogingen in PRC-02 loopt door; na 2 mislukte pogingen GOV-08 via ACT-04.53 (PRC-02, uitzondering "Jira niet bereikbaar").
+- **Niets wacht:** de melding zegt dat er niets op Carlo wacht.
 
 ## Tussendiagram
 
 ```mermaid
 flowchart TB
-  subgraph hs["AGT-08 Hoofdsessie (ROL-02)"]
-    A1["ACT-07.1 Weekmoment uitvoeren"]
-    A2["ACT-07.2 Cron-taak controleren en zo nodig opnieuw aanzetten"]
-    G1{"G-07.1 weekmoment gemist?"}
-    A3["ACT-07.3 Gemist weekmoment melden"]
-    A4["ACT-07.4 Dagstart uitvoeren"]
-    G2{"G-07.2 10 of minder open items?"}
-  end
   subgraph carlo["ROL-01 Carlo"]
-    G3{"G-07.3 gemist weekmoment alsnog?"}
+    O(["Sessie geopend of hervat (K8)"])
     M(["Melding: wat op jou wacht"])
-    O(["Sessie geopend of hervat"])
   end
-  SA(["Cron: maandag 12:00"]) --> A1 --> P1(["Start PRC-02 (G-02.8)"])
-  O --> A2 --> G1
-  G1 -- ja --> A3 --> G3
-  G3 -- ja --> A1
-  A1 -. na de inhaalcheck .-> A4
-  G3 -- nee --> A4
-  G1 -- nee --> A4
-  A4 --> M
-  A4 --> G2
-  G2 -- ja --> P2(["Start PRC-02 (G-02.8)"])
-  G2 -- nee --> E(["Niets nodig"])
+  subgraph hs["AGT-08 Hoofdsessie (ROL-02)"]
+    A4["ACT-07.4 Melding bij openen uitvoeren"]
+  end
+  O --> A4 --> M
+  A4 -. epic lezen .-> BM(["AGT-32 leest het epic (K10)"])
+  A4 -. doorloop wacht op Jira .-> P(["Wachtende stap in PRC-02 opnieuw (G-02.15, ACT-02.60 of ACT-02.61)"])
+  A4 --> E(["Einde"])
 ```
 
 ## Interactiediagram
 
-Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064). Afgeleide weergave van de goedgekeurde stappen en beslispunten hierboven en van het communicatiemodel (K1 t/m K9); geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven. Kolommen en pijlen als in PRC-01. Bij de melding van ACT-07.1 en de vraag van ACT-07.3 staat geen kanaal: het communicatiemodel noemt er geen.
+Status: afgeleide weergave van de stap hierboven en van het communicatiemodel (K1 t/m K10); geen nieuwe inhoud. Bij een verschil geldt de tabel hierboven. Bijgewerkt met CHG-082 (B-59) en CHG-087 (B-62).
 
 ```mermaid
 sequenceDiagram
   participant C as Carlo
   participant H as Hoofdsessie
-  participant S as Socrates
-  participant A as Atlas
-  participant K as Controleurs
-  alt weekmoment, cron-taak maandag 12:00 (K7)
-    Note over H: de cron-taak vuurt alleen als de sessie open is en Claude inactief is, en haalt niets in (K7)
-    Note over H: ACT-07.1 weekmoment, leest sliceplan, uitbreidingslijst en stand (K5), volgorde nagaan en PRC-02 starten (G-02.8)
-    Note over H: Document: datum van het weekmoment in de stand (docs/stand-van-de-keten.md)
-    H->>C: ACT-07.1 melding hoe lang uitbreidingen op Atlas wachten
-  else dagstart, bij het openen of hervatten van de sessie
-    C->>H: ACT-07.2 sessie geopend of hervat (K8)
-    Note over H: ACT-07.2 cron-taak controleren, zo nodig opnieuw aanzetten
-    opt G-07.1 weekmoment gemist
-      H->>C: ACT-07.3 het weekmoment is gemist, alsnog?
-      C-->>H: ACT-07.3 ja of nee (G-07.3)
-      Note over H: ja, dan eerst ACT-07.1
-    end
-    Note over H: ACT-07.4 dagstart, leest de taakbestanden in docs/backlog/todo/ en in-progress/ en de stand (K5), open taken van de lopende slice tellen
-    H->>C: ACT-07.4 melding van wat op jou wacht (K6)
-    opt G-07.2 10 of minder open items
-      Note over H: PRC-02 starten (G-02.8)
-    end
+  C->>H: ACT-07.4 sessie geopend of hervat (K8)
+  Note over H: ACT-07.4 leest de stand in .devloop/ (K5), git fetch, laat AGT-32 het epic lezen (K10)
+  H->>C: ACT-07.4 melding van wat op jou wacht: open vragen, akkoorden, escalaties, blokkades, doorloop die op Jira wacht, epic met alle slice-taken opgepakt, open planbranch (K6)
+  opt doorloop wacht op Jira
+    Note over H: wachtende stap van PRC-02 opnieuw (K10), na 2 mislukte pogingen GOV-08 via ACT-04.53
   end
 ```
 
 ## Aannames en open vragen
 - **Bevestigd:**
-  - ASM-23: wachttijd van uitbreidingen op Atlas;
-  - ASM-33: hoogstens één doorloop per project;
-  - ASM-84: tijden van het ritme;
-  - ASM-85: cron in de hoofdsessie;
-  - ASM-89: wanneer een backlog-item open is (taakbestand niet in done, B-44);
-  - ASM-97: gemist weekmoment alleen melden (B-44, antwoord 10);
-  - ASM-101: epic-bestand per slice; de dagstart telt alleen taakbestanden (B-45, vraag 19).
+  - ASM-104: stand in één bestand van de hoofdsessie (sinds CHG-087 in `<root>/.devloop/`);
+  - ASM-129: PRC-02 op verzoek of signaal (B-59); het signaal vervalt met CHG-087 (PRC-02, aanleiding).
+- **Vervallen met B-59:** ASM-84 (tijden van het ritme), ASM-85 (cron in de hoofdsessie), ASM-97 (gemist weekmoment alleen melden); OPEN-31, OPEN-38, OPEN-40, OPEN-41 (vragen over cron en geplande taken).
 - **Open:**
-  - OPEN-38: verloopt een cron-taak?
-  - OPEN-40: cron in de VS Code-extensie?
-  - OPEN-41: cron terwijl Claude bezig is?
-  - OPEN-13: drempel voor een aparte agent naast Atlas.
-- **Bekende risico's:** FND-013 (ritme alleen met een open sessie) en FND-094 (geen skill voor het ritme).
+  - OPEN-32: melding van een achtergrond-subagent;
+  - OPEN-55: Jira-koppeling in de hoofdsessie?
+- **Bekende risico's:** FND-094 (geen skill voor het ritme; de melding bij openen staat in `backlog-regie`, ASM-105). FND-013 (ritme mist momenten) is vervallen met B-59.
 
 ## Wijzigingshistorie
 
@@ -152,3 +102,6 @@ sequenceDiagram
 | 1.0.24 | 2026-11-25 | Interactiediagram (CHG-065): weekmoment en dagstart als twee aparte starts in een `alt`, met de voorwaarde van de cron-taak (K7). | AGT-02 |
 | 1.0.25 | 2026-11-25 | Interactiediagram: wat het weekmoment en de dagstart lezen, en de datum van het weekmoment in de stand als "Document:"-notitie (CHG-067, alleen weergave). | AGT-02 |
 | 1.0 | 2026-11-25 | Model 1.0 Goedgekeurd (Carlo, B-51; CHG-071). | AGT-02 |
+| 1.0 (CHG-081) | 2026-12-11 | De dagstart telt de open taken in Jira (B-58): doel (r.8), systemen, input, ACT-07.4 (input, telling, melding over een doorloop die op Jira wacht), G-07.2 (vraag), interactiediagram, aannames, OPEN-55, kop "K1 t/m K10". Overlap met CHG-080 (Concept): die wijzigt in dezelfde rijen het starten en melden (r.8, ACT-07.4, G-07.2-uitkomsten); wordt CHG-080 doorgevoerd, dan past hij zijn tekst toe op deze. | AGT-02 |
+| 1.0.12 (CHG-082) | 2026-12-15 | Teruggebracht tot de melding bij openen (B-59, voorstel-model-chg082.md): weekmoment, cron-taak, inhaalcheck en dagstart met telling vervallen (ACT-07.1 t/m 07.3, G-07.1 t/m 07.3, ASM-84, 85, 97, OPEN-31, 38, 40, 41); ACT-07.4 heet "Melding bij openen uitvoeren" en probeert een wachtende PRC-02-stap opnieuw; naam, doel, trigger, systemen, input en output, relaties, uitzonderingen, beide diagrammen, aannames. CHG-080 is achterhaald door B-59. | AGT-02 |
+| 1.0.12 (CHG-087) | 2026-12-22 | Loop 1 zoals doorgevoerd (B-62): de melding noemt ook een epic waarvan alle slice-taken zijn opgepakt en een open planbranch; stand in `.devloop/`; signaal van de backlog-manager vervalt; doel, systemen, output, ACT-07.4, beide diagrammen, aannames. Alleen weergave van het register. | AGT-02 |

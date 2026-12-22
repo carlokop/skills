@@ -1,81 +1,81 @@
 ---
 name: architect-architecture-choice
-description: Gebruik nadat het requirements-document is goedgekeurd om de architectuur te kiezen en te onderbouwen: drivers, twee à drie alternatieven met afweging, keuze, ADR's en een context- en containerdiagram. Stelt zelf geen eisen vast; dat gebeurt met requirements-analysis. Vraagt goedkeuring.
+description: "After the requirements document is approved, make the architectuurkeuze: choose and justify the architecture: drivers, 2-3 alternatives with trade-off, choice, ADRs, context and container diagram. Does not set requirements (requirements-analysis does). Asks approval."
 ---
 
-# Architect: architectuurkeuze
+# Architect: architecture choice
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+Paths here are defaults; if the project prescribes other locations (CLAUDE.md, AGENTS.md, docs/README.md), follow the project.
 
-Deze skill onderbouwt welke architectuur het systeem moet krijgen, op basis van een **goedgekeurd requirements-document**. Alle latere modelleerwerk (domeinmodel, sequenties, klassen, database) bouwt hierop. De eisen zelf stel je hier niet vast: dat gebeurt met de skill `requirements-analysis`.
+Justifies which architecture the system gets, based on an **approved requirements document**. All later modelling (domain model, sequences, classes, database) builds on it. Requirements are not set here (`requirements-analysis`).
 
-Communiceer met de gebruiker in het Nederlands, kort en concreet. Documenten schrijf je ook in het Nederlands, met Engelse vaktermen waar dat gebruikelijk is.
+Communicate with the user in Dutch, short and concrete. Documents are also Dutch, with English technical terms where customary.
 
-## Taal en naamgeving
-Alles wat later in modellen en code terechtkomt (domeinconcepten, entiteiten, rollen, statussen, API-namen) is Engels en staat in `GLOSSARY.md` (format van de skill `domain-modeling`: term, korte definitie, `_Avoid_`, plus een extra regel `_NL_:` voor de Nederlandse term). Gebruik de termen uit de glossary en voeg alleen technische begrippen toe die ontbreken.
+## Language and naming
+Everything that ends up in models and code (domain concepts, entities, roles, statuses, API names) is English and in `GLOSSARY.md` (format of `domain-modeling`: term, short definition, `_Avoid_`, plus an extra line `_NL_:` for the Dutch term). Use glossary terms; add only missing technical terms.
 
-## Wanneer gebruik je dit
-- Er is een nieuw systeem of een groot nieuw onderdeel en `docs/architecture/requirements.md` heeft `Status: Goedgekeurd`.
-- Er wordt gevraagd een architectuur voor te stellen of te herzien.
+## When
+- New system or large new part and `docs/architecture/requirements.md` has `Status: Goedgekeurd`.
+- Asked to propose or revise an architecture.
 
-Is er geen goedgekeurd requirements-document, of zijn de eisen onduidelijk? Begin dan niet. Vraag het requirements-document als verzoek aan Socrates in je eindbericht (skill `overdracht`), stop en geef je eindbericht terug. Is er al een goedgekeurde architectuur (`docs/architecture/architecture.md`)? Lees die eerst en pas alleen aan wat verandert. Voor losse nieuwe onderdelen gebruik je `architect-implementation-plan`.
+No approved requirements document, or unclear requirements? Do not start. Request it from Socrates in your final message (skill `overdracht`), stop and return your final message. Approved architecture exists (`docs/architecture/architecture.md`)? Read it first and change only what changes. For separate new parts use `architect-implementation-plan`.
 
-## Werkplaats en bestanden
-Alles gaat in de projectwerkmap onder `docs/architecture/`:
+## Workplace and files
+All in the project workdir under `docs/architecture/`:
 
 | Bestand | Inhoud |
 |---|---|
-| `architecture.md` | de architectuurkeuze (hoofdresultaat) |
-| `docs/adr/NNNN-titel.md` | één bestand per architectuurbeslissing (ADR), zie `domain-modeling` |
-| `GLOSSARY.md` (projectroot) | woordenlijst; alleen bijwerken met technische begrippen |
+| `architecture.md` | the architecture choice (main result) |
+| `docs/adr/NNNN-titel.md` | one file per architectural decision (ADR), see `domain-modeling` |
+| `GLOSSARY.md` (project root) | glossary; only add technical terms |
 
-Maak de map aan als die niet bestaat. Vermeld de paden van de documenten in je eindbericht (zie stap 10).
+Create the folder if missing. Give document paths in your final message (step 10).
 
-## Stappen
+## Steps
 
-### 1. Verken eerst, vraag later
-Lees voordat je iets aan de gebruiker vraagt: `requirements.md` (inclusief niet-functionele eisen en randvoorwaarden), `use-cases.md` en `business-rules.md` als die er zijn, de opdracht van de aanroeper en eerdere antwoorden, bestaande documentatie en de bestaande code en configuratie (`composer.json`, `package.json`, `docker-compose`, `.csproj`, migraties, enz.). Alles wat je daar zelf kunt vinden, vraag je niet.
+### 1. Explore first, ask later
+Before asking the user, read: `requirements.md` (incl. NFRs and constraints), `use-cases.md` and `business-rules.md` if present, the caller's assignment and earlier answers, existing documentation and existing code and config (`composer.json`, `package.json`, `docker-compose`, `.csproj`, migrations, etc.). Do not ask what you can find yourself.
 
-### 2. Technische vragen (alleen waar nodig)
-Bereid via de skill `grilling` alleen vragen voor over technische randvoorwaarden die de requirements niet beantwoorden: bestaande stack, hosting, teamkennis, budget, licenties, integratiemogelijkheden. Zet de vragen genummerd, elk met een aanbevolen antwoord, als open vragen in je eindbericht, stop en geef het terug (status "wacht op antwoorden"); de aanroeper legt ze aan de gebruiker voor en hervat je met de antwoorden.
+### 2. Technical questions (only where needed)
+Via skill `grilling` prepare only questions on technical constraints the requirements do not answer: existing stack, hosting, team knowledge, budget, licences, integration options. Numbered, each with a recommended answer, as open questions in your final message; stop and return it (status "wacht op antwoorden"); the caller puts them to the user and resumes you with the answers.
 
-Vragen over eisen of gedrag stel je niet zelf. Is een eis onduidelijk of technisch problematisch, meld dat dan als verzoek aan Socrates in je eindbericht (skill `requirements-clarification`, sectie B) met het probleem en de opties. Pas goedgekeurde eisen of de scope nooit zelf aan.
+Do not ask questions about requirements or behaviour. If a requirement is unclear or technically problematic, report it as a request to Socrates in your final message (skill `requirements-clarification`, section B) with the problem and options. Never change approved requirements or scope.
 
-### 3. Bepaal de drijvende krachten
-Kies de 3 à 5 eisen of randvoorwaarden die de structuur het meest bepalen (bijv. "aantal gelijktijdige gebruikers", "koppeling met 3 externe systemen", "klein team", "audit-trail verplicht"). Noem bij elke driver de FR-/NFR-ID's.
+### 3. Determine the drivers
+Pick the 3-5 requirements/constraints that shape the structure most (e.g. "number of concurrent users", "integration with 3 external systems", "small team", "audit trail required"). Name the FR-/NFR-IDs per driver.
 
-### 4. Genereer 2 tot 3 serieuze alternatieven
-Bijvoorbeeld: gelaagde monoliet · modulaire monoliet · microservices · serverless · event-driven · CQRS/event sourcing · API + losse SPA · server-rendered applicatie. Geen stroman-alternatieven; elk alternatief moet in deze situatie verdedigbaar zijn.
+### 4. Generate 2-3 serious alternatives
+E.g. layered monolith · modular monolith · microservices · serverless · event-driven · CQRS/event sourcing · API + separate SPA · server-rendered application. No straw men; each must be defensible here.
 
-### 5. Weeg af
-Gebruik een tabel: per alternatief hoe het scoort op elke driver (++ / + / 0 / − / −−), plus kosten, complexiteit, teamkennis, uitbreidbaarheid en operationele last.
+### 5. Weigh
+A table: per alternative the score on each driver (++ / + / 0 / − / −−), plus cost, complexity, team knowledge, extensibility and operational load.
 
-### 6. Kies en motiveer
-Eén duidelijke aanbeveling, met de belangrijkste nadelen eerlijk benoemd en wat je doet om die te beperken. Voorkeursrichting bij twijfel: de eenvoudigste architectuur die de drivers haalt (vaak een goed opgedeelde monoliet) en uitbreidingspunten waar de eisen toekomstige variatie voorspellen. Voeg geen complexiteit toe voor onzekere eisen. Houd rekening met het **bestaande framework en de stack** (bijv. Laravel: Eloquent, service-laag, queues, events; ASP.NET: Clean Architecture/Onion, EF Core, DI) en de conventies daarvan. Kies de architectuur zo dat het framework mee werkt, niet tegen.
+### 6. Choose and justify
+One clear recommendation, main drawbacks stated honestly and how you limit them. When in doubt: the simplest architecture that meets the drivers (often a well-divided monolith) and extension points where requirements predict future variation. No complexity for uncertain requirements. Respect the **existing framework and stack** (e.g. Laravel: Eloquent, service layer, queues, events; ASP.NET: Clean Architecture/Onion, EF Core, DI) and its conventions; work with the framework, not against it.
 
-### 7. Leg beslissingen vast als ADR (spaarzaam bij de eerste keuze)
-Bij een wijziging van het globale ontwerp leg je altijd een ADR vast. Bij de eerste architectuurkeuze alleen als alle drie waar zijn, zoals `domain-modeling` voorschrijft: de keuze is moeilijk terug te draaien, zonder context verrassend voor een latere lezer, én het resultaat van een echte afweging. Typisch: architectuurstijl, technologie met lock-in, integratiestijl tussen contexten, bewuste afwijkingen van het voor de hand liggende, randvoorwaarden die niet in de code zichtbaar zijn. Bij de eerste keuze krijgen makkelijk terug te draaien keuzes geen ADR.
+### 7. Record decisions as ADR (sparingly for the first choice)
+A change to the global design always gets an ADR. For the first architecture choice only if all three hold, per `domain-modeling`: hard to reverse, surprising without context for a later reader, and the result of a real trade-off. Typically: architecture style, technology with lock-in, integration style between contexts, deliberate deviations from the obvious, constraints not visible in code. For the first choice easily reversible choices get no ADR.
 
-### 8. Schets de globale structuur
-Een contextdiagram en een containerdiagram in Mermaid (`flowchart`) in `architecture.md`. Geen klassen of tabellen; dat komt later in de modelleerskills en `architect-database`.
+### 8. Sketch the global structure
+A context diagram and container diagram in Mermaid (`flowchart`) in `architecture.md`. No classes or tables; those come later in the modelling skills and `architect-database`.
 
-### 9. Zelfcontrole voor je het voorlegt
-- Is elke architectuurkeuze herleidbaar tot minstens één eis of randvoorwaarde (FR-/NFR-ID)?
-- Zijn de alternatieven echt overwogen en de nadelen van je keuze benoemd?
-- Zijn aannames en open vragen expliciet?
-- Is het document leesbaar voor een niet-technicus (samenvatting bovenaan, geen onverklaard jargon)?
+### 9. Self-check before submitting
+- Is every architecture choice traceable to at least one requirement/constraint (FR-/NFR-ID)?
+- Were alternatives really considered and drawbacks of your choice named?
+- Are assumptions and open questions explicit?
+- Is the document readable for a non-technical person (summary at top, no unexplained jargon)?
 
-### 10. Keuzes voorleggen (verplicht, niet overslaan)
-- Vermeld het pad van `architecture.md` in je eindbericht.
-- Leg de gebruiker geen document ter beoordeling voor. Zet in je eindbericht open vragen over de keuzes en aannames die je zelf invulde, genummerd, elk met één zin, advies en wat er bij nee gebeurt, volgens `vragen-en-akkoordrondes` (korte vragen met advies, geen documenten ter beoordeling): per keuze (architectuur, stack, hosting, belangrijkste afwegingen) één vraag. De aanroeper legt ze aan de gebruiker voor en geeft de antwoorden terug; een akkoord op alle vragen is het akkoord op `architecture.md`. De aanroeper laat je werk vóór indiening controleren door de lichte variant (atlas-licht); op de vragen staat alleen "volledig gecontroleerd" of wat ontbreekt. De vragen zijn hoogstens één scherm; `architecture.md` blijft naslag.
-- Stop en geef je eindbericht terug (status "wacht op antwoorden"). Ga niet door naar modelleren zonder goedkeuring. (In het eerste ontwerp van een nieuw project geldt dit akkoord als onderdeel van het akkoord op de richting; zie "Profiel, akkoord, OpenAPI en grill-sessie" onderaan.)
+### 10. Put the choices to the user (mandatory)
+- Give the path of `architecture.md` in your final message.
+- Do not hand the user a document to review. Put in your final message numbered open questions on the choices and assumptions you filled in yourself, each one sentence, advice and what happens on no, per `vragen-en-akkoordrondes` (short questions with advice, no documents to review): one question per choice (architecture, stack, hosting, main trade-offs). The caller puts them to the user and returns the answers; an akkoord on all questions is the akkoord on `architecture.md`. The caller has your work checked before submission by the light variant (atlas-licht); on the questions only "volledig gecontroleerd" or what is missing. Questions at most one screen; `architecture.md` stays reference.
+- Stop and return your final message (status "wacht op antwoorden"). Do not continue to modelling without approval. (In the first design of a new project this akkoord is part of the akkoord op de richting; see the last section.)
 
-### 11. Verwerk feedback
-- Wijzigingen: pas het document aan, verhoog het versienummer en voeg een regel toe aan de wijzigingshistorie. Leg opnieuw voor.
-- Is een wijziging groot (andere architectuur), loop dan opnieuw stappen 3 tot en met 9 af voor het geraakte deel. Vervang ADR's door een nieuwe (status `superseded by ADR-NNNN`), verwijder ze niet.
-- Bij goedkeuring: zet in het document `Status: Goedgekeurd (<datum>, <wie>)`, werk `docs/architecture/STATUS.md` bij en meld dat de volgende stap `architect-modeling` is. Die begint bij het domeinmodel, mits de use cases en bedrijfsregels zijn goedgekeurd.
+### 11. Process feedback
+- Changes: edit the document, raise the version number, add a line to the change history. Put again.
+- Large change (other architecture): redo steps 3-9 for the affected part. Replace ADRs with a new one (status `superseded by ADR-NNNN`), never delete.
+- On approval: set `Status: Goedgekeurd (<datum>, <wie>)` in the document, update `docs/architecture/STATUS.md` and report the next step is `architect-modeling` (starts at the domain model, provided use cases and business rules are approved).
 
-## Sjabloon `architecture.md`
+## Template `architecture.md`
 
 ```markdown
 # Architectuur – <systeemnaam>
@@ -105,9 +105,9 @@ Tabel met afweging per driver.
 | Versie | Datum | Wijziging | Door |
 ```
 
-## Sjabloon ADR (`docs/adr/0001-<slug>.md`)
+## Template ADR (`docs/adr/0001-<slug>.md`)
 
-Volg het format van `domain-modeling`: een ADR mag één alinea zijn.
+Format of `domain-modeling`: an ADR may be one paragraph.
 
 ```markdown
 # <Korte titel van de beslissing>
@@ -115,21 +115,21 @@ Volg het format van `domain-modeling`: een ADR mag één alinea zijn.
 <1 tot 3 zinnen: wat is de context, wat besloten we, en waarom. Verwijs naar FR/NFR-ID's.>
 ```
 
-Optioneel, alleen als het echt iets toevoegt: `Status` (proposed | accepted | deprecated | superseded by ADR-NNNN), `Considered Options` en `Consequences`. Nummer doorlopend: kijk naar het hoogste bestaande nummer in `docs/adr/`. Vervang een ADR door een nieuwe met `superseded by`, verwijder hem niet.
+Optional, only if it adds something: `Status` (proposed | accepted | deprecated | superseded by ADR-NNNN), `Considered Options`, `Consequences`. Number consecutively: look at the highest existing number in `docs/adr/`.
 
-## Valkuilen
-- Niet beginnen met een technologie en daar eisen bij zoeken.
-- Geen microservices of event sourcing voorstellen zonder een eis die dat rechtvaardigt.
-- Geen eisen vaststellen, wijzigen of invullen.
-- Niet doorgaan na een vage reactie zoals "ziet er goed uit" als er openstaande vragen zijn. Vraag dan: "Mag ik dit als goedgekeurd markeren, inclusief mijn voorgestelde antwoorden op de open vragen?"
+## Pitfalls
+- Do not start with a technology and look for requirements.
+- No microservices or event sourcing without a requirement that justifies it.
+- Do not set, change or fill in requirements.
+- Do not continue after a vague reaction like "ziet er goed uit" if questions are open. Ask: "Mag ik dit als goedgekeurd markeren, inclusief mijn voorgestelde antwoorden op de open vragen?"
 
-## Profiel, akkoord, OpenAPI en grill-sessie
+## Profile, akkoord, OpenAPI and grill session
 
-Dit gaat voor stap 10 hierboven.
+This takes precedence over step 10.
 
-- **Grill-sessie (bij het eerste ontwerp; bij een uitbreiding alleen als architectuur of profiel verandert):** begin met een vragenronde volgens `vragen-en-akkoordrondes`, in de vorm van `grilling`; hier vraag je naar stack, hosting, budget en groei. Als subagent bereid je de ronde voor: alle vragen die nu te beantwoorden zijn, genummerd, elk met een aanbevolen antwoord, in je eindbericht. Heb je na het lezen geen open punten, dan is er geen ronde. Het contextverslag staat in die skill.
-- **Akkoord bij het eerste ontwerp van een nieuw project:** geen eigen stop. De architectuurkeuze zit in het **akkoord op de richting (architectuurkeuze en profiel)**, samen met de eerste paginaontwerpen en de bijgewerkte brieven (vragen per keuze). Je werkt tegelijk met de ontwerper: beide hebben alleen het goedgekeurde analysepakket en het design systeem nodig. Na het akkoord op de richting volgt het technisch ontwerp van het goedgekeurde profiel. Bij een uitbreiding volgt het akkoord als open vragen per keuze (architectuurkeuze en profiel), samen met het ontwerpbesluit.
-- **Profiel:** kies het architectuurprofiel (P1, P2 of P3) met de twee vragen uit `architectuurprofielen` en leg het vast in een **profiel-ADR** met de redenen en de groeisignalen. Input: het goedgekeurde analysepakket (NFR's, visie met projecttype, paginalijst) en het design systeem. Output: ADR's met technologiekeuzes, het profiel-ADR, het context- en containerdiagram. Bij elke uitbreiding toets je de groeisignalen; een zwaarder profiel geeft een nieuw profiel-ADR en een akkoord op architectuurkeuze en profiel. Herhaal de profieltabel niet.
-- **OpenAPI:** leg in `architecture.md`, bij *Gekozen architectuur en motivatie*, vast welke **OpenAPI-versie** gebruikt wordt en welk **hulpmiddel** de leesbare versie van het API-contract maakt. Het hulpmiddel draait zonder iets aan het project toe te voegen (bijvoorbeeld `npx` of een container). Een ADR alleen als de keuze aan de drie voorwaarden van stap 7 voldoet. Het is techniek, geen productkeuze; de gebruiker ziet `architecture.md` bij het akkoord op de richting. `architect-api-contracts` leest deze keuze als input. Bij P1 zonder eigen API is er geen OpenAPI-bestand en geen keuze nodig. De taalregel (API-namen Engels) geldt ook hier.
-- **Kwaliteitscriteria:** elke keuze herleidbaar tot een FR/NFR; het profiel volgt uit de criteria en het projecttype; het profiel-ADR noemt redenen en groeisignalen (criterium voor het akkoord op de richting); waar een OpenAPI-bestand komt, noemt `architecture.md` versie en hulpmiddel.
-- **Restrisico:** jij en de ontwerper werken parallel; past het ontwerp niet bij het profiel, dan zie je dat pas bij het akkoord op de richting.
+- **Grill session (first design; on an extension only if architecture or profile changes):** start with a question round per `vragen-en-akkoordrondes`, in the form of `grilling`; ask about stack, hosting, budget and growth. As subagent you prepare the round: all questions answerable now, numbered, each with a recommended answer, in your final message. No open points after reading: no round. The contextverslag is in that skill.
+- **Akkoord for the first design of a new project:** no own stop. The architecture choice is part of the **akkoord op de richting (architectuurkeuze en profiel)**, together with the first page designs and updated briefs (questions per choice). You work in parallel with the designer: both need only the approved analysis package and the design system. After the akkoord op de richting follows the technical design of the approved profile. On an extension the akkoord follows as open questions per choice (architectuurkeuze en profiel), together with the design decision.
+- **Profile:** choose the architecture profile (P1, P2 or P3) with the two questions of `architectuurprofielen` and record it in a **profile ADR** with reasons and growth signals. Input: approved analysis package (NFRs, vision with project type, page list) and design system. Output: ADRs with technology choices, the profile ADR, the context and container diagram. On every extension check the growth signals; a heavier profile gives a new profile ADR and an akkoord op architectuurkeuze en profiel. Do not repeat the profile table.
+- **OpenAPI:** record in `architecture.md`, under *Gekozen architectuur en motivatie*, which **OpenAPI version** is used and which **tool** makes the readable version of the API contract. The tool runs without adding anything to the project (e.g. `npx` or a container). An ADR only if the choice meets the three conditions of step 7. It is technique, not a product choice; the user sees `architecture.md` at the akkoord op de richting. `architect-api-contracts` reads this choice as input. P1 without own API: no OpenAPI file and no choice needed. The language rule (API names English) applies here too.
+- **Quality criteria:** every choice traceable to an FR/NFR; the profile follows from the criteria and project type; the profile ADR names reasons and growth signals (criterion for the akkoord op de richting); where an OpenAPI file comes, `architecture.md` names version and tool.
+- **Residual risk:** you and the designer work in parallel; if the design does not fit the profile you only see it at the akkoord op de richting.

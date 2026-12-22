@@ -1,25 +1,24 @@
 # PRC-03 – Akkoord-poort van de project owner
-Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43; start en einde gewijzigd met CHG-042, B-44); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11) · Versie: 1.0.10
+Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43; start en einde gewijzigd met CHG-042, B-44); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11); Loop 1 zoals doorgevoerd met CHG-087 (B-62); CHG-087 Goedgekeurd (2026-12-22, Carlo) · Versie: 1.0.11
 
-**Legenda.** PRC = proces · ACT = stap · G = beslispunt · GOV = akkoordmoment van Carlo · ROL / AGT = rol / agent · ASM = aanname · OPEN = open vraag · FND = bevinding · B = besluit van Carlo · "de poort" = het akkoord waarvoor PRC-03 wordt aangeroepen.
+**Legenda.** PRC = proces · ACT = stap · G = beslispunt · GOV = akkoordmoment van Carlo · ROL / AGT = rol / agent · ASM = aanname · OPEN = open vraag · FND = bevinding · B = besluit van Carlo · "de poort" = het akkoord waarvoor PRC-03 wordt aangeroepen · eenvoudscheck = SCHRAPPEN, VEREENVOUDIGEN of RECHTVAARDIGEN per bevinding (dev-loop ACT-21.2).
 
 ## Doel en uitkomst
-Een deliverable laten goedkeuren of afkeuren door ROL-01 (project owner) via korte vragen over de keuzes in de hoofdsessie, na controle door ROL-09 (controleur). Bij GOV-18 (akkoord backlog per slice) toetst ROL-04 (systeemarchitect) in plaats daarvan (ASM-83). De nacontrole bij GOV-18 doet daarom ook Atlas (ASM-83).
+Een deliverable laten goedkeuren of afkeuren door ROL-01 (project owner) via korte vragen over de keuzes in de hoofdsessie, na controle door ROL-09 (controleur). Bij de slice-spec (GOV-18 – akkoord op de slice: spec-PR mergen) controleert AGT-10 (Atlas-licht) met de eenvoudscheck in dezelfde aanroep, vóór de spec-PR; het akkoord is de merge van de spec-PR (CHG-087, B-62). Tot CHG-087 toetste ROL-04 (systeemarchitect) bij GOV-18 de backlog-items (ASM-83, vervallen).
 
 Herbruikbaar subproces, aangeroepen voor:
 - GOV-10 (akkoord analysepakket);
 - GOV-15 (akkoord richting: architectuur en ontwerpen);
 - GOV-11 (akkoord technisch ontwerp volgens profiel);
 - GOV-17 (akkoord voorlopig sliceplan);
-- GOV-06 (akkoord bouwcontract per slice);
-- GOV-18;
+- GOV-18 (akkoord op de slice: spec-PR mergen); GOV-06 (akkoord bouwcontract per slice) is daarin opgegaan (CHG-087);
 - GOV-12 (akkoord wijzigingsverzoek of productkeuze).
 
 ## Trigger, start- en eindconditie
 - **Trigger:** een maker dient een document of pakket in.
 - **Start:** het document is ter goedkeuring ingediend. De controle vóór het akkoord is de eerste stap van de poort (CHG-042, B-44).
 - **Einde:** een van de volgende uitkomsten:
-  - Goedgekeurd: de maker zet de status. Week een antwoord af van het advies, dan gebeurt dat pas na de nacontrole (B-44, antwoord 3).
+  - Goedgekeurd: de maker zet de status. Week een antwoord af van het advies, dan gebeurt dat pas na de nacontrole (B-44, antwoord 3). Bij GOV-18 zet niemand een status: de hoofdsessie opent de spec-PR (ACT-02.69) en Carlo merget hem (CHG-087).
   - Afgekeurd naar PRC-05 (afkeuring en herziening). Bij GOV-12 is een afwijzing geen afkeuring: het document gaat terug naar PRC-04.
   - Escalatiebesluit (GOV-08 – escalatiebesluit van Carlo) na een vastgelopen controle.
 
@@ -27,9 +26,9 @@ Herbruikbaar subproces, aangeroepen voor:
 - **Eigenaar:** ROL-01.
 - **Lanes:**
   - ROL-01 en AGT-08 (hoofdsessie);
-  - de maker: AGT-02 (agent Socrates), AGT-03 (agent Atlas), of AGT-08 bij GOV-18 (de rol per stap volgt in de RACI van ronde 3);
-  - de controleur: AGT-09 (Socrates-licht) voor het werk van Socrates, AGT-10 (Atlas-licht) voor het werk van Atlas, AGT-03 bij GOV-18.
-- **Systemen:** Claude Code (vragendialoog met hoogstens 4 vragen, alleen in de hoofdsessie) en de klantrepo (document en stand, ASM-80).
+  - de maker: AGT-02 (agent Socrates) of AGT-03 (agent Atlas), ook bij GOV-18 (de slice-spec; tot CHG-087 AGT-08) (de rol per stap volgt in de RACI van ronde 3);
+  - de controleur: AGT-09 (Socrates-licht) voor het werk van Socrates, AGT-10 (Atlas-licht) voor het werk van Atlas, bij GOV-18 met de eenvoudscheck (tot CHG-087 AGT-03).
+- **Systemen:** Claude Code (vragendialoog met hoogstens 4 vragen, alleen in de hoofdsessie) en de klantrepo (document en stand, ASM-80; tijdens een doorloop de plan-werkmap, de stand in `<root>/.devloop/`; bij GOV-18 de spec-PR op GitHub).
 
 ## Input en output
 - **Input:** het document of pakket, met de open vragen in het eindbericht van de maker.
@@ -45,8 +44,8 @@ Herbruikbaar subproces, aangeroepen voor:
 | ID | Activiteit | Rol of agent | Input | Resultaat | Vervolg |
 | --- | --- | --- | --- | --- | --- |
 | ACT-03.1 | Document ter goedkeuring indienen | maker | document of pakket | document in de klantrepo; eindbericht met één open vraag per keuze en aanname, met advies | ACT-03.5 |
-| ACT-03.5 | Controle laten uitvoeren | AGT-08 (ROL-02) | paden, open vragen | controleur gestart; rondes en voortgang in de stand | ACT-03.6 |
-| ACT-03.6 | Controle uitvoeren | AGT-09, AGT-10, of AGT-03 bij GOV-18 | document, vragen | AGT-09 en AGT-10: "volledig gecontroleerd" of bevindingen per document. AGT-03: "geen opmerkingen" of opmerkingen per werkpakket of item (`architect-implementation-plan` r.194) | G-03.2 |
+| ACT-03.5 | Controle laten uitvoeren | AGT-08 (ROL-02) | paden, open vragen | controleur gestart: AGT-09 voor Socrates, AGT-10 voor Atlas; bij de slice-spec AGT-10 met de spec, het implementatieplan, de open vragen van Atlas en `CONSTRAINTS.md`, met de eenvoudscheck in dezelfde aanroep; rondes en voortgang in de stand | ACT-03.6 |
+| ACT-03.6 | Controle uitvoeren | AGT-09 of AGT-10 (bij GOV-18 AGT-10 met de eenvoudscheck; rol ROL-09, bij GOV-18 ook dev-loop ROL-21) | document, vragen; bij GOV-18 ook `CONSTRAINTS.md` | "volledig gecontroleerd" of bevindingen per document. Bij GOV-18 met `ontwerp-controle`: ook of elk pad dat de spec noemt op de planbranch bestaat, en de eenvoudscheck met de regel "eenvoudscheck: n schrappen, n vereenvoudigen, n te rechtvaardigen; onderengineering: ja of nee"; bevindingen naar AGT-03, een testplanrij naar AGT-31 (Trace); na elke wijziging van de spec opnieuw (CHG-087; tot CHG-087 toetste AGT-03 de items) | G-03.2 |
 | ACT-03.7 | Bevindingen verwerken | maker | bevindingen | herzien document en vragen | ACT-03.5 |
 | ACT-03.8 | Vragen aan de project owner stellen | AGT-08 | open vragen, uitslag | vragendialogen van hoogstens 4, aanbevolen optie eerst | ACT-03.2 |
 | ACT-03.2 | Document beoordelen en besluiten | ROL-01 | vragen | het akkoord van de poort: antwoord per vraag (bij een pakket per document, ASM-26, ASM-37), een vraag of opmerking, of een afwijzing | G-03.4 |
@@ -54,38 +53,39 @@ Herbruikbaar subproces, aangeroepen voor:
 | ACT-03.9 | Antwoorden letterlijk teruggeven | AGT-08 | antwoorden | antwoorden met datum aan de maker; akkoord expliciet gemeld | ACT-03.3 |
 | ACT-03.3 | Antwoorden verwerken | maker | antwoorden en akkoord; bij herstel de bevindingen van de nacontrole | document verwerkt; de status blijft nog staan | G-03.5 |
 | ACT-03.12 | Verwerking laten nacontroleren | AGT-08 | afwijkende antwoorden, verwerkt document | controleur van de poort gestart | ACT-03.14 |
-| ACT-03.14 | Verwerking nacontroleren | controleur van de poort (AGT-09, AGT-10; bij GOV-18 AGT-03) | afwijkende antwoorden, verwerkt document | verwerking in orde, of bevindingen | G-03.7 |
-| ACT-03.13 | Goedkeuring vastleggen | maker | verwerkt (en zo nodig nagecontroleerd) document | status Goedgekeurd (datum, Carlo); stand bijgewerkt | einde |
-| ACT-03.10 | Vastgelopen controle voorleggen | AGT-08 | bevindingen van 2 controle- of nacontrolerondes zonder voortgang; bij GOV-18 van 2 toetsrondes of een conflict | opties voor Carlo, met beide standpunten | GOV-08 |
+| ACT-03.14 | Verwerking nacontroleren | controleur van de poort (AGT-09, AGT-10; bij GOV-18 AGT-10, ook met de eenvoudscheck) | afwijkende antwoorden, verwerkt document | verwerking in orde, of bevindingen | G-03.7 |
+| ACT-03.13 | Goedkeuring vastleggen | maker | verwerkt (en zo nodig nagecontroleerd) document | status Goedgekeurd (datum, Carlo); stand bijgewerkt. Bij de slice-spec zet niemand een status: na de verwerking volgen ACT-02.64 (commit), ACT-02.53 (vaste controles), opnieuw ACT-03.6 en dan ACT-02.69 (spec-PR); het akkoord is de merge door Carlo (CHG-087) | einde |
+| ACT-03.10 | Vastgelopen controle voorleggen | AGT-08 | bevindingen van 2 controle- of nacontrolerondes zonder voortgang; bij GOV-18 ook een SCHRAPPEN of VEREENVOUDIGEN die Atlas weigert, als vraag aan Carlo vóór de spec-PR met beide standpunten (CHG-087) | opties voor Carlo, met beide standpunten | GOV-08 |
 | ACT-03.11 | Besluit over de controle doorgeven | AGT-08 | besluit | telling van de rondes op 0; doorgaan, herzien of stoppen | **Na de controle vóór het akkoord:** doorgaan → ACT-03.8, herzien → ACT-03.7. **Na de nacontrole:** doorgaan → ACT-03.13, herzien → ACT-03.3. Stoppen → einde. |
 
 ## Beslissingen en goedkeuringen
 
 | ID | Vraag | Uitkomsten | Bij afwijzing of afwijking |
 | --- | --- | --- | --- |
-| G-03.2 | Volledig gecontroleerd? Bij GOV-18: geen opmerkingen? (beslisser ROL-09; bij GOV-18 ROL-04) | ja → ACT-03.8 · nee → G-03.3 | — |
-| G-03.3 | Controle naar Carlo? (ROL-02) | nee → ACT-03.7 · ja → ACT-03.10 | **Bij ROL-09:** ja na 2 controlerondes achter elkaar zonder voortgang (ASM-90). **Bij GOV-18:** ja na 2 toetsrondes, of meteen bij een conflict over niet-technische punten. Op technische punten heeft Atlas het laatste woord (ASM-83, B-44 vraag 17). |
+| G-03.2 | Volledig gecontroleerd? (beslisser ROL-09) | ja → ACT-03.8 (bij GOV-18 alleen als er open vragen zijn, anders ACT-02.69) · nee → G-03.3 | — |
+| G-03.3 | Controle naar Carlo? Bij GOV-18 ook: weigert Atlas een SCHRAPPEN of VEREENVOUDIGEN? (ROL-02) | nee → ACT-03.7 · ja → ACT-03.10 | Ja na 2 controlerondes achter elkaar zonder voortgang (ASM-90). **Bij GOV-18:** een geweigerde SCHRAPPEN of VEREENVOUDIGEN wordt een vraag aan Carlo met beide standpunten, vóór de spec-PR (dev-loop GOV-31); RECHTVAARDIGEN beantwoordt Atlas met een aanname in §9 van de spec, zonder vraag. De GOV-18-tak met toetsrondes en het laatste woord van Atlas (ASM-83) vervalt (CHG-087). |
 | G-03.4 | Wat is de uitkomst? (ROL-01) | alle vragen beantwoord → ACT-03.9 · vraag of opmerking → ACT-03.4 · document afgewezen → PRC-05 | Een ander antwoord dan het advies is geen afwijzing (ASM-91). Een afgewezen wijzigingsverzoek of productkeuze (GOV-12) gaat niet naar PRC-05: het goedgekeurde document blijft ongewijzigd, en de vrager krijgt dat als antwoord (PRC-04, ACT-04.58). |
 | G-03.5 | Levert de verwerking een nieuwe keuze op? (maker) | nee → G-03.6 · ja → ACT-03.1 met de nieuwe vraag | Geen afkeuring; de telling van PRC-05 loopt niet op (ASM-91). |
 | G-03.6 | Week een antwoord van Carlo af van het advies? (ROL-02) | ja → ACT-03.12 (nacontrole) · nee → ACT-03.13 | B-44, antwoord 3 |
-| G-03.7 | Is de verwerking in orde? (ROL-09; bij GOV-18 ROL-04) | ja → ACT-03.13 · nee → ACT-03.3 (herstel), daarna opnieuw G-03.5 | Na 2 nacontrolerondes achter elkaar zonder voortgang → ACT-03.10 (GOV-08), zoals ASM-90. |
+| G-03.7 | Is de verwerking in orde? (ROL-09) | ja → ACT-03.13 · nee → ACT-03.3 (herstel), daarna opnieuw G-03.5 | Na 2 nacontrolerondes achter elkaar zonder voortgang → ACT-03.10 (GOV-08), zoals ASM-90. |
 | GOV-08 | Escalatiebesluit van Carlo (ROL-01) na een vastgelopen controle | besluit → ACT-03.11 | n.v.t. |
 
-Het akkoord zelf (GOV-06, 10, 11, 12, 15, 17 of 18) is de beslissing van Carlo in ACT-03.2. Welk akkoord het is, hangt af van de poort die PRC-03 aanroept.
+Het akkoord zelf (GOV-10, 11, 12, 15 of 17) is de beslissing van Carlo in ACT-03.2. Welk akkoord het is, hangt af van de poort die PRC-03 aanroept. Bij GOV-18 beantwoordt Carlo in ACT-03.2 de vragen; het akkoord zelf is de merge van de spec-PR (CHG-087).
 
 ## Uitzonderingen en loops
-- **Controle-lus:** ACT-03.5 → 03.6 → G-03.2 → G-03.3 → 03.7 → 03.5. Uitgang: bij ROL-09 na 2 rondes zonder voortgang; bij GOV-18 na 2 toetsrondes of bij een conflict. Na het besluit (ACT-03.11) begint de telling opnieuw.
+- **Controle-lus:** ACT-03.5 → 03.6 → G-03.2 → G-03.3 → 03.7 → 03.5. Uitgang: na 2 rondes zonder voortgang; bij GOV-18 ook een geweigerde SCHRAPPEN of VEREENVOUDIGEN. Na het besluit (ACT-03.11) begint de telling opnieuw.
+- **Spec gewijzigd (GOV-18):** na elke wijziging van de spec opnieuw ACT-02.64, ACT-02.53 en ACT-03.6 met de eenvoudscheck, ook in de nacontrole; de PR-tekst krijgt de regel uit de laatste run (CHG-087).
 - **Nacontrole-lus:** ACT-03.3 → G-03.5 → G-03.6 → ACT-03.12 → 03.14 → G-03.7 → 03.3. Dezelfde uitgang als de controle-lus. Na het besluit van Carlo gaat het verder bij de nacontrole: doorgaan is goedkeuring vastleggen (ACT-03.13), herzien is de verwerking herstellen (ACT-03.3).
 - **Vraag van Carlo:** ACT-03.4 → ACT-03.1. Dit is geen afkeuring en geen ronde.
 - **Nieuwe keuze na de antwoorden:** G-03.5 → ACT-03.1. Dit is geen afkeuring.
 - **Pakket met meer makers** (GOV-15): elke maker dient zijn eigen document in, met een eigen controleur en een eigen oordeel (ASM-26). Het pakket is pas akkoord als elk document een oordeel heeft.
-- **Carlo antwoordt niet:** de status blijft "wacht op antwoorden"; de dagstart noemt de open vragen (PRC-07).
+- **Carlo antwoordt niet:** de status blijft "wacht op antwoorden"; de melding bij openen noemt de open vragen (PRC-07, ACT-07.4).
 
 ## Tussendiagram
 
 ```mermaid
 flowchart TB
-  subgraph maker["Maker: AGT-02, AGT-03, of AGT-08 bij GOV-18"]
+  subgraph maker["Maker: AGT-02 of AGT-03 (bij GOV-18 AGT-03)"]
     A1["ACT-03.1 Document ter goedkeuring indienen"]
     A7["ACT-03.7 Bevindingen verwerken"]
     A4["ACT-03.4 Vraag of opmerking van Carlo beantwoorden"]
@@ -103,7 +103,7 @@ flowchart TB
     A10["ACT-03.10 Vastgelopen controle voorleggen"]
     A11["ACT-03.11 Besluit over de controle doorgeven"]
   end
-  subgraph ctl["Controleur: AGT-09, AGT-10, of AGT-03 bij GOV-18"]
+  subgraph ctl["Controleur: AGT-09 of AGT-10 (bij GOV-18 AGT-10 met eenvoudscheck)"]
     A6["ACT-03.6 Controle uitvoeren"]
     G2{"G-03.2 volledig gecontroleerd?"}
     A14["ACT-03.14 Verwerking nacontroleren"]
@@ -117,6 +117,7 @@ flowchart TB
 
   S(["Document ter goedkeuring"]) --> A1 --> A5 --> A6 --> G2
   G2 -- ja --> A8 --> A2 --> G4
+  G2 -. "GOV-18 zonder open vragen" .-> PR(["ACT-02.69 spec-PR; akkoord = merge door Carlo"])
   G2 -- nee --> G3
   G3 -- nee --> A7 -. herzien .-> A5
   G3 -- ja --> A10 --> GOV08 --> A11
@@ -135,12 +136,12 @@ flowchart TB
   G7 -- ja --> A13
   G7 -. nee: herstel .-> A3
   G7 -. 2 rondes zonder voortgang .-> A10
-  A13 --> E(["Goedgekeurd"])
+  A13 --> E(["Goedgekeurd; bij GOV-18: ACT-02.64, 02.53, opnieuw ACT-03.6, dan ACT-02.69"])
 ```
 
 ## Interactiediagram
 
-Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064). Afgeleide weergave van de goedgekeurde stappen en beslispunten hierboven en van het communicatiemodel (K1 t/m K9); geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven. Kolommen en pijlen als in PRC-01. De maker is als Socrates getekend; voor Atlas zijn de berichten gelijk.
+Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064). Afgeleide weergave van de goedgekeurde stappen en beslispunten hierboven en van het communicatiemodel (K1 t/m K10); geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven. Kolommen en pijlen als in PRC-01. De maker is als Socrates getekend; voor Atlas zijn de berichten gelijk.
 
 ```mermaid
 sequenceDiagram
@@ -149,11 +150,11 @@ sequenceDiagram
   participant S as Socrates
   participant A as Atlas
   participant K as Controleurs
-  Note over S,A: de maker is Socrates of Atlas (hier Socrates getekend). Bij GOV-18 is de hoofdsessie de maker en Atlas de controleur
+  Note over S,A: de maker is Socrates of Atlas (hier Socrates getekend). Bij GOV-18 is Atlas de maker en atlas-licht de controleur, met de eenvoudscheck, en het akkoord is de merge van de spec-PR (CHG-087)
   S-->>H: ACT-03.1 document ter goedkeuring, paden en open vragen met advies (K2, K5)
   loop G-03.2 controle tot volledig gecontroleerd
     H->>K: ACT-03.5 controle laten uitvoeren, leest document en open vragen (K1, K5)
-    Note over H: Document: controlerondes met of zonder voortgang in de stand (docs/stand-van-de-keten.md)
+    Note over H: Document: controlerondes met of zonder voortgang in de stand (.devloop/stand-van-de-keten.md in de root, tot CHG-087 docs/stand-van-de-keten.md)
     K-->>H: ACT-03.6 volledig gecontroleerd of bevindingen (K2)
     H->>S: ACT-03.7 bevindingen verwerken (K3)
     Note over S: Document: herzien document en vragen
@@ -178,7 +179,7 @@ sequenceDiagram
       Note over H,K: 2 nacontrolerondes zonder voortgang, dan ACT-03.10 en GOV-08
     end
     Note over H,S: ACT-03.13 status Goedgekeurd door de maker, stand bijgewerkt door de hoofdsessie (K5)
-    Note over H,S: Document: status Goedgekeurd met datum in het document, in de stand het akkoord met datum, document en versie, de letterlijke vragen en antwoorden en of er een nacontrole was (docs/stand-van-de-keten.md)
+    Note over H,S: Document: status Goedgekeurd met datum in het document, in de stand het akkoord met datum, document en versie, de letterlijke vragen en antwoorden en of er een nacontrole was (.devloop/stand-van-de-keten.md in de root). Bij GOV-18 geen status: spec-PR (ACT-02.69), Carlo merget
   else vraag of opmerking
     C-->>H: ACT-03.2 vraag of opmerking
     H->>S: ACT-03.4 beantwoorden, dan opnieuw ACT-03.1 (K3)
@@ -191,11 +192,11 @@ sequenceDiagram
 ## Aannames en open vragen
 - **Bevestigd** (B-43, B-44):
   - ASM-10, ASM-26, ASM-37, ASM-80;
-  - ASM-83, met het laatste woord van Atlas;
   - ASM-90;
   - ASM-91, met de nacontrole.
+- **Vervallen met CHG-087 (B-62):** ASM-83 (toets van de backlog-items door Atlas, met zijn laatste woord).
 - **Open:** OPEN-37 (akkoord vastleggen zonder kaart, ronde 3).
-- **Bekende risico's:** FND-093 (akkoord zonder eigen bewijs) en FND-098 (toets van backlog-items alleen op verzoek).
+- **Bekende risico's:** FND-093 (akkoord zonder eigen bewijs), FND-098 (toets van backlog-items alleen op verzoek) en FND-107 (Atlas leest Jira niet; bij GOV-18 leest hij het concept, B-58); FND-098 en FND-107 gaan over de toets van items, die met CHG-087 vervalt.
 
 ## Wijzigingshistorie
 
@@ -210,3 +211,6 @@ sequenceDiagram
 | 1.0.23 | 2026-11-25 | Sectie "Interactiediagram" toegevoegd (CHG-064, Concept): afgeleide weergave op verzoek van Carlo; stappen en beslispunten ongewijzigd. | AGT-02 |
 | 1.0.25 | 2026-11-25 | Interactiediagram: de stand en het herziene document als "Document:"-notities, en wat de controleur leest (CHG-067, alleen weergave). | AGT-02 |
 | 1.0 | 2026-11-25 | Model 1.0 Goedgekeurd (Carlo, B-51; CHG-071). | AGT-02 |
+| 1.0 (CHG-081) | 2026-12-11 | FND-107 bij de risico's (B-58); kop "K1 t/m K10". Stappen ongewijzigd. Opmerking, niet gewijzigd: ACT-03.6 verwijst voor de toets naar `architect-implementation-plan` r.194; de toets staat nu op r.196. | AGT-02 |
+| 1.0.11 (CHG-082) | 2026-12-15 | "Carlo antwoordt niet": de melding bij openen noemt de open vragen (B-59; de dagstart is vervallen). Stappen ongewijzigd. | AGT-02 |
+| 1.0.11 (CHG-087) | 2026-12-22 | Loop 1 zoals doorgevoerd (B-62): bij GOV-18 (nu: spec-PR mergen) is Atlas de maker en controleert AGT-10 met de eenvoudscheck vóór de spec-PR; de toets van items door Atlas (ASM-83) en GOV-06 vervallen; doel, aanroepen, einde, lanes, ACT-03.5, 03.6, 03.13, 03.14, 03.10, G-03.2, 03.3, 03.7, loops, beide diagrammen, aannames. Alleen weergave van het register. | AGT-02 |

@@ -1,44 +1,44 @@
 ---
 name: domain-analysis
-description: Legt bedrijfsregels, onveranderlijke regels en levenscyclus van domeinbegrippen vast in bedrijfstaal, als invoer voor het domeinmodel van de systeemarchitect. Begrippen en glossary gaan via domain-modeling.
+description: Record business rules, immutable rules and lifecycle of domain concepts in business language, as input for the architect's domain model. Concepts and glossary go via domain-modeling.
 ---
 
 # Domeinanalyse: bedrijfsregels en levenscyclus
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+Output to the user is in Dutch. Paths below are defaults; if the project prescribes other locations (CLAUDE.md, AGENTS.md, docs/README.md), follow the project.
 
-## Doel
-In bedrijfstaal vastleggen wat er in het domein mag, moet en kan gebeuren: bedrijfsregels, onveranderlijke regels en levenscyclus. Het domeinmodel zelf (concepten, relaties, multipliciteit, domeingebieden) valt hier niet onder: dat maakt de systeemarchitect met `uml-domain-modelling`. Deze skill levert wat daar ontbreekt: de regels en de levenscyclus.
+## Goal
+Record in business language what may, must and can happen in the domain: business rules, immutable rules and lifecycle. The domain model itself (concepts, relations, multiplicity, domain areas) is out of scope: the architect makes it with `uml-domain-modelling`. This skill supplies what is missing there: the rules and the lifecycle.
 
-## Gebruik wat er al is
-- **Begrippen, scherpe termen, scenario's, glossary:** skill `domain-modeling`. Pas die toe en herhaal haar werkwijze niet. Werk `GLOSSARY.md` direct bij.
+## Use what exists
+- **Concepts, sharp terms, scenarios, glossary:** skill `domain-modeling`. Apply it; do not repeat its method. Update `GLOSSARY.md` directly.
 - **Use cases:** skill `uml-use-cases`.
-- **Het model:** skill `uml-domain-modelling`.
+- **The model:** skill `uml-domain-modelling`.
 
-## Voorwaarde
-Er zijn use cases (concept of goedgekeurd). Zonder use cases heb je nog niet genoeg om regels op te baseren.
+## Precondition
+Use cases exist (draft or approved). Without them there is not enough to base rules on.
 
-## Stappen
-1. **Begrippen scherp** via `domain-modeling`: botsingen met de glossary, overladen woorden, randgevallen die grenzen afdwingen.
-2. **Bedrijfsregels** per begrip of proces: wat geldt bij aanmaken, wijzigen, annuleren, verwijderen, bewaren en toegang. Geef elke regel een ID (`BR-001`), met bron (FR- of UC-ID). Verwijs vanuit de use cases naar deze ID's in plaats van de regels te herhalen.
-3. **Onveranderlijke regels** in bedrijfstaal ("een betaalde bestelling kan niet meer worden gewijzigd").
-4. **Levenscyclus** per begrip waar relevant, als tabel: van-status, naar-status, trigger, voorwaarde, wie mag het. Geen diagrammen met de hand tekenen.
-5. **Randgevallen:** uitzonderingen, regels die bij gelijktijdig gebruik gevoelig zijn, audit- en bewaarplicht.
-6. **Vergelijk** met bestaande documentatie en code (zoals `domain-modeling` voorschrijft) en meld tegenstrijdigheden.
-7. **Open vragen:** domeinbeslissingen die nog niet vaststaan. Technische modelleervragen zet je als verzoek aan de systeemarchitect (Atlas) in je eindbericht; de aanroeper geeft ze door.
+## Steps
+1. **Sharpen concepts** via `domain-modeling`: clashes with the glossary, overloaded words, edge cases that force boundaries.
+2. **Bedrijfsregels** per concept or process: what applies on create, change, cancel, delete, retain and access. Give each rule an ID (`BR-001`) with source (FR- or UC-ID). Reference these IDs from the use cases instead of repeating the rules.
+3. **Onveranderlijke regels** in business language ("een betaalde bestelling kan niet meer worden gewijzigd").
+4. **Levenscyclus** per concept where relevant, as a table: van-status, naar-status, trigger, voorwaarde, wie mag het. Do not draw diagrams by hand.
+5. **Randgevallen:** exceptions, rules sensitive to concurrent use, audit and retention duty.
+6. **Compare** with existing documentation and code (as `domain-modeling` prescribes) and report contradictions.
+7. **Open questions:** domain decisions not yet settled. Technical modelling questions go as a request to the architect (Atlas) in your final message; the caller passes them on.
 
-## Uitvoer
-`docs/architecture/business-rules.md` met:
+## Output
+`docs/architecture/business-rules.md` with:
 - Bedrijfsregels (`BR-`) met bron
 - Onveranderlijke regels
 - Levenscyclus per begrip
 - Randgevallen
 - Open vragen en conflicten met bestaand gedrag
 
-Koppel het bestand aan het requirements-document en laat het meegaan met de goedkeuring daarvan. Het is invoer voor het domeinmodel.
+Link the file to the requirements document and let it go along with that document's approval. It is input for the domain model.
 
-## Regels
-- Scheid bevestigde regels van kandidaat-interpretaties.
-- Kies geen databasetechniek, ORM, servicegrenzen of deployment.
-- Maak geen domeinmodel en wijzig geen goedgekeurd model.
-- Verzin geen gedrag om een gat te vullen: leg het gat vast of vraag het.
+## Rules
+- Separate confirmed rules from candidate interpretations.
+- Choose no database technique, ORM, service boundaries or deployment.
+- Make no domain model and change no approved model.
+- Invent no behaviour to fill a gap: record the gap or ask.

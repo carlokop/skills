@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_m08-ui-route" targetNamespace="https://carlokop.nl/dev-loop/m08-ui-route">
+  <bpmn:collaboration id="Collab_m08-ui-route">
+    <bpmn:participant id="P_ui" name="UI-route" processRef="Proc_P_ui"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_P_ui" isExecutable="false">
+    <bpmn:laneSet id="LS_P_ui">
+      <bpmn:lane id="LN_orch" name="Orchestratie en task-planner">
+        <bpmn:flowNodeRef>S</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>X_ds</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_blok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_br</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_gate</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_ui" name="ui-designer">
+        <bpmn:flowNodeRef>T_ont</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>X_maj</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_carlo" name="Carlo">
+        <bpmn:flowNodeRef>T_goed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>X_ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_dev" name="developer">
+        <bpmn:flowNodeRef>T_bouw</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="LN_dr" name="design-reviewer">
+        <bpmn:flowNodeRef>T_dr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>X_dr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="S" name="Taak met ui_impact minor of major"><bpmn:outgoing>Flow_1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:exclusiveGateway id="X_ds" name="Design system goedgekeurd?"><bpmn:incoming>Flow_1</bpmn:incoming><bpmn:outgoing>Flow_2</bpmn:outgoing><bpmn:outgoing>Flow_3</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:endEvent id="E_blok" name="Blocked: design system ontbreekt"><bpmn:documentation>Hervatten zodra Carlo het design system goedkeurt (de orchestratie pakt de taak dan opnieuw op). Verzoek staat al bij de planning in de Decision Inbox. Carlo maakt het design system zelf.</bpmn:documentation><bpmn:incoming>Flow_2</bpmn:incoming><bpmn:escalationEventDefinition/></bpmn:endEvent>
+    <bpmn:scriptTask id="T_br" name="Design brief schrijven"><bpmn:incoming>Flow_3</bpmn:incoming><bpmn:outgoing>Flow_4</bpmn:outgoing></bpmn:scriptTask>
+    <bpmn:task id="T_ont" name="Ontwerp maken binnen het design system"><bpmn:documentation>Wijzigt het design system nooit; alleen een voorstel.</bpmn:documentation><bpmn:incoming>Flow_4</bpmn:incoming><bpmn:incoming>Flow_10</bpmn:incoming><bpmn:outgoing>Flow_5</bpmn:outgoing></bpmn:task>
+    <bpmn:exclusiveGateway id="X_maj" name="major?"><bpmn:incoming>Flow_5</bpmn:incoming><bpmn:outgoing>Flow_6</bpmn:outgoing><bpmn:outgoing>Flow_7</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_goed" name="Ontwerp goedkeuren (screenshots per viewport)"><bpmn:documentation>Gate G-09. Hoogstens 3 rondes, daarna escalatie. Vraagt een a11y-blocker van de design-reviewer een ontwerpwijziging, dan gaat het terug naar het ontwerp, niet naar de bouw.</bpmn:documentation><bpmn:incoming>Flow_6</bpmn:incoming><bpmn:outgoing>Flow_8</bpmn:outgoing></bpmn:userTask>
+    <bpmn:exclusiveGateway id="X_ok" name="Akkoord?"><bpmn:incoming>Flow_8</bpmn:incoming><bpmn:outgoing>Flow_9</bpmn:outgoing><bpmn:outgoing>Flow_10</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:task id="T_bouw" name="Bouwen volgens goedgekeurd ontwerp"><bpmn:incoming>Flow_7</bpmn:incoming><bpmn:incoming>Flow_9</bpmn:incoming><bpmn:incoming>Flow_15</bpmn:incoming><bpmn:outgoing>Flow_11</bpmn:outgoing></bpmn:task>
+    <bpmn:serviceTask id="T_gate" name="UI-gates: a11y, 3 viewports, console, budget"><bpmn:incoming>Flow_11</bpmn:incoming><bpmn:outgoing>Flow_12</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:task id="T_dr" name="Design review en screenshots voor en na"><bpmn:incoming>Flow_12</bpmn:incoming><bpmn:outgoing>Flow_13</bpmn:outgoing></bpmn:task>
+    <bpmn:exclusiveGateway id="X_dr" name="Verdict?"><bpmn:incoming>Flow_13</bpmn:incoming><bpmn:outgoing>Flow_14</bpmn:outgoing><bpmn:outgoing>Flow_15</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:endEvent id="E_ok" name="Terug naar taakcyclus"><bpmn:incoming>Flow_14</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="S" targetRef="X_ds"/>
+    <bpmn:sequenceFlow id="Flow_2" name="nee" sourceRef="X_ds" targetRef="E_blok"/>
+    <bpmn:sequenceFlow id="Flow_3" name="ja" sourceRef="X_ds" targetRef="T_br"/>
+    <bpmn:sequenceFlow id="Flow_4" name="design brief" sourceRef="T_br" targetRef="T_ont"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="T_ont" targetRef="X_maj"/>
+    <bpmn:sequenceFlow id="Flow_6" name="ja" sourceRef="X_maj" targetRef="T_goed"/>
+    <bpmn:sequenceFlow id="Flow_7" name="minor: voor en na in Feature Brief" sourceRef="X_maj" targetRef="T_bouw"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="T_goed" targetRef="X_ok"/>
+    <bpmn:sequenceFlow id="Flow_9" name="ja" sourceRef="X_ok" targetRef="T_bouw"/>
+    <bpmn:sequenceFlow id="Flow_10" name="nee, hoogstens 3 rondes" sourceRef="X_ok" targetRef="T_ont"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="T_bouw" targetRef="T_gate"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="T_gate" targetRef="T_dr"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="T_dr" targetRef="X_dr"/>
+    <bpmn:sequenceFlow id="Flow_14" name="APPROVE" sourceRef="X_dr" targetRef="E_ok"/>
+    <bpmn:sequenceFlow id="Flow_15" name="REQUEST_CHANGES (L3)" sourceRef="X_dr" targetRef="T_bouw"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_m08-ui-route">
+    <bpmndi:BPMNPlane id="Plane_m08-ui-route" bpmnElement="Collab_m08-ui-route">
+      <bpmndi:BPMNShape id="P_ui_di" bpmnElement="P_ui" isHorizontal="true"><dc:Bounds x="0" y="0" width="2090" height="700"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_orch_di" bpmnElement="LN_orch" isHorizontal="true"><dc:Bounds x="30" y="0" width="2060" height="140"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_ui_di" bpmnElement="LN_ui" isHorizontal="true"><dc:Bounds x="30" y="140" width="2060" height="140"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_carlo_di" bpmnElement="LN_carlo" isHorizontal="true"><dc:Bounds x="30" y="280" width="2060" height="140"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_dev_di" bpmnElement="LN_dev" isHorizontal="true"><dc:Bounds x="30" y="420" width="2060" height="140"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LN_dr_di" bpmnElement="LN_dr" isHorizontal="true"><dc:Bounds x="30" y="560" width="2060" height="140"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_di" bpmnElement="S"><dc:Bounds x="132" y="52" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="X_ds_di" bpmnElement="X_ds" isMarkerVisible="true"><dc:Bounds x="292" y="47" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_blok_di" bpmnElement="E_blok"><dc:Bounds x="297" y="107" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_br_di" bpmnElement="T_br"><dc:Bounds x="418" y="38" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_ont_di" bpmnElement="T_ont"><dc:Bounds x="583" y="178" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="X_maj_di" bpmnElement="X_maj" isMarkerVisible="true"><dc:Bounds x="787" y="187" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_goed_di" bpmnElement="T_goed"><dc:Bounds x="913" y="318" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="X_ok_di" bpmnElement="X_ok" isMarkerVisible="true"><dc:Bounds x="1117" y="327" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_bouw_di" bpmnElement="T_bouw"><dc:Bounds x="1243" y="458" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_gate_di" bpmnElement="T_gate"><dc:Bounds x="1408" y="38" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_dr_di" bpmnElement="T_dr"><dc:Bounds x="1573" y="598" width="124" height="64"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="X_dr_di" bpmnElement="X_dr" isMarkerVisible="true"><dc:Bounds x="1777" y="607" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_ok_di" bpmnElement="E_ok"><dc:Bounds x="1947" y="612" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="168" y="70"/><di:waypoint x="292" y="70"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="315" y="93"/><di:waypoint x="315" y="107"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="338" y="70"/><di:waypoint x="418" y="70"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="542" y="70"/><di:waypoint x="645" y="70"/><di:waypoint x="645" y="178"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="707" y="210"/><di:waypoint x="787" y="210"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="833" y="210"/><di:waypoint x="975" y="210"/><di:waypoint x="975" y="318"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="833" y="210"/><di:waypoint x="1305" y="210"/><di:waypoint x="1305" y="458"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="1037" y="350"/><di:waypoint x="1117" y="350"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="1163" y="350"/><di:waypoint x="1305" y="350"/><di:waypoint x="1305" y="458"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1140" y="373"/><di:waypoint x="1140" y="395"/><di:waypoint x="671" y="395"/><di:waypoint x="671" y="242"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1367" y="490"/><di:waypoint x="1470" y="490"/><di:waypoint x="1470" y="102"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="1532" y="70"/><di:waypoint x="1635" y="70"/><di:waypoint x="1635" y="598"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><di:waypoint x="1697" y="630"/><di:waypoint x="1777" y="630"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14"><di:waypoint x="1823" y="630"/><di:waypoint x="1947" y="630"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15"><di:waypoint x="1800" y="653"/><di:waypoint x="1800" y="675"/><di:waypoint x="1331" y="675"/><di:waypoint x="1331" y="522"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

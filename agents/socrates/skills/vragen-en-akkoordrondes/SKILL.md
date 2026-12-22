@@ -1,92 +1,92 @@
 ---
 name: vragen-en-akkoordrondes
-description: Gedeelde regels voor indienen en goedkeuren via open vragen in het eindbericht, controle en nacontrole, de sessie tussen agents met een lopend contextverslag, productvragen aan de gebruiker, afkeuringen tellen en escaleren via de aanroeper. Gebruik bij elk akkoord van de gebruiker, bij elke vraag tussen agents, bij een stap met een grill-moment en bij een afkeuring.
+description: Shared rules for submitting and approving via open questions in the final message, check and follow-up check (nacontrole), the session between agents with a running context report, product questions to the user, counting rejections and escalating via the caller. Use at every user approval, every question between agents, every step with a grill moment and every rejection.
 ---
 
 # Vragen en akkoordrondes
 
-Gedeelde skill voor Socrates en Atlas (en voor klantprojecten).
+Shared skill for Socrates and Atlas (and for client projects). Output to the user is Dutch.
 
-## Doel
-Eén plek voor vier onderdelen: indienen en goedkeuren, vragen en grill-sessies tussen agents, afkeuring, en de grill-sessie met de gebruiker bij de beginstappen.
+## Purpose
+One place for four parts: submitting and approving, questions and grill sessions between agents, rejection, and the grill session with the user at the initial steps.
 
-## Het mechanisme
-Je werkt als subagent: je kunt de gebruiker en andere agents niets tussendoor vragen. Alles loopt via je eindbericht en de aanroeper (de hoofdsessie):
-1. **De maker** zet de vragen in zijn eindbericht: genummerd, per vraag één zin, advies en wat er bij nee gebeurt, en stopt (status "wacht op antwoorden").
-2. **De aanroeper** laat het werk eerst controleren door de controleur van de poort: de lichte variant (socrates-licht / atlas-licht), of Atlas bij backlog-items. De bevindingen gaan terug naar de maker tot de uitslag "volledig gecontroleerd" is. Zijn er 2 controlerondes achter elkaar zonder voortgang (geen enkele bevinding opgelost), dan legt de aanroeper het aan de gebruiker voor; na zijn besluit begint de telling opnieuw. Bij de backlog-items heeft Atlas op technische punten het laatste woord; na 2 toetsrondes, of bij een niet-technisch conflict, beslist de gebruiker.
-3. **De aanroeper** stelt de vragen aan de gebruiker in een vragendialoog: hoogstens 4 per dialoog, de aanbevolen optie eerst.
-4. **De aanroeper** geeft de antwoorden letterlijk terug aan de maker, met de datum, en meldt een akkoord expliciet.
-5. **De maker** verwerkt de antwoorden. Week een antwoord af van je advies, dan laat de aanroeper de verwerking eerst nakijken door de controleur van de poort (nacontrole: is elk afwijkend antwoord goed verwerkt, en is er geen nieuwe keuze over het hoofd gezien?), met dezelfde uitgang als bij stap 2. Levert de verwerking een nieuwe keuze op, dan wordt dat een nieuwe vraag, geen afkeuring. Zet de status pas op `Goedgekeurd` na het expliciete akkoord en, als die er was, de nacontrole.
+## The mechanism
+You work as subagent: you cannot ask the user or other agents anything in between. Everything goes via your final message and the caller (the main session). If the assignment names a plan work folder (plan-werkmap), write your documents there, at the absolute path from the assignment, and the context report (contextverslag) in `<werkmap>/.devloop/contextverslag.md`:
+1. **The maker** puts the questions in his final message: numbered, one sentence each, advice and what happens on no, and stops (status "wacht op antwoorden").
+2. **The caller** first has the work checked by the gate's checker: the light variant (socrates-licht / atlas-licht). Findings go back to the maker until the result is "volledig gecontroleerd". After 2 check rounds in a row without progress (no finding resolved), the caller puts it to the user; after his decision the count restarts.
+3. **The caller** asks the user the questions in a question dialog (vragendialoog): at most 4 per dialog, recommended option first. If the dev-loop runs (build or test), he asks them as a message and the planning of that slice waits for the answer.
+4. **The caller** returns the answers literally to the maker, with the date, and reports an approval explicitly.
+5. **The maker** processes the answers. If an answer deviated from your advice, the caller has the processing checked first by the gate's checker (nacontrole: is each deviating answer processed well, and was no new choice overlooked?), with the same exit as in step 2. If the processing yields a new choice, that becomes a new question, not a rejection. Set status to `Goedgekeurd` only after the explicit approval and, if there was one, the nacontrole.
 
-Een vraag aan een andere agent loopt net zo: een **verzoek aan de ander** in je eindbericht; de aanroeper start de ander en geeft de uitkomst terug. Een sessie tussen Socrates en Atlas is één vaste sessie met één lopend verslag; de aanroeper geeft elk bericht letterlijk door. De tellingen van rondes, afkeuringen en blokkades houdt de aanroeper bij in de stand van de keten (`docs/stand-van-de-keten.md`).
+A question to another agent works the same: a **request to the other** in your final message; the caller starts the other and returns the outcome. A session between Socrates and Atlas is one fixed session with one running report; the caller passes each message literally. The caller keeps the counts of rounds, rejections and blockades in the chain state (`<root>/.devloop/stand-van-de-keten.md`).
 
 ## De grill-momenten
-Een sessie komt waar context voor het eerst van de ene partij naar de andere gaat en nog niets is vastgelegd dat als contract kan dienen. Eén sessie per moment; die dekt ook de volgende stappen van dezelfde uitvoerder die op dezelfde context bouwen.
+A session occurs where context first passes from one party to the other and nothing is recorded that can serve as contract. One session per moment; it also covers the next steps of the same executor building on the same context.
 
-| Moment | Uitvoerder met | Waarover | Dekt ook | Via |
+| Moment | Executor with | About | Also covers | Via |
 | --- | --- | --- | --- | --- |
-| bij de analyse (nieuw project) | Socrates met de gebruiker | plan, bedrijf, domein, visie, projecttype, "nu" en "later", kern | visie, paginalijst, kern | open vragen in het eindbericht |
-| bij de use cases (nieuw project) | Socrates met de gebruiker | use cases en acceptatiecriteria | | open vragen in het eindbericht |
-| bij de toets door Atlas (nieuw project) | Atlas met Socrates | genoeg om op te ontwerpen? | | verzoek aan de ander |
-| bij de architectuurkeuze | Atlas met de gebruiker | stack, hosting, budget, groei | | open vragen in het eindbericht |
-| bij analyse van een wens | Socrates met de gebruiker | eisen van de wens, ontwerpbehoefte | paginabrieven van de wens | open vragen in het eindbericht |
-| bij use cases van een wens | Socrates met de gebruiker | use cases van de wens | | open vragen in het eindbericht |
-| bij toets van een wens | Atlas met Socrates | use cases en brieven van de wens | | verzoek aan de ander |
-| bij wijziging van architectuur, alleen als architectuur of profiel verandert | Atlas met de gebruiker | waarom de architectuur of het profiel verandert | het nieuwe profiel-ADR | open vragen in het eindbericht |
+| at the analysis (new project) | Socrates with the user | plan, business, domain, vision, project type, "nu" and "later", core | vision, page list, core | open questions in final message |
+| at the use cases (new project) | Socrates with the user | use cases and acceptance criteria | | open questions in final message |
+| at Atlas' review (new project) | Atlas with Socrates | enough to design on? | | request to the other |
+| at the architecture choice | Atlas with the user | stack, hosting, budget, growth | | open questions in final message |
+| at analysis of a wish | Socrates with the user | requirements of the wish, design need | page briefs of the wish | open questions in final message |
+| at use cases of a wish | Socrates with the user | use cases of the wish | | open questions in final message |
+| at review of a wish | Atlas with Socrates | use cases and briefs of the wish | | request to the other |
+| at architecture change, only if architecture or profile changes | Atlas with the user | why the architecture or profile changes | the new profile ADR | open questions in final message |
 
-Bij stappen van de gebruiker zelf, doorgeven en melden, controleren, tellen en het bijhouden van lijsten is geen vaste sessie. Komt daar toch een vraag op, dan gaat die als vraag tussen agents (werkwijze 3) en is het een grill-sessie.
+Steps of the user himself, passing on and reporting, checking, counting and keeping lists are no fixed session. If a question still arises there, it goes as question between agents (werkwijze 3) and is a grill session.
 
 ## Open vragen voor de gebruiker (akkoordvorm)
-Geldt voor alle agents en ook voor klantprojecten.
-1. **Keuzes, geen documenten.** De gebruiker krijgt korte vragen. Per vraag: één zin, jouw advies, en wat er gebeurt bij nee. Formuleer zo dat "ja" je advies aanneemt. Er is geen maximum aantal vragen; de aanroeper verdeelt ze over dialogen van hoogstens 4.
-2. **Volledig.** Elke keuze en elke aanname die je zelf invulde, komt als vraag in je eindbericht. Vóór indiening laat de aanroeper je werk controleren door de controleur van de poort; bij de vragen staat alleen "volledig gecontroleerd", of wat er nog ontbreekt.
-3. **Niet in de vragen of in berichten aan de gebruiker:** welke skills iets doen, bewijs, controlerondes, tellingen, revisies, en codes (FR, UC en dergelijke) zonder uitleg. Zet een code er alleen bij als hij in gewone woorden is uitgelegd.
-4. **Geen akkoord op weergaven** (pagina, overzicht, diagram) van inhoud die al is goedgekeurd. Je controleert ze wel. Wijkt een weergave af van de inhoud, dan wordt dat een vraag.
-5. **Hoogstens één scherm** per bericht aan de gebruiker. De volledige documenten blijven bestaan, voor de agents en als naslag; verwijs ernaar met het pad, plak ze niet.
+Applies to all agents and client projects.
+1. **Choices, not documents.** The user gets short questions. Per question: one sentence, your advice, and what happens on no. Phrase so that "ja" accepts your advice. No maximum number of questions; the caller divides them over dialogs of at most 4.
+2. **Complete.** Every choice and assumption you filled in yourself becomes a question in your final message. Before submission the caller has your work checked by the gate's checker; by the questions only "volledig gecontroleerd" stands, or what is still missing.
+3. **Not in the questions or messages to the user:** which skills do what, evidence, check rounds, counts, revisions, and codes (FR, UC and the like) without explanation. Add a code only if explained in plain words.
+4. **No approval on views** (page, overview, diagram) of content already approved. You do check them. If a view deviates from the content, that becomes a question.
+5. **At most one screen** per message to the user. Full documents remain, for the agents and reference; refer to them by path, do not paste them.
 
-De rondes- en afkeuringstelling (werkwijze 9) en het contextverslag blijven intern: ze staan niet in wat de gebruiker leest.
+The rounds and rejection count (werkwijze 9) and the context report stay internal: not in what the user reads.
 
 ## Trigger
-Een maker dient een document of pakket in (analysepakket, richting, technisch ontwerp, paginaontwerp); een agent heeft een vraag; een agent begint een stap met een grill-moment en heeft na het lezen open punten; of de gebruiker keurt een document af.
+A maker submits a document or package (analysis package, direction, technical design, page design); an agent has a question; an agent starts a step with a grill moment and has open points after reading; or the user rejects a document.
 
 ## Input
-Het document of de vraag, de context van de stap met de documenten waarop hij bouwt, en de eerdere antwoorden die de aanroeper teruggaf.
+The document or question, the step's context with the documents it builds on, and the earlier answers the caller returned.
 
 ## Output
-Een ingediend document of pakket met genummerde open vragen per keuze in het eindbericht; een verzoek aan de juiste ontvanger met de rondes; een bevestigd contextverslag (alleen als er iets besproken is); een telling van rondes zonder voortgang of afkeuringen per document; of een escalatie aan de aanroeper.
+A submitted document or package with numbered open questions per choice in the final message; a request to the right receiver with the rounds; a confirmed context report (only if something was discussed); a count of rounds without progress or rejections per document; or an escalation to the caller.
 
 ## Werkwijze
-1. **Indienen.** Het document staat als bestand op de documentlocatie van het project, voor de agents en als naslag; vermeld het pad in je eindbericht. De gebruiker krijgt het niet ter beoordeling: hij krijgt **korte vragen over de keuzes** die jij zelf invulde (zie "Open vragen voor de gebruiker"). Elk akkoord is een reeks genummerde open vragen in je eindbericht, één per keuze. Een akkoord op alle vragen van een document is het akkoord op dat document: de aanroeper meldt dat expliciet en dan zet je de status op `Goedgekeurd`. Het akkoord op de **richting** en op het **paginaontwerp** heeft meer makers: elke maker zet zijn eigen vragen in zijn eindbericht; de aanroeper meldt het pakket pas als goedgekeurd als elke vraag een antwoord heeft. Een ontwerp dat de gebruiker zelf maakte krijgt geen vragen; dan gaan alleen de vragen over de brieven mee. Het contextverslag hoort niet bij de vragen. Bij een wijziging van een goedgekeurd document horen de vragen bij het voorstel, niet bij het geldende document (`documenten-bijwerken`). Een akkoord op alle vragen keurt het voorstel goed, en daarna voert de eigenaar het door.
-2. **Begin van een stap met een grill-moment.** Lees eerst de input. Heb je daarna geen open punten, dan is er geen sessie, geen vraag en geen contextverslag.
-3. **Vragen stellen.** Bepaal de ontvanger met de routeringstabel: eisen en paginabrieven → Socrates; ontwerp (technisch) → Atlas; volgorde → de gebruiker; ontwerp van een pagina of patroon → de ontwerper (nu de gebruiker), als open vraag in je eindbericht. De hoofdsessie is ook vrager: een vraag over een werkpakket terwijl ze de backlog-items maakt, gaat naar Atlas. Developers, testers en reviewers zijn ook vragers: een implementatievraag gaat naar Atlas; een ontwerpafwijking die de reviewer ziet gaat naar Atlas; een nieuw component zonder ontwerp gaat naar de ontwerper (nu de gebruiker). Stel in elke ronde **alle vragen die nu te beantwoorden zijn**, genummerd en elk met een aanbevolen antwoord; feiten zoek je zelf op. Zet ze als verzoek aan de ontvanger in je eindbericht en stop (status "wacht op antwoorden"); de aanroeper start de ontvanger en geeft de antwoorden terug. Een toets door Atlas loopt zo ook.
-4. **Beantwoorden en beslissen.** De ontvanger beantwoordt elke vraag en beslist alleen in zijn eigen vakgebied: Socrates over de bedoeling van de eisen, Atlas over het ontwerp. Een keuze die geen van beiden mag maken, gaat naar de gebruiker:
-   - **Productkeuze** die nog niets goedgekeurds verandert: stel die direct als vraag aan de gebruiker in je eindbericht (de ontvanger die het antwoord moet geven, of de vrager bij zijn eigen punt). De aanroeper stelt hem meteen en hervat je met het antwoord; de sessie gaat daarna verder. Zo'n vraag krijgt geen controle vooraf en telt niet als ronde. Het antwoord wordt bindend in het akkoord op het document waar het in komt.
-   - **Wijziging van iets goedgekeurds:** de eigenaar van dat document stelt een wijzigingsverzoek op; dat gaat met controle vooraf langs een apart akkoord.
+1. **Submit.** The document is a file at the project's document location, for agents and reference; give the path in your final message. The user does not get it to judge: he gets **short questions about the choices** you filled in yourself (see "Open vragen voor de gebruiker"). Each approval is a series of numbered open questions in your final message, one per choice. Approval of all questions of a document is approval of that document: the caller reports it explicitly and then you set status `Goedgekeurd`. Approval of the **direction** and the **page design** has several makers: each maker puts his own questions in his final message; the caller reports the package approved only when every question has an answer. A design the user made himself gets no questions; only the questions about the briefs go along. The context report does not belong with the questions. For a change to an approved document the questions belong to the proposal, not the current document (`documenten-bijwerken`). Approval of all questions approves the proposal, after which the owner carries it through.
+2. **Start of a step with a grill moment.** Read the input first. If you then have no open points, there is no session, no question and no context report.
+3. **Ask questions.** Determine the receiver with the routing table: requirements and page briefs → Socrates; (technical) design → Atlas; order → the user; design of a page or pattern → the designer (now the user), as open question in your final message. The main session is also asker: a question about a work package at the fixed checks on the spec (ACT-02.53) goes to Atlas. If an answer of Atlas changes the model, Atlas first updates the implementation plan. Developers, testers and reviewers are also askers: an implementation question goes to Atlas; a design deviation the reviewer sees goes to Atlas; a new component without design goes to the designer (now the user). In each round ask **all questions answerable now**, numbered, each with a recommended answer; look up facts yourself. Put them as request to the receiver in your final message and stop (status "wacht op antwoorden"); the caller starts the receiver and returns the answers. A review by Atlas works this way too.
+4. **Answer and decide.** The receiver answers every question and decides only in his own field: Socrates on the intent of the requirements, Atlas on the design. A choice neither may make goes to the user:
+   - **Product choice** that changes nothing approved yet: ask it directly as question to the user in your final message (the receiver who must give the answer, or the asker at his own point). The caller asks it at once and resumes you with the answer; the session continues. Such a question gets no check beforehand and does not count as round. The answer becomes binding in the approval of the document it goes into.
+   - **Change of something approved:** the owner of that document drafts a change request (wijzigingsverzoek); it goes with check beforehand along a separate approval.
 
-   Of een antwoord een productkeuze of een wijziging vraagt, beslist de ontvanger; is de gebruiker de ontvanger, dan de vrager.
-5. **Beoordelen en tellen.** De vrager beoordeelt per punt of het beslist is en of de ronde voortgang had (minstens één punt beslist). Of er nog open punten zijn en of er 2 rondes zonder voortgang waren, beslist de vrager. Zijn er open punten, dan volgt een volgende ronde: een nieuw verzoek via de aanroeper. Alleen een ronde **zonder** voortgang telt; de aanroeper legt de telling vast in de stand. Na 2 rondes achter elkaar zonder voortgang escaleert de vrager via de aanroeper naar de gebruiker: in zijn eindbericht de open punten, beide standpunten en zijn advies. Reageert de ontvanger niet, dan is het een blokkade: meld het aan de aanroeper (status "geblokkeerd").
-6. **Contextverslag.** De vrager houdt per sessie één lopend verslag bij in `contextverslag.md` op de documentlocatie van het project, en werkt het na elke ronde bij. Zijn er geen open punten meer, dan maakt hij het af. Per sessie één sectie met: (1) wat vaststaat en de bron, (2) wat in de sessie is beslist en door wie, (3) wat naar de gebruiker ging en de uitkomst, (4) de documenten met versie. De ontvanger bevestigt het verslag of vult aan: de vrager vraagt dat in zijn eindbericht, de aanroeper legt het de ontvanger voor en geeft het antwoord terug. Dat de ontvanger de controleur is, is bewust: zijn bevestiging is de controle, er komt geen aparte controleur bij. Of het verslag klopt, beslist de ontvanger. Een aanvulling is een nieuwe ronde: een "nee" telt mee in de telling (werkwijze 5); de vrager beoordeelt de aanvulling en neemt hij haar over, dan is er voortgang. De volgende stap leest het verslag als input.
-7. **Sessie met de gebruiker.** In de vorm van `grilling` en met dezelfde regels. Als subagent bereid je de ronde voor: alle vragen die nu te beantwoorden zijn, genummerd, elk met een aanbevolen antwoord, in je eindbericht; de aanroeper stelt ze. De laatste vraag is: "Klopt dit contextverslag?". Dat is **geen akkoord**. Met de gebruiker telt niemand rondes. Antwoordt hij niet, dan blijft je status "wacht op antwoorden".
-8. **Toets van Atlas.** Eén vaste sessie van Atlas met Socrates, met hetzelfde lopende verslag (werkwijze 6). Elke toetsronde is een nieuwe opdracht aan Atlas, met het verslag als input. Binnen een toetsronde hervat de aanroeper dezelfde Atlas met de antwoorden van Socrates; Atlas beoordeelt ze en werkt het verslag bij. De aanroeper hervat Socrates per ronde met de opmerkingen van Atlas. Maximaal 2 toetsrondes; daarna beslist de gebruiker.
-9. **Afkeuringen tellen.** Tel afkeuringen per document, ook binnen een pakket. De aanroeper legt het aantal vast in de stand. Bij de 3e afkeuring van een document stop je en meld je een escalatie aan de aanroeper, die de gebruiker de opties voorlegt. In een pakket telt een document dat alleen wordt meegewerkt geen ronde; keur je het daarna af, dan telt dat wel.
-10. **Na een escalatiebesluit** begint de telling opnieuw.
+   Whether an answer asks a product choice or a change is decided by the receiver; if the user is the receiver, by the asker.
+5. **Judge and count.** The asker judges per point whether it is decided and whether the round had progress (at least one point decided). Whether open points remain and whether there were 2 rounds without progress is decided by the asker. If open points remain, a next round follows: a new request via the caller. Only a round **without** progress counts; the caller records the count in the state. After 2 rounds in a row without progress the asker escalates via the caller to the user: in his final message the open points, both positions and his advice. If the receiver does not respond, it is a blockade: report to the caller (status "geblokkeerd").
+6. **Context report (contextverslag).** The asker keeps one running report per session in `contextverslag.md` at the project's document location (if the assignment names a plan-werkmap: `<werkmap>/.devloop/contextverslag.md`, never in the spec-PR), updated after each round. When no open points remain, he finishes it. Per session one section with: (1) what is established and the source, (2) what was decided in the session and by whom, (3) what went to the user and the outcome, (4) the documents with version. The receiver confirms the report or adds: the asker asks that in his final message, the caller puts it to the receiver and returns the answer. That the receiver is the checker is deliberate: his confirmation is the check, no separate checker is added. Whether the report is correct is decided by the receiver. An addition is a new round: a "nee" counts in the count (werkwijze 5); the asker judges the addition and if he adopts it, there is progress. The next step reads the report as input.
+7. **Session with the user.** In the form of `grilling` and with the same rules. As subagent you prepare the round: all questions answerable now, numbered, each with a recommended answer, in your final message; the caller asks them. The last question is: "Klopt dit contextverslag?". That is **not an approval**. With the user nobody counts rounds. If he does not answer, your status stays "wacht op antwoorden".
+8. **Review by Atlas.** One fixed session of Atlas with Socrates, with the same running report (werkwijze 6). Each review round is a new assignment to Atlas, with the report as input. Within a review round the caller resumes the same Atlas with Socrates' answers; Atlas judges them and updates the report. The caller resumes Socrates per round with Atlas' remarks. At most 2 review rounds; then the user decides.
+9. **Count rejections.** Count rejections per document, also within a package. The caller records the number in the state. At the 3rd rejection of a document you stop and report an escalation to the caller, who puts the options to the user. In a package a document that is only updated along counts no round; if you then reject it, that does count.
+10. **After an escalation decision** the count restarts.
 
-## Kwaliteitscriteria
-- De open vragen gaan alleen over keuzes, elk met één zin, advies en gevolg bij nee; de controleur van de poort heeft de volledigheid gecontroleerd vóór indiening; het bericht past op één scherm.
-- Na de 2e afgekeurde herziening van een document volgt een escalatie; in een vragenloop of grill-sessie na 2 rondes achter elkaar zonder voortgang ook.
-- Elke vraag heeft één ontvanger en blokkeert het werk van de vrager.
-- Elke ronde bevat alle vragen die nu te beantwoorden zijn, elk met een aanbevolen antwoord.
-- Een opmerking zonder besluit telt niet als afkeuring.
-- Elke sessie eindigt met een bevestigd contextverslag of een escalatie; zonder open punten geen sessie en geen verslag. Het verslag is na elke ronde bijgewerkt.
-- Na een antwoord dat afwijkt van het advies is de verwerking nagecontroleerd vóór de status Goedgekeurd.
-- Een productkeuze wordt niet door agents beslist; ze gaat direct als vraag naar de gebruiker.
+## Quality criteria
+- The open questions are only about choices, each with one sentence, advice and consequence on no; the gate's checker has checked completeness before submission; the message fits one screen.
+- After the 2nd rejected revision of a document an escalation follows; in a question loop or grill session also after 2 rounds in a row without progress.
+- Each question has one receiver and blocks the asker's work.
+- Each round contains all questions answerable now, each with a recommended answer.
+- A remark without decision does not count as rejection.
+- Each session ends with a confirmed context report or an escalation; without open points no session and no report. The report is updated after each round.
+- After an answer that deviates from the advice the processing is checked before status Goedgekeurd.
+- A product choice is not decided by agents; it goes directly as question to the user.
 
-## Tools en templates
-De routeringstabel uit werkwijze 3; een eindbericht van hoogstens één scherm; het sjabloon voor het contextverslag (vier onderdelen); voor elk akkoord genummerde open vragen, één per keuze.
+## Tools and templates
+The routing table from werkwijze 3; a final message of at most one screen; the context report template (four parts); for each approval numbered open questions, one per choice.
 
-## Afhankelijkheden
-`grilling` (de vorm van de sessie met de gebruiker). `grilling` zelf verandert niet: per ronde alle vragen waarvan de voorwaarden vaststaan, genummerd en elk met een aanbevolen antwoord; klaar als de gebruiker bevestigt dat er overeenstemming is. Contextverslag en telling komen uit deze skill.
+## Dependencies
+`grilling` (the form of the session with the user). `grilling` itself does not change: per round all questions whose conditions are established, numbered and each with a recommended answer; done when the user confirms agreement. Context report and count come from this skill.
 
-## Voorbeeld
-De gebruiker beantwoordt de vragen over het domeinmodel voor de derde keer met nee. Atlas herziet het niet opnieuw maar meldt in zijn eindbericht een escalatie aan de aanroeper, met de drie afwijzingen; de aanroeper legt de gebruiker de opties voor. Voorbeeldvraag: "Mag een klant meerdere adressen hebben? Advies: ja. Bij nee: één adres per klant en een extra adres vraagt een nieuwe klant."
-Grill-sessie: Atlas toetst de use cases van de webshop en stelt Socrates in ronde 1 vijf genummerde vragen, elk met een aanbeveling, bijvoorbeeld "1. Wat gebeurt er in UC-03 als de betaling mislukt? Aanbeveling: de bestelling blijft open en de klant ziet een foutmelding." Vraag 4 ("mag een klant korting krijgen?") is een productkeuze en gaat via de aanroeper naar de gebruiker. Zijn alle punten beslist, dan schrijft Atlas het contextverslag; Socrates bevestigt het via de aanroeper.
+## Example
+The user answers the questions about the domain model with no for the third time. Atlas does not revise again but reports an escalation in his final message to the caller, with the three rejections; the caller puts the options to the user. Example question: "Mag een klant meerdere adressen hebben? Advies: ja. Bij nee: één adres per klant en een extra adres vraagt een nieuwe klant."
+Grill session: Atlas reviews the webshop use cases and asks Socrates in round 1 five numbered questions, each with a recommendation, e.g. "1. Wat gebeurt er in UC-03 als de betaling mislukt? Aanbeveling: de bestelling blijft open en de klant ziet een foutmelding." Question 4 ("mag een klant korting krijgen?") is a product choice and goes via the caller to the user. When all points are decided, Atlas writes the context report; Socrates confirms it via the caller.

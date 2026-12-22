@@ -1,5 +1,5 @@
 # PRC-04 – Vragenloop en grill-sessie
-Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43; naam gewijzigd met CHG-042, B-44, was "vragenloop en grill-sessie tussen agents"); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11; vrager AGT-08 toegevoegd met CHG-052, B-46; vaste sessie Socrates en Atlas en productkeuze direct aan Carlo met CHG-066, B-50) · Versie: 1.0.28
+Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43; naam gewijzigd met CHG-042, B-44, was "vragenloop en grill-sessie tussen agents"); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11; vrager AGT-08 toegevoegd met CHG-052, B-46; vaste sessie Socrates en Atlas en productkeuze direct aan Carlo met CHG-066, B-50; Loop 1 zoals doorgevoerd met CHG-087, B-62; CHG-087 Goedgekeurd (2026-12-22, Carlo)) · Versie: 1.0.29
 
 **Legenda.** PRC = proces · ACT = stap · G = beslispunt · GOV = akkoordmoment van Carlo · GS = grill-moment · ROL / AGT = rol / agent · ASM = aanname · OPEN = open vraag · FND = bevinding · B = besluit van Carlo.
 
@@ -21,7 +21,7 @@ Herbruikbaar subproces voor:
 ## Eigenaar, rollen en systemen
 - **Eigenaar:** ROL-02 (regie), uitgevoerd door AGT-08 (hoofdsessie).
 - **Lanes:**
-  - vrager: AGT-02 (agent Socrates) of AGT-03 (agent Atlas); de hoofdsessie (AGT-08) alleen bij een vraag aan Atlas over zijn werkpakketten tijdens ACT-02.11;
+  - vrager: AGT-02 (agent Socrates) of AGT-03 (agent Atlas); de hoofdsessie (AGT-08) alleen bij een vraag aan Atlas over zijn werkpakketten tijdens ACT-02.53 (vaste controles; tot CHG-087: ACT-02.11);
   - AGT-08;
   - ontvanger: AGT-02, AGT-03 of ROL-01;
   - ROL-01 voor GOV-08.
@@ -61,7 +61,7 @@ Herbruikbaar subproces voor:
 | ACT-04.52 | Vastgelopen vraag escaleren | vrager | 2 rondes zonder voortgang | escalatie in het eindbericht: open punten, beide standpunten, advies. Is AGT-08 de vrager, dan legt zij de escalatie direct voor (CHG-052) | ACT-04.53 |
 | ACT-04.53 | Vraag-escalatie met opties voorleggen | AGT-08 | escalatie | opties voor Carlo | GOV-08 |
 | ACT-04.54 | Escalatiebesluit doorgeven | AGT-08 | besluit | besluit aan de vrager; telling op 0 (ASM-11) | einde |
-| ACT-04.55 | Contextverslag opstellen | vrager; is AGT-08 de vrager, dan schrijft zij het en bevestigt AGT-03 het (CHG-052) | beslissingen van de sessie, het lopende verslag (ASM-124) | `contextverslag.md` compleet, met vier onderdelen (ASM-42) | ACT-04.56 |
+| ACT-04.55 | Contextverslag opstellen | vrager; is AGT-08 de vrager, dan schrijft zij het en bevestigt AGT-03 het (CHG-052) | beslissingen van de sessie, het lopende verslag (ASM-124) | `contextverslag.md` compleet, met vier onderdelen (ASM-42); tijdens een doorloop in `<werkmap>/.devloop/contextverslag.md`, buiten git en nooit in de spec-PR (CHG-087) | ACT-04.56 |
 | ACT-04.56 | Contextverslag bevestigen of aanvullen | ontvanger | verslag; bij Carlo als laatste vraag, geen akkoord | bevestiging of aanvulling (ASM-58) | G-04.52 |
 
 ## Beslissingen en goedkeuringen
@@ -78,7 +78,7 @@ Herbruikbaar subproces voor:
 
 ## Uitzonderingen en loops
 - **Rondes tussen agents:** na 2 rondes achter elkaar zonder voortgang volgt een escalatie (ACT-04.52). Een ronde waarin minstens één punt is beslist, telt niet.
-- **Met Carlo:** niemand telt rondes. Antwoordt hij niet, dan blijft de status "wacht op antwoorden", en de dagstart noemt de open vragen (PRC-07).
+- **Met Carlo:** niemand telt rondes. Antwoordt hij niet, dan blijft de status "wacht op antwoorden", en de melding bij openen noemt de open vragen (PRC-07, ACT-07.4).
 - **Ontvangende agent reageert niet:** blokkade → PRC-06.
 - **Toets door Atlas** (GS3, GS11): Atlas is de vrager en Socrates de ontvanger. Elke toetsronde is een nieuwe opdracht aan Atlas. Na 2 toetsrondes zonder overeenstemming beslist Carlo (via ACT-04.53).
 - **Vaste sessie Socrates–Atlas** (B-50, ASM-124): de toets en de vragen tussen Socrates en Atlas zijn één sessie. De hoofdsessie geeft elk bericht letterlijk door en houdt de stand per ronde bij. De vrager werkt na elke ronde het lopende contextverslag bij, zodat de sessie na een vraag aan Carlo verdergaat waar ze was. Agents starten elkaar niet (B-38; technisch afgedwongen, feiten §1).
@@ -137,7 +137,7 @@ flowchart TB
 
 ## Interactiediagram
 
-Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064; in 1.0.27 bijgewerkt met de vaste sessie Socrates–Atlas en de productvraag aan Carlo, B-50, CHG-069). Afgeleide weergave van de goedgekeurde stappen en beslispunten hierboven en van het communicatiemodel (K1 t/m K9); geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven. Kolommen en pijlen als in PRC-01. De vrager is als Socrates en de ontvanger als Atlas of Carlo getekend; voor de andere combinaties zijn de berichten gelijk.
+Status: Goedgekeurd als weergave van model 1.0 (2026-11-25, Carlo, B-51; opgezet in 1.0.23, CHG-064; in 1.0.27 bijgewerkt met de vaste sessie Socrates–Atlas en de productvraag aan Carlo, B-50, CHG-069). Afgeleide weergave van de goedgekeurde stappen en beslispunten hierboven en van het communicatiemodel (K1 t/m K10); geen nieuwe inhoud. Bij een verschil gelden de tabellen hierboven. Kolommen en pijlen als in PRC-01. De vrager is als Socrates en de ontvanger als Atlas of Carlo getekend; voor de andere combinaties zijn de berichten gelijk.
 
 ```mermaid
 sequenceDiagram
@@ -219,3 +219,6 @@ sequenceDiagram
 | 1.0.27 | 2026-11-25 | CHG-066 doorgevoerd (goedgekeurd in B-50, vraag A en B; CHG-069). Vaste sessie Socrates–Atlas met lopend contextverslag (ASM-124); productkeuze midden in de sessie direct aan Carlo (ASM-123). Aangepast: doel, einde, output, ACT-04.1, 04.3, 04.4 (nieuwe naam "Wijzigingsverzoek opstellen"), 04.5, 04.55, G-04.1, G-04.53, GOV-12, de uitzonderingen, het stroomschema (G-04.1 met twee uitgangen) en het interactiediagram. | AGT-02 |
 | 1.0.28 | 2026-11-25 | Na de feitencontrole van Atlas (CHG-070): ACT-04.4 wordt opgesteld door de eigenaar van het goedgekeurde document (ontvanger of vrager), zoals documenten-bijwerken voorschrijft; in het interactiediagram een bericht van Atlas als hij de eigenaar is. | AGT-02 |
 | 1.0 | 2026-11-25 | Model 1.0 Goedgekeurd (Carlo, B-51; CHG-071). De uitvoerder van ACT-04.4 (1.0.28) was een wijziging van een goedgekeurde stap zonder voorstel vooraf; Carlo keurde haar goed als aanvulling 3 in B-51. | AGT-02 |
+| 1.0 (CHG-081) | 2026-12-11 | Alleen de kop "K1 t/m K10" (nieuw kanaal K10 Jira, B-58). | AGT-02 |
+| 1.0.29 (CHG-082) | 2026-12-15 | "Met Carlo": de melding bij openen noemt de open vragen (B-59; de dagstart is vervallen). Stappen ongewijzigd. | AGT-02 |
+| 1.0.29 (CHG-087) | 2026-12-22 | Loop 1 zoals doorgevoerd (B-62): de hoofdsessie is vrager aan Atlas over een werkpakket tijdens ACT-02.53 (was ACT-02.11, vervallen); het contextverslag staat tijdens een doorloop in `<werkmap>/.devloop/` (ACT-04.55). Alleen weergave van het register. | AGT-02 |
