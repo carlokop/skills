@@ -1,5 +1,5 @@
 # PRC-32 – Test en toets aan het plan per taak
-Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203, B-205) · Versie: 1.3
+Status: **Vervallen (CHG-219, akkoord 2026-12-21, B-210): vervangen door [PRC-39](PRC-39-slice-build.md).** Was Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203, B-205) · Versie: 1.3
 
 **Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). AGT-31 Trace. Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.4; [voorstel-chg-211.md](../voorstel-chg-211.md) v0.3.
 

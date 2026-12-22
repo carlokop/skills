@@ -1,6 +1,6 @@
 # Besluitenlijst organisatiemodel dev-loop (was: open vragen)
 
-**Status:** Goedgekeurd (2026-12-15, Carlo), versie 0.11: besluiten bij stap 8 (S8-C1..C9) en vragen van CHG-211 (G1-G8) beantwoord (B-203, onderaan). Versie 0.10: vragen van CHG-210 (E1, E2) en het besluit over de padhook (E3) beantwoord (B-202, onderaan); vraag 33 vervallen. Versie 0.9: F1 beantwoord; C18, C19 en C20 bijgesteld door ADR-007 en CHG-209; vragen van CHG-209 (D1, D2) beantwoord (B-201, onderaan). Versie 0.8: de 37 vragen van voorstel CHG-208 (hier C1..C37) beantwoord volgens het advies (B-200). Versie 0.7 (2026-12-10): Beantwoord door Carlo (ROL-01) op 2026-12-09, in de chat, doorgegeven door de aanroeper: de 40 vragen van versie 0.3 (vraag 4 in twee delen beantwoord, dus 41 rijen), vraag 32-34 (3 rijen) en vraag 35-38 (5 rijen): 49 beantwoorde rijen. Afwijkend van het advies: 4b, 11, 23, 32. Geen open vragen voor dit akkoord; OPEN-206 en OPEN-219 wachten op pakket 2. ASM-210 (GOV-07, 11 en 15 blijven vragen in de sessie) is bevestigd met het akkoord van Carlo op 2026-12-10.
+**Status:** Goedgekeurd (2026-12-22, Carlo), versie 0.19: vragen van CHG-221 (H91-H95, B-215) en CHG-222 (H96-H104, B-216) beantwoord, alle volgens het advies; geen open vragen (onderaan). Versie 0.17: vragen van CHG-220b (H65-H90) beantwoord (B-212, B-213; H68 omgedraaid, H86 vervallen, H85 met 180 min; onderaan); H41 bevestigd; eindontwerp 0.17 goedgekeurd (B-214); geen open vragen. Versie 0.15: vragen van CHG-220 (H38-H64) en H37 (nee) beantwoord (B-211). Versie 0.14: vragen van CHG-219 (H1-H36) beantwoord (B-210; H17 afwijkend). Versie 0.11: besluiten bij stap 8 (S8-C1..C9) en vragen van CHG-211 (G1-G8) beantwoord (B-203, onderaan). Versie 0.10: vragen van CHG-210 (E1, E2) en het besluit over de padhook (E3) beantwoord (B-202, onderaan); vraag 33 vervallen. Versie 0.9: F1 beantwoord; C18, C19 en C20 bijgesteld door ADR-007 en CHG-209; vragen van CHG-209 (D1, D2) beantwoord (B-201, onderaan). Versie 0.8: de 37 vragen van voorstel CHG-208 (hier C1..C37) beantwoord volgens het advies (B-200). Versie 0.7 (2026-12-10): Beantwoord door Carlo (ROL-01) op 2026-12-09, in de chat, doorgegeven door de aanroeper: de 40 vragen van versie 0.3 (vraag 4 in twee delen beantwoord, dus 41 rijen), vraag 32-34 (3 rijen) en vraag 35-38 (5 rijen): 49 beantwoorde rijen. Afwijkend van het advies: 4b, 11, 23, 32. Geen open vragen voor dit akkoord; OPEN-206 en OPEN-219 wachten op pakket 2. ASM-210 (GOV-07, 11 en 15 blijven vragen in de sessie) is bevestigd met het akkoord van Carlo op 2026-12-10.
 **Legenda:** OPEN open vraag · PRP voorstel · FND bevinding · ASM aanname · CHG wijziging. Nummers volgens de hernummering van vraag 2. De vraagteksten van versie 0.3 staan in de vorige versie van dit bestand (CHG-202); hier staat per vraag de kern.
 
 ## Organisatieanalyse
@@ -163,3 +163,144 @@ Vraagteksten: [voorstel-chg-211.md](voorstel-chg-211.md) §4 (v0.3). G1-G8 = vra
 | G8 | De bouwer lost een mergeconflict op (Neo bij Neo-licht); na een conflict met main push en featuretest | ja | ja | ACT-33.12, ACT-34.2; PRC-33, 34 |
 
 Geen nacontrole nodig: alle antwoorden volgens het advies.
+
+## Vragen bij voorstel CHG-219 (B-210, beantwoord 2026-12-21)
+
+Volledige vraagteksten: [voorstel-chg-219.md](voorstel-chg-219.md) §13. Hier H1..H37 = vraag 1..37 van dat voorstel. Antwoorden van Carlo in de sessie, doorgegeven door de hoofdsessie.
+
+| Nr | Kern | Advies | Antwoord | Verwerkt in |
+|---|---|---|---|---|
+| H1 | Atlas eigenaar van de vaste vorm van de slice-spec | ja | ja | AGT-03, skill slice-spec, ACT-21.1 |
+| H2 | Spec is de enige uitvoer van Loop 1 per slice | ja | ja | ACT-21.1; model 1.0 (apart voorstel) |
+| H3 | Merge van de spec-PR is het akkoord op contract en spec (GOV-06 valt samen) | ja | ja | GOV-31, ACT-21.3 |
+| H4 | Apart voorstel in model 1.0 voor Loop 1 | ja | ja | doorvoerlijst CHG-219 |
+| H5 | Van CHG-214..218 alleen doorvoeren wat blijft | ja | ja | meta, ASM-250, ASM-255, PRC-37, 38, GOV-49 |
+| H6 | Taakstroom vervalt; doelen herschreven; branchmodel in nieuw ADR | ja | ja | PRC-30..34, D20..D25, doorvoerlijst |
+| H7 | Vragenoverzicht met antwoordtaken vervalt | ja | ja | PRC-38, GOV-49, GOV-45 |
+| H8 | Planafwijking als los akkoord vervalt | ja | ja | GOV-38, XS8 |
+| H9 | Elke slice-run alleen op verzoek | ja | ja | GOV-32, ACT-21.4, D23, automatisering |
+| H10 | Jira vervalt voor de loop | ja | ja | systemen, CAP-87, jira-taakstroom, ASM-213..236 |
+| H11 | Backlog-manager vervalt in Loop 2 | ja | ja | AGT-32, ROL-30 |
+| H12 | Hulpagents als één workflow-agent | ja | ja | AGT-35, ASM-277 |
+| H13 | Afzwakcontrole met constraint-driven-development | ja | ja | skill, ACT-39.10 |
+| H14 | Rode tests vóór de bouw (vervangt C26) | ja | ja | ROL-28, CAP-83, ACT-39.7, FND-295 |
+| H15 | Controlevolgorde gates eerst, INFRA stopt | ja | ja | XS6, XS9, XS10 |
+| H16 | P0/P1 nooit door | ja | ja | XS13 |
+| H17 | AC-verificatie op Opus tot een proef | ja | **nee: "dit kan al naar sonnet medium"** | ACT-39.11, AGT-31, OPEN-245 (meetpunt) |
+| H18 | Ontwerptrouw in de AC-verificatie | ja | ja | ACT-39.11, conformity-check |
+| H19 | Atlas beslist "code terug" zelf | ja | ja | ACT-39.18, ROL-04 |
+| H20 | P2/P3 niet fixen, als open punt | ja | ja | XS13, CAP-89, review-triage |
+| H21 | Vervolgrun na elk besluit, langs ruimtecheck en preflight, hoogstens 3 | ja | ja | ACT-39.19, XS3, XS5, XS16 |
+| H22 | Frontend-eerst vervalt; scherm bij de slice-PR | ja | ja | PRC-36, GOV-48 |
+| H23 | Mergevoorwaarden | ja | ja | GOV-42 |
+| H24 | Boven 10 werkpakketten stopt de run | ja | ja | XS5 |
+| H25 | Boven circa 4000 regels "toch bouwen"; 2000 vervalt | ja | ja | XS5 |
+| H26 | Altijd een eigen slice-werkmap | ja | ja | ACT-39.3, systemen |
+| H27 | Hoogstens 3 slices tegelijk | ja | ja | ASM-278 |
+| H28 | Eerst één slice alleen, dan 2, dan het maximum | ja | ja | ASM-278, OPEN-240, OPEN-244 |
+| H29 | Geheugenregel bij de start; tot een piek één run | ja | ja | ASM-279, CAP-74 |
+| H30 | Zware controles één tegelijk over alle slices | ja | ja | ASM-279, gate-runner |
+| H31 | Geen bewaking tijdens de run | ja | ja | ASM-279; herstel na OOM OPEN-247 |
+| H32 | Limiet-poort zacht of hard: melding, geen start | ja | ja | XS3 |
+| H33 | Main bijwerken vóór de eerste review | ja | ja | XS17, ACT-39.22 |
+| H34 | Na een goedgekeurde review alleen bij conflict | ja | ja | GOV-42, XS17 |
+| H35 | Hoogstens 2 slices in de reviewfase tot bewezen | ja | ja; **vervallen** door H55 (CHG-220, B-211): geen aparte reviewgrens, Sentinel 5 tegelijk | ASM-278, CAP-88 |
+| H36 | Carlo bevestigt de Sentinel-versie vóór de eerste echte run | ja | ja; **nog niet bevestigd** | OPEN-242 open (voorwaarde vóór de eerste echte run); OPEN-243: Carlo zet CONCURRENCY op 5, daarna is de eerste echte run met reviews de proef (CHG-220) |
+| H37 | Eén lock rond alle zware npm-processen, ook voor Neo en Trace (na Carlo's melding: meer dan 5 gaf OOM) | ja | **nee** (2026-12-21, B-211): "een harde lock lijkt mij niet nodig. Ik wil dit eerst zonder lock uitproberen" | PRP-254 en ASM-282 afgewezen; FND-299 open met meetpunt OPEN-240 |
+
+Nacontrole: vraag 17 week af van het advies; de verwerking (ACT-39.11, AGT-31, OPEN-245) gaat mee in de modelcontrole van 2026-12-21.
+
+## Vragen bij voorstel CHG-220 (B-211, beantwoord 2026-12-21)
+
+Volledige teksten: [voorstel-chg-220.md](voorstel-chg-220.md) §8. H38..H64 = vraag 38..64. Afwijkend of met eigen tekst: H39, H45, H49, H54, H55; H63 en H64 nieuw. H41: Carlo typte "ja3"; op 2026-12-21 bevestigd: "ja3 betekent ja" (B-213).
+
+| Nr | Kern | Antwoord | Verwerkt in |
+|---|---|---|---|
+| H38 | apart voorstel CHG-220 | ja | voorstel-chg-220.md |
+| H39 | Jira voor elk project | ja, met toewijzingsregel | ASM-283, systemen Jira |
+| H40 | epic en taak per slice met koppelingen | ja | §3.2, ACT-21.1 |
+| H41 | epic per slice in het sliceplan | ja ("ja3", bevestigd als ja) | PRP-256, skills architect-vertical-slices, ontwerp-controle |
+| H42 | alleen planning, status, korte regel in Jira | ja | ASM-284 |
+| H43 | backlog-manager licht, met endpoint-overstap | ja | AGT-32, PRP-255, OPEN-255 |
+| H44 | statusdefinitie | ja | §3.2, ACT-39.23 |
+| H45 | toewijzen | ja, eigen tekst: taak op een ander niet oppakken; zonder toewijzing aan Carlo; developer mag zelf toewijzen | ACT-39.24, ASM-283 |
+| H46 | andere werkwijze | ja | ASM-286 |
+| H47 | toegewezen developer start zelf | ja | GOV-32 |
+| H48 | vragen na de run per rol | ja | GOV-45, GOV-37, ACT-27.4 |
+| H49 | merge in een team | ja, eigen tekst: geen harde eisen, nooit een agent, Carlo of een andere developer | GOV-42, ACT-39.20, OPEN-254 |
+| H50 | product owner merget spec-PR | ja | GOV-31 |
+| H51 | grenzen per machine | ja | ASM-278, ASM-279, ASM-285 |
+| H52 | Loop 1 maakt epic en taken | ja | ACT-21.1, backlog-regie |
+| H53 | hoofdsessie zoekt het antwoord (ACT-27.1) | ja | RACI ACT-27.1, PRC-27 0.9 |
+| H54 | start-marker en grens op wachten | ja, nodig zodra meer dan 5 verzoeken wachten | PRP-257, review-poll |
+| H55 | reviewgrens | ja, eigen tekst: geen limiet per slice; Sentinel 5 tegelijk; codereview pas na herstel, security na code | ASM-278, CAP-88, XS3, XS13 |
+| H56 | toewijzing als afspraak | ja | ASM-287, XS1 |
+| H57 | status alleen op de grenzen van een run | ja | ACT-39.23 |
+| H58 | overige akkoorden bij de product owner | ja | GOV-43, 46, 47, 48 |
+| H59 | reviews op Carlo's abonnement | ja | ASM-285, FND-305 |
+| H60 | onderbouwing CHG-219 §7 rechtzetten | ja | voorstel-chg-219.md §7, FND-304 |
+| H61 | onafhankelijkheid over alle developers | ja | XS4, ASM-226 |
+| H62 | Done na de merge | ja | ACT-25.1, ACT-39.23, FND-306 |
+| H63 | Carlo zet CONCURRENCY direct op 5; eerste echte run is de proef | ja (nieuw) | OPEN-243, AGT-34 |
+| H64 | codereview na gecontroleerd herstel, securityreview na de codereview | ja ("klopt zo") | ACT-39.14, XS13, ASM-233 |
+
+Stand na CHG-220: geen open vragen. Daarna kwam CHG-220b (hieronder).
+
+## Vragen bij de aanvulling CHG-220b (2026-12-21)
+
+| # | Vraag (kort) | Antwoord | Waar |
+|---|---|---|---|
+| H65 | geen maximum aantal delen of reviews; geen regelgrens | besluit Carlo (B-212) | XS5, XS13, ASM-255, OPEN-239, GOV-31, GOV-37 |
+| H66 | criteriacontrole parallel | ja (B-212) | ACT-39.11, ASM-288 |
+| H67 | hoogstens 3 Trace-agents, groepering | ja (B-212) | ACT-39.11, ASM-288, OPEN-245 |
+| H68 | volgorde code → security | **omgedraaid** (B-213): de volgorde ligt in de workflow (codereview eerst goedgekeurd, dan security); Sentinel voert elke aanvraag los uit; geen gecombineerd verzoek | ACT-39.14, 39.15; ASM-291 vervallen |
+| H69 | grens van 10 werkpakketten (CHG-218) blijft tot de eerste echte slice | ja (B-213) | XS5 |
+| H70 | CI vóór de reviews | ja (B-213) | ACT-39.16, XS18, ASM-289 |
+| H71 | rode CI als fixronde | ja (B-213) | XS18, XS11 |
+| H72 | flaky checks één keer herhalen | ja (B-213) | ACT-39.16, XS18, OPEN-256 |
+| H73 | tijdelijke fout van Sentinel: één nieuw verzoek | ja (B-213) | XS19, ASM-290 |
+| H74 | tweede too_big: escalatie met melding | ja (B-213) | XS19 |
+| H75 | per review wachten na de startmarker: verwachte duur + 15 min | ja (B-213) | ACT-39.14, PRP-260 |
+| H76 | wachtende slice telt niet mee (met voorwaarden) | ja (B-213) | XS3, ASM-278 |
+| H77 | Jira als een run stopt vóór de slice-PR | ja (B-213) | ACT-39.23, XS15 |
+| H82 | hangende of niet gestarte CI: één herstart | ja (B-213) | ACT-39.16, XS18 |
+| H83 | limietfout: vervolgrun zonder escalatie | ja (B-213) | XS19, XS15 |
+| H84 | weigering of gesloten PR: direct escalatie | ja (B-213) | XS19 |
+| H85 | rijgrens | ja, met **180 min** in plaats van 300 (Carlo, B-213) | ACT-39.14, PRP-260 |
+| H86 | beide fases in één job bij Sentinel | **vervallen** (gevolg van H68) | — |
+| H87 | startmarker per review met aantal delen en verwachte duur i.p.v. vaste grens van 24 delen en 180 min | ja (B-213) | ASM-255, ASM-290, PRP-260 |
+| H88 | 3 Trace-agents per machine | ja (B-213) | ACT-39.11, ASM-278, ASM-279 |
+| H89 | vaste controles vóór de spec-PR | ja (B-213) | Loop 1 (PRC-02, ACT-02.53) |
+| H90 | richtlijn 400 regels per werkpakket vervalt | ja (B-213) | Loop 1 (ACT-02.9) |
+| H78 | Jira: epic en alle slice-taken na het akkoord op het sliceplan | ja (B-213) | Loop 1 (PRC-01, PRC-02) |
+| H79 | spec-PR: Atlas maakt de spec, de hoofdsessie opent de PR, atlas-licht controleert | ja (B-213) | Loop 1 (PRC-02, GOV-31) |
+| H80 | Loop 1 alleen op verzoek, melding als alle slice-taken van een epic zijn opgepakt | ja (B-213) | Loop 1 (PRC-02), ACT-25.1 |
+| H81 | akkoord op het eindontwerp geldt ook voor de Loop 1-wijzigingen in model 1.0 | ja (B-213) | doorvoerlijst deel CHG-219 stap 2 |
+
+Geen open vragen. Het eindontwerp 0.17 is goedgekeurd: "Ik keur het eindontwerp goed" (Carlo, 2026-12-21, B-214); het is nu eindontwerp.html. Volgende stap: de doorvoer (doorvoerlijst.md), met een aparte go van Carlo.
+
+## Vragen bij voorstel CHG-221 (B-215, beantwoord 2026-12-22)
+
+| # | Vraag (kort) | Antwoord | Waar |
+|---|---|---|---|
+| H91 | Atlas zet per werkpakket verplicht `standaard` of `oordeel` met reden; de merge van de spec-PR is ook het akkoord op de aanpak | ja (advies) | ACT-39.5, ACT-39.8, XS5, GOV-31; architect-implementation-plan, slice-spec |
+| H92 | wat Neo-diep vooraf mag bouwen zonder akkoord per werkpakket: (a) gelijktijdige toegang, (b) extern systeem, (c) voortbouwende werkpakketten | alle drie (advies) | GOV-46 (criteria), criterium punt 4-6 |
+| H93 | elke fixronde op Neo-diep | ja (advies) | ACT-39.12, ACT-39.22, ACT-39.16 |
+| H94 | vangnet: één herstart met Neo-diep na een stop van Neo | ja (advies) | XS8, ASM-293 |
+| H95 | meting per werkpakket in de eerste echte slice | ja (advies) | OPEN-257, ASM-292, XS5 (`vanaf_wp`) |
+
+## Vragen bij voorstel CHG-222 (B-216, beantwoord 2026-12-22)
+
+| # | Vraag (kort) | Antwoord | Waar |
+|---|---|---|---|
+| H96 | Neo-licht, Morpheus en simplicity-guard uit het model; bestanden blijven tot een go per bestand | ja (advies) | AGT-20, AGT-22, AGT-23, ROL-20 |
+| H97 | atlas-licht doet de eenvoudscheck | ja (advies) | ACT-21.2, ROL-21, AGT-10, ASM-294..296, ASM-299 |
+| H98 | de werkinstructie van simplicity-guard in de controlelijst van atlas-licht | ja (advies) | ontwerp-controle, simplicity-review |
+| H99 | de drie niet-gebruikte werkinstructies van Morpheus samen met hem verwijderen | ja (advies) | task-allocation, task-brief, review-triage |
+| H100 | verwijzingen naar Neo-licht in neo.md en skill-router aanpassen bij het verwijderen, met go per bestand | ja (advies) | AGT-30, doorvoerlijst deel CHG-222 stap 7 |
+| H101 | Morpheus-teksten mee in de Loop 1-doorvoer; Morpheus daarna weg | ja (advies) | regie, backlog-regie, Atlas-skills, atlas.md |
+| H102 | oudere documenten niet herschrijven | ja (advies) | ASM-298 |
+| H103 | hulpscripts ongewijzigd | ja (advies) | ASM-297 |
+| H104 | plugin-versies omhoog | ja (advies) | doorvoerlijst deel CHG-222 stap 9, OPEN-258 |
+
+Geen open vragen. Het model is doorgevoerd in register 0.18 (CHG-221) en 0.19 (CHG-222); de rest van de doorvoer staat in de doorvoerlijst (delen CHG-221 en CHG-222) en vraagt een aparte go, beschermde bestanden per bestand.

@@ -1,6 +1,6 @@
 # Bevindingen dev-loop (Loop 2)
 
-**Status:** Goedgekeurd (2026-12-15, Carlo), versie 0.11 (CHG-211, B-203: stand van FND-257). Versie 0.10 (CHG-210, B-202: stand van FND-237 en FND-238). Versie 0.9 (CHG-209, B-201: FND-275..278 nieuw, FND-252 besloten; onderaan). Versie 0.8 (CHG-208, B-200; FND-242..274). Versie 0.7 (2026-12-10): alle vragen beantwoord (afwijkend: 4b, 11, 23, 32); ASM-210 bevestigd. **Bron van waarheid:** [register.yaml](register.yaml).
+**Status:** Goedgekeurd (2026-12-22, Carlo), versie 0.19 (CHG-222, B-216: FND-316..319 nieuw, FND-295 opgelost; onderaan). Versie 0.18 (CHG-221, B-215: FND-314, FND-315 nieuw; onderaan). Versie 0.17 (CHG-220b (B-212, B-213): FND-307..313 besloten, doorvoer open; FND-285, 286 bijgewerkt; onderaan). Versie 0.15 (CHG-220, B-211: FND-300..306 nieuw, FND-296 opgelost, FND-299 met meetpunt; onderaan). Versie 0.14 (CHG-219, B-210: FND-282..299 nieuw). Versie 0.11 (CHG-211, B-203: stand van FND-257). Versie 0.10 (CHG-210, B-202: stand van FND-237 en FND-238). Versie 0.9 (CHG-209, B-201: FND-275..278 nieuw, FND-252 besloten; onderaan). Versie 0.8 (CHG-208, B-200; FND-242..274). Versie 0.7 (2026-12-10): alle vragen beantwoord (afwijkend: 4b, 11, 23, 32); ASM-210 bevestigd. **Bron van waarheid:** [register.yaml](register.yaml).
 **Legenda:** FND bevinding · ACT activiteit · ROL rol · AGT agent · GOV goedkeuringsmoment van Carlo (ROL-01) · PRP voorstel · OPEN open vraag · ASM aanname · G-xx gate uit pakket 1 · m01..m09 procesmodel uit pakket 1. Ernst: **hoog**, **midden**, **laag**. Stand: *besloten* (met vraagnummer uit de besluitenlijst in [open-vragen.md](open-vragen.md)), *open*, of *restrisico* (bewust aanvaard). Nummers volgens de hernummering van vraag 2 (register `meta.hernummering_vraag_2`); FND-236 en hoger komen uit de verwerking van de besluiten (CHG-203).
 
 ## Bevindingen
@@ -120,3 +120,77 @@ Bron: [voorstel-chg-209.md](voorstel-chg-209.md) v0.3 en ADR-007, besloten met B
 | FND-278 | laag | fout herkennen vóór S1/S2 | tot S1 en S2 draaien, herkent review-poll een fout alleen aan een commentaar van de bot dat begint met "Sentinel:" zonder marker | ADR-007 besluit 4 | PRP-248 (S1, S2) | restrisico tot S1/S2 |
 
 **Eerdere bevindingen geraakt door CHG-208:** FND-236 (Sentinel kan geen rapport schrijven) vervalt voor de loop: AGT-29 valt buiten de loop. FND-239 (plek van `.devloop/` ten opzichte van de worktree) vervalt: alles in de hoofdworktree, `.devloop/` lokaal buiten git. FND-230 (eigen ontwerp zonder onafhankelijke toets) blijft als restrisico onder GOV-48.
+
+## Bevindingen uit CHG-219 (versie 0.14)
+
+Bron: [voorstel-chg-219.md](voorstel-chg-219.md) v1.0, besloten met B-210 (2026-12-21). FND-280 en FND-281 (CHG-216) volgen bij de doorvoer van CHG-216 in model 1.0. FND-279 is niet gebruikt.
+
+| ID | Ernst | Naam | Bevinding (kort) | Bewijs | Voorstel | Stand |
+|---|---|---|---|---|---|---|
+| FND-282 | midden | workflow-agents zonder definitie | preflight, gates, guard, basis, slice-pr, review-agents en ci hebben geen agentdefinitie, skills of disallowedTools | slice-build.js r.43-178 | PRP-249 | besloten (vraag 12, 13): AGT-35 registreren |
+| FND-283 | hoog | alleen hoofdworktree | het script werkt alleen in de hoofdworktree; `.worktrees/SL-n` zou `onbekende_worktree` geven; `--log-dir` moet onder `<hoofd>/.devloop` | slice-build.js r.14, 21; gate-runner r.447, 488 | PRP-250 | besloten (vraag 26); bouwen vóór parallel werk |
+| FND-284 | hoog | geen geheugenbewaking | memory-check vervallen; vrij geheugen bij de start toont de pieken van lopende runs niet; OOM sluit de workflow af | register r.168; besluit 4 | PRP-251 | besloten (vraag 29-31); piek uit OPEN-240 |
+| FND-285 | midden | delen tot 24 | het script stuurt `parts` tot 24 en telt anders dan Sentinel; review-poll accepteert 1..12 | slice-build.js r.154; review-poll r.231 | PRP-252, PRP-260 | besloten (volgt uit ASM-255); sinds B-212 vraag 65: geen vaste grens, review-poll 1..12 en de cap 24 gaan weg bij de doorvoer |
+| FND-286 | midden | grens 2000 regels | preflight blokkeert boven 2000 regels; CHG-218 zegt 10 taken hard, 4000 richtlijn | slice-build.js r.49 | — | besloten (vraag 24, 25); sinds B-212 vraag 65: geen regelgrens, de schatting alleen ter informatie |
+| FND-287 | hoog | hervatroute werkt niet | na WACHT_OP_CARLO geeft `resumeFromRunId` opgeslagen uitslagen terug; andere args laten alles opnieuw draaien en de preflight weigert de branch | slice-build.js r.94; README r.9 | PRP-253 | besloten (vraag 21): vervolgmodus |
+| FND-288 | laag | README en standaard-allowlist | README op "nooit gedraaid" en "één slice tegelijk"; standaard-allowlist naar het testproject | README r.3, 29; slice-build.js r.17 | PRP-252 | besloten |
+| FND-289 | laag | twee kopieën | staging en `~/.claude/workflows/` zonder vaste vergelijking (nu byte-gelijk) | besluit 2 | PRP-252 | besloten |
+| FND-290 | midden | limiet-poort binnen een run | de poort ziet de agents binnen een workflow waarschijnlijk niet | advies r.68 | — | open (OPEN-244) |
+| FND-291 | midden | ontwerptrouw | AC-verificatie toetste geen ontwerp; proef: vier afwijkingen pas bij review en Carlo | proef-fase5.md r.142 | — | besloten (vraag 18) |
+| FND-292 | midden | main bijwerken | geen stap om main in de slice-branch te mergen; na een approved review komt ander werk in het reviewbereik | toets Atlas 1f | — | besloten (vraag 33, 34): ACT-39.22, XS17 |
+| FND-293 | laag | too_big als onvolledig | `too_big` valt onder REVIEW_ONVOLLEDIG met "alleen opnieuw aanvragen" | slice-build.js r.168-169 | PRP-252 | besloten |
+| FND-294 | midden | zelfcontrole | gates, guard en AC-verificatie zijn werk van de workflow; onafhankelijk alleen CI en Sentinel; Trace schrijft en verifieert | advies §6 | — | restrisico (D22) |
+| FND-295 | laag | C26 in teksten | rode tests vóór de bouw vervangt B-200 C26; ROL-28, CAP-83, ROL-21, AGT-23, simplicity-review, ORGANISATIE.md r.48/53 noemden C26 | register r.112, 116, 136, 206, 278 | — | ROL-28, CAP-83, ROL-21 bijgewerkt; opgelost door CHG-222 (AGT-23 en simplicity-review vervallen, B-216) |
+| FND-296 | midden | reviews tegelijk | code- en securityreview tegelijk botst met ADR-007 r.56 tot de NAS v0.1.5 met CONCURRENCY=2 draait | slice-build.js r.163-166 | — | opgelost (B-211 vraag 64): per slice code, dan security; zie CHG-220 hieronder |
+| FND-297 | laag | fix op P2/P3 | bij `changes` zonder P0/P1 fixt het script alle bevindingen | slice-build.js r.173 | PRP-252 | besloten (vraag 20) |
+| FND-298 | midden | atlas.md zonder Loop 2-taak | atlas.md noemt alleen vervallen activiteiten; ACT-39.2 en 39.18 ontbreken | atlas.md; toets Atlas 2b | — | doorvoer met apart akkoord |
+| FND-299 | hoog | zware npm-processen | Carlo (feit, 2026-12-21): meer dan 5 gelijktijdige npm-testinstanties gaven OOM. De gate-lock dekt alleen de gates; Neo en Trace starten zelf npm test of build | B-210 | PRP-254 (afgewezen) | open: vraag 37 nee (B-211), eerst zonder lock; meetpunt OPEN-240 |
+
+## Bevindingen uit CHG-220 (versie 0.15)
+
+Bron: [voorstel-chg-220.md](voorstel-chg-220.md) v1.0, besloten met B-211 (2026-12-21).
+
+| ID | Ernst | Naam | Bevinding (kort) | Bewijs | Voorstel | Stand |
+|---|---|---|---|---|---|---|
+| FND-300 | midden | sliceplan zonder epic | het sliceplan houdt niet bij welke slices bij een epic horen; "feature" en "epic-item" hebben al een andere betekenis | architect-vertical-slices; architect-implementation-plan r.201-207 | PRP-256 | besloten (vraag 41) |
+| FND-301 | — | status liep uiteen | status in een bestand in `docs/` liep tussen worktrees uiteen (Carlo) | sessie | — | besloten: Jira (vraag 39, 42) |
+| FND-302 | — | Jira-grens | logboeken zitten tegen de grens van wat in Jira kan (Carlo) | sessie | — | besloten: alleen korte regels (vraag 42) |
+| FND-303 | — | reviewgrens niet te tellen | een grens over developers is niet te tellen | atlas-licht | — | opgelost: de loop telt niet; Sentinel 5 tegelijk (vraag 55, 63) |
+| FND-304 | — | onderbouwing CHG-219 §7 | "4 jobs, 147 minuten" was onjuist; per slice één job tegelijk, langste 75 (10 delen) of 123 minuten (24) | Sentinel 5c59a46 (atlas-licht) | — | rechtgezet (vraag 60) |
+| FND-305 | laag | reviews op één abonnement | alle Sentinel-reviews van alle developers draaien op Carlo's abonnement en NAS | ADR-007 r.80 | — | aanvaard en meten (vraag 59, 63) |
+| FND-306 | midden | Done zonder trigger | de merger heeft niet per se een hoofdsessie | atlas-licht | — | besloten: Done bij het lezen van de stand (vraag 62) |
+
+## Bevindingen uit CHG-220b (versie 0.17)
+
+Bron: [voorstel-chg-220.md](voorstel-chg-220.md) v1.3 §10.2 (slice-build.js gelezen 2026-12-21; vergeleken met PRC-39 1.1; besloten in B-213, PRC-39 1.3).
+
+| ID | Ernst | Naam | Bevinding (kort) | Bewijs | Voorstel | Stand |
+|---|---|---|---|---|---|---|
+| FND-307 | hoog | reviews tegelijk in het script | het script vraagt code- en securityreview tegelijk aan; botst met vraag 64 en 68 (de workflow bewaakt de volgorde) | slice-build.js r.163-166 | PRP-258 | besloten (vraag 64, 68); open: doorvoer |
+| FND-308 | hoog | CI na de reviews, zonder fixronde | de CI wordt pas na beide reviews afgewacht; rood geeft FIX_OF_HERREVIEW en gaat via XS15 naar GOV-37; na een fix vervallen beide reviews (nieuwe head) | slice-build.js r.177-181; PRC-39 XS14, XS15 | PRP-258 | besloten (B-213 vraag 70, 71); open: doorvoer |
+| FND-309 | midden | hangende of flaky CI | schema groen, rood of geen: een hangende (30 min) of niet gestarte CI valt samen met rood of geen; geen herhaling bij een flaky check | slice-build.js r.39, r.177-178 | PRP-258 | besloten (B-213 vraag 72, 82); open: doorvoer |
+| FND-310 | midden | fouten van Sentinel gelijk behandeld | elke fout-marker (timeout, limit, refusal, restart, closed, invalid, internal) krijgt één nieuw verzoek; bij limit, refusal en closed helpt herhalen niet (invalid is een onbruikbaar modelresultaat of API-fout en is wel tijdelijk, toets Atlas); `incomplete` en een herstartbericht zonder marker hebben geen eigen route | slice-build.js r.161; ADR-007 S2 r.171 | PRP-259 | besloten (B-213 vraag 73, 83, 84); open: doorvoer |
+| FND-311 | midden | too_big zonder route | de prompt van de review-agent kent too_big niet; het script stopt met REVIEW_ONVOLLEDIG, terwijl XS13 een nieuw verzoek noemt | slice-build.js r.161, r.168-169; PRC-39 XS13 | PRP-259 | besloten (B-213 vraag 74); open: doorvoer |
+| FND-312 | midden | lang wachten op Sentinel | de workflow-agent wacht in de run tot 180 min na het eerste verzoek; een grote slice of een volle rij loopt daarop vast; de wachtende slice houdt een plek op de machine bezet (XS3) | review-poll; ASM-278; Carlo 2026-12-21 | PRP-257, PRP-260 | besloten (B-213 vraag 75, 76, 85, 87: wachten vanaf de startmarker, rijgrens 180 min, wachtende slice telt niet mee); open: doorvoer |
+| FND-313 | laag | Jira na een mislukte run | zonder slice-PR is de status na de run niet bepaald (In Review vraagt een open slice-PR) | voorstel-chg-220.md §3.2 | — | besloten (B-213 vraag 77) |
+
+## Bevindingen uit CHG-221 (versie 0.18)
+
+Bron: [voorstel-chg-221.md](voorstel-chg-221.md) v1.0 §1 en §5 (B-215).
+
+| ID | Ernst | Naam | Bevinding (kort) | Bewijs | Voorstel | Stand |
+|---|---|---|---|---|---|---|
+| FND-314 | hoog | slice-loop kiest nooit Neo-diep | geen keuzemoment: slice-build start elk werkpakket en elke fixronde als `neo:neo`; een stop van Neo wordt `ok=false` en dus GEBLOKKEERD | slice-build.js r.35, r.102-109, r.151-153; voorstel-chg-221.md feit 3, 5 | PRP-262, PRP-263 | besloten (B-215 vraag 91-94); open: doorvoer (skills, slice-build) |
+| FND-315 | midden | geen meting per werkpakket | Sentinel-bevindingen hebben geen werkpakket; fixrondes zijn slicebreed; P0/P1 die een fixronde startten en vroege uitgangen geven geen meetgegevens terug | slice-build.js; voorstel-chg-221.md feit 11 | PRP-264 | besloten (B-215 vraag 95); open: doorvoer (slice-build) |
+
+## Bevindingen uit CHG-222 (versie 0.19)
+
+Bron: [voorstel-chg-222.md](voorstel-chg-222.md) v1.0 §1 en §5 (B-216).
+
+| ID | Ernst | Naam | Bevinding (kort) | Bewijs | Voorstel | Stand |
+|---|---|---|---|---|---|---|
+| FND-316 | midden | eenvoudscheck zonder uitvoerder | geen skill of werkmiddel start AGT-23; de eenvoudscheck van GOV-31 had in de praktijk geen uitvoerder | voorstel-chg-222.md feit 7 | PRP-266 | besloten (B-216 vraag 97, 98): AGT-10 in het model; open: doorvoer (ontwerp-controle, slice-spec, regie) |
+| FND-317 | midden | Morpheus nog in de teksten | AGT-22 heeft geen taak in het geldende model, maar de Loop 1-teksten en atlas.md beschrijven hem nog; regie start hem | voorstel-chg-222.md feit 5 | PRP-265 | besloten (B-216 vraag 96, 101); open: Loop 1-doorvoer |
+| FND-318 | laag | ongebruikte agents en skills | ongebruikte agents en skills staan in elke sessie in de lijst en kunnen per vergissing gekozen worden | voorstel-chg-222.md feit 18 | PRP-268 | besloten (B-216 vraag 99); open: verwijderen na een go per bestand |
+| FND-319 | laag | behoud_skills botst met afschaffen | de regel behoud_skills voor AGT-20 botst met afschaffen; Neo-licht heeft geen eigen skills, er verdwijnt geen skill | voorstel-chg-222.md feit 14 | PRP-267 | besloten (B-216 vraag 96): de regel vervalt alleen voor AGT-20 |
+

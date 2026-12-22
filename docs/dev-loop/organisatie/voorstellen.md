@@ -1,6 +1,6 @@
 # Voorstellen gewenste inrichting dev-loop (Loop 2)
 
-**Status:** Goedgekeurd (2026-12-15, Carlo), versie 0.12 (CHG-212, B-204: PRP-214 vervallen). Versie 0.11 (CHG-211, B-203: geen voorstel gewijzigd; de besluiten van stap 8 staan in het register en de besluitenlijst). Versie 0.10 (CHG-210, B-202: stand van PRP-225). Versie 0.9 (CHG-209, B-201: PRP-248 nieuw; PRP-230, 233, 237, 243 bijgewerkt; onderaan). Versie 0.8 (CHG-208, B-200: PRP-227..247 nieuw; geraakte eerdere voorstellen idem). Versie 0.7 (2026-12-10): Alle voorstellen zijn door Carlo (ROL-01) beslist op 2026-12-09 (besluitenlijst: [open-vragen.md](open-vragen.md)); ASM-210 is bevestigd. "Aangenomen, nog door te voeren" betekent: besloten, maar nog niets veranderd in pakket 1, model 1.0, agentdefinities of skills. Wie wat doorvoert: [doorvoerlijst.md](doorvoerlijst.md).
+**Status:** Goedgekeurd (2026-12-22, Carlo), versie 0.19 (CHG-222, B-216: PRP-265..268 aangenomen; onderaan). Versie 0.18 (CHG-221, B-215: PRP-262..264 aangenomen; onderaan). Versie 0.17 (CHG-220b (B-212, B-213): PRP-258..261 aangenomen; onderaan). Versie 0.15 (CHG-220, B-211: PRP-255..257 aangenomen, PRP-254 afgewezen; onderaan). Versie 0.14 (CHG-219, B-210: PRP-249..253 aangenomen). Versie 0.12 (CHG-212, B-204: PRP-214 vervallen). Versie 0.11 (CHG-211, B-203: geen voorstel gewijzigd; de besluiten van stap 8 staan in het register en de besluitenlijst). Versie 0.10 (CHG-210, B-202: stand van PRP-225). Versie 0.9 (CHG-209, B-201: PRP-248 nieuw; PRP-230, 233, 237, 243 bijgewerkt; onderaan). Versie 0.8 (CHG-208, B-200: PRP-227..247 nieuw; geraakte eerdere voorstellen idem). Versie 0.7 (2026-12-10): Alle voorstellen zijn door Carlo (ROL-01) beslist op 2026-12-09 (besluitenlijst: [open-vragen.md](open-vragen.md)); ASM-210 is bevestigd. "Aangenomen, nog door te voeren" betekent: besloten, maar nog niets veranderd in pakket 1, model 1.0, agentdefinities of skills. Wie wat doorvoert: [doorvoerlijst.md](doorvoerlijst.md).
 **Legenda:** PRP voorstel · FND bevinding · ACT activiteit · ROL rol · AGT agent · CAP capability · GOV goedkeuringsmoment van Carlo · OPEN open vraag · ASM aanname · G-xx gate uit pakket 1 · m01..m09 procesmodel uit pakket 1. Nummers volgens de hernummering van vraag 2.
 **Grens:** dit document wijzigt niets. Wijzigingen van agentdefinities (Sentinel, Atlas, Neo, Trace) en van de skill sentinel-review zijn beschermd: alleen na een apart akkoord van Carlo.
 
@@ -140,3 +140,58 @@ Aangenomen met B-200 (2026-12-14, alle vragen C1..C37 volgens het advies; F1 ope
 **Bijgewerkt door CHG-209 (B-201, 2026-12-14):** PRP-230: aangenomen; inhoud volgens CHG-209 (5 min voor 👀 na het eerste verzoek, daarna wachten op uitkomst of fout tot 180 min, uitkomst eerst, één nieuw verzoek per review). PRP-233: aangenomen; formaat volgens ADR-007 besluit 4-5. PRP-237 en PRP-243: uitgevoerd (ADR-007 en ADR-008 geaccepteerd 2026-12-14). **PRP-248 (nieuw) Sentinel-wijzigingen S0-S9** (FND-275, 277, 278; ADR-007 "Voorstel voor Sentinel"): Carlo voert S0, S1, S2, S4, S5, S6, S7, S8 en S9 door in `/home/carlo/Development/docker/sentinel`; S3 vervalt. Stand: aangenomen, door Carlo uit te voeren.
 
 **Eerdere voorstellen geraakt door CHG-208:** PRP-201 (PR en status door de hoofdsessie) → vervangen door PRP-227. PRP-203 (verdict) → aangevuld door PRP-233. PRP-206 (conformiteit op design-drift van Sentinel) → vervangen door PRP-234. PRP-207 (featuretest) → blijft (C24). PRP-210 (rework-taak) → vervangen door hersteltaken in Jira (ASM-223). PRP-212 (commitverdeling) → blijft, pushen door AGT-32. PRP-214 (plek inbox) → blijft; STATUS.md vervalt. PRP-216 (weergave m02, m03, m04, m08) → vervalt: modellen vervangen. PRP-217 (Feature Brief) → blijft. PRP-219 (volgorde feature) → vervangen door PRC-34. PRP-220 (één securityaanroep) → vervangen door C15. PRP-222 (feature-review dekt testcode) → vervalt (G-10 vervalt). PRP-223 en PRP-224 → Sentinel-deel vervalt; Atlas, Neo, Trace: rapport lokaal, samenvatting in Jira (C25). PRP-225 → runway-deel vervalt in Loop 2 (C7); Loop 1 ongewijzigd. PRP-226 → vervalt (status in Jira, CHG-081).
+
+## Voorstellen uit CHG-219 (versie 0.14)
+
+Bron: [voorstel-chg-219.md](voorstel-chg-219.md) v1.0, besloten met B-210 (2026-12-21). Alle werk aan `slice-build.js` en worktree-lifecycle gebeurt via de doorvoerlijst, met aparte go.
+
+| ID | Voorstel | Bevinding | Raakt goedgekeurd werk | Stand |
+|---|---|---|---|---|
+| PRP-249 | AGT-35 en ROL-31 registreren; geen nieuwe agentdefinities; guard verwijst naar constraint-driven-development | FND-282 | register (gedaan in 0.14); prompt in slice-build.js | aangenomen (vraag 12, 13); prompt nog door te voeren |
+| PRP-250 | Werkmapmodus alleen in slice-build.js: `args.hoofdworktree`, preflight eist een bestaande branch op de basis en fetcht niet; AGT-08 maakt branch en `.worktrees/SL-n-feature`; geen wijziging aan gate-runner of review-poll | FND-283 | slice-build.js | aangenomen (vraag 26); door te voeren vóór de eerste echte run |
+| PRP-251 | Geheugenregel door AGT-08 vóór elke (vervolg)run; tot er een piek is één run tegelijk; lock rond de zware gates over alle runs | FND-284 | dev-loop-orchestration; gate-runner-aanroep (vorm bij Atlas) | aangenomen (vraag 29-31) |
+| PRP-252 | Herstellingen in slice-build: geen `parts` in het eerste verzoek, `too_big` tot 12 delen anders GOV-37, XS13 op de bevindingen, `args.allowlist` verplicht, telling werkpakketten (hoogstens 10), grens in regels (4000 met "toch bouwen"), README bijwerken, sha-vergelijking na kopiëren; AC-verificatie op Sonnet medium (vraag 17) | FND-285, 286, 288, 289, 293, 297 | slice-build.js, README | aangenomen |
+| PRP-253 | Vervolgmodus: `args.vervolg` (rood, bouw, controle, basis, review), `vanaf_wp`, antwoorden; altijd eerst de preflight; `red_sha` en vaste tests uit de commit `test(SL-n): rode tests per AC`; ACT-39.22 en XS17 | FND-287, FND-292 | slice-build.js | aangenomen (vraag 21, 33, 34) |
+| PRP-254 | Eén lock rond alle zware npm-processen (test en build) over alle slice-runs, ook voor Neo en Trace; hoogstens enkele tegelijk (getal ruim onder 5, vast te stellen in de eerste echte slice); meting van gelijktijdige instanties en geheugenpiek (ASM-282) | FND-299 | slice-build.js, stack-skills, mogelijk gate-runner | **afgewezen** (vraag 37 nee, B-211): eerst zonder lock; meetpunt OPEN-240 |
+
+## Voorstellen uit CHG-220 (versie 0.15)
+
+Bron: [voorstel-chg-220.md](voorstel-chg-220.md) v1.0, besloten met B-211 (2026-12-21).
+
+| ID | Voorstel | Bevinding | Raakt goedgekeurd werk | Stand |
+|---|---|---|---|---|
+| PRP-255 | Backlog-manager licht als enige schrijvende agent naar Jira; jira-taakstroom ombouwen naar slice-niveau; backlog-manager.md herschrijven (pr-lifecycle en git-werk eruit) samen met de endpoint-overstap | FND-301, FND-302 | backlog-manager.md (beschermd), jira-taakstroom, status-report | aangenomen (vraag 43) |
+| PRP-256 | Epic-kolom in het sjabloon van architect-vertical-slices, kwaliteitscriterium "precies één epic", deel-epics met koppeling, sliceplan-rij in ontwerp-controle, "feature"/"epic-item" in architect-implementation-plan r.201-207 | FND-300 | skills van Atlas | aangenomen (vraag 41) |
+| PRP-257 | Start-marker van Sentinel als nieuw PR-commentaar; review-poll telt de 180 minuten vanaf die marker en heeft een aparte grens op wachten in de rij | FND-303 | Sentinel (job.ts, marker.ts), review-poll, ADR-007 | aangenomen (vraag 54); nodig zodra er meer dan 5 verzoeken tegelijk open staan (het 6e kan bij de langste jobs al boven 180 min komen: 123 + 123) |
+
+## Voorstellen uit CHG-220b (versie 0.17)
+
+Bron: [voorstel-chg-220.md](voorstel-chg-220.md) v1.3 §10 (B-212, B-213).
+
+| ID | Voorstel | Bevinding | Raakt | Stand |
+|---|---|---|---|---|
+| PRP-258 | slice-build: reviews na elkaar (code, dan security); CI vóór de reviews; rode CI na één herhaling als fixronde binnen de 2 fixrondes; hangende of niet gestarte CI één keer opnieuw starten; flaky check in de uitkomst; CI-schema met "hangt" en "niet gestart" | FND-307, FND-308, FND-309 | slice-build.js r.39, r.163-166, r.177-181 | aangenomen (vraag 64, 68; B-213 vraag 70, 71, 72, 82) |
+| PRP-259 | review-agent in slice-build: route per soort fout van Sentinel (XS19) en too_big met de delen uit de marker | FND-310, FND-311 | slice-build.js r.157-169 | aangenomen (vraag 65; B-213 vraag 73, 74, 83, 84) |
+| PRP-260 | review-poll en Sentinel: grens 1..12 voor parts weg; maxParts op de NAS omhoog of weg (Carlo); `MAX_PARTS_HARD = 24` (types.ts) en de startcontrole van 180 min (agents.ts) vervangen door een startmarker per review met aantal delen en verwachte duur (vraag 87); wachten de verwachte duur + 15 min na de startmarker (vraag 75), rijgrens 180 min (vraag 85); geen gecombineerd verzoek (vraag 68 omgedraaid, 86 vervallen) | FND-285, FND-312 | review-poll r.231, Sentinel `src/config/agents.ts`, `types.ts`, NAS | aangenomen (vraag 65; B-213 vraag 75, 85, 87) |
+| PRP-261 | slice-build: criteriacontrole in groepen samenhangende criteria, per groep een Trace-agent, hoogstens 3 tegelijk, uitkomst van de gates hergebruiken, samenvoegen tot één lijst | — | slice-build.js r.112-126 | aangenomen (vraag 66, 67) |
+
+## Voorstellen uit CHG-221 (versie 0.18)
+
+Bron: [voorstel-chg-221.md](voorstel-chg-221.md) v1.0 §2 en §5 (B-215).
+
+| ID | Voorstel | Bevinding | Raakt | Stand |
+|---|---|---|---|---|
+| PRP-262 | Veld `aanpak` per werkpakket (Atlas-skills), §5 en §6 van het implementatieplan per item, de keuze van Neo of Neo-diep in slice-build en de modelgrens in de criteria van GOV-46 | FND-314 | architect-implementation-plan, slice-spec, ontwerp-controle, risk-triggers, slice-build.js; register GOV-46 | aangenomen (B-215 vraag 91, 92, 93); model doorgevoerd in 0.18; skills en werkmiddel open |
+| PRP-263 | Vangnet `diep_nodig`: één herstart van een werkpakket met Neo-diep na een stop van Neo | FND-314 | slice-build.js (schema BOUW, prompts) | aangenomen (B-215 vraag 94); model doorgevoerd in 0.18; werkmiddel open |
+| PRP-264 | Wrapper met `meting` per werkpakket en per fixronde in elke uitkomst van slice-build; controle op `vanaf_wp` | FND-315 | slice-build.js, test-slice-build.mjs, README | aangenomen (B-215 vraag 95); model doorgevoerd in 0.18; werkmiddel open |
+
+## Voorstellen uit CHG-222 (versie 0.19)
+
+Bron: [voorstel-chg-222.md](voorstel-chg-222.md) v1.0 §2 en §5 (B-216).
+
+| ID | Voorstel | Bevinding | Raakt | Stand |
+|---|---|---|---|---|
+| PRP-265 | AGT-22 en ROL-20 uit het model; Morpheus-teksten mee in de geplande Loop 1-doorvoer | FND-317 | register; regie, backlog-regie, vragen-en-akkoordrondes, Atlas-skills, atlas.md (beschermd), morpheus.md | aangenomen (B-216 vraag 96, 101); model doorgevoerd in 0.19; teksten en bestanden open |
+| PRP-266 | AGT-23 uit het model; eenvoudscheck door AGT-10 met een rij in ontwerp-controle | FND-316 | register; ontwerp-controle, slice-spec, regie; simplicity-guard.md, simplicity-review | aangenomen (B-216 vraag 96, 97, 98); model doorgevoerd in 0.19; skills en bestanden open |
+| PRP-267 | AGT-20 uit het model; behoud_skills vervalt voor AGT-20; Neo-teksten tegelijk met het verwijderen | FND-319 | register; neo.md, neo-licht.md (beide beschermd), skill-router | aangenomen (B-216 vraag 96, 100); model doorgevoerd in 0.19; bestanden open (go per bestand) |
+| PRP-268 | Skills verwijderen en bijwerken; plugins, marketplace en README | FND-318 | agents/devloop/skills, plugin.json van devloop, neo, atlas en socrates, marketplace.json, README | aangenomen (B-216 vraag 98, 99, 104); open: doorvoer met go |

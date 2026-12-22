@@ -1,5 +1,5 @@
 # PRC-30 – Taken oppakken in Jira
-Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-203, B-204) · Versie: 1.2
+Status: **Vervallen (CHG-219, akkoord 2026-12-21, B-210): vervangen door [PRC-39](PRC-39-slice-build.md).** Was Goedgekeurd (2026-12-15, Carlo; B-200, B-203, B-204) · Versie: 1.2
 
 **Legenda:** PRC proces · ACT stap · GOV akkoordmoment van Carlo (ROL-01) · ROL rol · AGT agent · ASM aanname · OPEN open vraag · AGT-08 hoofdsessie · AGT-32 backlog-manager · AGT-03 Atlas · epic = groep taken in Jira van één feature (slice). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.2; register [../register.yaml](../register.yaml).
 

@@ -1,5 +1,5 @@
 # PRC-36 – UI-route: frontend eerst met mockdata
-Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-203, B-205) · Versie: 1.2
+Status: **Vervallen (CHG-219, akkoord 2026-12-21, B-210): Impeccable bij de bouw en scherm goedkeuren bij de slice-PR in [PRC-39](PRC-39-slice-build.md).** Was Goedgekeurd (2026-12-15, Carlo; B-200, B-203, B-205) · Versie: 1.2
 
 **Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.8; [voorstel-chg-211.md](../voorstel-chg-211.md) v0.3.
 

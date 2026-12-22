@@ -1,8 +1,125 @@
 # Doorvoerlijst: aangenomen voorstellen dev-loop
 
-**Status:** Goedgekeurd (2026-12-15, Carlo), versie 0.13: bijgewerkt met CHG-213 (B-205: stap 11b en 11c; stap 12 hangt af van 11b). Versie 0.12: bijgewerkt met CHG-212 (B-204: stap 11a, stap 12 hangt af van 11a; notify en decision-inbox vervallen). Versie 0.11: bijgewerkt met CHG-211 (B-203: stap 8 in het model opgenomen; akkoord van Carlo op stap 9). Versie 0.10: bijgewerkt met CHG-210 (B-202: rijen organisatie/, Skills en Eerdere rijen gelijkgetrokken met model 1.0; stap 6a en 7). Versie 0.9: deel CHG-208 onderaan (B-200), bijgewerkt met CHG-209 (B-201: stap 1 en 2 gedaan, stap 3 met V15, nieuwe stap 3a voor Sentinel). Versie 0.7 (2026-12-10): Afgeleid uit de besluiten van Carlo (ROL-01) op 2026-12-09 ([open-vragen.md](open-vragen.md)) en [voorstellen.md](voorstellen.md). Niets in deze lijst is doorgevoerd. Dit model wijzigt zelf niets buiten `docs/dev-loop/organisatie/`.
+**Status:** Goedgekeurd (2026-12-22, Carlo), versie 0.19: deel CHG-222 (B-216) en deel CHG-221 (B-215) bovenaan; het model (register 0.19, PRC-39 1.4, overzichten, eindontwerp 0.19, 02-agents.md) is doorgevoerd, de rest wacht op een go van Carlo. Daarvoor versie 0.17: aanvulling CHG-220b in deel CHG-220 (B-212, B-213). Versie 0.16 had vraag 68-90 nog als voorstel. Daarvoor Goedgekeurd (2026-12-21, Carlo), versie 0.15: deel CHG-220 bovenaan (B-211), daarna deel CHG-219. Versie 0.14: deel CHG-219 (B-210; alles wacht op een go van Carlo, beschermde bestanden per bestand; het deel CHG-208..218 hieronder is waar het de taakstroom, Jira of PRC-30..38 raakt vervallen). Versie 0.13: bijgewerkt met CHG-213 (B-205: stap 11b en 11c; stap 12 hangt af van 11b). Versie 0.12: bijgewerkt met CHG-212 (B-204: stap 11a, stap 12 hangt af van 11a; notify en decision-inbox vervallen). Versie 0.11: bijgewerkt met CHG-211 (B-203: stap 8 in het model opgenomen; akkoord van Carlo op stap 9). Versie 0.10: bijgewerkt met CHG-210 (B-202: rijen organisatie/, Skills en Eerdere rijen gelijkgetrokken met model 1.0; stap 6a en 7). Versie 0.9: deel CHG-208 onderaan (B-200), bijgewerkt met CHG-209 (B-201: stap 1 en 2 gedaan, stap 3 met V15, nieuwe stap 3a voor Sentinel). Versie 0.7 (2026-12-10): Afgeleid uit de besluiten van Carlo (ROL-01) op 2026-12-09 ([open-vragen.md](open-vragen.md)) en [voorstellen.md](voorstellen.md). Niets in deze lijst is doorgevoerd. Dit model wijzigt zelf niets buiten `docs/dev-loop/organisatie/`.
 **Legenda:** PRP voorstel · FND bevinding · OPEN open vraag · GOV goedkeuringsmoment · B besluit in model 1.0. **Waar:** *WV pakket 1* = apart wijzigingsvoorstel op pakket 1 (met akkoord van Carlo); *pakket 2* = in pakket 2 (agentbestanden, skills, pilot); *organisatie/* = wijziging van model 1.0 via een CHG daar. **Beschermd** = wijzigen alleen na een apart akkoord van Carlo, nooit als onderdeel van een groter pakket.
 **Eigenaars:** pakket 1 (`docs/dev-loop/` buiten deze map) = de maker van pakket 1 (de hoofdsessie); model 1.0 (`organisatie/`) = Carlo zelf, of Socrates op zijn verzoek via een CHG (Carlo handelt CHG-080 zelf af, vraag 38); skills in de plugin socrates = Socrates, doorgevoerd door de aanroeper; skills in de plugin atlas = Atlas, doorgevoerd door de aanroeper; nieuwe agents en skills = de aanroeper in pakket 2.
+
+## Deel CHG-222 (B-216, akkoord 2026-12-22): Neo-licht, Morpheus en simplicity-guard uit het model
+
+Bron: [voorstel-chg-222.md](voorstel-chg-222.md) v1.0 §4. Elke stap begint pas na een go van Carlo op de doorvoer; de bestanden in stap 4, 6, 7 en 8 alleen na een go per bestand.
+
+| Stap | Wat | Bestand of plek | Eigenaar | Stand |
+|---|---|---|---|---|
+| 1 | Register, overzichten, ORGANISATIE.md, doorvoerlijst, bevindingen, voorstellen, open-vragen, wijzigingen.md; modelcontrole | organisatie/ | Socrates | **gedaan (2026-12-22, register 0.19)**; controle socrates-licht open |
+| 2 | Eindontwerp uit het register | eindontwerp.html | Socrates | **gedaan (2026-12-22, 0.19)**; weergave, geen nieuw akkoord; controle socrates-licht open; publiceren door de hoofdsessie |
+| 3 | `ontwerp-controle` (rij eenvoudscheck, uitzondering op r.8 en r.55, Trigger en Input met CONSTRAINTS.md) en `slice-spec` stap 7, in één doorvoer met deel CHG-221 stap 1; eerst de niet-gecommitte wijzigingen afronden | agents/atlas/skills/ | Atlas, doorgevoerd door de aanroeper; controle socrates-licht (niet atlas-licht) | wacht op go |
+| 4 | `simplicity-guard.md` en `simplicity-review` verwijderen, na stap 3 | agents/devloop/ | aanroeper | wacht op go op het bestand |
+| 5 | Loop 1-doorvoer (deel CHG-219 stap 2 en 6): Morpheus-teksten uit de Socrates- en Atlas-skills (`architect-implementation-plan` na deel CHG-221 stap 1), de regel eenvoudscheck in de PR-tekst (`regie`), eenvoudscheck in model 1.0 ACT-03.6, model 1.0 r.17 (`openstaand_chg081`); `atlas.md` (FND-298, beschermd) | agents/socrates/skills/, agents/atlas/, organisatie/ (model 1.0) | Socrates en Atlas; aanroeper | wacht op go; go per bestand op `atlas.md` |
+| 6 | `morpheus.md` met task-allocation, task-brief en review-triage verwijderen, na stap 5; daarbij risk-triggers r.3, r.25, r.31 (samen met deel CHG-221 r.22 en r.28), verdict-normalization r.47, stack-dotnet en stack-nextjs (Morpheus), TERMS.md, devloop-README | agents/devloop/ | aanroeper | wacht op go op `morpheus.md` |
+| 7 | `neo-licht.md` verwijderen en tegelijk `neo.md` r.3, r.34, `skill-router` r.74, de Neo-licht-regels in stack-dotnet, stack-nextjs en verification-before-completion, neo-`plugin.json`, marketplace r.16, root-README r.11 en de regelnummers in register `behoud_skills` (AGT-30); diff van de skillsecties van neo.md vóór oplevering | agents/neo/, .claude-plugin/, README.md, register | aanroeper | wacht op go per bestand (`neo-licht.md` en `neo.md`, beide beschermd) |
+| 8 | `backlog-manager.md` r.21 (Neo-licht en Morpheus eruit), in de herschrijving van deel CHG-220 stap 8 | agents/devloop/agents/ | aanroeper | wacht op go op het bestand (beschermd) |
+| 9 | Plugin-versies: per plugin één verhoging bij de commit van zijn stap (devloop bij stap 6, ook voor de CHG-219/220-skillwijzigingen, de volgende minorversie, 0.5.0 als die vrij is; neo bij stap 7; atlas bij stap 5, ook voor stap 3; socrates bij stap 5); marketplace r.36 bij stap 6; Carlo werkt de plugins bij (OPEN-258) | plugin.json, marketplace.json | aanroeper; Carlo installeert | wacht op go |
+| 10 | Geheugen `agent-opruiming-neo-licht-morpheus.md` naar de stand | geheugen hoofdsessie | aanroeper | na de doorvoer |
+
+**Niet gewijzigd (B-216 vraag 102, 103):** pakketdocumenten en historie (00..09, ook de modelgrens in 09 §7; behalve de verwijzingen in 02-agents.md van CHG-221), 03-proces/, ADR's, eerdere voorstellen, controle/, staging-mappen, vervallen PRC's en RACI-rijen (ASM-298); limiet-poort, padhook en itemplan (ASM-297). PRC-39 en PRC-27 noemen de drie agents niet.
+
+## Deel CHG-221 (B-215, akkoord 2026-12-22): Neo of Neo-diep per werkpakket
+
+Bron: [voorstel-chg-221.md](voorstel-chg-221.md) v1.0 §4. Rust op CHG-219 en CHG-220; voer het door na die stappen, of gebundeld ermee. Voor risk-triggers r.28 gaat de formulering van CHG-221 voor (register, skillrij risk-triggers).
+
+| Stap | Wat | Bestand of plek | Eigenaar | Stand |
+|---|---|---|---|---|
+| 1 | `architect-implementation-plan` (sjabloon §5-§7, criterium, kwaliteitscriteria r.213), `slice-spec` (sjabloon §3 met Aanpak en Reden, werkwijze 3, kwaliteitscriteria), `ontwerp-controle` (rijen implementatieplan en slice-spec); `risk-triggers` r.22 en r.28 (tekst in de skillrij van het register). Eerst de niet-gecommitte wijzigingen (PRP-256) afronden; `slice-spec` staat nog niet in git. socrates-licht controleert de wijziging van `ontwerp-controle` | agents/atlas/skills/, agents/devloop/skills/risk-triggers | Atlas (Atlas-skills); risk-triggers: dezelfde doorvoerder als deel CHG-222 stap 6 | wacht op go |
+| 2 | `02-agents.md` r.222, r.226, r.227, r.230: verwijzing naar de criteria van GOV-46 en de regel voor de slice-loop | docs/dev-loop/ | Socrates | **gedaan (2026-12-22, 02-agents.md 1.18)** |
+| 3 | PRC-39 1.3 → 1.4 | processen/ | Socrates | **gedaan (2026-12-22)** |
+| 4 | Register 0.17 → 0.18 (GOV-46 zonder [vN]), overzichten (ook verantwoordelijkheden.md GOV-31 en GOV-46), doorvoerlijst, voorstellen (PRP-262..264), bevindingen (FND-314, FND-315), open-vragen (H91-H95), wijzigingen.md | organisatie/ | Socrates | **gedaan (2026-12-22)**; controle socrates-licht open |
+| 5 | Eindontwerp (ook GOV-31 en GOV-46) | eindontwerp.html | Socrates (`bpmn-eindontwerp`) | **gedaan (2026-12-22, samen met deel CHG-222: 0.19)** |
+| 6 | `slice-build.js` (wrapper met `meting`, controles op aanpak en `vanaf_wp`, Neo-diep bij `oordeel` en in fixrondes met agentType neo:neo-diep, model opus, effort high, vangnet `diep_nodig`); `test-slice-build.mjs` (fake houdt `o.agentType` bij; fixture `ok()` met `aanpak: 'standaard'`; tests op label en op `meting` bij een vroege uitgang); `README.md` (veld `meting`; vuile werkmap na een stop in het vangnet). Eerst de niet-gecommitte wijzigingen afronden en committen na go; daarna kopiëren naar `~/.claude/workflows/slice-build.js` en de sha256 vergelijken. Testen: agentType neo:neo-diep en de alias opus in de runtime; ASM-293 | werkmiddelen-staging/slice-build/ | hoofdsessie, met review | wacht op go |
+
+**Beschermde bestanden: geen nodig voor CHG-221.** neo.md, neo-diep.md, atlas.md en sentinel.md veranderen niet: model en effort staan op de aanroep in slice-build.js, het stopsignaal zit in de prompt en het schema.
+
+## Deel CHG-220 (B-211, akkoord 2026-12-21): meerdere developers en planning via Jira
+
+Bron: [voorstel-chg-220.md](voorstel-chg-220.md) v1.3 §6 en §10 (Goedgekeurd op vraag 38-90). Het model (register 0.17, PRC-39 1.3, PRC-27 0.9, overzichten) is bijgewerkt; het eindontwerp 0.17 (met Loop 1) is goedgekeurd (B-214) en is eindontwerp.html. **Alles vanaf stap 2 wacht op een go van Carlo**, samen met deel CHG-219.
+
+| Stap | Wat | Bestand of plek | Eigenaar | Stand |
+|---|---|---|---|---|
+| 1 | **Gedaan (2026-12-21, B-214):** eindontwerp 0.17 goedgekeurd (met Loop 1; geldt ook voor de Loop 1-wijzigingen in model 1.0, vraag 81, en voor CHG-220e); geldend als eindontwerp.html | eindontwerp.html | Carlo | gedaan; publiceren is een aparte stap van de hoofdsessie |
+| 2 | Sentinel: draaiende versie v0.1.5 bevestigen (voorwaarde vóór de eerste echte run, OPEN-242); CONCURRENCY op 5 zetten, daarna is de eerste echte run met reviews de proef (OPEN-243) | NAS | Carlo | wacht op Carlo |
+| 3 | Jira-project inrichten: statussen To Do, In Progress, In Review, Klaar voor merge, Done; koppeltype "hoort bij" tussen epics; ALLOWED_USERS en repo-rechten per developer; mergerechten | Jira, Sentinel, GitHub | Carlo | OPEN-252..254 |
+| 4 | Model 1.0 (apart voorstel Loop 1): epic per epic en Jira-taak per slice met koppelingen en terugleescontrole; Jira-deel van backlog-regie licht | organisatie/ | Socrates op verzoek | samen met deel CHG-219 stap 2 |
+| 5 | Skills: jira-taakstroom ombouwen naar slice-niveau (toewijzingsregel, statussen, korte regel, Done bij de stand; weg: werkpakket-taken, hersteltaken, labels per stap, VR/BES, status Tests); status-report (korte regel); dev-loop-orchestration (ACT-39.23, 39.24, XS1, XS3 zonder reviewgrens, XS4 over alle developers, profiel); architect-vertical-slices, architect-implementation-plan r.201-207, ontwerp-controle (epic, PRP-256) | agents/devloop/skills/, agents/atlas/skills/ | aanroeper; Atlas voor zijn plugin | wacht op go |
+| 6 | Werkmiddelen: slice-build (code- en daarna securityreview, niet tegelijk; PR-tekst als sjabloon; PRP-258, 259, 261); review-poll en Sentinel (startmarker per review, wachten de verwachte duur + 15 min, rijgrens 180 min, geen grens 1..12, MAX_PARTS_HARD en startcontrole 180 min weg; PRP-257, PRP-260) | werkmiddelen-staging/, Sentinel | hoofdsessie, met review | wacht op go |
+| 7 | ADR's: nieuw ADR "slice-branch en slice-PR" (een mens merget, nooit een agent, geen harde eisen; "nooit een agent" rust op afspraak en de lokale deny op `gh pr merge`, niet op GitHub-rechten, OPEN-254, FND-276); aanvulling ADR-007: r.20 en r.80 "één job tegelijk, lock per PR" wordt CONCURRENCY 5 met een lock per PR en soort review (v0.1.5); r.56 "nooit twee verzoeken tegelijk open" wordt tot 5 reviews tegelijk over alle slices, binnen één slice blijft codereview vóór securityreview; r.82 "hoogstens 147 min" wordt per job hoogstens 75 min (10 delen) of 123 min (24 delen) (FND-304); start-marker (PRP-257); ALLOWED_USERS per developer (OPEN-252); V13 (r.63, r.112, "open vragen splitsen"): `verdict-normalization` is uit de loop, de hoofdsessie splitst in ACT-39.17 (ontwerp naar Atlas, ACT-39.18; eisen via PRC-27 of GOV-45); voor gewijzigde regelbestanden heeft PRC-39 geen eigen route: open punt voor Atlas bij deze aanvulling | docs/dev-loop/10-adr/ | Atlas | wacht op go |
+| 8 | Beschermd, apart akkoord: `agents/devloop/agents/backlog-manager.md` herschrijven naar de lichte rol (alleen Jira op slice-niveau, vaste momenten, eerst lezen; pr-lifecycle en Bash-regels voor worktree-lifecycle en taak-merge eruit; git-werk bij AGT-35 en AGT-08), samen met de endpoint-overstap (OPEN-255, vóór 2027-03-01) | agents/devloop/agents/ | aanroeper | wacht op akkoord per bestand |
+
+**Vraag 65, 87, 75, 85 (B-212, B-213; in het model verwerkt in 0.17), technische doorvoer open (PRP-260):** geen maximum aantal delen en geen regelgrens; "toch bouwen" vervalt. De grens van 10 werkpakketten (CHG-218) blijft tot de eerste echte slice (vraag 69). Wat er technisch voor nodig is (toets Atlas, Sentinel-broncode):
+- **Sentinel-code:** `MAX_PARTS_HARD = 24` (types.ts) en de startcontrole van 180 min (`src/config/agents.ts`) vervallen. Daarvoor in de plaats zet Sentinel na planParts per review een startmarker `<!-- sentinel:start=1;type=…;sha=…;parts=K;budget=M -->` met het aantal delen en de verwachte duur (vraag 87). Tot de doorvoer is 24 delen het technische maximum.
+- **maxParts op de NAS:** verhogen of weghalen (instelling, actie van Carlo).
+- **review-poll:**
+  - de grens 1..12 voor delen (r.231) opheffen;
+  - een tak voor `start=1`;
+  - per review na de startmarker de verwachte duur + 15 min wachten (vraag 75);
+  - van verzoek tot startmarker hoogstens 180 min (vraag 85; PRP-257);
+  - 👀-grens van 5 min blijft.
+  
+  Tussenoplossing zonder codewijziging: `--max` op de schatting van K.
+- **Getallen:** Sentinel draait 3 delen tegelijk. Een job duurt hoogstens 5 min setup + 10 min range bij security + (ceil(K/3) + 1 als K > 1) × 12 min: 75 min bij 10 delen, 123 min bij 24 (security). Het echte K kan tot ongeveer 2 keer de schatting ceil(regels/400) zijn.
+- **Risico:** een zeer grote slice kost veel tokens en tijd en kan op de wachtgrens of de limiet van de reviewtijd lopen. De eerste echte slice noteert grootte, aantal delen, duur en tokens (OPEN-240, OPEN-243).
+
+Ook: slice-build r.49 (preflight stopt niet meer op de schatting) en r.154 (geen cap van 24 delen); skill architect-vertical-slices (richtlijn van circa 4000 regels weg).
+
+**Goedgekeurd punt, vraag 66 en 67 (Goedgekeurd 2026-12-21, Carlo: AC-verificatie parallel; in het model verwerkt in 0.16 en 0.17; PRP-261):**
+- **Wat:** criteria in groepen (samenhangend, bijvoorbeeld per use case, of dezelfde code of data); per groep een eigen Trace-agent (Sonnet medium); samenvoegen tot één lijst PASS, FAIL of ONZEKER (ONZEKER telt als FAIL).
+- **Randvoorwaarden (vraag 67, Goedgekeurd):** hoogstens 3 agents tegelijk per machine, over alle slices samen (vraag 88); uitkomst van de gates hergebruiken in plaats van een eigen npm test per agent (geen npm-lock, OOM boven 5 npm-processen); meer tokens door herhaald lezen van de spec; meting in de eerste echte slice (duur en tokens per groep, geheugenpiek, OPEN-240).
+- **Doorvoer later:**
+  - slice-build.js: groepering, parallel starten en samenvoegen; nu één agent `ac-verificatie` in r.114-118.
+  - Model: in 0.17 verwerkt (ACT-39.11, ASM-278 en ASM-279 met de uitzondering voor de criteriacontrole, OPEN-245).
+
+**Vraag 68 (omgedraaid, B-213): volgorde code → security in de workflow.**
+- **Sentinel:** voert elke aanvraag los uit, ook een `security review` zonder voorafgaande codereview. Geen gecombineerd commando, geen gecombineerde job (vraag 86 vervallen), geen ketenkolom en geen `skip=code-not-passed`. ASM-291 is vervallen.
+- **slice-build.js:** start de reviews nu tegelijk met `parallel()` (r.163-166, FND-307). Na de doorvoer eerst de codereview, en pas na approved zonder P0/P1 (niet incomplete, too_big of fout) de securityreview (vraag 64, 68).
+- **ADR-007:** aanvulling op besluit 3 en r.56 (zie stap 7).
+- **Feit:** de lock per PR en per soort bestaat al (db.ts `claim()`); CONCURRENCY telt per job.
+
+**Besloten, vraag 69-90 (B-213), doorvoer open:**
+- slice-build: CI vóór de reviews, herhaling van falende checks, herstart van een hangende CI, rode CI als fixronde, schema van de CI-agent met "hangt" en "niet gestart"; CI-wachten via een werkmiddel met merkteken (PRP-258; r.39, r.177-181; vraag 70, 71, 72, 76, 82).
+- slice-build: route per soort fout van Sentinel, ook `invalid`, `incomplete` en een herstartbericht zonder marker, en too_big in de prompt van de review-agent (PRP-259; r.157-169; vraag 73, 74, 83, 84).
+- dev-loop-orchestration: een wachtende slice telt niet mee in het maximum, als de run na de poll stopt bij een fixronde (vraag 76); limiet-vervolgrun (vraag 83).
+- jira-taakstroom: To Do met reden als een run stopt vóór de slice-PR (vraag 77).
+- slice-build en dev-loop-orchestration: hoogstens 3 Trace-agents per machine (vraag 88).
+- architect-implementation-plan: richtlijn van circa 400 regels per werkpakket weg (vraag 90).
+- Loop 1: het aparte voorstel in model 1.0 (deel CHG-219 stap 2) voert de weergave van het eindontwerp alleen door, met controle (vraag 81; ook 78, 79, 80, 89).
+
+**Vervangt in deel CHG-219:** "backlog-manager.md: geen taak meer in Loop 2" (nu stap 8 hierboven); "jira-taakstroom uit de loop halen" (nu ombouwen); vraag 37 is nee (geen npm-lock; meetpunt OPEN-240); stap 3 "reviews tegelijk zodra CONCURRENCY=2 bevestigd is" en "hoogstens 2 slices in de reviewfase" (nu stap 7 hierboven: CONCURRENCY 5, geen slicegrens, code vóór security); de voorwaarde "CONCURRENCY=2 op de NAS" (nu stap 2 hierboven: CONCURRENCY 5).
+
+## Deel CHG-219 (B-210, akkoord 2026-12-21): slice-build
+
+Bron: [voorstel-chg-219.md](voorstel-chg-219.md) v1.0 §9, §11. Het model (register 0.14, PRC-39, overzichten) is bijgewerkt; het eindontwerp is goedgekeurd (B-214, versie 0.17 samen met CHG-220; [eindontwerp.html](eindontwerp.html)). **Alles vanaf stap 2 wacht op een go van Carlo.** Volgorde: stap 1 is gedaan, dan 2..7.
+
+| Stap | Wat | Bestand of plek | Eigenaar | Stand |
+|---|---|---|---|---|
+| 1 | **Gedaan (2026-12-21, B-214):** eindontwerp goedgekeurd (0.17, samen met deel CHG-220) | eindontwerp.html | Carlo | gedaan |
+| 2 | Apart voorstel in model 1.0 voor Loop 1: spec en spec-PR in plaats van items, Jira en plan-PR; GOV-06 en GOV-18 vallen samen in de merge; backlog-manager in Loop 1; Morpheus vervalt (CHG-222); eenvoudscheck door AGT-10 in ACT-03.6 (model 1.0); de Loop 1-delen van CHG-215, 216, 218 (vraag 2, 3, 4, 5) | organisatie/ (model 1.0) | Socrates op verzoek | wacht op go |
+| 3 | ADR's: nieuw ADR "slice-branch en slice-PR" (vervangt ADR-008 deels); aanvulling ADR-007 (route bij incomplete, geen triage door AGT-22, delen niet in Jira of de PR-tekst; "maxParts 10 tegen 12" vervallen door vraag 65 (zie deel CHG-220, PRP-260); reviewvolgorde en CONCURRENCY: zie deel CHG-220 stap 7, de CHG-219-regels "tegelijk zodra CONCURRENCY=2" en "hoogstens 2 slices in de reviewfase" vervallen) | docs/dev-loop/10-adr/ | Atlas | wacht op go |
+| 4 | Werkmiddel slice-build: PRP-250 (werkmapmodus), PRP-252 (herstellingen, Sonnet medium voor de AC-verificatie, telling werkpakketten, grens in regels), PRP-253 (vervolgmodus, ACT-39.22, XS17), PRP-249 (guard verwijst naar constraint-driven-development); daarna kopiëren naar `~/.claude/workflows/` en sha256 vergelijken; droogtest uitbreiden | werkmiddelen-staging/slice-build/ | hoofdsessie, met review | wacht op go |
+| 5 | worktree-lifecycle: test met `slice/` en `SL-`; gate-runner: lock rond de zware gates over alle runs (PRP-251; vorm bij Atlas) | werkmiddelen-staging/ | hoofdsessie, met review | wacht op go |
+| 6 | Skills (plugin devloop): dev-loop-orchestration herschrijven naar PRC-39; status-report, decision-log, pr-lifecycle, testplan-economy, conformity-check uitbreiden; task-brief, task-allocation en review-triage verwijderen (deel CHG-222); jira-taakstroom en verdict-normalization uit de loop halen; question-pack omgezet naar de bundel per run (ACT-27.2, voorstel-chg-219 §9). Plugin socrates: regie en backlog-regie (via stap 2). Plugin atlas: nieuwe skill slice-spec (werknaam) | agents/devloop/skills/, agents/socrates/skills/, agents/atlas/skills/ | aanroeper; Socrates en Atlas voor hun plugins | wacht op go |
+| 7 | Beschermde agents, apart akkoord per bestand: zie de tabel hieronder (CHG-219). **Vaste regel (ROL-01, 2026-12-21):** neo.md en neo-diep.md behouden al hun skills (voorgeladen en op aanroep); een wijziging mag er alleen iets aan toevoegen; controle vóór oplevering: diff van de skillsecties (register AGT-30, AGT-21 `behoud_skills`); voor neo-licht.md vervalt de regel (CHG-222) | agents/*/agents/ | aanroeper | wacht op akkoord per bestand |
+
+**Beschermde bestanden CHG-219 (apart akkoord per bestand):**
+
+| Bestand | Wat | Bron |
+|---|---|---|
+| agents/atlas/agents/atlas.md | Loop 2-taken ACT-39.2 (onafhankelijkheid van slices) en ACT-39.18 (ontwerpafwijkingen, "code terug" zelf beslissen); ACT-32.5, 33.11, 34.5, 35.3 en GOV-38 eruit; vaste vorm van de spec (Loop 1) | FND-298; vraag 1, 19 |
+| agents/trace/agents/trace.md | nagaan of "testplan na de bouw" of "alleen na de bouw" er staat; zo ja: rode tests vóór de bouw (vraag 14) | FND-295 |
+| agents/neo/agents/neo.md (en neo-diep.md; neo-licht.md vervalt, deel CHG-222) | nagaan of taakbranch en featurebranch er staan; zo ja: slice-branch. Alle skills blijven staan (voorgeladen en op aanroep); alleen toevoegen; diff van de skillsecties vóór oplevering | voorstel §9 |
+
+**Niet in de agentdefinities (bewust):** het model van de AC-verificatie (Sonnet medium) is een instelling op de aanroep in slice-build.js; trace.md blijft Opus (vraag 17).
+
+**Niet beschermd, wel geraakt:** agents/devloop/agents/morpheus.md en agents/devloop/agents/simplicity-guard.md: zie deel CHG-222 (stap 4 en 6). **Beschermd:** backlog-manager.md: lichte vorm, zie deel CHG-220 stap 8 en deel CHG-222 stap 8.
+
+**Vraag 37:** nee (B-211): geen npm-lock; meetpunt OPEN-240. Voorwaarde vóór de eerste echte slice-run: OPEN-242 (Carlo bevestigt dat de NAS Sentinel v0.1.5 draait). OPEN-243: Carlo zet CONCURRENCY op 5; daarna is de eerste echte run met reviews de proef (B-211). Daarna: OPEN-240 (eerste echte slice alleen), OPEN-244 (proef met 2), OPEN-245 (meetpunt Sonnet), OPEN-247 (hervatten na OOM). `proef-fase5.md` r.155 rechtzetten ("De besluiten … zijn nog niet genomen" klopt niet meer).
 
 ## Beschermde bestanden (apart akkoord van Carlo)
 

@@ -1,5 +1,7 @@
 # ADR-008: Branch- en PR-model van Loop 2
 
+> **Deels vervangen door [ADR-011](ADR-011-slice-branch-en-slice-pr.md) (2026-12-21, CHG-219 en CHG-220).** Geldig blijven alleen: geen rebase en geen force; main mergen met `--no-ff`; uit besluit 7 de regels voor pushen (alleen een gewone push, nooit force, nooit een refspec naar een andere branch, nooit naar main), "de loop gebruikt `gh pr merge` niet" en "tegen force-push alleen lokale weigerregels, geen GitHub-regel"; nieuw werk gaat als wens naar Loop 1. Al het andere hieronder (taak- en featurebranches, taak- en feature-PR's, `taak-merge`, hersteltaken, de hoofdworktree als werkmap, "alleen Carlo merget", hoogstens twee features) geldt niet meer; zie ADR-011, "Wat het vervangt in ADR-008".
+
 **Status:** geaccepteerd (2026-12-14, Carlo; nacontrole atlas-licht). Vervangt [ADR-002](ADR-002-parallelle-eenheid.md) en [ADR-003](ADR-003-start-draft-pr.md). Rust op CHG-208 (besluit B-200, voorstel v0.4 §4.2, register v0.8, `organisatie/processen/PRC-30..35`). Geheugencheck gewijzigd door CHG-213 (2026-12-15).
 
 **Context:** CHG-208 vervangt "één feature = één worktree buiten de repo = één branch = één draft-PR" (ADR-002) door taakbranches in de hoofdworktree, een taak-PR per taak en één feature-PR (wensen 2, 6, 10 en 11; vr. 10 = A, vr. 12, 34-37). ADR-003 (draft-PR na de eerste taak, rebase met `--force-with-lease` vóór ready) botst met "geen rebase en geen force-push na de eerste push" (`pr-lifecycle` r.17).

@@ -1,5 +1,5 @@
 # PRC-37 – Parallelle taakstroom per feature
-Status: Goedgekeurd (2026-12-17, Carlo; voorstel CHG-214, geldt vanaf de doorvoer) · Versie: 0.10
+Status: **Vervallen vóór de doorvoer (CHG-219, akkoord 2026-12-21, B-210): vervangen door [PRC-39](PRC-39-slice-build.md).** Was Goedgekeurd (2026-12-17, Carlo; voorstel CHG-214, geldt vanaf de doorvoer) · Versie: 0.10
 
 **Let op:** deze beschrijving toont de indeling van vóór CHG-215; CHG-215 v0.9 (goedgekeurd 2026-12-17) verplaatst bij de doorvoer het klaarzetten naar PRC-30 en limiet en hervatten naar PRC-25 (zie [voorstel-chg-215.md](../voorstel-chg-215.md) §9.0).
 

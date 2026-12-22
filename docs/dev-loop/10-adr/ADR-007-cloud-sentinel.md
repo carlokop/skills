@@ -1,5 +1,7 @@
 # ADR-007: Codereview en securityreview door de cloud-Sentinel op GitHub
 
+> **Aangevuld op 2026-12-21 (CHG-219, CHG-220):** zie "Aanvulling 2026-12-21". Waar de tekst hieronder daarmee botst, geldt de aanvulling.
+
 **Status:** geaccepteerd (2026-12-14, Carlo; vragen 1-9 beantwoord, nacontrole atlas-licht). Vervangt ADR-005. Rust op CHG-208 (besluit B-200, voorstel v0.4, register v0.8, `organisatie/processen/PRC-32..34`) en op F1 (OPEN-226), beantwoord door Carlo op 2026-12-14.
 
 **Context:** wens 1 van Carlo (2026-12-14): de review loopt via een vermelding van de cloud-Sentinel op GitHub; de lokale Sentinel-plugin blijft voor lokaal testen, buiten de loop. ADR-005 koos een lokale review (Checkpoint 1).
@@ -158,6 +160,53 @@ Antwoord 3, 4 en 7 weken af van het advies; de vervolgantwoorden volgden het adv
   - 4: **S10 (nieuw)**: de bestandspatronen van `rls-isolation-reviewer` (`src/config/skills.ts`) uitbreiden met controllers, handlers, use cases, webhooks, import en export, actor en autorisatie, en schema- of entiteitsbestanden; de controle draait ook bij een codereview. Met test.
   - 5: nee. De loop zet de DoD niet in de PR-beschrijving; de toets aan de Definition of Done blijft bij Trace en de conformiteitstoets van Atlas. De DoD-stap in `design-drift` draait in de cloud alleen als het taakitem in de repo staat.
   - 6: **S5 uitgebreid**: naast `docs/architecture/` ook `.claude/rules/` uit de basisbranch naar de norm kopiëren. Daarna kan de omweg via de oude kant van de diff uit `design-drift` en `rls-isolation-reviewer`.
+
+## Aanvulling 2026-12-21
+
+Op de go van Carlo voor de doorvoer van deel CHG-219 stap 3 en deel CHG-220 stap 7 (`organisatie/doorvoerlijst.md`). Rust op besluiten van Carlo: CHG-219 (B-210), CHG-220 (B-211) en CHG-220b (B-212, B-213), verwerkt in `organisatie/processen/PRC-39-slice-build.md` 1.3 en `register.yaml` 0.17. De tekst hierboven is niet herschreven; deze aanvulling gaat voor waar ze botst. Het branch- en PR-model staat in [ADR-011](ADR-011-slice-branch-en-slice-pr.md).
+
+**Feiten (Sentinel-repo `carlokop/sentinel-code-reviewer`, gelezen 2026-12-21):**
+- v0.1.5 (PR #7, merge `bb549d5`): een lock per PR en per soort review (`src/queue/db.ts`, `claim()`); `CONCURRENCY` uit de omgeving, zonder waarde 1 (`src/server.ts` r.42); `incomplete` bij een time-out van een deel; delen naast elkaar (`partConcurrency` 3).
+- v0.1.6 (PR #8, merge `160c20c`, commit `1ba2c9c`): na het plannen van de delen zet Sentinel per review een startmarker `<!-- sentinel:start=1;type=…;sha=…;parts=K;budget=M -->`, met `budget` de verwachte duur in minuten (`src/review/marker.ts` r.35-37, `src/review/job.ts` r.212-213). `MAX_PARTS_HARD` (24) en de startcontrole van 180 min zijn weg; `parts=<n>` accepteert elk geheel getal vanaf 1. `maxParts` in `config/AGENTS.md` (standaard 10) blijft de standaardgrens: daarboven `too_big` met het benodigde aantal delen.
+- Welke versie de NAS draait, is niet bevestigd (OPEN-242).
+- De geïnstalleerde `review-poll` (`~/.config/devloop/bin`) is gelijk aan de versie in staging (sha256 gelijk) en kent de startmarker; de grens 1..12 voor delen is weg.
+
+**Wat er verandert:**
+1. **Wat wordt gereviewd en door wie (besluit 1 en 3).** Per slice een codereview en daarna een securityreview op de slice-PR naar main (PRC-39, ACT-39.14). De review-agents van slice-build (AGT-35 `review-code`, `review-security`) plaatsen het verzoek en wachten met `review-poll`. Taak-PR, feature-PR, AGT-32 en AGT-33 vervallen hier.
+2. **Gelijktijdigheid (r.20, r.80, V4).** "Eén job tegelijk, lock per PR" wordt: `CONCURRENCY` 5 met een lock per PR en per soort review (v0.1.5). Carlo zet 5 op de NAS; de eerste echte slice-run met reviews is de proef, en blijkt de tokenlimiet de grens, dan verlaagt hij de waarde (vraag 63; OPEN-243). Wat boven 5 komt, wacht in de rij van Sentinel.
+3. **Verzoeken tegelijk en volgorde (r.56, r.84, V12).** "Nooit twee verzoeken tegelijk open, ook niet over features heen" vervalt. Er kunnen tot 5 reviews tegelijk lopen over alle slices en developers; er is geen aparte reviewgrens en geen limiet per slice (vraag 55, 63). Binnen één slice bewaakt de workflow de volgorde, niet Sentinel (vraag 68, omgedraaid):
+   - de codereview pas na gecontroleerd herstel (gates, afzwakcontrole en criteriacontrole groen) en groene CI op de slice-PR (vraag 64, 70);
+   - de securityreview pas na een codereview met `approved` en zonder P0/P1, niet bij `incomplete`, `too_big` of een fout (vraag 64, 68);
+   - na een fixronde: nieuwe head, eerst weer de CI en de codereview;
+   - Sentinel voert elke aanvraag los uit, ook een securityreview zonder codereview ervoor. Er is geen gecombineerd verzoek.
+4. **Duur van een job (r.57, r.82).** "Hoogstens 147 min" wordt: per job hoogstens 5 min setup + 10 min range bij security + (ceil(K/3) + 1 als K > 1) × 12 min, dus 75 min bij 10 delen en 123 min bij 24 delen (FND-304). Het echte aantal delen K kan tot ongeveer 2 keer de schatting ceil(regels/400) zijn.
+5. **Wachten (besluit 3, r.54, r.57; PRP-257).** De vaste bovengrens van 180 min vanaf het eerste verzoek wordt:
+   - na de startmarker wacht `review-poll` de verwachte duur uit de marker plus 15 min (vraag 75, 87);
+   - van verzoek tot startmarker hoogstens 180 min (rijgrens, vraag 85);
+   - de grens van 5 min voor 👀 blijft;
+   - een verzoek achter een zeer grote review kan de rijgrens voorbijlopen en gaat dan naar GOV-37; dat is gewenst.
+6. **Delen en grootte (r.64, r.83, V10, vraag 8, S7).** Er is geen maximum aantal delen en geen regelgrens (vraag 65); "`maxParts` 10 tegen 12" en "boven 4000 regels direct GOV-37 met de keuzes van vraag 8" vervallen. Het eerste verzoek gaat zonder `parts`. Bij `too_big` volgt één nieuw verzoek met de delen uit de marker (`parts=K`), zonder vaste grens; een tweede `too_big` gaat naar GOV-37 met de melding wat Sentinel tegenhield: het aantal delen, of de grootte van één deel (`maxDiffBytes`, waar `parts=` niet helpt) (XS13, XS19; vraag 74). `maxParts` op de NAS verhogen of weghalen is een instelling van Carlo.
+7. **Route bij een mislukte review (besluit 4, besluit 5; XS19).**
+   - Tijdelijk: `timeout`, `restart`, `internal`, `invalid` (onbruikbaar modelresultaat of API-fout), verdict `incomplete`, een herstartbericht zonder marker, geen 👀 binnen 5 min, of 👀 weg: één nieuw verzoek voor dezelfde review en head; een tweede keer GOV-37 (vraag 73). Na `restart` volgt een nieuw verzoek voor dezelfde soort review.
+   - `limit`: de run stopt zonder escalatie (`REVIEW_ONVOLLEDIG`, limit); de hoofdsessie start een vervolgrun vanaf de review zodra de limiet-poort normaal is; die telt niet mee in de 3 vervolgrondes (vraag 83).
+   - `refusal`, `closed` of een onbekende modelalias: direct GOV-37, zonder nieuw verzoek (vraag 84).
+   - `too_big`: zie punt 6.
+8. **Normaliseren en herstelrondes (besluit 5 en 6).** `verdict-normalization` is uit de loop: de review-agent en `review-poll` leveren verdict, head, P0-P3 en vragen (CHG-219 §9). Een P0 of P1 gaat nooit door, ook niet bij `approved`: een fixronde, hoogstens 2 per run samen met controle, conflict met main en rode CI (vraag 16, 71). P2 en P3 herstelt de run niet; ze gaan als open punt met advies naar GOV-45. Geen triage door AGT-22 (vraag 20).
+9. **Jira en de PR-tekst (besluit 5).** "Gemelde beperkingen en het aantal delen gaan mee in Jira" vervalt. In Jira staan alleen de status en per statuswissel één korte regel met link (CHG-220 vraag 42, 57). De PR-tekst bevat geen reviewuitkomsten (Sentinel behandelt dat als beïnvloeding). Uitkomst, beperkingen en delen staan in de marker en het commentaar van Sentinel op de PR, en lokaal in `.devloop/` (CHG-220 §3.3).
+10. **Wie mag aanroepen (OPEN-252).** Elke developer wiens slice-run reviewverzoeken plaatst, moet in `ALLOWED_USERS` staan én owner, member of collaborator van de repo zijn; anders negeert Sentinel het verzoek stil. Alle reviews draaien op Carlo's abonnement en NAS (vraag 59).
+11. **"Open vragen" splitsen (r.63, V13, r.112).** `verdict-normalization` splitst niet meer. De hoofdsessie bundelt de vragen bij het verwerken van de uitkomst (ACT-39.17): ontwerpvragen gaan naar Atlas (ACT-39.18); vragen over eisen gaan via de vragenstroom (PRC-27) of als open punt naar GOV-45. Voor vragen over gewijzigde regelbestanden heeft PRC-39 geen eigen route: zie "Open" hieronder.
+
+**Gevolgen van deze aanvulling:**
+- \+ Grote reviews blokkeren andere slices niet meer; reviews van verschillende slices lopen naast elkaar.
+- − Alle reviews komen op Carlo's abonnement: de tokenlimiet is de echte grens (FND-305; proef OPEN-243).
+- − Een zeer grote slice kost veel tokens en tijd en kan op de rijgrens of de limiet lopen; de eerste echte slice noteert grootte, delen, duur en tokens (OPEN-240, OPEN-243).
+
+**Open:**
+- **Gewijzigde regelbestanden** (`config/AGENTS.md` r.38 maakt van een PR die regel- of ontwerpbestanden wijzigt een open vraag): V13 stuurde die naar Atlas, maar PRC-39 heeft er geen eigen route voor; volgens ACT-39.17 komen ze nu alleen in de gewone bundel vragen naar de mens (GOV-45). Advies van Atlas voor het model (Socrates, besluit van Carlo): behandel ze in ACT-39.17 als ontwerpvraag naar Atlas (ACT-39.18).
+- OPEN-242: welke Sentinel-versie de NAS draait (v0.1.5 als voorwaarde vóór de eerste echte slice-run; v0.1.6 voor de startmarker).
+- OPEN-243: `CONCURRENCY` 5 op de NAS en de proef.
+- OPEN-252: `ALLOWED_USERS` en repo-rechten per developer.
+- `maxParts` op de NAS (instelling van Carlo).
 
 ## Voorstel voor Sentinel (wijzigingslijst voor Carlo)
 Map: `/home/carlo/Development/docker/sentinel`. Carlo voert de wijzigingen door; Atlas schrijft daar niets.

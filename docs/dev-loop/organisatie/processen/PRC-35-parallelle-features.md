@@ -1,5 +1,5 @@
 # PRC-35 – Parallelle features met worktrees
-Status: Goedgekeurd (2026-12-14, Carlo; B-200, B-201) · Versie: 1.1
+Status: **Vervallen (CHG-219, akkoord 2026-12-21, B-210): parallelle slices in [PRC-39](PRC-39-slice-build.md).** Was Goedgekeurd (2026-12-14, Carlo; B-200, B-201) · Versie: 1.1
 
 **Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.7.
 

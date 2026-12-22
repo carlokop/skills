@@ -1,5 +1,5 @@
 # PRC-33 – Review afhandelen
-Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203) · Versie: 1.2
+Status: **Vervallen (CHG-219, akkoord 2026-12-21, B-210): vervangen door [PRC-39](PRC-39-slice-build.md).** Was Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203) · Versie: 1.2
 
 **Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). AGT-33 poll-subagent · AGT-34 Sentinel cloud · 👀 = de "eyes"-reactie van Sentinel · marker = de verborgen regel `<!-- sentinel:... -->` aan het eind van een uitkomst · head = de laatste commit van de PR · P0..P3 ernst (P0 kritiek, P1 hoog, P2 middel, P3 detail). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.5, [voorstel-chg-209.md](../voorstel-chg-209.md) v0.3, [voorstel-chg-211.md](../voorstel-chg-211.md) v0.3; feiten over Sentinel: [ADR-007](../../10-adr/ADR-007-cloud-sentinel.md).
 

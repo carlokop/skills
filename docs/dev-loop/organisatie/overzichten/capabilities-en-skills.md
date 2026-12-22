@@ -1,60 +1,59 @@
 # Capabilities en skills dev-loop
 
-**Afgeleid uit:** [../register.yaml](../register.yaml) (`capabilities`, `skills`, `werkmiddelen`, `raci`), versie 0.13, Goedgekeurd (2026-12-15, Carlo; CHG-208, B-200; CHG-209, B-201; CHG-210, B-202; CHG-211, B-203; CHG-212, B-204; CHG-213, B-205). CHG-213: memory-check en ui-gates vervallen; gate-runner uitbreiden (allowlist alleen uit ~/.config/devloop/). CHG-212: notify en decision-inbox vervallen; dev-loop-orchestration, status-report, question-pack, decision-log en jira-taakstroom doorgevoerd in stap 11a en weer op bestaat (CHG-212a). De 16 devloop-skills zijn in stap 8 doorgevoerd in `agents/devloop/skills/` (plugin devloop). Status volgens bpmn-conventies: bestaat als de skill in een agentbestand staat of de gebruiker AGT-08 is, anders koppelen (CHG-211).
-**Legenda:** CAP capability · AGT agent · ACT activiteit · FND bevinding · PRP voorstel · OPEN open vraag · ASM aanname. Status: bestaat · uitbreiden · koppelen · nieuw · onbekend (bpmn-conventies). Externe skills staan op onbekend tot Carlo werking en koppeling bevestigt (ASM-206, OPEN-206). Werkmiddelen zijn scripts, geen skills (ASM-203). De lokale Sentinel-skills blijven voor lokaal testen, buiten de loop (CHG-208).
+**Afgeleid uit:** [../register.yaml](../register.yaml) (`capabilities`, `skills`, `werkmiddelen`, `raci`), versie 0.19, Goedgekeurd (2026-12-22, Carlo; CHG-221, B-215; CHG-222, B-216); daarvoor 0.17, Goedgekeurd (2026-12-21, Carlo; CHG-220b, B-212, B-213); daarvoor Goedgekeurd (2026-12-21, Carlo; CHG-220, B-211; CHG-219, B-210; eerder CHG-208..213). CHG-219: slice-build (PRC-39); taakstroom en hersteltaken vervallen; AC-verificatie op Sonnet medium. CHG-220: Jira licht terug voor planning per slice (CAP-87, jira-taakstroom ombouwen); code- en daarna securityreview; Sentinel 5 tegelijk; geen npm-lock (vraag 37 nee). Status volgens bpmn-conventies.
+**Legenda:** CAP capability · AGT agent · ACT activiteit · FND bevinding · PRP voorstel · OPEN open vraag · ASM aanname. Status: bestaat · uitbreiden · koppelen · nieuw · onbekend. Externe skills staan op onbekend tot Carlo werking en koppeling bevestigt (ASM-206, OPEN-206). Werkmiddelen zijn scripts, geen skills (ASM-203).
 
-## Per capability
+## Per capability (geldend)
 
 | CAP | Naam | Skills (status) | Werkmiddelen |
 |---|---|---|---|
-| CAP-82 | implementeren via TDD | test-driven-development (bestaat), ponytail (nieuw, extern), skill-router (koppelen), incremental-implementation, debugging-and-error-recovery, git-workflow-and-versioning, frontend-ui-engineering (onbekend), stack-dotnet, stack-nextjs (bestaat) | — |
-| CAP-83 | testplan uit acceptatiecriteria | testplan-economy (bestaat; na de bouw, in twee fasen), testplan-en-rapport (onbekend, niet gekoppeld) | — |
-| CAP-84 | criteria toetsen met bewijs | verification-before-completion (koppelen), browser-testing-with-devtools, performance-optimization (onbekend) | — |
+| CAP-82 | implementeren via TDD | test-driven-development (bestaat), ponytail (bestaat, extern), skill-router (koppelen), incremental-implementation, debugging-and-error-recovery, frontend-ui-engineering (onbekend), stack-nextjs (bestaat), stack-dotnet (koppelen) | slice-build (ACT-39.8, 39.12) |
+| CAP-83 | testplan uit acceptatiecriteria (rode tests vóór de bouw) | testplan-economy (uitbreiden), testplan-en-rapport (onbekend, niet gekoppeld) | slice-build (ACT-39.7) |
+| CAP-84 | criteria toetsen met bewijs | verification-before-completion (koppelen), browser-testing-with-devtools, performance-optimization (onbekend) | slice-build (ACT-39.11) |
 | CAP-85 | codereview | definitie AGT-34 in `sentinel/config/` (ADR-007); lokaal buiten de loop: sentinel-review, code-review-and-quality (bestaat) | — |
 | CAP-86 | securityreview | definitie AGT-34 in `sentinel/config/` (ADR-007); lokaal buiten de loop: sentinel-review, security-and-hardening, secrets-detectie, dependency-audit, rls-isolation-reviewer (bestaat) | — |
-| CAP-60 | orkestratie en toestand | dev-loop-orchestration, verdict-normalization, regie (bestaat) | pause-and-stop (state-and-event-log en admission-queue vervallen) |
-| CAP-61 | taakbrief en DoR | task-brief (bestaat), planning-and-task-breakdown (onbekend) | — (rework-task vervallen) |
-| CAP-62 | eenvoudstoets (alleen plan) | simplicity-review (bestaat), code-simplification (onbekend) | — |
-| CAP-63 | conformiteitstoets aan plan | conformity-check (bestaat; Trace- en Atlas-modus), architect-clarification (bestaat), design-drift (koppelen aan AGT-31) | — |
-| CAP-64 | deterministische poorten | ci-cd-and-automation (onbekend) | gate-runner (uitbreiden, CHG-213) |
-| CAP-65 | git- en PR-beheer | pr-lifecycle (bestaat); pr vervallen (CHG-211) | — (rebase-push vervallen) |
-| CAP-66 | status en meldingen aan Carlo | status-report (bestaat) | — (notify en decision-inbox vervallen, CHG-212) |
-| CAP-67 | voorraadmeting backlog | vervallen met PRC-26 (CHG-208) | — (runway-metrics vervallen) |
-| CAP-68 | vragen bundelen en vastleggen | question-pack, decision-log, vragen-en-akkoordrondes (bestaat), domain-modeling (onbekend) | — (decision-inbox vervallen, CHG-212) |
-| CAP-69 | risicobeoordeling | risk-triggers, task-brief (bestaat) | — |
+| CAP-60 | orkestratie en toestand | dev-loop-orchestration (uitbreiden), regie (uitbreiden) | slice-build, limiet-poort |
+| CAP-62 | eenvoudstoets (spec en implementatieplan, CHG-222) | ontwerp-controle (uitbreiden: rij eenvoudscheck, AGT-10), code-simplification (onbekend); simplicity-review verwijderd (CHG-222) | — |
+| CAP-63 | conformiteitstoets aan plan en ontwerp | conformity-check (uitbreiden), architect-clarification (bestaat), architect-implementation-plan (uitbreiden), design-drift (koppelen) | — |
+| CAP-64 | deterministische poorten | ci-cd-and-automation (onbekend) | gate-runner (uitbreiden; lock rond zware gates, vraag 30) |
+| CAP-65 | git- en PR-beheer | pr-lifecycle (uitbreiden), git-workflow-and-versioning (onbekend) | slice-build (ACT-39.13, 39.22) |
+| CAP-66 | status en meldingen aan Carlo | status-report (uitbreiden) | — |
+| CAP-68 | vragen bundelen en vastleggen | question-pack (bestaat), decision-log (uitbreiden), vragen-en-akkoordrondes (bestaat), domain-modeling (onbekend) | — |
+| CAP-69 | risicobeoordeling | risk-triggers (uitbreiden: CHG-221 r.22 en r.28, CHG-222 r.3, r.25, r.31) | — |
 | CAP-70 | UI-ontwerp binnen design system | impeccable (koppelen), frontend-ui-engineering (onbekend), paginalijst-en-paginabrieven (bestaat) | — |
-| CAP-71 | designreview en UI-poorten | impeccable (koppelen), browser-testing-with-devtools (onbekend; ACT-36.5 zonder werkmiddel, koppeling stap 11c), accessibility-review (onbekend); later design-review (nieuw) | — (ui-gates vervallen, CHG-213) |
+| CAP-71 | designreview en UI-poorten | impeccable (koppelen), browser-testing-with-devtools (onbekend; OPEN-249), accessibility-review (onbekend); later design-review (nieuw) | — |
 | CAP-72 | releasevoorbereiding | later release-readiness (nieuw), shipping-and-launch (onbekend) | — |
 | CAP-73 | uitrol en rollback | ci-cd-and-automation (onbekend) | deploy-pipeline (later) |
-| CAP-74 | resourcebewaking (alleen vóór een tweede feature, PRC-35 X9; OPEN-231) | dev-loop-orchestration (bestaat) | — (memory-check vervallen, CHG-213) |
+| CAP-74 | resourcebewaking per machine (geheugenregel vóór elke run, ASM-279; geen npm-lock, vraag 37 nee; meten in OPEN-240) | dev-loop-orchestration (uitbreiden) | gate-runner (lock rond zware gates), limiet-poort |
 | CAP-75 | beslissen en goedkeuren (mens) | n.v.t. (Carlo) | — |
-| CAP-76 | escalatie samenvatten | dev-loop-orchestration (bestaat) | — |
-| CAP-77 | analyse en planning (Loop 1) | regie (bestaat), backlog-regie (uitbreiden) en de skills van model 1.0 | — |
-| CAP-78 | werkruimtebeheer | dev-loop-orchestration (bestaat; ACT-31.11 en de opdracht aan AGT-32 voor ACT-35.4, 35.7) | worktree-lifecycle (uitbreiden) |
+| CAP-76 | escalatie samenvatten | dev-loop-orchestration (uitbreiden) | — |
+| CAP-77 | analyse en planning (Loop 1) | regie (uitbreiden), backlog-regie (uitbreiden; Jira-deel licht), slice-spec (uitbreiden, Atlas: kolommen Aanpak en Reden, CHG-221), architect-implementation-plan (uitbreiden: aanpak per werkpakket, §5 en §6 per item, CHG-221), architect-vertical-slices en ontwerp-controle (uitbreiden: epic per slice) en de skills van model 1.0 | — |
+| CAP-78 | werkruimtebeheer | dev-loop-orchestration (uitbreiden) | worktree-lifecycle (uitbreiden) |
 | CAP-79 | interactief bevragen | grilling (onbekend) | — |
-| CAP-80 | plandekking en afhankelijkheid beoordelen | architect-implementation-plan (uitbreiden), task-brief (bestaat) | — |
+| CAP-80 | plandekking en afhankelijkheid beoordelen | architect-implementation-plan (uitbreiden) | — |
 | CAP-81 | vraag zelf beantwoorden of doorverwijzen | requirements-clarification (uitbreiden), architect-clarification (bestaat) | — |
-| CAP-87 | Jira-taakstroom beheren | jira-taakstroom (bestaat) | — |
-| CAP-88 | cloudreview aanvragen, uitlezen en afsluiten (één verzoek tegelijk) | pr-lifecycle, jira-taakstroom (bestaat) | review-poll (nieuw) |
-| CAP-89 | reviewbevindingen beoordelen | review-triage (bestaat) | — |
-| CAP-90 | taken in de feature integreren | pr-lifecycle (bestaat), git-workflow-and-versioning (onbekend; alleen bij Neo en Trace) | taak-merge (nieuw) |
+| CAP-88 | cloudreview aanvragen en uitlezen (code, dan security; Sentinel 5 tegelijk; too_big zonder vaste grens, B-212) | geen skill in de run (prompt in slice-build.js) | review-poll (uitbreiden: PRP-257, PRP-260; wachten vanaf de startmarker, rijgrens 180 min); route per soort fout (PRP-259; B-213) |
+| CAP-87 | Jira-planning per slice (terug in lichte vorm, CHG-220) | jira-taakstroom (uitbreiden: ombouwen), status-report (uitbreiden) | — |
+| CAP-91 | afzwakcontrole (nieuw) | constraint-driven-development (koppelen) | slice-build (ACT-39.10) |
 
-## Nieuwe of gewijzigde skills: wat ze moeten kunnen
+**Vervallen (CHG-219):** CAP-61 taakbrief en DoR (task-brief vervallen in Loop 2, task-allocation vervallen); CAP-87 (in CHG-220 licht terug, zie boven); CAP-89 reviewbevindingen beoordelen (review-triage vervallen); CAP-90 taken in de feature integreren (taak-merge vervallen). Eerder vervallen: CAP-67 (CHG-208). verdict-normalization vervalt in de loop.
 
-| Skill (werknaam) | Capability | Activiteiten | Input | Output | Validatie |
-|---|---|---|---|---|---|
-| dev-loop-orchestration | CAP-60, 74, 76, 78 | ACT-21.5, 30.5, 30.8, 30.9, 31.1, 31.6, 31.8, 31.10, 31.11, 34.7, 35.1-35.8, 36.5, 36.8 | start, Jira-stand, plan-uittreksel | subagents, genormaliseerde uitkomsten, vragen aan Carlo in de sessie (aanbevolen keuze) | PRC-30..36; routering met voorrang; altijd hoofdworktree; geen state.json; grenzen 2 en 3, daarna GOV-37; rood meteen, de rest bij het stoppunt; elke open VR hoogstens één keer per sessie; bij hervatten eerst de open VR (CHG-212) |
-| verdict-normalization | CAP-60 | ACT-33.4 | marker en tekst van de uitkomst van AGT-34 | verdict; critical = P0, high = P1, medium = P2, low en info = P3; Open vragen gesplitst (Atlas, Socrates); notities en delen | ONVOLLEDIG = incomplete of geen geldige marker; too_big naar GOV-37 (d); P0/P1 herstel; P2/P3 naar triage; 2 rondes per PR |
-| task-brief | CAP-61, 69, 80 | ACT-31.3 | Jira-taak, subtaken, commentaar, werkpakket | task-brief-r<n>.md per ronde | DoR; geen git mv; impeccable bij frontend (FND-254), ook backendtaak na akkoord frontend; ronde 3 neo-diep (C1); boven ~400 regels alleen signaal, terug naar Atlas alleen als de taak niet in één sessie past (C2) |
-| conformity-check | CAP-63 | ACT-32.4, 32.5, 33.11, 34.5 | taakbrief of featurediff, plansecties, design-drift | conform; of aanvaardbaar, code terug, GOV-38 | elke uitkomst met plansectie; Trace deelt niet in |
-| pr-lifecycle | CAP-65, 88, 90 | ACT-30.7, 31.2, 32.6, 32.8, 33.3, 33.10, 33.14, 33.15, 33.18, 34.1, 34.6, 34.10, 34.11 | branch, taak, feature | push, PR's (taak-PR met titel `<sleutel> <titel>` en tekst `Jira: <sleutel>`), reviewverzoek `@<APP_SLUG> <type> review` (één tegelijk), merges | merge-commits; geen rebase of force na eerste push; geen refspec naar een andere branch of naar main; taak-merge alleen als de featurebranch nergens is uitgecheckt |
-| status-report | CAP-66 | ACT-27.3, 34.6, 34.8 | uitkomsten in Jira, rapporten | Feature Brief, commentaar VR-<nr> voor een vraag of besluit, bericht bij Klaar voor merge als Jira-commentaar op het epic | elke bewering met verwijzing; geen STATUS.md, geen inbox; geen VR zonder 'Het gaat om', aanbevolen keuze, blokkerend en risicovol; rood = blokkerend én risicovol of onomkeerbaar (CHG-212) |
-| question-pack | CAP-68 | ACT-27.2, 27.3, 27.5, 31.4, 33.16, 36.1 | vragen van agents | vragen in de sessie (hoogstens 6 per pakket, dialogen van hoogstens 4) en VR per vraag op het epic via AGT-32 | eerst de route; 'Het gaat om'; standaardantwoord alleen technisch en omkeerbaar; budget 6; rood = blokkerend én risicovol of onomkeerbaar (CHG-212) |
-| decision-log | CAP-68 | ACT-27.6 | antwoord of aanname; bij een vraag VR-<nr> op <epic> | BES op het epic en regel in `.devloop/besluiten.md`; `Antwoord op:` alleen bij besloten, aanname (open) of vervallen; `open (wacht)` alleen zonder VR (ASM-236) | niets twee keer gevraagd; vóór een vraag ook de open VR nagelopen (CHG-212) |
-| simplicity-review | CAP-62 | ACT-21.2 | plan, eisen, budget | SCHRAPPEN/VEREENVOUDIGEN/RECHTVAARDIGEN/OK | alleen plan-modus |
-| testplan-economy | CAP-83 | ACT-32.2 | taakbrief, bestaande tests | testplantabel | elk criterium een rij; rijen vóór het lezen van de code, acties daarna; SKIP alleen met verwijzing naar een bestaande groene test (C6) |
-| jira-taakstroom | CAP-87 | ACT-27.3, 30.1-30.4, 30.6, 31.7, 32.1, 32.3, 32.7, 32.9, 33.7, 33.9, 33.13, 33.15, 33.17, 33.19, 34.4, 34.8, 34.9, 36.7 | Jira-project, stand | taken, statussen, labels, commentaar, hersteltaken, VR en label wacht-op-carlo | zoekvolgorde wens 5; epic van de werkmap uit de branch (C8); ASM-224; Reviewuitkomst met zeven waarden; teller per taak-PR, bij de feature-PR per bron; Jira onbereikbaar → GOV-37; VR-nummer hoogste + 1, vlak vóór plaatsen; bij hervatten `labels = wacht-op-carlo`, daarna alle commentaren (CHG-212) |
-| review-triage | CAP-89 | ACT-33.5, 33.6 | P2/P3, taakbrief, diff | echt, onterecht, bewust; hersteltaak | geen afwijzing zonder geval; ontwerpkwestie naar Atlas |
-| ponytail (extern) | CAP-82 | ACT-31.5 | taak | kleinste volledige wijziging | niveau full; niet snijden in validatie, security, a11y |
+## Nieuwe of gewijzigde skills: wat ze moeten kunnen (CHG-219)
 
-Werkmiddelen nieuw: taak-merge (ACT-33.10; push met refspec naar dezelfde branchnaam, race twee keer → GOV-37 (c)), review-poll (ACT-33.2; 👀 binnen 5 min na het eerste verzoek, wachten tot 180 min, uitkomst eerst, ook gh_fout; CHG-209, CHG-211). Uitbreiden: gate-runner (ACT-31.6, 32.8; --allowlist alleen onder ~/.config/devloop/ met de naam van het project; basis per aanroep; CHG-213). Vervallen: memory-check, ui-gates (CHG-213). Niet in de loop: ponytail-review, -audit, -debt, -gain, -task-to-pr (op verzoek, C29); Matt Pocock tdd, diagnosing-bugs, code-review, implement, implement-spec, to-tickets, triage, wayfinder, prototype, en sinds CHG-211 pr (ASM-231).
+| Skill (werknaam) | Status | Capability | Activiteiten | Input | Output | Validatie |
+|---|---|---|---|---|---|---|
+| dev-loop-orchestration | uitbreiden | CAP-60, 74, 76, 78 | ACT-21.5, 25.1, 25.2, 25.7, 25.8, 39.1, 39.3, 39.4, 39.19, 39.21, 39.24 (en de start van AGT-32 voor ACT-39.23) | verzoek van de toegewezen mens, Jira-stand, GitHub, runs, limiet-poort, geheugen | gestarte, vervolgde of hervatte slice-runs; opgeruimde werkmap | PRC-39 1.3 gevolgd; XS1 met Jira-toewijzing; XS3 vóór elke (vervolg)run, per machine, geen aparte reviewgrens; XS4 over alle developers; volgorde van inzet (ASM-278); hervatten alleen na een onderbreking; hoofdworktree op main |
+| status-report | uitbreiden | CAP-66 | ACT-27.3, 39.17, 39.23 | uitkomst van de run | melding in de sessie; in Jira per statuswissel één korte regel met link (via AGT-32) | geen statuskolom in het sliceplan; geen logs in Jira; één scherm |
+| decision-log | uitbreiden | CAP-68 | ACT-27.6 | antwoord of aanname | regel in `.devloop/besluiten.md` | geen Jira; niets twee keer gevraagd |
+| pr-lifecycle | uitbreiden | CAP-65 | ACT-39.13 | branch | slice-PR naar main met AC-tabel, aannames, open vragen | geen reviewuitkomsten in de PR-tekst; `gh api -X PATCH`; geen rebase, nooit force |
+| testplan-economy | uitbreiden | CAP-83 | ACT-39.7 | spec, contract | per AC een falende test vóór de bouw | rood om de juiste reden; geen productiecode lezen |
+| conformity-check | uitbreiden | CAP-63 | ACT-39.11, 39.18 | spec, ontwerp, branch, ontwerpvragen | ontwerptrouw per AC; "code terug" of wijzigingsverzoek | elke uitkomst met verwijzing naar het ontwerp |
+| regie, backlog-regie | uitbreiden | CAP-77 | ACT-21.1 | wens | slice-spec en spec-PR | via het aparte voorstel in model 1.0 |
+| slice-spec | uitbreiden (Atlas; bestaat, CHG-221) | CAP-77 | ACT-21.1 | criteria, testplan, werkpakketten met aanpak en reden, contract, schatting | spec met vaste velden, ook de kolommen Aanpak en Reden | het script leest alle velden; hoogstens 10 werkpakketten; aanpak gelijk aan het plan |
+| jira-taakstroom | uitbreiden (CHG-220) | CAP-87 | ACT-39.23, 39.24, 25.1 | Jira-stand, moment, uitkomst, mergestatus | status, toewijzing, één korte regel; Done na merge | alleen het verschil schrijven; toewijzingsregel; geen hersteltaken, VR/BES, status Tests |
+| architect-vertical-slices, ontwerp-controle | uitbreiden (CHG-220) | CAP-77 | ACT-21.1 | sliceplan | epic per slice; geen richtlijn van circa 4000 regels meer, hoogstens een melding (B-212) | elke slice precies één epic; deel-epics met koppeling |
+| constraint-driven-development | koppelen | CAP-91 | ACT-39.10 | diff `red_sha..HEAD` | schoon of lijst | leest de diff, niet de bewering van de bouwer |
+
+**CHG-221 en CHG-222 (register 0.18 en 0.19):** risk-triggers (uitbreiden); ontwerp-controle (uitbreiden: aanpak en WP-ID's in de rij implementatieplan, kolom Aanpak in de rij slice-spec, rij eenvoudscheck met uitzondering op r.8 en r.55); impeccable, stack-nextjs, stack-dotnet, verification-before-completion ook bij AGT-21; verwijderd: task-allocation, task-brief, review-triage, simplicity-review (bestanden in doorvoerstap 4 en 6 van deel CHG-222).
+
+**Werkmiddelen:** slice-build (uitbreiden: CHG-221 aanpak en `vanaf_wp` controleren, Neo-diep bij `oordeel` en in fixrondes, vangnet, meting, PRP-262..264; PRP-250..253, Sonnet medium voor ACT-39.11), limiet-poort (bestaat, CHG-214), gate-runner (uitbreiden: lock rond zware gates), review-poll (uitbreiden: start-marker en grens op wachten, PRP-257), worktree-lifecycle (uitbreiden: test met `slice/` en `SL-`); slice-build ook: code- en daarna securityreview (CHG-220); geen regelgrens en geen cap op delen, criteriacontrole in groepen met hoogstens 3 Trace-agents per machine (B-212, B-213, PRP-261); CI vóór de reviews en CI-fixronde (PRP-258), route per soort fout (PRP-259), reviews na elkaar met de volgorde in de workflow (B-213). Vervallen: taak-merge, pause-and-stop, itemplan (Loop 2), memory-check (blijft vervallen). Afgewezen: npm-lock (PRP-254, vraag 37 nee).

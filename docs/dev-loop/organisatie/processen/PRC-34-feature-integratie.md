@@ -1,5 +1,5 @@
 # PRC-34 – Feature-integratie en securityreview tot Klaar voor merge
-Status: Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203, B-204) · Versie: 1.3
+Status: **Vervallen (CHG-219, akkoord 2026-12-21, B-210): vervangen door [PRC-39](PRC-39-slice-build.md).** Was Goedgekeurd (2026-12-15, Carlo; B-200, B-201, B-203, B-204) · Versie: 1.3
 
 **Legenda:** zie [PRC-30](PRC-30-taken-oppakken.md). Bron: [voorstel-chg-208.md](../voorstel-chg-208.md) v0.4 §7.6; [voorstel-chg-211.md](../voorstel-chg-211.md) v0.3.
 

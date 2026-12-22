@@ -1,5 +1,5 @@
 # PRC-38 – Vragenoverzicht en antwoordtaken
-Status: Goedgekeurd (2026-12-17, Carlo; voorstel CHG-214, geldt vanaf de doorvoer) · Versie: 0.9
+Status: **Vervallen vóór de doorvoer (CHG-219, akkoord 2026-12-21, B-210): bundel vragen na elke run in [PRC-39](PRC-39-slice-build.md) (ACT-39.17, GOV-45).** Was Goedgekeurd (2026-12-17, Carlo; voorstel CHG-214, geldt vanaf de doorvoer) · Versie: 0.9
 
 **Legenda:** zie [PRC-37](PRC-37-parallelle-taakstroom.md). XO = beslispunt in dit proces (eigen reeks). VR = vraag in Jira op het epic, met advies, toegepaste keuze, taak en gevolg bij een ander antwoord (ACT-27.9). BES = besluit in Jira op het epic en in `.devloop/besluiten.md` (decision-log; enige schrijver AGT-08). Antwoordtaak = taak "Antwoord VR-n" onder het epic die een ander antwoord van Carlo doorvoert. Vraag n = vraag n in [voorstel-chg-214.md](../voorstel-chg-214.md) §7. Bron: voorstel v0.10 (met de antwoorden van Carlo van 2026-12-16, ook op vragen 52 en 53); controles socrates-licht en toetsen Atlas tot en met v0.6. Visueel: [eindontwerp-voorstel-chg-214.html](../eindontwerp-voorstel-chg-214.html) (loopt achter).
 
