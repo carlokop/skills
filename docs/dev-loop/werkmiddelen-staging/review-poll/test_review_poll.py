@@ -542,6 +542,72 @@ class VerzoekId(unittest.TestCase):
         self.assertEqual(draai(klok, gh, o)[0], 0)
 
 
+def start_marker(typ="code", sha=HEAD, parts=10, budget=75):
+    return f"<!-- sentinel:start=1;type={typ};sha={sha};parts={parts};budget={budget} -->"
+
+
+class Startmarker(unittest.TestCase):
+    """Na de startmarker: wachten tot budget + 15 min; ervoor hoogstens max (180 min) na het eerste verzoek."""
+
+    def test_zonder_startmarker_geldt_de_rijgrens(self):
+        klok, gh, o = start()
+        code, uit = draai(klok, gh, o)
+        self.assertEqual((uit["uitkomst"], uit["fase"]), ("tijd_op", "rij"))
+
+    def test_na_de_startmarker_wacht_de_poll_budget_plus_15_minuten(self):
+        klok, gh, o = start()
+        gh.voeg(start_marker(budget=300), 600)
+        gh.voeg(marker(), 600 + 300 * 60 + 600)   # ruim na de rijgrens van 180 min, binnen budget + 15
+        code, uit = draai(klok, gh, o)
+        self.assertEqual((code, uit["uitkomst"]), (0, "ontvangen"))
+
+    def test_zonder_uitkomst_is_het_tijd_op_na_budget_plus_15(self):
+        klok, gh, o = start()
+        gh.voeg(start_marker(budget=60, parts=6), 600)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual((uit["uitkomst"], uit["fase"], uit["parts"], uit["budget"]), ("tijd_op", "na_start", 6, 60))
+        self.assertGreaterEqual(klok.t - BASE, 600 + 75 * 60)
+        self.assertLessEqual(klok.t - BASE, 600 + 75 * 60 + 30)
+
+    def test_geen_eyes_grens_meer_na_de_startmarker(self):
+        klok, gh, o = start(eyes=None)
+        gh.voeg(start_marker(budget=60), 100)
+        gh.voeg(marker(), 1500)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["uitkomst"], "ontvangen")
+
+    def test_startmarker_van_ander_type_head_of_voor_het_verzoek_telt_niet(self):
+        for m, off in ((start_marker(typ="security"), 100), (start_marker(sha=ANDERE), 100), (start_marker(), -50),
+                       (start_marker(budget=0), 100), ("<!-- sentinel:start=1;type=code;sha=%s;parts=3 -->" % HEAD, 100)):
+            klok, gh, o = start()
+            gh.voeg(m, off)
+            code, uit = draai(klok, gh, o)
+            self.assertEqual((uit["uitkomst"], uit["fase"]), ("tijd_op", "rij"), m)
+
+    def test_oude_startmarker_telt_niet_na_een_nieuw_verzoek(self):
+        klok, gh, o = start()
+        gh.voeg(start_marker(budget=300), 50)
+        gh.verzoeken[500] = 100
+        klok.t = BASE + 100
+        o["eerste_verzoek"] = BASE
+        o["na_nieuw"] = True
+        code, uit = draai(klok, gh, o)
+        self.assertEqual((uit["uitkomst"], uit["fase"]), ("tijd_op", "rij"))
+
+    def test_startmarker_van_een_andere_gebruiker_telt_niet(self):
+        klok, gh, o = start()
+        gh.voeg(start_marker(), 100, login="mallory")
+        code, uit = draai(klok, gh, o)
+        self.assertEqual(uit["fase"], "rij")
+
+    def test_startmarker_is_geen_fout_of_uitkomst(self):
+        klok, gh, o = start()
+        gh.voeg(start_marker(), 100)
+        gh.voeg(marker(), 200)
+        code, uit = draai(klok, gh, o)
+        self.assertEqual((code, uit["verdict"]), (0, "approved"))
+
+
 class NaNieuwVerzoek(unittest.TestCase):
     """De loop plaatst het verzoek zelf (AGT-32) en roept poll aan met --verzoek-id, --eerste-verzoek en --na-nieuw-verzoek."""
 
@@ -640,7 +706,7 @@ class NaNieuwVerzoek(unittest.TestCase):
 
 class Verzoekregel(unittest.TestCase):
     def test_parts_in_de_verzoekregel_is_goed(self):
-        for body in ("@ck-sentinel code review parts=3", "@ck-sentinel code review parts=12\nrest"):
+        for body in ("@ck-sentinel code review parts=3", "@ck-sentinel code review parts=12\nrest", "@ck-sentinel code review parts=24", "@ck-sentinel code review parts=130"):
             with self.subTest(body=body):
                 klok, gh, o = start()
                 gh.verzoek_body = body
@@ -649,7 +715,7 @@ class Verzoekregel(unittest.TestCase):
 
     def test_andere_toevoegingen_zijn_invoerfout(self):
         for body in ("@ck-sentinel code review parts=", "@ck-sentinel code review parts=x", "@ck-sentinel code review extra",
-                     "@ck-sentinel code review parts=3 parts=4", "@ck-sentinel code review parts=13",
+                     "@ck-sentinel code review parts=3 parts=4",
                      "@ck-sentinel code review parts=0"):
             with self.subTest(body=body):
                 klok, gh, o = start()

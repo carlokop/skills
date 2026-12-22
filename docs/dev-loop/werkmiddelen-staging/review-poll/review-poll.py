@@ -37,6 +37,7 @@ GIT_VEILIG = ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", 
               "-c", "protocol.ext.allow=never"]
 JIRA_KEY = re.compile(r"[A-Z][A-Z0-9]+-[0-9]+")
 VASTZITTEND_INTERVAL = 1800
+START_MARGE = 900   # na de startmarker: de verwachte duur (budget, minuten) plus 15 min (vraag 75)
 VASTZITTEND_MAX = 43200   # A4: eigen eindtijd van 12 uur (technische invulling)
 SLAAP_STAP = 120
 GH_TIMEOUT = 120   # duur van een gh-aanroep, hoogstens
@@ -189,6 +190,9 @@ def soort(marker, typ, head):
         return ("fout", {"fout": v["error"], **{k: _getal(v[k]) for k in ("lines", "parts") if _getal(v.get(k)) is not None}})
     if "skip" in v:
         return ("skip", {}) if v["skip"] == "no-new-commits" else None
+    if "start" in v:   # <!-- sentinel:start=1;type=..;sha=..;parts=K;budget=M --> ; budget in minuten (aanname tot Sentinel de marker zet)
+        delen, budget = _getal(v.get("parts")), _getal(v.get("budget"))
+        return ("start", {"parts": delen, "budget": budget}) if v["start"] == "1" and delen and budget else None
     if v.get("verdict") not in VERDICTEN:
         return None
     tellingen = {}
@@ -228,7 +232,7 @@ def controleer_verzoek(c, o):
     """None als het commentaar bij deze PR hoort en de verzoektekst bevat, anders de reden."""
     if not re.search(r"/repos/%s/issues/%d\Z" % (re.escape(o["repo"]), o["pr"]), c.get("issue_url") or "", re.I):
         return "--verzoek-id hoort niet bij deze PR (issue_url komt niet overeen)"
-    if not re.search(r"(?m)^@%s %s review(?: parts=(?:[1-9]|1[0-2]))?[ \t]*$" % (re.escape(o["app_slug"]), o["type"]), (c.get("body") or "").replace("\r", "")):
+    if not re.search(r"(?m)^@%s %s review(?: parts=[1-9][0-9]{0,3})?[ \t]*$" % (re.escape(o["app_slug"]), o["type"]), (c.get("body") or "").replace("\r", "")):
         return "--verzoek-id bevat niet de verzoektekst '@%s %s review'" % (o["app_slug"], o["type"])
     return None
 
@@ -316,6 +320,7 @@ def _draai(o, gh, klok, mt):
     eyes_gezien = False
     afgehandeld = set()     # fouten die al geteld zijn
     storingen = 0
+    start_info = None       # laatste startmarker na dit verzoek: {"tijd", "parts", "budget"}
 
     while True:
         nu = klok.nu()
@@ -344,6 +349,10 @@ def _draai(o, gh, klok, mt):
                     continue
                 s = soort(m, typ, head)
                 if s is None:
+                    continue
+                if s[0] == "start":
+                    if b["tijd"] > t0:
+                        start_info = {"tijd": b["tijd"], **s[1]}
                     continue
                 if s[0] == "uitkomst" and s[1]["verdict"] == "incomplete":
                     if b["sleutel"] not in afgehandeld and b["tijd"] > t0:
@@ -399,7 +408,7 @@ def _draai(o, gh, klok, mt):
                 if herhaald:
                     return gemeld("eyes_weg_herhaald", "eyes is weer weggehaald zonder uitkomst of fout, na het nieuwe verzoek")
                 return gemeld("eyes_weg", "eyes is weggehaald zonder uitkomst of fout")
-            elif not herhaald and nu - t0 >= o["eyes_grens"]:
+            elif not herhaald and not start_info and nu - t0 >= o["eyes_grens"]:
                 return gemeld("geen_eyes", f"geen eyes binnen {o['eyes_grens']} s na het verzoek en geen uitkomst of fout")
 
         if vast:
@@ -409,8 +418,11 @@ def _draai(o, gh, klok, mt):
             rest = o["max"] - (nu - t_start)
             wacht = min(o["interval"], rest)
         else:
-            if gelukt and nu - t_eerste >= o["max"]:
-                return gemeld("tijd_op", f"geen uitkomst {o['max']} s na het eerste verzoek")
+            if gelukt and start_info and nu >= start_info["tijd"] + start_info["budget"] * 60 + START_MARGE:
+                return gemeld("tijd_op", f"geen uitkomst {start_info['budget']} min + 15 min na de startmarker", fase="na_start",
+                              parts=start_info["parts"], budget=start_info["budget"])
+            if gelukt and not start_info and nu - t_eerste >= o["max"]:
+                return gemeld("tijd_op", f"geen startmarker en geen uitkomst {o['max']} s na het eerste verzoek", fase="rij")
             wacht = o["interval"]
         try:
             slaap(wacht)
