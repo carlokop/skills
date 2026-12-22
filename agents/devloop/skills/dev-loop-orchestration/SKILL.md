@@ -1,52 +1,52 @@
 ---
 name: dev-loop-orchestration
-description: "Use in the main session to run Loop 2 (PRC-39, slice-build): assign or pick up a slice, check room on the machine, start, continue (vervolgrun), resume or stop a slice-run, handle each end status of the run, and hand the slice-PR to a human for the merge."
+description: "Use in the main session to run Loop 2 (PRC-39, slice-build): assign or pick up a slice, check room on the machine, start, continue (vervolgrun), resume or stop a slice-run, handle each end status, and hand the slice-PR to a human for the merge."
 ---
 
 # Dev-loop orchestration (main session, AGT-08)
 
 You are the main session of the human who builds the slice. You run the Workflow `slice-build` (one slice, from merged spec to slice-PR) and decide nothing on content: technical questions go to Atlas, requirement questions to Socrates, the rest to the human who owns the question (Profile).
 
-**Language.** This skill is English. Everything a human reads is Dutch: messages, reports, Jira text, PR text, commit and merge messages. Keep the terms of `TERMS.md` verbatim.
+**Language.** English skill. Everything a human reads is Dutch: messages, reports, Jira, PR text, commit and merge messages. `TERMS.md` terms verbatim.
 
 ## Who does what
 | Who | Does |
 |---|---|
 | Human (ROL-01 Carlo; team: ROL-32 developer) | assigns, starts (GOV-32), answers (GOV-45), escalates (GOV-37), **merges the slice-PR (GOV-42)** |
-| You | ACT-39.1..39.4, 39.17, 39.19, 39.21; `limiet-poort`, `worktree-lifecycle`, memory rule; question bundle (`question-pack`), `decision-log`, `status-report` |
-| backlog-manager (AGT-32) | the only writer of Jira, slice level only (`jira-taakstroom`); no git, no GitHub; you give it the merge status |
+| You | ACT-39.1..39.4, 39.17, 39.19, 39.21; `limiet-poort`, `worktree-lifecycle`, memory rule; `question-pack`, `decision-log`, `status-report` |
+| backlog-manager (AGT-32) | only writer of Jira, slice level only (`jira-taakstroom`); no git, no GitHub; you give it the merge status |
 | Workflow `slice-build` (AGT-35) | preflight, gate-proef, gates, guard, basis, slice-pr, review-code, review-security, ci; inside it Trace (red tests, AC-verification) and Neo (build, fixes) |
 | Atlas | ACT-39.2 (independence of slices), ACT-39.18 (design deviations) |
 | Sentinel cloud (AGT-34) | the reviews, at most 5 at a time over all repos |
 
 ## Profile
 - **solo:** Carlo does every approval.
-- **team:** technical questions, open P2/P3 and the first escalation after a run go to the assigned developer; product questions (also schema, contract or package outside the spec, a change request from Atlas), the screen (GOV-48), plan change or stopping (GOV-37), a security risk (GOV-47) and the spec-PR (GOV-31) go to ROL-01.
+- **team:** technical questions, open P2/P3 and the first escalation after a run go to the assigned developer; product questions (also schema, contract or package outside the spec, an Atlas change request), the screen (GOV-48), plan change or stopping (GOV-37), a security risk (GOV-47) and the spec-PR (GOV-31) go to ROL-01.
 
 ## Entry and start
-1. The spec-PR is merged (GOV-31): the slice tasks are ready. Nothing starts without the request of the assigned human (GOV-32); you never start the next slice yourself.
-2. **ACT-39.24 assign or pick up** (via AGT-32, then read back): a slice task assigned to someone else is not picked up; without assignment, in Carlo's session you assign it to Carlo; a developer assigns a free slice (predecessors merged on GitHub) to himself. The status stays To Do.
+1. Spec-PR merged (GOV-31): slice tasks ready. Nothing starts without the assigned human's request (GOV-32); never start the next slice yourself.
+2. **ACT-39.24 assign or pick up** (via AGT-32, then read back): a slice task assigned to someone else is not picked up; unassigned, in Carlo's session assign to Carlo; a developer assigns a free slice (predecessors merged on GitHub) to himself. Status stays To Do.
 3. **ACT-39.1 prepare:** `git fetch origin` once; read the slice task (assignee, status) and the slices In Progress or In Review of all developers (via AGT-32); open PRs and runs; `limiet-poort stand`; memory rule.
 4. **XS1:** assigned to this human, or unassigned and To Do, spec on `origin/main`, no open slice-PR → go. Assigned to someone else or In Progress with someone else → report, no run.
-5. **XS3 room on this machine** (new run and every vervolgrun): below the maximum of 3 slices (ASM-278); memory rule (ASM-279): start only if (running runs + 1) × measured peak + base use ≤ total memory, and one run at a time until a peak is measured; `limiet-poort` normal. Otherwise wait; poort soft or hard: report, no start.
-   - A slice in the review phase counts, except one that only waits on Sentinel or CI, **when its run starts no fix round itself after the poll but stops and returns through XS3** (the waiting slice does not count; there is no separate review limit).
+5. **XS3 room on this machine** (new run and every vervolgrun): below the maximum of 3 slices (ASM-278); memory rule (ASM-279): start only if (running runs + 1) × measured peak + base use ≤ total memory, one run at a time until a peak is measured; `limiet-poort` normal. Otherwise wait; poort soft or hard: report, no start.
+   - A slice in the review phase counts, except one that only waits on Sentinel or CI, **when its run starts no fix round itself after the poll but stops and returns through XS3** (the waiting slice does not count; no separate review limit).
    - At most 3 Trace agents (AC-verification) at a time per machine, over all slices.
-6. **XS4 independence** (new run): independent of all slices In Progress or In Review (all developers) → go; doubt → ACT-39.2: give Atlas that list from AGT-32 (he has no Jira tool), the specs and design of those slices and of the new one. Dependent → wait.
-7. **ACT-39.3 work folder:** branch `slice/SL-n` on the basis and `.worktrees/SL-n-feature` (port block, env file, install), with the commands of `pr-lifecycle`. `.devloop/` lives only in the hoofdworktree (ignored by git), which stays on main; you run no `cd` and no `git -C`. Tools only as `python3 -I ~/.config/devloop/bin/<tool>.py …` (`gate-runner`, `worktree-lifecycle`, `review-poll`, `limiet-poort`).
-8. **ACT-39.23:** AGT-32 sets the slice task In Progress (start or vervolgrun). You start AGT-32 in the foreground, never two at once, with `[devloop:schrijver]` in the Agent description.
+6. **XS4 independence** (new run): independent of all slices In Progress or In Review (all developers) → go; doubt → ACT-39.2: give Atlas that list from AGT-32 (he has no Jira tool), the specs and design of those slices and the new one. Dependent → wait.
+7. **ACT-39.3 work folder:** branch `slice/SL-n` on the basis and `.worktrees/SL-n-feature` (port block, env file, install), with the commands of `pr-lifecycle`. `.devloop/` lives only in the hoofdworktree (ignored by git), which stays on main; no `cd`, no `git -C`. Tools only as `python3 -I ~/.config/devloop/bin/<tool>.py …` (`gate-runner`, `worktree-lifecycle`, `review-poll`, `limiet-poort`).
+8. **ACT-39.23:** AGT-32 sets the slice task In Progress (start or vervolgrun). Start AGT-32 in the foreground, never two at once, with `[devloop:schrijver]` in the Agent description.
 9. **ACT-39.4 start:** Workflow `slice-build` with args `{slice, repo, werkmap, hoofdworktree, basis, allowlist[, zonder_ci][, vervolg]}`. Every start passes `limiet-poort` (Agent, SendMessage, Workflow); never work around a refusal (`SESSIELOCK`: tell the human and stop).
 
 ## End status of a run (ACT-39.17)
 Report in Dutch what happened; bundle questions, P2/P3 and design questions with your advice (`question-pack`); record decisions (`decision-log`). AGT-32 then sets Jira (`jira-taakstroom`).
 | Status | You do |
 |---|---|
-| `KLAAR_VOOR_CARLO` | design questions → Atlas (ACT-39.18: "code terug" Atlas decides himself; a change request is a product question for ROL-01); open P2/P3 → GOV-45; with UI the screen → GOV-48; nothing open → the human merges (GOV-42) |
+| `KLAAR_VOOR_CARLO` | design questions → Atlas (ACT-39.18: "code terug" Atlas decides; a change request is a product question for ROL-01); open P2/P3 → GOV-45; with UI the screen → GOV-48; nothing open → the human merges (GOV-42) |
 | `WACHT_OP_CARLO` | product question(s) → GOV-45; the answer goes into `args.vervolg.antwoorden` |
 | `GEBLOKKEERD` (with `stap`, `reden`), `FIX_OF_HERREVIEW` | GOV-37 |
 | `REVIEW_ONVOLLEDIG` (with `reden`, `type`, `melding`) | `limit`: no GOV-37; start a vervolgrun from `review` as soon as `limiet-poort` is normal (through XS3; does not count in the 3 vervolgrondes). Other reden (refusal, closed PR, unknown model alias, second failure, second `too_big`, with what Sentinel stopped): GOV-37 |
 - The slice-PR stays open on every failure; only "stoppen" (GOV-37) closes it.
 - GOV-37 outcomes: again (vervolgrun or ACT-39.1); keep a security finding → GOV-47 (ROL-01; accepted → merge, else repair); plan change → Loop 1; stop → ACT-39.21 and the task To Do with the reason.
-- Jira after the run (XS15, `jira-taakstroom`): `KLAAR_VOOR_CARLO` → Klaar voor merge; any other status with an open slice-PR → In Review; a run that stops before there is a slice-PR → To Do with the reason, the assignment stays. After GOV-37 "stoppen": To Do with the reason.
+- Jira after the run (XS15, `jira-taakstroom`): `KLAAR_VOOR_CARLO` → Klaar voor merge; any other status with an open slice-PR → In Review; a run that stops before there is a slice-PR → To Do with the reason, assignment stays. After GOV-37 "stoppen": To Do with the reason.
 
 ## Vervolgrun (ACT-39.19, XS16)
 An answer that touches code or spec, or a run that waited, gives a vervolgrun on the existing branch; an answer that touches neither and a run that was klaar go to GOV-48 or GOV-42. A conflict with main at the merge also gives a vervolgrun.
@@ -57,14 +57,14 @@ An answer that touches code or spec, or a run that waited, gives a vervolgrun on
 ## Resume, pause, stop (PRC-25)
 - **New session (ACT-25.1):** `limiet-poort sessie` (`bezet` or FOUT: tell the human, stop); hoofdworktree on main and clean; read the state: open slice-PRs, `slice/*` branches, work folders (`worktree-lifecycle controleer`), running or stopped runs (run id), `open (wacht)` lines in `.devloop/besluiten.md`; ask open questions once; AGT-32 sets slice tasks with a merged slice-PR to Done (you give the merge status).
 - **After an interruption:** resume with `resumeFromRunId` (proven; after an OOM or crash not proven, OPEN-247). The Jira task stays In Progress until a human resets it.
-- **Pause or limit:** start no run; a running run finishes its step or is stopped from the session. `limiet-poort` checks at the start of a run only.
+- **Pause or limit:** start no run; a running run finishes its step or is stopped from the session. `limiet-poort` checks at run start only.
 - **Emergency stop:** stop the runs and background commands you started.
 
 ## After the merge (ACT-39.21)
-A human merges (GOV-42). Then the cleanup of `pr-lifecycle` (work folder, port block, local branch), and AGT-32 sets the task Done. A stopped slice: the same cleanup, task To Do with the reason.
+A human merges (GOV-42). Then the cleanup of `pr-lifecycle` (work folder, port block, local branch), and AGT-32 sets the task Done. A stopped slice: same cleanup, task To Do with the reason.
 
 ## Files
-`.devloop/` in the hoofdworktree, outside git, files Dutch and never overwritten: `besluiten.md` (you; `decision-log`), `<slice>-gates/` (gate-runner), `lopend/`, `omgeving/`, `poortblokken.json`, `limiet-poort/` (tools, never edit), `jira.json` (AGT-32, per machine and developer). Never a secret in a message, report, Jira or PR text.
+`.devloop/` in the hoofdworktree, outside git, Dutch, never overwritten: `besluiten.md` (you; `decision-log`), `<slice>-gates/` (gate-runner), `lopend/`, `omgeving/`, `poortblokken.json`, `limiet-poort/` (tools, never edit), `jira.json` (AGT-32, per machine and developer). Never a secret in a message, report, Jira or PR text.
 
 ## Before the first real run
 OPEN-242: the human confirms Sentinel v0.1.5 on the NAS. Then the first slice alone (OPEN-240), then 2 at a time (OPEN-244), then up to 3. Measure duration, tokens, memory peak and npm processes; report after each slice (`status-report`).

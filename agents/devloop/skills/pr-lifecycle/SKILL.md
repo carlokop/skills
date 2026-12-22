@@ -1,11 +1,11 @@
 ---
 name: pr-lifecycle
-description: "Use for git, GitHub and the worktree tools of one slice (PRC-39): the slice branch and work folder (main session), and for the slice-build agents slice-pr and basis: push, slice-PR to main, main into the slice branch, CI, review requests to the cloud Sentinel, cleanup after the merge. Never a merge."
+description: "Use for git, GitHub and the worktree tools of one slice (PRC-39): slice branch and work folder (main session), and for the slice-build agents slice-pr and basis: push, slice-PR to main, main into the slice branch, CI, review requests to the cloud Sentinel, cleanup after the merge. Never a merge."
 ---
 
 # PR lifecycle (slice)
 
-Per slice one branch `slice/SL-n` in its own work folder `.worktrees/SL-n-feature` and one slice-PR to main. "Main" is the project's base branch. `<H>` = hoofdworktree; it stays on main, never check out a branch there. Jira: `jira-taakstroom`.
+Per slice one branch `slice/SL-n` in its own work folder `.worktrees/SL-n-feature` and one slice-PR to main ("main" = the project's base branch). `<H>` = hoofdworktree; stays on main, never check out a branch there. Jira: `jira-taakstroom`.
 
 **Language:** PR titles and bodies, PR comments, commit and merge messages and messages to humans are Dutch. The review request line is a command and stays as written.
 
@@ -17,8 +17,8 @@ Per slice one branch `slice/SL-n` in its own work folder `.worktrees/SL-n-featur
 | ACT-39.20 merge of the slice-PR | **a human only** |
 
 ## Hard limits
-- **Commits:** only Trace (red tests), Neo (build, fixes) and the merge commit of ACT-39.22. Never a commit by a PR or review agent.
-- **Plain pushes only:** `git push -u origin slice/SL-n` the first time, then `git push`. Never force, never a refspec to another branch, never to main. Never rebase.
+- **Commits:** only Trace (red tests), Neo (build, fixes) and the merge commit of ACT-39.22. Never by a PR or review agent.
+- **Plain pushes only:** `git push -u origin slice/SL-n` first time, then `git push`. Never force, never a refspec to another branch, never to main. Never rebase.
 - **Merge commits** (`--no-ff`), never squash.
 - **Never merge:** no `gh pr merge`, no auto-merge, never approve a PR.
 - **One PR per branch.** Look it up first: `gh pr list --head slice/SL-n --state all --json number,state,url`.
@@ -32,9 +32,9 @@ Per slice one branch `slice/SL-n` in its own work folder `.worktrees/SL-n-featur
 Any refusal (`loopt_nog`, `uitgecheckt_elders`, `geen_vrij_poortblok`, `vuil`, …): stop and report; never retry with other options.
 
 ## Slice-PR (ACT-39.13)
-1. Push `slice/SL-n`; make the slice-PR to main, not as draft; look the PR up first and update it when it exists.
+1. Push `slice/SL-n`; make the slice-PR to main, not draft; look it up first and update it when it exists.
 2. `gh pr edit` fails here (GraphQL projectCards): update with `gh api -X PATCH repos/<repo>/pulls/<n> -f body=…`.
-3. **PR text:** what the slice builds; a table AC → test → result; the assumptions from the spec; the open questions. **No review outcomes and no other assessments** in the text (Sentinel treats them as influence). End with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+3. **PR text:** what the slice builds; a table AC → test → result; the assumptions from the spec; the open questions. **No review outcomes and no other assessments** (Sentinel treats them as influence). End with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 4. Report number, head sha, changed lines (`git diff --numstat origin/main...HEAD`, without lockfiles) and `parts = ceil(lines / 400)`, no upper limit.
 
 ## Main into the branch (ACT-39.22)
@@ -44,9 +44,9 @@ Only when no review has run yet and `origin/main` is past the basis (`git merge-
 Wait through a tool with a lopend-merkteken (not a bare `gh pr checks --watch`). Failed checks: one repeat (`gh run rerun <run-id> --failed`); a check green only at the repeat is reported as flaky. Hung (30 min) or not started: one restart, then GOV-37. "No CI" counts only with `zonder_ci`.
 
 ## Review requests (ACT-39.14)
-- Order: first `@<app_slug> code review`; `@<app_slug> security review` only after a code review that is approved without P0/P1 (not incomplete, too_big or failed). After a fix round: a new head, so the code review first. Each request on its own line, never quoted; the first without `parts=`.
+- Order: first `@<app_slug> code review`; `@<app_slug> security review` only after a code review approved without P0/P1 (not incomplete, too_big or failed). After a fix round: a new head, so code review first. Each request on its own line, never quoted; the first without `parts=`.
 - The id is the number after `#issuecomment-` in the returned URL. Wait with `review-poll.py poll --repo <owner/repo> --pr <n> --type <code|security> --head <sha> --app-slug <app_slug> --verzoek-id <id> --key SL-n --hoofdworktree <H> [--eerste-verzoek <time> --na-nieuw-verzoek]`. Check each value before use (repo `owner/repo`; numbers; head 40 hex; ISO time; slug `[a-z0-9-]`).
-- Waiting: after Sentinel's start marker the expected duration + 15 min; from request to start marker at most 180 min; 👀 within 5 min. Until review-poll knows the start marker, slice-build passes `--max`.
+- Waiting: after Sentinel's start marker the expected duration + 15 min; request to start marker at most 180 min; 👀 within 5 min. Until review-poll knows the start marker, slice-build passes `--max`.
 - **One new request** per review and head, for a temporary failure; `too_big`: one new request with `parts=<n>` from the marker. `limit`, `refusal`, `closed` and a second failure: no request, report (`dev-loop-orchestration`).
 
 ## After the merge (ACT-39.21, main session)
@@ -56,4 +56,4 @@ Wait through a tool with a lopend-merkteken (not a bare `gh pr checks --watch`).
 Branch protection on the repo; a loop account without merge rights. Without it "no merge" is only an agreement and the local deny on `gh pr merge` (OPEN-254). Whether workflow agents may run `git push` and `gh` without asking (OPEN-246).
 
 ## Validation
-No second PR per branch; no force push, rebase, refspec to another branch or push to main; merge commits only; no review outcome in the PR text; the second review only after an approved code review; never a checkout in the hoofdworktree; never a merge by an agent.
+No second PR per branch; no force push, rebase, refspec to another branch or push to main; merge commits only; no review outcome in the PR text; second review only after an approved code review; never a checkout in the hoofdworktree; never a merge by an agent.

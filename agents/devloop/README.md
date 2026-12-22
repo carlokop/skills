@@ -6,9 +6,9 @@
 
 | Onderdeel | Inhoud |
 |---|---|
-| `.claude-plugin/plugin.json` | manifest: naam `devloop`, versie `0.4.0` |
+| `.claude-plugin/plugin.json` | manifest: naam `devloop`, versie `0.5.0` |
 | `agents/` | `morpheus.md` (AGT-22, tech lead; was `task-planner`), `backlog-manager.md` (AGT-32), `simplicity-guard.md` (AGT-23) |
-| `skills/` | 17 skills; naam in de frontmatter = mapnaam |
+| `skills/` | 12 skills; naam in de frontmatter = mapnaam |
 | `TERMS.md` | taalregel en vaste Nederlandse termen |
 
 Bewust **niet** aanwezig: `hooks/`, `hooks.json`, `bin/`, `.mcp.json`. Een `bin/` komt op de PATH en `hooks/hooks.json` wordt vanzelf actief zodra de plugin aan staat; daarom staan de werkmiddelen er niet in.
