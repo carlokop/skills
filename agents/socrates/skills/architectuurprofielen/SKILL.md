@@ -1,43 +1,43 @@
 ---
 name: architectuurprofielen
-description: Gedeelde referentie met de drie architectuurprofielen (P1 CMS, P2 component-app, P3 maatwerk): keuzevragen, producten per profiel, skills per profiel en groeisignalen. Gebruik bij het projecttype in de visie, de architectuurkeuze, de groeitoets bij een uitbreiding en de poort op verplichte documenten.
+description: "Shared reference for the three architecture profiles (P1 CMS, P2 component-app, P3 maatwerk): choice questions, products, skills per profile, growth signals. Use for project type in the visie, the architecture choice, the growth check on an extension, and the gate on required documents."
 ---
 
 # Architectuurprofielen
 
-Dit is een **referentie**, geen stappenplan. Andere skills verwijzen ernaar en herhalen de tabel niet. De producttabel (per product verplicht, optioneel of n.v.t.) staat niet in deze skill: heeft het project er een, dan is die de bron van waarheid en wint die bij een afwijking. Ontbreekt ze, meld het aan de aanroeper.
+A **reference**, not a procedure. Other skills point here and don't repeat the table. The producttabel (per product verplicht, optioneel or n.v.t.) is not in this skill: if the project has one, it is the source of truth and wins on a conflict. If missing, tell the caller. Output to the user is Dutch.
 
-## Doel
-Eén plek voor de drie profielen: P1 configuratie/CMS, P2 component-app, P3 maatwerk met domeinmodel. Met keuzecriteria, producten per profiel (verplicht, optioneel of n.v.t.), skills per profiel en groeisignalen.
+## Goal
+One place for the three profiles: P1 configuratie/CMS, P2 component-app, P3 maatwerk met domeinmodel, with choice criteria, products per profile (verplicht, optioneel or n.v.t.), skills per profile, growth signals.
 
-## Wie gebruikt hem wanneer
-- Socrates: projecttype in de visie.
-- Atlas: profielkeuze bij de architectuurkeuze en groeitoets bij elke uitbreiding.
-- De aanroeper: alleen als naslag, om te bepalen welke documenten verplicht zijn; het akkoord op het technisch ontwerp van het profiel toetst tegen de producttabel.
+## Who uses it when
+- Socrates: project type in the visie.
+- Atlas: profile choice at the architecture choice; growth check at every extension.
+- Caller: reference only, to know which documents are required; the akkoord on the profile's technical design checks against the producttabel.
 
-## Input en output
-Input: het projecttype, de requirements en de paginalijst. Output: een profielkeuze met redenen (voor het profiel-ADR) en een lijst met de verplichte producten van het profiel, voor de poort.
+## Input and output
+Input: project type, requirements, paginalijst. Output: a profile choice with reasons (for the profile-ADR) and a list of the profile's required products, for the gate.
 
-## Inhoud
-1. **De keuze in twee vragen.** Haalt een standaardplatform de eisen met configuratie, thema en plugins? Ja → P1. Zo niet: is er bedrijfslogica met eigen regels en toestanden? Ja → P3, nee → P2. Een CMS dat je in code configureert met een frontend van componenten (bijvoorbeeld Payload) is P2. De keuze gaat op criteria, niet op technologie.
-2. **Signalen voor het projecttype:** soort en aantal pagina's, bedrijfslogica, eigen data, integraties, wie de content beheert, verwachte groei.
-3. **Producten per profiel:** de producttabel (zie boven), ook bij het eerste ontwerp van een nieuw project. Bij P1 en P2 is er één technisch document in het akkoord op het technisch ontwerp van het profiel, bij P3 vier.
-4. **Skills per profiel:**
-   - P1: `architect-cms-configuratie` (het contentmodel; het templatecontract per slice maakt `architect-api-contracts`).
-   - P2: `architect-componentontwerp`, met `uml-sequence-diagrams` en bij een eigen database `architect-database`.
-   - P3: `architect-modeling` met `uml-domain-modelling`, `uml-sequence-diagrams`, `uml-class-diagram` en `architect-database`.
-   - Elk profiel: `architect-architecture-choice`, `architect-vertical-slices`, `architect-api-contracts`, `architect-conventions`, `architect-implementation-plan`.
-5. **Groeisignalen:** (1) bedrijfsregels met toestanden die het platform niet dekt; (2) eigen gegevens met relaties buiten het contentmodel; (3) meer maatwerkcode dan configuratie; (4) koppelingen met transacties. Het profiel wijzigt alleen naar zwaarder (P1 → P2 → P3) en via een uitbreiding: een nieuw profiel-ADR dat het oude vervangt, akkoord van de gebruiker en de documenten van het nieuwe profiel met hun eigen akkoord. Zijn de use cases licht, dan brengt Socrates ze naar de volledige vorm.
-6. **Bestaande regels per profiel:** het databaseontwerp (`architect-database`) volledig voor P3, bij P2 alleen bij een eigen database, bij P1 niet; de kern vooraf volledig ontwerpen voor P3; de gebruiker keurt API-contracten goed (bij P1 het templatecontract); Socrates maakt de use cases en Atlas toetst ze, bij P1 in lichte vorm.
+## Content
+1. **The choice in two questions.** Does a standard platform meet the requirements through configuration, theme and plugins? Yes → P1. If not: is there business logic with own rules and states? Yes → P3, no → P2. A CMS configured in code with a component frontend (e.g. Payload) is P2. Choose on criteria, not technology.
+2. **Project type signals:** kind and number of pages, business logic, own data, integrations, who manages content, expected growth.
+3. **Products per profile:** the producttabel (above), also at a new project's first design. P1 and P2 have one technical document in the akkoord on the profile's technical design, P3 four.
+4. **Skills per profile:**
+   - P1: `architect-cms-configuratie` (the contentmodel; `architect-api-contracts` makes the templatecontract per slice).
+   - P2: `architect-componentontwerp`, with `uml-sequence-diagrams` and, with an own database, `architect-database`.
+   - P3: `architect-modeling` with `uml-domain-modelling`, `uml-sequence-diagrams`, `uml-class-diagram` and `architect-database`.
+   - Every profile: `architect-architecture-choice`, `architect-vertical-slices`, `architect-api-contracts`, `architect-conventions`, `architect-implementation-plan`.
+5. **Growth signals:** (1) business rules with states the platform doesn't cover; (2) own data with relations outside the contentmodel; (3) more custom code than configuration; (4) integrations with transactions. The profile only changes to heavier (P1 → P2 → P3), via an extension: a new profile-ADR replacing the old, user akkoord, and the new profile's documents with their own akkoord. If the use cases are light, Socrates brings them to full form.
+6. **Existing rules per profile:** database design (`architect-database`) fully for P3, for P2 only with an own database, not for P1; design the core fully upfront for P3; the user approves API contracts (P1: the templatecontract); Socrates makes the use cases and Atlas checks them, light form for P1.
 
-## Kwaliteitscriteria
-Elk profiel noemt per product verplicht, optioneel of n.v.t.; de groeisignalen zijn toetsbaar; de tabel is gelijk aan de producttabel van het project.
+## Quality criteria
+Each profile names per product verplicht, optioneel or n.v.t.; growth signals are testable; the table equals the project's producttabel.
 
-## Afhankelijkheden
-Geen. Gebruikt door `requirements-analysis`, `architect-architecture-choice`, `architect-cms-configuratie`, `architect-componentontwerp`, `paginalijst-en-paginabrieven` en de aanroeper.
+## Dependencies
+None. Used by `requirements-analysis`, `architect-architecture-choice`, `architect-cms-configuratie`, `architect-componentontwerp`, `paginalijst-en-paginabrieven` and the caller.
 
-## Voorbeeld
-De site van een bakkerij met 12 contentpagina's in 3 paginatypen, content beheerd door de klant, geen eigen regels: vraag 1 ja, dus P1. Een webshop met eigen kortingsregels en een levenscyclus van bestellingen: vraag 1 nee, vraag 2 ja, dus P3.
+## Example
+A bakery site with 12 content pages in 3 paginatypen, content managed by the client, no own rules: question 1 yes, so P1. A webshop with own discount rules and an order lifecycle: question 1 no, question 2 yes, so P3.
 
-## Omvang
-Klein houden: alleen de tabel, de vragen en de signalen. De werkwijzen staan in de skills per profiel.
+## Size
+Keep small: only the table, questions and signals. Procedures live in the per-profile skills.

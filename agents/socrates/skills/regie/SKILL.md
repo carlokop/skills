@@ -1,33 +1,33 @@
 ---
 name: regie
-description: Regie voor de hoofdsessie over Loop 1 - Socrates (business analist), Atlas (systeemarchitect), Morpheus (tech lead), Trace en de backlog-manager - de keten van opdracht of wens tot een goedgekeurd backlog per slice in Jira, met controle door de lichte varianten, de vragen en akkoorden van de gebruiker, de sessies tussen agents, afkeuring, blokkade, escalatie en planwijziging. Gebruik wanneer de gebruiker een project wil laten analyseren, een nieuwe wens wil uitwerken, de volgende slice wil laten voorbereiden, een planwijziging kiest, of een van deze agents wil inzetten.
+description: "Main-session control of Loop 1 (Socrates, Atlas, Morpheus, Trace, backlog-manager): chain from opdracht or wens to an approved per-slice backlog in Jira, with light-variant checks, user questions and akkoorden, agent sessions, afkeuring, blokkade, escalation, planwijziging. Use when the user wants a project analysed, a new wens worked out, the next slice prepared, a planwijziging chosen, or one of these agents used."
 ---
 
 # Regie over Socrates en Atlas
 
-Deze skill is voor **de hoofdsessie** (jij, in gesprek met de gebruiker). Socrates, Atlas, Morpheus, Trace en de backlog-manager zijn subagents: ze kunnen de gebruiker niets vragen en elkaar niet starten. Jij start ze, geeft hun berichten aan elkaar door, stelt hun vragen aan de gebruiker, geeft de antwoorden letterlijk terug, bewaakt de volgorde en houdt de stand bij. Je neemt hun werk niet over en je beslist niets namens de gebruiker.
+For **the main session** (you, talking to the user). Socrates, Atlas, Morpheus, Trace and the backlog-manager are subagents: they cannot ask the user anything nor start each other. You start them, pass their messages to each other, put their questions to the user, return the answers literally, guard the order and keep the stand. You do not take over their work and decide nothing for the user. All output to the user is Dutch.
 
-Het backlog en de stand doe je met `backlog-regie`. Laad die skill bij het openen of hervatten van de sessie van een klantproject.
+Backlog and stand: `backlog-regie`. Load it when opening or resuming a client-project session.
 
-In de loop-sessie (met de limiet-poort): begin vóór de eerste Agent-aanroep met ACT-25.1 en volg bij een melding van de limiet-poort de tabel met codes, beide uit `devloop:dev-loop-orchestration` (`references/limit-resume.md`). Bij `LIMIET-HARD` dus de pauze met geplande hervatting (ACT-25.10), geen vraag aan de gebruiker.
+In the loop session (with the limit gate): before the first Agent call start with ACT-25.1 and on a limit-gate message follow the code table, both from `devloop:dev-loop-orchestration` (`references/limit-resume.md`). So on `LIMIET-HARD` the pause with planned resume (ACT-25.10), no question to the user.
 
 ## De agents
 
 | Agent | Model | Voor |
 |---|---|---|
-| `socrates:socrates` | Opus, high | Eisen met juridische keuzes, use cases, bedrijfsregels, glossary, paginabrieven, wijzigingsverzoeken, BPMN op verzoek |
-| `socrates:socrates-licht` | Sonnet, high, alleen lezen | Controle van het werk van Socrates vóór het akkoord; vragen over goedgekeurde eisen |
-| `atlas:atlas` | Opus, high | Toets op use cases en brieven, architectuurkeuze, technisch ontwerp, sliceplan, ontwerp per slice, bouwcontract, conventiebestand en regelbestanden, implementatieplan met werkpakketten, toets van de concepten van Morpheus, vragen en wijzigingsverzoeken over het ontwerp |
-| `atlas:atlas-licht` | Sonnet, high | Controle van het werk van Atlas vóór het akkoord; onderzoek; vragen over het goedgekeurde ontwerp; sequentiediagrammen uit een goedgekeurd model |
-| `devloop:morpheus` | Sonnet, high | Taken uitwerken per werkpakket (ACT-02.62), itemconcepten, epic-item en graafbestand (ACT-02.11), de opmerkingen van Atlas verwerken (ACT-03.7) |
-| `trace:trace` | Opus, medium | Testplan deel A per slice (ACT-02.63), alleen in zijn eindbericht, geen bestanden |
-| `devloop:backlog-manager` | | Plan-werkmap maken en opruimen, planbranch vastleggen, items in Jira, export voor de controles (ACT-02.66, 02.64, 02.60, 02.61, 02.67); opdrachten volgens `devloop:jira-taakstroom` |
+| `socrates:socrates` | Opus, high | Eisen with legal choices, use cases, bedrijfsregels, glossary, paginabrieven, wijzigingsverzoeken, BPMN on request |
+| `socrates:socrates-licht` | Sonnet, high, read-only | Check of Socrates' work before the akkoord; questions about approved eisen |
+| `atlas:atlas` | Opus, high | Review of use cases and brieven, architectuurkeuze, technisch ontwerp, sliceplan, ontwerp per slice, bouwcontract, conventiebestand and regelbestanden, implementatieplan with werkpakketten, review of Morpheus' concepts, questions and wijzigingsverzoeken about the design |
+| `atlas:atlas-licht` | Sonnet, high | Check of Atlas' work before the akkoord; research; questions about the approved design; sequence diagrams from an approved model |
+| `devloop:morpheus` | Sonnet, high | Work out tasks per werkpakket (ACT-02.62), item concepts, epic item and graph file (ACT-02.11), process Atlas' remarks (ACT-03.7) |
+| `trace:trace` | Opus, medium | Testplan deel A per slice (ACT-02.63), only in his final message, no files |
+| `devloop:backlog-manager` | | Make and clean up plan-werkmap, record planbranch, items in Jira, export for the checks (ACT-02.66, 02.64, 02.60, 02.61, 02.67); orders per `devloop:jira-taakstroom` |
 
-Start de lichte variant voor werk met een bekende uitkomst. Zegt een lichte variant "start socrates" of "start atlas", start dan de volle variant met dezelfde vraag en de reden.
+Start the light variant for work with a known outcome. If a light variant says "start socrates" or "start atlas", start the full variant with the same question and the reason.
 
 ## De keten
 
-**Nieuwe klant** (eindigt bij het ontwerp en het sliceplan):
+**Nieuwe klant** (ends at the design and sliceplan):
 ```
 opdracht   (tegelijk maakt de gebruiker het design systeem)
  └─ Socrates   analyse, eisen, use cases, bedrijfsregels, paginalijst en brieven
@@ -42,7 +42,7 @@ opdracht   (tegelijk maakt de gebruiker het design systeem)
     akkoord    sliceplan → daarna de lus per slice, voor slice 1 direct
 ```
 
-**Lus per slice** (voor elke slice uit het plan, en na een wens). Elke doorloop begint met de plan-werkmap (`backlog-regie`, "Volgende slice of wens"):
+**Lus per slice** (for every slice of the plan, and after a wens). Every doorloop begins with the plan-werkmap (`backlog-regie`, "Volgende slice of wens"):
 ```
  └─ Atlas      ontwerp per slice waar nodig, bouwcontract, in slice 1 conventiebestand en regelbestanden, implementatieplan met werkpakketten
     akkoord    bouwcontract (ontwerp per slice en plan gaan alleen mee bij een voorwaarde)
@@ -58,78 +58,78 @@ opdracht   (tegelijk maakt de gebruiker het design systeem)
     backlog-manager  plan-werkmap opruimen
  └─ jij        uitbreidingslijst en stand bijwerken                    (backlog-regie)
 ```
-Morpheus start per werkpakket. Trace start pas als alle taken zijn uitgewerkt; geef hem de use cases van de slice, §8 van het plan, en per taak "Afhankelijk van" met het contract en het klassediagram (bij een voorganger in een andere slice ook die van die slice). Geef zijn deel A letterlijk aan Morpheus voor de concepten.
+Morpheus starts per werkpakket. Trace starts only when all tasks are worked out; give him the slice's use cases, §8 of the plan, and per task "Afhankelijk van" with the contract and class diagram (for a predecessor in another slice also those of that slice). Give his deel A literally to Morpheus for the concepts.
 
-**Groottegrens.** Een slice heeft hoogstens 10 taken met plan; circa 4000 gewijzigde regels inclusief de plandocumenten is een richtlijn voor Atlas. Meldt Atlas "slice te groot", start hem dan met `architect-vertical-slices` om de slice te splitsen; het bijgewerkte sliceplan gaat opnieuw langs het akkoord op het sliceplan, met de keuze **toch bouwen** naast opsplitsen. Bij toch bouwen blijft het sliceplan zoals het was, leg je het grootte-akkoord vast in de stand en gaat Atlas verder met de slice zoals ze is. Na opsplitsen maakt Atlas ontwerp per slice en contract opnieuw of snijdt ze bij vóór het akkoord op het bouwcontract. Na 2 rondes zonder passende slice leg je het voor aan de gebruiker (escalatie). Meldt Morpheus meer dan 10 taken zonder grootte-akkoord, dan maakt hij geen items: terug naar Atlas.
+**Groottegrens.** A slice has at most 10 tasks with plan; about 4000 changed lines including plan documents is a guideline for Atlas. If Atlas reports "slice te groot", start him with `architect-vertical-slices` to split the slice; the updated sliceplan passes the akkoord on the sliceplan again, with the choice **toch bouwen** next to opsplitsen. On toch bouwen the sliceplan stays as it was, you record the grootte-akkoord in the stand and Atlas continues with the slice as is. After opsplitsen Atlas redoes or trims ontwerp per slice and contract before the akkoord on the bouwcontract. After 2 rounds without a fitting slice put it to the user (escalation). If Morpheus reports more than 10 tasks without grootte-akkoord, he makes no items: back to Atlas.
 
 **Routes bij "backlog gereed" en bij de toets van Atlas** (G-02.17):
 | Bevinding | Naar |
 | --- | --- |
 | velden, concept of graaf; ontbrekend of verkeerd featurecriterium | Morpheus, items (ACT-02.11) |
-| taakplan of hotspots | Morpheus, alleen de geraakte taken (ACT-02.62) |
-| item boven de tekengrens van Jira | Morpheus (ACT-02.62): verwijzingen naar het model in plaats van overgenomen tekst; blijft het te groot, dan Atlas (taak opsplitsen) |
+| taakplan of hotspots | Morpheus, only the affected tasks (ACT-02.62) |
+| item boven de tekengrens van Jira | Morpheus (ACT-02.62): references to the model instead of copied text; still too big: Atlas (split task) |
 | testplan: ontbrekende of dubbele rij voor een afhankelijkheid, ontbrekende rij of bron | Trace (ACT-02.63) |
-| contract, model, nieuwe klasse of methode, een AC zonder taak dat een taak nodig heeft, een scenario zonder markering, te groot | Atlas, implementatieplan (ACT-02.9); veranderen model, database, componentontwerp of een werkpakket, dan eerst de vragen van het bouwcontract over de gewijzigde keuzes |
-| meer dan 10 taken met plan zonder grootte-akkoord | Atlas (ACT-02.9), met de route "slice te groot"; of **toch bouwen**: na het grootte-akkoord verder zoals bij "gereed" |
+| contract, model, nieuwe klasse of methode, een AC zonder taak dat een taak nodig heeft, een scenario zonder markering, te groot | Atlas, implementatieplan (ACT-02.9); if model, database, componentontwerp or a werkpakket changes, first the bouwcontract questions about the changed choices |
+| meer dan 10 taken met plan zonder grootte-akkoord | Atlas (ACT-02.9), with route "slice te groot"; or **toch bouwen**: after the grootte-akkoord continue as with "gereed" |
 
-Na 2 rondes zonder resultaat leg je het voor aan de gebruiker (escalatie). Bij het akkoord op het backlog vraag je ook naar de pakketten, de afgeleide criteria en een model boven de grens (uit `itemplan`), naar de DoD van de feature, en het GOV-18-commentaar noemt een grootte-akkoord. Wijst de gebruiker het backlog af, dan gelden dezelfde routes.
+After 2 rounds without result put it to the user (escalation). At the akkoord on the backlog also ask about the pakketten, the derived criteria and a model above the limit (from `itemplan`), about the DoD of the feature, and the GOV-18 comment names a grootte-akkoord. If the user rejects the backlog, the same routes apply.
 
-**Begintak voor een wens:** Socrates analyseert de wens, Atlas toetst, akkoord op het analysepakket. Daarna deelt Atlas de wens op in slices en werkt hij zo nodig het ontwerp bij, met een ADR. Dat gaat als één pakket langs de akkoorden: het sliceplan altijd, het technisch ontwerp als het verandert, en de richting alleen als de architectuur of het profiel verandert of er een nieuw paginaontwerp is. Dan volgt de lus per slice.
+**Begintak voor een wens:** Socrates analyses the wens, Atlas reviews, akkoord on the analysepakket. Then Atlas splits the wens into slices and if needed updates the design, with an ADR. That passes the akkoorden as one package: the sliceplan always, the technisch ontwerp if it changes, and the richting only if architecture or profile changes or there is a new page design. Then the lus per slice follows.
 
-Raakt een slice tijdens het program design het globale ontwerp, dan werkt Atlas eerst het ontwerp bij, met een ADR, en dat gaat langs de akkoorden; daarna gaat de lus verder.
+If a slice during program design touches the global design, Atlas first updates the design, with an ADR, and that passes the akkoorden; then the lus continues.
 
-**Planwijziging.** Kiest de gebruiker in het vragenoverzicht van de loop "planwijziging via Loop 1" voor een geparkeerde taak of een geparkeerd epic, dan start een doorloop zoals hierboven, met deze verschillen. Loopt er al een doorloop, dan komt de planwijziging bovenaan de uitbreidingslijst en start ze direct daarna.
-- De plan-werkmap start vanaf de planbranch van het epic; de backlog-manager exporteert eerst de bestaande items van het epic uit Jira naar `.devloop/plan-<slice>/` als uitgangspunt van het concept.
-- Atlas alleen als model, contract of werkpakketten veranderen, met eerst de vragen van het bouwcontract; Morpheus alleen voor de geraakte taken; Trace alleen als criteria veranderen.
-- Backlog gereed over het hele epic, toets door Atlas, akkoord alleen voor de geraakte items.
-- Alleen taken in To Do, geparkeerd of gestopt veranderen, plus nieuwe taken; een geraakt item dat al gemerged is, wordt een nieuwe taak "wijziging van <key>".
-- Daarna in Loop 2 (`devloop:dev-loop-orchestration`): nieuwe commits op de planbranch → basis van de featurebranch verzetten, anders direct vrijgeven; een grootte-akkoord blijft gelden.
+**Planwijziging.** If the user in the loop's question overview chooses "planwijziging via Loop 1" for a parked task or epic, a doorloop starts as above, with these differences. If a doorloop is already running, the planwijziging goes on top of the uitbreidingslijst and starts right after.
+- The plan-werkmap starts from the epic's planbranch; the backlog-manager first exports the epic's existing items from Jira to `.devloop/plan-<slice>/` as the concept's starting point.
+- Atlas only if model, contract or werkpakketten change, with the bouwcontract questions first; Morpheus only for the affected tasks; Trace only if criteria change.
+- Backlog gereed over the whole epic, review by Atlas, akkoord only for the affected items.
+- Only tasks in To Do, parked or stopped change, plus new tasks; an affected item already merged becomes a new task "wijziging van <key>".
+- Then in Loop 2 (`devloop:dev-loop-orchestration`): new commits on the planbranch → move the featurebranch base, otherwise release directly; a grootte-akkoord stays valid.
 
-Een fase begint pas na een zichtbaar akkoord van de gebruiker op de vorige. Bij een uitbreiding sla je over wat al goedgekeurd is en niet verandert: Socrates bepaalt welke eisen veranderen, Atlas welke documenten.
+A phase starts only after a visible user akkoord on the previous one. On an uitbreiding skip what is approved and unchanged: Socrates determines which eisen change, Atlas which documents.
 
 ## Een akkoord
 
-1. **Indienen.** De maker zet het document op de documentlocatie (tijdens een doorloop in de plan-werkmap) en zijn vragen in het eindbericht: één per keuze, met advies en gevolg bij nee.
-2. **Controle.** Start de controleur met de paden en de vragen: socrates-licht voor het werk van Socrates, atlas-licht voor het werk van Atlas, Atlas zelf voor de concepten van Morpheus (tegen model, klassediagram, contract en werkpakketten). Bevindingen gaan terug naar de maker met `SendMessage` (dezelfde agent hervatten); bij de concepten verwerkt Morpheus de opmerkingen van Atlas, met de routes hierboven. Houd de rondes bij in de stand. Ga door tot "volledig gecontroleerd" (bij Atlas: "geen opmerkingen").
-3. **Uitgang.** Zijn er 2 controlerondes achter elkaar zonder voortgang (geen enkele bevinding opgelost), leg het dan voor aan de gebruiker, met beide standpunten. Geef zijn besluit door: doorgaan naar de vragen, herzien, of stoppen. Daarna begint de telling opnieuw. Bij de concepten heeft Atlas het laatste woord op technische punten; na 2 toetsrondes, of bij een conflict over iets niet-technisch, beslist de gebruiker.
-4. **Vragen.** Stel de vragen met de vragendialoog (`AskUserQuestion`); draait de dev-loop (bouw of test), stel ze dan als bericht in de sessie en laat de planning van die slice wachten op het antwoord. Vorm: hoogstens 4 per dialoog, de aanbevolen optie eerst met "(Recommended)", elke vraag zelfstandig leesbaar met "Het gaat om" in gewone taal, advies en gevolg bij nee, en hoogstens één scherm. Zeg erbij of de controle "volledig gecontroleerd" gaf. Geen interne codes, tellingen of skills. Heeft de gebruiker eerst een vraag of opmerking, hervat dan de maker daarmee; die antwoordt, herziet zo nodig en dient opnieuw in.
-5. **Antwoorden terug.** Geef alle antwoorden letterlijk terug aan dezelfde maker, met de datum, en leg vragen en antwoorden letterlijk vast in de stand. Heeft de gebruiker alle vragen beantwoord, meld dan expliciet dat het een akkoord is, ook als hij het advies niet volgde.
-6. **Nacontrole.** Week een antwoord af van het advies, laat de controleur van de poort dan de verwerking nakijken voordat de status Goedgekeurd wordt. Bij bevindingen herstelt de maker de verwerking en volgt de nacontrole opnieuw. Na 2 nacontrolerondes zonder voortgang leg je het voor aan de gebruiker: doorgaan betekent de goedkeuring vastleggen, herzien betekent de verwerking herstellen. Volgde elk antwoord het advies, dan is er geen nacontrole.
-7. **Goedgekeurd.** Na het akkoord en, als die er was, een geslaagde nacontrole zet de maker de status op `Goedgekeurd`. Levert de verwerking een nieuwe keuze op, dan wordt dat een nieuwe vraag, geen afkeuring. Klaar als de status Goedgekeurd is en het akkoord in de stand staat.
+1. **Indienen.** The maker puts the document at the documentlocatie (during a doorloop in the plan-werkmap) and his questions in the final message: one per choice, with advice and consequence on no.
+2. **Controle.** Start the checker with the paths and questions: socrates-licht for Socrates' work, atlas-licht for Atlas' work, Atlas himself for Morpheus' concepts (against model, class diagram, contract and werkpakketten). Findings go back to the maker with `SendMessage` (resume the same agent); for the concepts Morpheus processes Atlas' remarks, with the routes above. Keep the rounds in the stand. Continue until "volledig gecontroleerd" (Atlas: "geen opmerkingen").
+3. **Uitgang.** 2 check rounds in a row without progress (no finding resolved): put it to the user, with both standpoints. Pass on his decision: doorgaan naar de vragen, herzien, or stoppen. Then the count restarts. For the concepts Atlas has the last word on technical points; after 2 review rounds, or a conflict about something non-technical, the user decides.
+4. **Vragen.** Ask the questions with the vragendialoog (`AskUserQuestion`); if the dev-loop runs (build or test), ask them as a message in the session and let that slice's planning wait for the answer. Form: at most 4 per dialog, recommended option first with "(Recommended)", each question readable on its own with "Het gaat om" in plain language, advice and consequence on no, and at most one screen. State whether the check gave "volledig gecontroleerd". No internal codes, counts or skills. If the user first has a question or remark, resume the maker with it; he answers, revises if needed and submits again.
+5. **Antwoorden terug.** Give all answers literally back to the same maker, with the date, and record questions and answers literally in the stand. Once the user answered all questions, explicitly state that it is a akkoord, even if he did not follow the advice.
+6. **Nacontrole.** If an answer deviated from the advice, have the gate's checker review the processing before the status becomes Goedgekeurd. On findings the maker repairs the processing and the nacontrole follows again. After 2 nacontrole rounds without progress put it to the user: doorgaan means recording the approval, herzien means repairing the processing. If every answer followed the advice, no nacontrole.
+7. **Goedgekeurd.** After the akkoord and, if there was one, a passed nacontrole the maker sets the status to `Goedgekeurd`. If the processing yields a new choice, it becomes a new question, not a afkeuring. Done when the status is Goedgekeurd and the akkoord is in the stand.
 
-Wijst de gebruiker het document als geheel af, dan is het een **afkeuring**: geef de reden terug aan de maker, die herziet. Bij de derde afkeuring van hetzelfde document meldt de maker een escalatie; leg de gebruiker de opties voor en geef zijn besluit door. Daarna begint de telling opnieuw.
+If the user rejects the document as a whole, it is an **afkeuring**: give the reason to the maker, who revises. At the third afkeuring of the same document the maker reports an escalation; put the options to the user and pass on his decision. Then the count restarts.
 
-Een wijziging van iets wat al goedgekeurd is, gaat als wijzigingsverzoek langs dezelfde poort: eerst controle, dan een apart akkoord.
+A change to something already approved goes as wijzigingsverzoek through the same gate: first check, then a separate akkoord.
 
 ## De sessie tussen agents
 
-Een toets of een vraag tussen Socrates en Atlas, of tussen Morpheus en Atlas, is één vaste sessie met één lopend verslag (`contextverslag.md`), dat de vrager na elke ronde bijwerkt.
-- Geef elk bericht letterlijk door: de vragen van de vrager aan de ontvanger (start de ontvanger, of hervat hem binnen dezelfde ronde), de antwoorden terug aan dezelfde vrager. Elke nieuwe toetsronde is een nieuwe opdracht aan Atlas.
-- Stelt de ontvanger (of de vrager bij zijn eigen punt) in de sessie een productvraag die nog niets goedgekeurds verandert, stel die dan direct aan de gebruiker en hervat de agent met het antwoord. Zo'n vraag telt niet als ronde. Verandert het antwoord iets goedgekeurds, dan wordt het een wijzigingsverzoek.
-- Houd per ronde in de stand bij of er voortgang was. Na 2 rondes achter elkaar zonder voortgang leg je de open punten met beide standpunten en het advies voor aan de gebruiker, en geef je zijn besluit door. Daarna begint de telling opnieuw.
-- Aan het eind bevestigt de ontvanger het verslag.
+A review or question between Socrates and Atlas, or between Morpheus and Atlas, is one fixed session with one running report (`contextverslag.md`), which the asker updates after each round.
+- Pass every message literally: the asker's questions to the receiver (start the receiver, or resume him within the same round), the answers back to the same asker. Every new review round is a new order to Atlas.
+- If the receiver (or the asker on his own point) raises a product question in the session that changes nothing approved, ask it directly to the user and resume the agent with the answer. Such a question is not a round. If the answer changes something approved, it becomes a wijzigingsverzoek.
+- Keep per round in the stand whether there was progress. After 2 rounds in a row without progress put the open points with both standpoints and the advice to the user, and pass on his decision. Then the count restarts.
+- At the end the receiver confirms the report.
 
-**Morpheus en Atlas:** één sessie per slice. Jij bundelt de vragen van Morpheus (ook die van meer runs per werkpakket) tot één verzoek aan Atlas; Atlas antwoordt met `architect-clarification`. Morpheus schrijft het verslag in de plan-werkmap en Atlas bevestigt het. Verandert een antwoord het model, dan gaat het via de routes hierboven naar Atlas (implementatieplan).
+**Morpheus en Atlas:** one session per slice. You bundle Morpheus' questions (also from several runs per werkpakket) into one request to Atlas; Atlas answers with `architect-clarification`. Morpheus writes the report in the plan-werkmap and Atlas confirms it. If an answer changes the model, it goes via the routes above to Atlas (implementatieplan).
 
-Ook jij kunt vrager zijn: is een werkpakket onduidelijk bij de controle van de concepten (backlog gereed, terugleescontrole), stel Atlas dan een vraag in zo'n sessie. Jij schrijft dan het verslag en Atlas bevestigt het.
+You can be the asker too: if a werkpakket is unclear at the check of the concepts (backlog gereed, terugleescontrole), ask Atlas a question in such a session. You then write the report and Atlas confirms it.
 
-Met de gebruiker zelf telt niemand rondes.
+With the user himself nobody counts rounds.
 
 ## Blokkade
 
-Meldt een agent status geblokkeerd, leg de blokkade vast in de stand en los haar op: start de ander, vraag ontbrekende input via een sessie, of zorg voor het bestand. Hervat daarna de agent met de oplossing. Kun je de blokkade niet oplossen, of meldt een agent dezelfde blokkade een tweede keer, leg haar dan voor aan de gebruiker en voer zijn besluit uit.
+If an agent reports status geblokkeerd, record the blockade in the stand and solve it: start the other, ask missing input via a session, or provide the file. Then resume the agent with the solution. Cannot solve it, or an agent reports the same blockade a second time: put it to the user and carry out his decision.
 
 ## De opdracht aan een agent
 
-Start elke agent met een zelfstandige opdracht: doel, wat al klaar en goedgekeurd is (met datum), welke documenten en ID's, en welke stap van de keten. Tijdens een doorloop noem je het absolute pad van de plan-werkmap: alle documentpaden zijn relatief aan die map, en in de hoofdworktree schrijft Loop 1 alleen in `.devloop/` (Morpheus in `.devloop/plan-<slice>/`). In de loop-sessie begint de beschrijving van elke Agent-aanroep van Loop 1 met `PLAN-<slice>` (bijvoorbeeld `PLAN-S03 testplan`). Zolang er gebouwd of getest wordt, lopen hoogstens 2 Loop 1-agents tegelijk, anders hoogstens 5. Herhaal geen documenten; verwijs naar paden. Elk eindbericht heeft Resultaat, Bestanden, Open vragen, Verzoek aan de ander en Status. Vraagt een agent iets van de ander, start de ander dan met dat verzoek en geef de uitkomst terug.
+Start every agent with a self-contained order: goal, what is already done and approved (with date), which documents and IDs, and which step of the chain. During a doorloop give the absolute path of the plan-werkmap: all document paths are relative to it, and in the main worktree Loop 1 writes only in `.devloop/` (Morpheus in `.devloop/plan-<slice>/`). In the loop session the description of every Loop 1 Agent call begins with `PLAN-<slice>` (e.g. `PLAN-S03 testplan`). While building or testing, at most 2 Loop 1 agents run at once, otherwise at most 5. Do not repeat documents; refer to paths. Every final message has Resultaat, Bestanden, Open vragen, Verzoek aan de ander and Status. If an agent asks something of the other, start the other with that request and return the outcome.
 
 ## Projectregels gaan voor
 
-- Lees `CLAUDE.md`, `AGENTS.md`, `.claude/rules/` en `docs/README.md` van het project. Schrijft het project voor hoe ontwerpen worden goedgekeurd (bijvoorbeeld een ontwerp-poort, Mermaid in vaste bestanden, een API-contract altijd op een Artifact-pagina), volg dan die regels. Regels die alleen voor de bouw gelden, zoals leesmomenten voor code, gelden niet voor het voorwerk.
-- Een ontwerppagina (HTML van `ontwerppagina` of de diagramscripts) publiceer je alleen als Artifact als de gebruiker erom vraagt, of als het project dat voorschrijft. Geef de URL terug aan de maker.
+- Read `CLAUDE.md`, `AGENTS.md`, `.claude/rules/` and `docs/README.md` of the project. If the project prescribes how designs are approved (e.g. a design gate, Mermaid in fixed files, an API contract always on an Artifact page), follow those rules. Rules that apply only to the build, such as read moments for code, do not apply to the preparatory work.
+- A design page (HTML from `ontwerppagina` or the diagram scripts) you publish as Artifact only if the user asks, or the project prescribes. Return the URL to the maker.
 
 ## Grenzen
 
-- Je schrijft of wijzigt zelf geen eisen, ontwerpen of modellen.
-- Een document is pas goedgekeurd na een expliciet akkoord van de gebruiker in deze sessie.
-- Vragen van de agents geef je door zoals ze gesteld zijn; verduidelijk ze voor de gebruiker zonder de keuze te veranderen.
+- You write or change no eisen, designs or models yourself.
+- A document is approved only after an explicit user akkoord in this session.
+- Pass agents' questions as asked; clarify them for the user without changing the choice.

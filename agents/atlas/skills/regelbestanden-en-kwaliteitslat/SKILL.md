@@ -1,14 +1,16 @@
 ---
 name: regelbestanden-en-kwaliteitslat
-description: Stelt CONSTRAINTS.md (kwaliteitslat en definition of done), CLAUDE.md en AGENTS.md van het klantproject op, of werkt ze bij. Gebruik bij slice 1 direct na het conventiebestand (`architect-conventions`), en bij een wens of slice met een nieuwe NFR of afspraak.
+description: Creates or updates the client project's CONSTRAINTS.md (kwaliteitslat and definition of done), CLAUDE.md and AGENTS.md. Use in slice 1 right after the conventiebestand (`architect-conventions`), and for a wens or slice with a new NFR or agreement.
 ---
 
 # Regelbestanden en kwaliteitslat
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+Output to the user is Dutch.
 
-## Doel
-De bouwsessies van het project krijgen hun regels: `CONSTRAINTS.md` met de kwaliteitslat en de definition of done, een korte `CLAUDE.md`, en `AGENTS.md` met de werkregels voor de bouw. Elke afspraak staat op één plek:
+> The paths in this skill are the default. If the project prescribes other places (CLAUDE.md, AGENTS.md, docs/README.md), follow the project.
+
+## Goal
+Give the project's build sessions their rules: `CONSTRAINTS.md` with the kwaliteitslat and definition of done, a short `CLAUDE.md`, and `AGENTS.md` with the build work rules. Every agreement lives in one place:
 
 | Bestand | Bevat |
 | --- | --- |
@@ -18,50 +20,50 @@ De bouwsessies van het project krijgen hun regels: `CONSTRAINTS.md` met de kwali
 | `CLAUDE.md` (root) | de commands, de indeling van `docs/`, en verwijzingen met een vast leesmoment |
 
 ## Trigger
-- Slice 1 bij het eerste ontwerp van een nieuw project: direct na `architect-conventions`, vóór het implementatieplan.
-- Bijwerken: bij het bijwerken van het globale ontwerp of het ontwerp per slice, als een wens of slice een nieuwe NFR of afspraak meebrengt.
+- Slice 1 at a new project's first design: right after `architect-conventions`, before the implementatieplan.
+- Update: when updating the global design or design per slice, if a wens or slice brings a new NFR or agreement.
 
 ## Input
-De goedgekeurde NFR's, het conventiebestand, het technisch ontwerp en de architectuurkeuze met de ADR's (daar komen de commands vandaan), en de bestaande `CLAUDE.md`, `AGENTS.md` en `CONSTRAINTS.md` als die er zijn.
+Approved NFRs, the conventiebestand, the technical design and the architecture choice with ADRs (the commands come from there), and the existing `CLAUDE.md`, `AGENTS.md` and `CONSTRAINTS.md` if present.
 
 ## Output
-De drie bestanden in de root van de klantrepo, en hun paden in je eindbericht.
+The three files in the client repo's root, and their paths in your final message.
 
-## Werkwijze
-1. **Lees de bestaande bestanden.** Bestaat een bestand al (bijvoorbeeld van de gebruiker), dan vul je het aan en vervang je niets. Wil je een bestaande regel wijzigen, of botst een bestaande regel met een goedgekeurde NFR, dan wordt dat een open vraag aan de gebruiker in je eindbericht (`vragen-en-akkoordrondes`), zodat de lat niet stilzwijgend zakt.
-2. **`CONSTRAINTS.md`** met `constraint-driven-development`, zonder interview. Elke grens komt uit een goedgekeurde NFR (noem het ID); zonder NFR geldt de vloer van de skill (meten en vasthouden). Een ontbrekend getal dat ertoe doet, wordt een open vraag met advies. Neem de definition of done per taak op.
-3. **`AGENTS.md`** met werkregels voor de bouw die niet aan één tool gebonden zijn:
-   - Alleen de gebruiker of de backlog-manager van de dev-loop verandert de status van een taak in Jira na To Do (In Progress, Tests, In Review, Klaar voor merge, Done).
-   - Een implementatievraag of een vraag over het ontwerp gaat naar Atlas.
-   - Een vraag over een eis of paginabrief gaat naar Socrates.
-   - Een nieuw component zonder goedgekeurd ontwerp is een vraag aan de ontwerper (nu de gebruiker).
-   - Een ontwerpafwijking die een reviewer ziet, gaat naar Atlas.
-   - De commands in `CLAUDE.md` zijn voorlopig; de eerste bouwsessie mag ze corrigeren, met een melding aan Atlas.
+## Steps
+1. **Read the existing files.** If a file already exists (e.g. from the user), add to it and replace nothing. To change an existing rule, or if an existing rule conflicts with an approved NFR, make it an open question to the user in your final message (`vragen-en-akkoordrondes`) so the bar doesn't silently drop.
+2. **`CONSTRAINTS.md`** with `constraint-driven-development`, no interview. Every limit comes from an approved NFR (name the ID); without NFR the skill's floor applies (measure and hold). A missing number that matters becomes an open question with advice. Include the definition of done per taak.
+3. **`AGENTS.md`** with build work rules not tied to one tool:
+   - Only the user or the dev-loop's backlog-manager changes a task's status in Jira after To Do (In Progress, Tests, In Review, Klaar voor merge, Done).
+   - An implementation question or a design question goes to Atlas.
+   - A question about an eis or paginabrief goes to Socrates.
+   - A new component without approved design is a question to the designer (now the user).
+   - A design deviation a reviewer sees goes to Atlas.
+   - The commands in `CLAUDE.md` are provisional; the first build session may correct them, with a notice to Atlas.
 
-   Verwijs naar het conventiebestand en `CONSTRAINTS.md` in plaats van hun inhoud te herhalen.
-4. **`CLAUDE.md`**, kort, met `context-engineering`:
-   - de commands (bouwen, testen, starten), gemarkeerd als voorlopig: afgeleid uit de gekozen techniek; de eerste bouwsessie mag ze corrigeren, met een melding aan Atlas;
-   - de indeling van `docs/`: gebruikersdocumentatie in `docs/user/`, de rest technisch;
-   - onder een kop "Voor de bouw" deze drie zinnen, letterlijk, met het echte pad van het conventiebestand:
+   Refer to the conventiebestand and `CONSTRAINTS.md` instead of repeating their content.
+4. **`CLAUDE.md`**, short, with `context-engineering`:
+   - the commands (build, test, start), marked provisional: derived from the chosen technique; the first build session may correct them, with a notice to Atlas;
+   - the layout of `docs/`: user documentation in `docs/user/`, the rest technical;
+   - under a heading "Voor de bouw" these three sentences, literally, with the conventiebestand's real path:
      - "Lees `AGENTS.md` bij de start van elke taak."
      - "Lees `<pad van het conventiebestand>` voordat je code schrijft."
      - "Lees `CONSTRAINTS.md` voordat je een taak afrondt."
 
-   Gebruik geen imports (`@pad`): `CLAUDE.md` verwijst alleen. Staat er al een import van de gebruiker, laat die dan staan.
-5. **Toets** de drie bestanden aan de kwaliteitscriteria. Klaar als elk criterium klopt en de paden en eventuele open vragen in je eindbericht staan.
+   Use no imports (`@pad`): `CLAUDE.md` only refers. If the user already has an import, leave it.
+5. **Check** the three files against the quality criteria. Done when every criterion holds and the paths and any open questions are in your final message.
 
-## Kwaliteitscriteria
-- Elke afspraak staat op één plek, volgens de tabel bij Doel.
-- `CLAUDE.md` heeft geen nieuwe import, en elk bestand waarnaar hij verwijst heeft het vaste leesmoment uit stap 4.
-- `CLAUDE.md` spreekt het voorwerk niet tegen: hij wordt ook in de hoofdsessie en waarschijnlijk bij Socrates en Atlas geladen. Documentlocaties en de indeling van `docs/` kloppen met die van het project.
-- Elk getal in `CONSTRAINTS.md` is herleidbaar tot een NFR of tot de vloer van de skill.
-- Een bestaande regel is aangevuld, niet vervangen; een gewenste wijziging, een ontbrekend getal of een botsing met een NFR staat als open vraag in je eindbericht.
+## Quality criteria
+- Every agreement is in one place, per the table at Goal.
+- `CLAUDE.md` has no new import, and every file it refers to has the fixed reading moment from step 4.
+- `CLAUDE.md` doesn't contradict the voorwerk (analysis and design): it is also loaded in the hoofdsessie and probably at Socrates and Atlas. Document locations and the layout of `docs/` match the project's.
+- Every number in `CONSTRAINTS.md` traces to an NFR or the skill's floor.
+- An existing rule is added to, not replaced; a wanted change, a missing number or a conflict with an NFR is an open question in your final message.
 
-## Controle
-Geen eigen akkoord. Atlas-licht controleert de bestanden licht vóór het akkoord op het bouwcontract (`ontwerp-controle`, rij "`CONSTRAINTS.md`, `CLAUDE.md`, `AGENTS.md`").
+## Check
+No own akkoord. Atlas-licht checks the files lightly before the akkoord on the bouwcontract (`ontwerp-controle`, row "`CONSTRAINTS.md`, `CLAUDE.md`, `AGENTS.md`").
 
-## Afhankelijkheden
-Eerst `architect-conventions`, dan deze skill. `vragen-en-akkoordrondes` (open vragen aan de gebruiker), `kort`, `constraint-driven-development` en `context-engineering` (zie "Regels bij algemene skills" in je instructies).
+## Dependencies
+First `architect-conventions`, then this skill. `vragen-en-akkoordrondes` (open questions to the user), `kort`, `constraint-driven-development` and `context-engineering` (see "Regels bij algemene skills" in your instructions).
 
-## Voorbeeld
-NFR-07 zegt "pagina's laden binnen 2 seconden op 4G". `CONSTRAINTS.md`: "LCP ≤ 2,0 s op het profiel Slow 4G (NFR-07)". Er is geen NFR voor testdekking, dus de vloer: "dekking meten en niet laten dalen". `CLAUDE.md` noemt `npm test` als voorlopig command, `docs/user/` voor gebruikersdocumentatie, en onder "Voor de bouw" de drie leesmomenten, met `docs/architecture/conventions.md` als pad.
+## Example
+NFR-07 says "pagina's laden binnen 2 seconden op 4G". `CONSTRAINTS.md`: "LCP ≤ 2,0 s op het profiel Slow 4G (NFR-07)". No NFR for test coverage, so the floor: "dekking meten en niet laten dalen". `CLAUDE.md` names `npm test` as provisional command, `docs/user/` for user documentation, and under "Voor de bouw" the three reading moments, with `docs/architecture/conventions.md` as path.

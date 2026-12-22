@@ -1,26 +1,26 @@
 ---
 name: uml-sequence-diagrams
-description: UML Sequence Diagrams: gebruik om de belangrijkste use cases uit te werken tot sequentiediagrammen: kies eerst met de gebruiker welke use cases relevant zijn, teken hoofdscenario en alternatieven met verantwoordelijkheden per laag. Levert .md met Mermaid plus interactief klikbaar artifact en vraagt goedkeuring.
+description: "Work out the key use cases as sequence diagrams: first select relevant use cases with the user, draw main scenario and alternatives with responsibilities per layer. Delivers .md with Mermaid plus clickable interactive artifact; asks approval."
 ---
 
-# UML sequentiediagrammen
+# UML sequence diagrams
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+Paths are defaults; if the project prescribes others (CLAUDE.md, AGENTS.md, docs/README.md), follow the project.
 
-Deze skill werkt de relevante use cases uit tot **sequentiediagrammen**. Ze is fase 3 van `architect-modeling` en kan ook los worden gebruikt voor één nieuwe use case (zie `architect-implementation-plan`). Communiceer in het Nederlands.
+Works out the relevant use cases as **sequence diagrams**. Phase 3 of `architect-modeling`; also usable alone for one new use case (see `architect-implementation-plan`). Output to the user is Dutch.
 
-Voorwaarde: goedgekeurde use cases en het domeinmodel. Het domeinmodel is intern en heeft geen eigen akkoord; je gebruikt het domeinmodel uit hetzelfde pakket. Ontbreekt het, gebruik dan eerst `uml-domain-modelling` (use cases: `uml-use-cases`).
+Precondition: approved use cases and the domain model. The domain model is internal with no own approval; use the one from the same package. If missing, first use `uml-domain-modelling` (use cases: `uml-use-cases`).
 
-## Taal en naamgeving (verplicht)
-- **Alles wat in modellen en code terechtkomt is Engels:** namen van klassen, interfaces, methoden, attributen, namespaces, tabellen, kolommen, indexen, enums en waarden, domeinconcepten, deelnemers en berichten in sequentiediagrammen, relatielabels, en ook de titels en `description`-velden in de model-JSON. Gebruik gangbare Engelse domeintermen (`Order`, `Customer`, `Invoice`, niet `Bestelling`, `Klant`, `Factuur`).
-- Gebruik de conventies van de taal en het framework: `PascalCase` voor klassen, `camelCase` voor methoden, `snake_case` voor tabellen en kolommen (meervoud voor tabellen), Engelse namespaces.
-- **Nederlands blijft voor het gesprek met de gebruiker** en voor de lopende tekst in reacties en documenten. Elke Engelse domeinterm staat in `GLOSSARY.md` (format van de skill `domain-modeling`: term, korte definitie, `_Avoid_`), met een extra regel `_NL_:` voor de Nederlandse term. Gebruik daarna overal dezelfde Engelse term.
-- Controleer vóór je het script draait en vóór elk goedkeuringsmoment dat er geen Nederlandse identifier of label in een model staat.
+## Language and naming (mandatory)
+- **Everything that ends up in models and code is English:** names of classes, interfaces, methods, attributes, namespaces, tables, columns, indexes, enums and values, domain concepts, participants and messages in sequence diagrams, relation labels, and titles and `description` fields in the model JSON. Use common English domain terms (`Order`, `Customer`, `Invoice`, not `Bestelling`, `Klant`, `Factuur`).
+- Use language/framework conventions: `PascalCase` classes, `camelCase` methods, `snake_case` tables and columns (plural for tables), English namespaces.
+- **Dutch stays for the conversation with the user** and running text in replies and documents. Every English domain term is in `GLOSSARY.md` (format of skill `domain-modeling`: term, short definition, `_Avoid_`), plus a line `_NL_:` with the Dutch term. Then use the same English term everywhere.
+- Before running the script and before each approval moment, check no Dutch identifier or label is in a model.
 
-## Gedeelde werkafspraken
+## Shared working rules
 
-### Eén bron, twee weergaven
-Elk diagram bestaat als **model-JSON** (de bron van waarheid) en wordt omgezet met het meegeleverde script naar een `.md`-bestand met Mermaid én een interactief HTML-bestand. Daardoor zijn de twee **altijd exact gelijk**. Lees `references/model-json.md` voor het schema. Draai:
+### One source, two views
+Each diagram is a **model JSON** (source of truth), converted by the bundled script into a `.md` with Mermaid and an interactive HTML file, so the two are **always exactly equal**. Read `references/model-json.md` for the schema. Run:
 
 ```sh
 node ${CLAUDE_SKILL_DIR}/scripts/build.mjs docs/architecture/model/sequences.json \
@@ -28,61 +28,60 @@ node ${CLAUDE_SKILL_DIR}/scripts/build.mjs docs/architecture/model/sequences.jso
   --html docs/architecture/artifacts/sequences.html
 ```
 
-`${CLAUDE_SKILL_DIR}` is de map van deze skill (Claude Code vult die in). Het script controleert het model (onbekende klassen, ontbrekende relatie-beschrijvingen) en stopt met een foutmelding als er iets niet klopt. Los dat op in de JSON. Bewerk de gegenereerde bestanden nooit handmatig. Er is niets te installeren; het script gebruikt alleen Node.
+`${CLAUDE_SKILL_DIR}` is this skill's folder (Claude Code fills it in). The script checks the model (unknown classes, missing relation descriptions) and stops with an error on failure; fix it in the JSON. Never edit generated files by hand. Nothing to install; only Node.
 
-### De ontwerppagina
-Maak de pagina met `ontwerppagina`, soort interactiediagrammen. Eén pagina voor het hele document. Schrijf het HTML-bestand op de documentlocatie van het project en vermeld de paden (ook die van de `.md`-bestanden) in je eindbericht; de aanroeper publiceert de pagina als Claude-artifact als de gebruiker dat wil of het project het voorschrijft. Bewaar een URL die de aanroeper teruggeeft in `STATUS.md`. Leg de keuzes voor als open vragen in je eindbericht (`vragen-en-akkoordrondes`).
+### The design page
+Make the page with `ontwerppagina`, kind "Interactiediagrammen". One page for the whole document. Write the HTML file at the project's document location and give the paths (also of the `.md` files) in your final message; the caller publishes the page as Claude artifact if the user wants or the project prescribes. Store a URL the caller returns in `STATUS.md`. Put the choices as open questions in your final message (`vragen-en-akkoordrondes`).
 
-### Goedkeuringsmoment (elke fase)
-1. Controleer: elk element heeft een beschrijving, elke relatie een `description`, niets verwijst naar iets dat niet bestaat, en alles is te herleiden tot eisen (FR-ID's) of use cases.
-2. Schrijf je eindbericht in het Nederlands: wat is er gemaakt (3 tot 6 regels), de belangrijkste ontwerpkeuzes en afwegingen, wat je niet zeker weet, de paden van de bestanden, en de **open vragen** over de keuzes en aannames die je zelf invulde: genummerd, per vraag één zin, je advies en wat er bij nee gebeurt (`vragen-en-akkoordrondes`). De aanroeper legt ze aan de gebruiker voor en geeft de antwoorden terug; een akkoord op alle vragen van het document is het akkoord op dat document.
-3. Stop en geef je eindbericht terug (status "wacht op antwoorden"); de aanroeper hervat je met de antwoorden.
-4. Bij feedback: pas de JSON aan, genereer opnieuw en leg opnieuw voor. Noteer de wijziging in `docs/architecture/STATUS.md`.
-5. Bij akkoord (de aanroeper meldt het, met de datum): zet in `STATUS.md` de fase op "Goedgekeurd (datum)" en ga naar de volgende fase.
+### Approval moment (each phase)
+1. Check: every element has a description, every relation a `description`, nothing refers to something nonexistent, everything traces to requirements (FR IDs) or use cases.
+2. Write your final message in Dutch: what was made (3 to 6 lines), main design choices and trade-offs, what you are unsure about, file paths, and the **open vragen** about choices and assumptions you filled in yourself: numbered, one sentence each, your advice and what happens on no (`vragen-en-akkoordrondes`). The caller puts them to the user and returns the answers; approval of all questions of the document is approval of that document.
+3. Stop and return your final message (status "wacht op antwoorden"); the caller resumes you with the answers.
+4. On feedback: change the JSON, regenerate, resubmit. Note the change in `docs/architecture/STATUS.md`.
+5. On approval (caller reports it, with date): set the phase in `STATUS.md` to "Goedgekeurd (datum)" and go to the next phase.
 
-Houd `docs/architecture/STATUS.md` bij als overzicht: per fase status, datum goedkeuring, links naar bestanden, openstaande punten. Start elke sessie door dit bestand te lezen om te weten waar je was.
+Keep `docs/architecture/STATUS.md` as overview: per phase status, approval date, file links, open points. Start each session by reading it.
 
-### Grill-sessies
-Waar in een fase iets onduidelijk is, bereid je een grill-sessie voor als vragenronde: alle vragen die nu te beantwoorden zijn, genummerd, elk met je aanbevolen antwoord, in je eindbericht. Stop daarna; de aanroeper legt ze voor en hervat je met de antwoorden. Na elke ronde spiegel je wat er veranderd is; stop met rondes als het ontwerp er niet meer door verandert. Gebruik de skill `grilling` als die beschikbaar is. Vraag niets wat je uit requirements, code of eerdere antwoorden kunt halen.
+### Grill sessions
+Where a phase is unclear, prepare a grill session as question round: all questions answerable now, numbered, each with your recommended answer, in your final message. Then stop; the caller puts them and resumes you with the answers. After each round mirror what changed; stop rounds when the design no longer changes. Use skill `grilling` if available. Ask nothing you can get from requirements, code or earlier answers.
 
-## Stappen
+## Steps
 
-1. **Selecteer eerst welke use cases uitgewerkt moeten worden**, en leg de selectie als open vraag in je eindbericht voor aan de gebruiker vóór je tekent (met advies en gevolg bij nee; geen document); stop daarna en wacht tot de aanroeper je hervat. Kies op basis van:
-   - architectonisch belang (raakt veel lagen of externe systemen),
-   - risico of onzekerheid (nieuw, complex, tijdskritisch, veiligheid),
-   - zakelijke prioriteit (Must),
-   - representativiteit (één per "soort" interactie: CRUD, betaling, import, asynchrone verwerking, rapportage).
-   Eenvoudige CRUD-use cases die op een eerdere lijken hoeven niet allemaal; verwijs naar het patroon. Presenteer de selectie als tabel (use case · reden · type) en vraag akkoord of aanpassing. Dit is een mini-goedkeuringsmoment.
-2. Werk per gekozen use case het hoofdscenario én de belangrijkste alternatieven uit (`alt`/`opt`/`loop`-fragmenten), plus foutafhandeling waar die ontwerpimpact heeft.
-3. **Deelnemers**: actor → UI/controller → service(s) → domeinobjecten/repository → externe systemen. Gebruik in deze fase werknamen die in `uml-class-diagram` de klassenamen worden, en let op de **GRASP-verdeling** (zie `uml-class-diagram`): lichte controllers, logica in services/domeinobjecten, geen ketens van "God"-aanroepen.
-4. Voeg bij belangrijke berichten een `detail` toe (waarom, welke regel, welke data). Dat is wat de gebruiker in het artifact ziet bij klikken.
-5. Controleer: komt elk domeinconcept dat in het scenario voorkomt uit het domeinmodel? Komt er iets nieuws naar boven (concept, attribuut, relatie)? Pas dan het domeinmodel aan, **meld dat expliciet** aan de gebruiker en genereer het opnieuw.
-6. Uitvoer: een model-JSON per groep verwante use cases of één bestand met alle `sequences`, `kind: "sequence"`:
+1. **First select which use cases to work out**, and put the selection as open question in your final message to the user before drawing (with advice and consequence on no; no document); then stop and wait until the caller resumes you. Choose by:
+   - architectural importance (touches many layers or external systems),
+   - risk or uncertainty (new, complex, time-critical, safety),
+   - business priority (Must),
+   - representativeness (one per "kind" of interaction: CRUD, payment, import, asynchronous processing, reporting).
+   Simple CRUD use cases resembling an earlier one need not all be done; refer to the pattern. Present the selection as table (use case · reden · type) and ask approval or adjustment. This is a mini approval moment.
+2. Per chosen use case work out the main scenario and the main alternatives (`alt`/`opt`/`loop` fragments), plus error handling where it has design impact.
+3. **Participants**: actor → UI/controller → service(s) → domain objects/repository → external systems. In this phase use working names that become the class names in `uml-class-diagram`, and watch the **GRASP distribution** (see `uml-class-diagram`): thin controllers, logic in services/domain objects, no chains of "God" calls.
+4. Add a `detail` to important messages (why, which rule, which data). That is what the user sees on click in the artifact.
+5. Check: does every domain concept in the scenario come from the domain model? Does anything new surface (concept, attribute, relation)? Then adjust the domain model, **report that explicitly** to the user and regenerate it.
+6. Output: one model JSON per group of related use cases or one file with all `sequences`, `kind: "sequence"`:
    - `docs/architecture/model/sequences.json`
-   - `docs/architecture/sequences.md` (Mermaid per use case, plus toelichtingstabel)
-   - `docs/architecture/artifacts/sequences.html` (kiezen tussen use cases, klik op een bericht voor uitleg)
-7. Grill-sessie bij onduidelijke volgorde, synchroon/asynchroon, transacties of foutafhandeling.
-8. Goedkeuringsmoment.
+   - `docs/architecture/sequences.md` (Mermaid per use case, plus explanation table)
+   - `docs/architecture/artifacts/sequences.html` (choose between use cases, click a message for explanation)
+7. Grill session on unclear order, synchronous/asynchronous, transactions or error handling.
+8. Approval moment.
 
-Houd bij de verdeling van verantwoordelijkheden de GRASP-principes aan (Controller, Information Expert, Low Coupling, High Cohesion); de uitleg staat in `uml-class-diagram`.
+Keep the GRASP principles in the division of responsibilities (Controller, Information Expert, Low Coupling, High Cohesion); explained in `uml-class-diagram`.
 
-## Geen eigen stop, akkoord via het pakket
+## No own stop, approval via the package
 
-Dit gaat voor het eigen goedkeuringsmoment hierboven.
+This overrides the own approval moment above.
 
-- **Geen eigen stop bij het eerste ontwerp van een nieuw project.** Je werkt door naar het volgende document van het pakket. Het akkoord is het akkoord op het technisch ontwerp van het profiel: één set open vragen per keuze (`vragen-en-akkoordrondes`). Keurt de gebruiker een document af, dan herzie je alleen dat document en leg je het opnieuw voor; latere documenten die erdoor geraakt worden werk je mee bij en komen opnieuw in hetzelfde pakket.
-- **Bij een uitbreiding volgt het akkoord als open vragen per keuze**, samen met het ontwerpbesluit: het akkoord op de sequentiediagrammen.
-- **Alleen bij profiel P3** (`architectuurprofielen`).
-- Sequentiediagrammen maken alleen bij P3, na het paginaontwerp, met de paginabrieven en ontwerpen als extra input (wat de gebruiker op de pagina doet). Bij P2 maak je de sequentiediagrammen van de kernflows binnen het document van `architect-componentontwerp`; daar heeft deze skill hetzelfde eigen goedkeuringsmoment niet: het akkoord is het akkoord op het technisch ontwerp van het profiel. Bij P1 optioneel voor een koppeling, binnen `architect-cms-configuratie`.
-- Kwaliteitscriteria blijven ongewijzigd.
+- **No own stop at the first design of a new project.** Continue to the next document of the package. Approval is the akkoord op het technisch ontwerp van het profiel: one set of open questions per choice (`vragen-en-akkoordrondes`). If the user rejects a document, revise only that document and resubmit; later documents affected are updated along and come again in the same package.
+- **For an extension, approval follows as open questions per choice**, together with the design decision: the approval of the sequence diagrams.
+- **Only for profile P3** (`architectuurprofielen`).
+- Make sequence diagrams only for P3, after the page design, with the page briefs and designs as extra input (what the user does on the page). For P2 make the sequence diagrams of the core flows inside the document of `architect-componentontwerp`; there this skill has no own approval moment: approval is the akkoord op het technisch ontwerp van het profiel. For P1 optional for an integration, inside `architect-cms-configuratie`.
+- Quality criteria unchanged.
 
+## Internal, all core use cases, no approval
 
-## Intern, alle kern-use cases, geen akkoord
+This overrides all earlier rules on approval, page or document for this part.
 
-Dit gaat voor alle eerdere regels over akkoord, pagina of document voor dit onderdeel.
-
-- De sequentiediagrammen zijn intern. Geen ontwerppagina, geen open vragen ter goedkeuring, geen akkoord van de gebruiker en geen tekstversie als apart document. Het goedkeuringsmoment, "De ontwerppagina" en de selectievraag aan de gebruiker (stap 1) vervallen.
-- Je werkt **alle kern-use cases** uit; bij eenvoudige CRUD die op een eerdere lijkt volstaat een verwijzing naar het patroon. De selectie bepaal je zelf.
-- Oplevering: `docs/architecture/model/sequences.json` en een regeldocument in `docs/architecture/` met herleiding naar use cases en bedrijfsregels.
-- Ook bij P2 zijn de sequenties van de kernflows intern. Bij een uitbreiding is er geen apart akkoord meer op de sequentiediagrammen.
-- Keuzes die je zelf invulde en die niet in de eisen of bedrijfsregels staan, komen als open vraag met advies bij het document klassendiagram en database.
+- The sequence diagrams are internal. No design page, no open questions for approval, no user approval and no text version as separate document. The approval moment, "The design page" and the selection question to the user (step 1) lapse.
+- Work out **all core use cases**; for simple CRUD resembling an earlier one a reference to the pattern suffices. You decide the selection yourself.
+- Delivery (Oplevering): `docs/architecture/model/sequences.json` and a rules document in `docs/architecture/` with trace to use cases and business rules.
+- For P2 too the core-flow sequences are internal. For an extension there is no separate approval of the sequence diagrams anymore.
+- Choices you filled in yourself that are not in requirements or business rules come as open question with advice at the document class diagram and database.

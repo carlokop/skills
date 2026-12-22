@@ -1,28 +1,30 @@
 ---
 name: slice-spec
-description: Stelt per slice de spec `docs/slices/SL-n.md` samen in de vaste vorm die slice-build leest (AC's met testplan, werkpakketten, bouwcontract, stack, poorten, schatting, aannames, open vragen). De merge van de spec-PR is het akkoord op contract en spec samen. Gebruik per slice in Loop 1 na het implementatieplan, het bouwcontract en het testplan van Trace, en bij een besluit dat de spec van een slice wijzigt.
+description: Assembles per slice the spec `docs/slices/SL-n.md` in the fixed form slice-build reads (ACs with testplan, werkpakketten, bouwcontract, stack, poorten, schatting, aannames, open vragen). Merging the spec-PR is the akkoord on contract and spec together. Use per slice in Loop 1 after the implementatieplan, bouwcontract and Trace's testplan, and on a decision that changes a slice's spec.
 ---
 
 # Slice-spec
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project. Noemt de opdracht een plan-werkmap, dan zijn alle paden relatief aan die map (absoluut pad uit de opdracht); in de hoofdworktree schrijf je niets.
+Output to the user is Dutch; the spec template below stays Dutch.
 
-## Doel
-Per slice één spec `docs/slices/SL-n.md` in een vaste vorm. De spec is de uitvoer van Loop 1 voor de bouw van de slice: geen backlog-items, itemplan of plan-PR. Het epic en de slice-taak in Jira maakt de backlog-manager; de slice-taak verwijst naar dit bestand. De workflow slice-build leest de vaste velden; Trace schrijft er per AC een falende test uit en Neo bouwt de werkpakketten.
+> The paths in this skill are the default. If the project prescribes other places (CLAUDE.md, AGENTS.md, docs/README.md), follow the project. If the order names a plan-werkmap, all paths are relative to that folder (absolute path from the order); write nothing in the hoofdworktree.
 
-Jij bent eigenaar van de vaste vorm. De inhoud neem je over uit goedgekeurde documenten: de AC's van Socrates, het testplan van Trace, je eigen werkpakketten en het bouwcontract. Je bedenkt hier geen nieuwe eisen of ontwerpkeuzes.
+## Goal
+One spec `docs/slices/SL-n.md` per slice in a fixed form: the output of Loop 1 before the slice build; no backlog items, itemplan or plan-PR. The backlog-manager makes the epic and slice-taak in Jira; the slice-taak refers to this file. The slice-build workflow reads the fixed fields; Trace writes a failing test per AC from it and Neo builds the werkpakketten.
+
+You own the fixed form. Take content from approved documents: Socrates's ACs, Trace's testplan, your own werkpakketten and the bouwcontract. You invent no new requirements or design choices here.
 
 ## Trigger
-- Een opdracht van de aanroeper per slice, als het implementatieplan (`architect-implementation-plan`), het bouwcontract (`architect-api-contracts`) en het testplan per AC van Trace er zijn.
-- Een besluit dat de spec van een slice wijzigt, ook na de start van de bouw (bijvoorbeeld een goedgekeurd wijzigingsverzoek na een ontwerpafwijking): de gewijzigde spec gaat via een nieuwe spec-PR.
+- A caller's order per slice, once the implementatieplan (`architect-implementation-plan`), bouwcontract (`architect-api-contracts`) and Trace's testplan per AC exist.
+- A decision that changes a slice's spec, also after the build started (e.g. an approved wijzigingsverzoek after a design deviation): the changed spec goes via a new spec-PR.
 
 ## Input
-Het sliceplan (de slice en haar UC- en AC-ID's); de goedgekeurde use cases met AC's; het testplan per AC van Trace; je implementatieplan met de werkpakketten; het bouwcontract met versie; de paginabrieven van de UI-werkpakketten; het conventiebestand en `CONSTRAINTS.md`. Bij een wijziging ook de geldende spec en het besluit.
+The sliceplan (the slice and its UC and AC IDs); approved use cases with ACs; Trace's testplan per AC; your implementatieplan with the werkpakketten; the bouwcontract with version; the paginabrieven of the UI werkpakketten; the conventiebestand and `CONSTRAINTS.md`. For a change also the valid spec and the decision.
 
 ## Output
-`docs/slices/SL-n.md` op de documentlocatie van het project; vermeld het pad in je eindbericht. De hoofdsessie opent de spec-PR. Na de merge staat de spec op main; pas dan kan de slice gebouwd worden.
+`docs/slices/SL-n.md` at the project's document location; give the path in your final message. The hoofdsessie opens the spec-PR. After the merge the spec is on main; only then can the slice be built.
 
-## Sjabloon (vaste vorm)
+## Template (fixed form)
 
 ```markdown
 # SL-n – <titel>
@@ -60,42 +62,42 @@ Uit sectie 3 van het implementatieplan, of "geen".
 Alleen echte productkeuzes die nog open zijn, of "Geen".
 ```
 
-## Werkwijze
-1. Lees de input. Ontbreekt het testplan van Trace, het bouwcontract of het implementatieplan, stop dan en meld wat ontbreekt in je eindbericht.
-2. Neem de AC's van de slice over uit het sliceplan en de use cases, met hun ID. Elke AC van de slice staat erin, en geen andere. Zet bij elke AC het testplan van Trace. Deel de AC's in samenhangende groepen in: de criteriacontrole na de bouw loopt per groep. Klaar als elke AC precies één keer in een groep staat.
-3. Neem de werkpakketten over uit het implementatieplan, in bouwvolgorde, met ID, titel, UI, aanpak en reden (Atlas bepaalt die in §7 van het plan, `architect-implementation-plan`; jij verzint ze niet). Ontbreekt de aanpak bij een werkpakket, stop dan en meld het. Elk item in §5 en §6 van het plan noemt WP-ID's of `slice`; ontbreekt dat, meld het. Zijn het er meer dan 10, stop dan en meld "slice te groot" (`architect-implementation-plan`, stap 7); een spec met meer dan 10 werkpakketten wordt niet gebouwd. Elk UI-werkpakket noemt zijn paginabrief.
-4. Verwijs naar het bouwcontract met versie. Past iets niet in het contract of het ontwerp, dan een vraag of wijzigingsverzoek (`architect-api-contracts`, stap 6); verander niets stil in de spec.
-5. Vul stack, poorten, schatting en breaking changes in. Er is geen regelgrens: de schatting is alleen informatie.
-6. Keuzes: wat je zelf invulde en geen productkeuze is, wordt een aanname in sectie 9. Een echte productkeuze zet je als open vraag in je eindbericht (`vragen-en-akkoordrondes`) en verwerk je na het antwoord. Staat er bij de merge nog een productvraag open in sectie 10, dan stopt de bouw bij de preflight tot het antwoord er is.
-7. Indienen: het pad in je eindbericht. atlas-licht controleert de spec vóór de merge en doet in dezelfde aanroep de eenvoudscheck (`ontwerp-controle`); de hoofdsessie zet de regel "eenvoudscheck: …" uit zijn laatste run, na jouw verwerking, letterlijk in de PR-tekst; de hoofdsessie doet haar vaste controles en opent de spec-PR. De gebruiker merget (in een team de product owner): die merge is het akkoord op het bouwcontract en de spec samen. Wordt de spec-PR niet gemerged, dan herzie je de spec in Loop 1. Klaar als het pad en de open vragen in je eindbericht staan. Eenvoudscheck (CHG-222 §2 C, ASM-296): RECHTVAARDIGEN wordt een aanname in §9 van de spec; een geweigerde SCHRAPPEN of VEREENVOUDIGEN wordt een open vraag aan ROL-01 (Carlo).
-8. Wijziging na de merge: werk de spec bij (`documenten-bijwerken`) en noem in je eindbericht of AC's veranderen (dan bouwt de vervolgrun vanaf de rode tests). De gewijzigde spec gaat via een nieuwe spec-PR met dezelfde controle en merge.
+## Steps
+1. Read the input. If Trace's testplan, the bouwcontract or the implementatieplan is missing, stop and report what is missing in your final message.
+2. Take the slice's ACs from the sliceplan and use cases, with their ID. Every AC of the slice is in it, and no other. Put Trace's testplan at each AC. Divide the ACs into coherent groups: the criteriacontrole after the build runs per group. Done when every AC is in exactly one group.
+3. Take the werkpakketten from the implementatieplan, in build order, with ID, titel, UI, aanpak and reden (Atlas decides those in §7 of the plan, `architect-implementation-plan`; you don't invent them). If a werkpakket lacks aanpak, stop and report. Every item in §5 and §6 of the plan names WP IDs or `slice`; if missing, report. If there are more than 10, stop and report "slice te groot" (`architect-implementation-plan`, step 7); a spec with more than 10 werkpakketten is not built. Every UI werkpakket names its paginabrief.
+4. Refer to the bouwcontract with version. If something doesn't fit the contract or design, make a question or wijzigingsverzoek (`architect-api-contracts`, step 6); change nothing silently in the spec.
+5. Fill in stack, poorten, schatting and breaking changes. There is no line limit: the schatting is information only.
+6. Choices: what you filled in yourself and isn't a product choice becomes an aanname in section 9. A real product choice goes as an open question in your final message (`vragen-en-akkoordrondes`) and you process it after the answer. If a product question is still open in section 10 at the merge, the build stops at the preflight until the answer is there.
+7. Submit: the path in your final message. atlas-licht checks the spec before the merge and does the eenvoudscheck in the same call (`ontwerp-controle`); the hoofdsessie puts the line "eenvoudscheck: …" from atlas-licht's last run, after your processing, literally in the PR text; the hoofdsessie does her fixed checks and opens the spec-PR. The user merges (in a team the product owner): that merge is the akkoord on bouwcontract and spec together. If the spec-PR isn't merged, you revise the spec in Loop 1. Done when the path and open questions are in your final message. Eenvoudscheck (CHG-222 §2 C, ASM-296): RECHTVAARDIGEN becomes an aanname in §9 of the spec; a refused SCHRAPPEN or VEREENVOUDIGEN becomes an open vraag aan ROL-01 (Carlo).
+8. Change after the merge: update the spec (`documenten-bijwerken`) and state in your final message whether ACs change (then the vervolgrun builds from the red tests). The changed spec goes via a new spec-PR with the same check and merge.
 
 ## Aanpak per werkpakket
-`oordeel` als minstens één punt geldt, te zien in het plan; anders `standaard`:
-1. authenticatie, autorisatie, RLS of tenant-isolatie;
+`oordeel` if at least one point applies, visible in the plan; otherwise `standaard`:
+1. authenticatie, autorisatie, RLS or tenant-isolatie;
 2. databasemigratie met bestaande data;
 3. prestaties met echte metingen;
 4. gelijktijdige toegang tot dezelfde gegevens (concurrency, vergrendeling);
-5. foutafhandeling bij een extern systeem (aanroep, webhook, bestand of queue: het werkpakket bepaalt zelf wat er bij time-out, fout of herhaling gebeurt);
-6. samenkomen: Afhankelijk van noemt twee of meer werkpakketten (de frontendpakketten van de schermen die dit backendpakket bedient tellen niet mee).
+5. foutafhandeling bij een extern systeem (aanroep, webhook, bestand of queue: the werkpakket decides itself what happens on time-out, error or retry);
+6. samenkomen: Afhankelijk van names two or more werkpakketten (the frontend pakketten of the screens this backend pakket serves don't count).
 
-Gewone invoervalidatie van de eigen API is `standaard`. De merge van de spec-PR is ook het akkoord op de aanpak per werkpakket; `oordeel`-werkpakketten zijn geen open vraag.
+Ordinary input validation of the own API is `standaard`. Merging the spec-PR is also the akkoord on the aanpak per werkpakket; `oordeel` werkpakketten are not an open question.
 
 ## Grill-moment
-Geen vaste sessie. Komt er een vraag op over een eis of brief, dan een verzoek aan Socrates in je eindbericht; een productkeuze als open vraag (`vragen-en-akkoordrondes`).
+No fixed session. A question about an eis or brief: a request to Socrates in your final message; a product choice as open question (`vragen-en-akkoordrondes`).
 
-## Kwaliteitscriteria
-- Alle secties van het sjabloon staan erin; de AC-ID's hebben de vorm `AC-n.m`.
-- Elke AC van de slice staat erin, precies één keer en in één groep, met het testplan van Trace; geen AC van een andere slice.
-- Hoogstens 10 werkpakketten, in bouwvolgorde, elk met ID, titel, UI, aanpak (`standaard` of `oordeel`), reden bij `oordeel` en verwijzing naar het implementatieplan; elk UI-werkpakket noemt zijn paginabrief.
-- Het bouwcontract staat erin met versie; de spec voegt geen eisen of ontwerpkeuzes toe.
-- Alleen echte productkeuzes staan open; de rest staat als aanname.
+## Quality criteria
+- All template sections are present; AC IDs have form `AC-n.m`.
+- Every AC of the slice is in it, exactly once and in one group, with Trace's testplan; no AC of another slice.
+- At most 10 werkpakketten, in build order, each with ID, titel, UI, aanpak (`standaard` or `oordeel`), reden for `oordeel` and reference to the implementatieplan; every UI werkpakket names its paginabrief.
+- The bouwcontract is in with version; the spec adds no requirements or design choices.
+- Only real product choices are open; the rest is an aanname.
 
-## Afhankelijkheden
-`architect-vertical-slices` (het sliceplan), `architect-implementation-plan` (werkpakketten), `architect-api-contracts` (bouwcontract), het testplan van Trace, `vragen-en-akkoordrondes`, `ontwerp-controle` (atlas-licht), `documenten-bijwerken`, `kort`.
+## Dependencies
+`architect-vertical-slices` (sliceplan), `architect-implementation-plan` (werkpakketten), `architect-api-contracts` (bouwcontract), Trace's testplan, `vragen-en-akkoordrondes`, `ontwerp-controle` (atlas-licht), `documenten-bijwerken`, `kort`.
 
-## Voorbeeld
-`docs/slices/SL-2.md` voor de webshop: §2 groep *UC-03 Korting* met AC-03.1 tot AC-03.4, elk met testniveau en WP; §3 WP-1 "Kortingsregels" (UI nee, `standaard`), WP-2 "Kortingstegoed verbruiken" (UI nee, `oordeel`, reden: punt 4, Klaar als: tegoed niet dubbel verbruikt bij gelijktijdige bestellingen), WP-3 "Winkelwagen met korting" (UI ja, `standaard`; brief *Winkelwagen*); §4 bouwcontract versie 0.3; §7 circa 900 regels; §9 A-1 "Een korting geldt per bestelling, niet per regel"; §10 Geen.
+## Example
+`docs/slices/SL-2.md` for the webshop: §2 groep *UC-03 Korting* with AC-03.1 to AC-03.4, each with testniveau and WP; §3 WP-1 "Kortingsregels" (UI nee, `standaard`), WP-2 "Kortingstegoed verbruiken" (UI nee, `oordeel`, reden: punt 4, Klaar als: tegoed niet dubbel verbruikt bij gelijktijdige bestellingen), WP-3 "Winkelwagen met korting" (UI ja, `standaard`; brief *Winkelwagen*); §4 bouwcontract versie 0.3; §7 circa 900 regels; §9 A-1 "Een korting geldt per bestelling, niet per regel"; §10 Geen.
 
-## Restrisico
-Na de merge is de spec de norm: de bouw, de criteriacontrole en Sentinel (die `docs/slices/` van de basisbranch leest) toetsen ertegen, niet eraan. Een fout in de spec vangen alleen atlas-licht en de vaste controles van de hoofdsessie vóór de merge.
+## Residual risk
+After the merge the spec is the norm: the build, the criteriacontrole and Sentinel (which reads `docs/slices/` of the basisbranch) check against it; nothing checks the spec itself. An error in the spec is caught only by atlas-licht and the hoofdsessie's fixed checks before the merge.

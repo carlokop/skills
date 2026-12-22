@@ -1,45 +1,45 @@
 ---
 name: uml-use-cases
-description: UML Use Cases: gebruik om uit goedgekeurde requirements een volledige, afgestemde lijst use cases met acceptatiecriteria te maken (actoren, scenario's, uitzonderingen, bedrijfsregels, dekking van eisen), eventueel met een grill-sessie. Levert use-cases.md en vraagt goedkeuring. Het resultaat is invoer voor het domeinmodel.
+description: "UML Use Cases: turn approved requirements into a complete, aligned list of use cases with acceptance criteria (actors, scenarios, exceptions, business rules, requirement coverage), optionally with a grill session. Produces use-cases.md and asks approval. Result is input for the domain model."
 ---
 
 # UML use cases uitwerken
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+Output to the user is in Dutch ("Communiceer in het Nederlands"). Paths below are defaults; if the project prescribes other locations (CLAUDE.md, AGENTS.md, docs/README.md), follow the project.
 
-Deze skill werkt de **use cases** uit, met bijbehorende **acceptatiecriteria**. Ze is fase 1 van het modelleertraject (`architect-modeling`); het domeinmodel (`uml-domain-modelling`) volgt daarna. Je kunt de skill ook los gebruiken, bijvoorbeeld om één nieuwe use case toe te voegen (zie `requirements-clarification`, sectie B, en `architect-implementation-plan`). Communiceer in het Nederlands.
+This skill works out the **use cases** with their **acceptance criteria**. It is phase 1 of the modelling track (`architect-modeling`); the domain model (`uml-domain-modelling`) follows. It can also be used standalone, e.g. to add one new use case (see `requirements-clarification`, section B, and `architect-implementation-plan`).
 
-Voorwaarde: `docs/architecture/requirements.md` heeft `Status: Goedgekeurd`. Zo niet, gebruik eerst `requirements-analysis`.
+Precondition: `docs/architecture/requirements.md` has `Status: Goedgekeurd`. If not, use `requirements-analysis` first.
 
-## Taal en naamgeving (verplicht)
+## Language and naming (mandatory)
 
-* **Alles wat in modellen en code terechtkomt is Engels:** namen van klassen, interfaces, methoden, attributen, namespaces, tabellen, kolommen, indexen, enums en waarden, domeinconcepten, deelnemers en berichten in sequentiediagrammen, relatielabels, en ook de titels en `description`-velden in de model-JSON. Gebruik gangbare Engelse domeintermen (`Order`, `Customer`, `Invoice`, niet `Bestelling`, `Klant`, `Factuur`).
-* **Nederlands blijft voor het gesprek met de gebruiker** en voor de lopende tekst in reacties en documenten. Elke Engelse domeinterm staat in `GLOSSARY.md` (format van de skill `domain-modeling`: term, korte definitie, `_Avoid_`), met een extra regel `_NL_:` voor de Nederlandse term. Gebruik daarna overal dezelfde Engelse term.
-* Controleer vóór het goedkeuringsmoment dat er geen Nederlandse actor- of begripsnaam in de titels staat.
+* **Everything that ends up in models and code is English:** names of classes, interfaces, methods, attributes, namespaces, tables, columns, indexes, enums and values, domain concepts, participants and messages in sequence diagrams, relation labels, and also titles and `description` fields in the model JSON. Use common English domain terms (`Order`, `Customer`, `Invoice`, not `Bestelling`, `Klant`, `Factuur`).
+* **Dutch stays for the conversation with the user** and for running text in replies and documents. Every English domain term is in `GLOSSARY.md` (format of skill `domain-modeling`: term, short definition, `_Avoid_`), with an extra line `_NL_:` for the Dutch term. Then use the same English term everywhere.
+* Before the approval moment check that no Dutch actor or concept name is in the titles.
 
-## Gedeelde werkafspraken
+## Shared working agreements
 
-Gebruik `domain-modeling` voor de termen: gebruik de woorden uit `GLOSSARY.md`, scherp vage termen aan en werk de glossary direct bij.
+Use `domain-modeling` for terms: use the words from `GLOSSARY.md`, sharpen vague terms and update the glossary directly.
 
-### ID's
-Use cases: `UC-01`. Eisen: `FR-001` en `NFR-001`. Bedrijfsregels: `BR-001` (zie `domain-analysis`). Acceptatiecriteria: `AC-<UC-nummer>.<n>`, bijvoorbeeld `AC-03.2`.
+### IDs
+Use cases: `UC-01`. Requirements: `FR-001` and `NFR-001`. Business rules: `BR-001` (see `domain-analysis`). Acceptance criteria: `AC-<UC-nummer>.<n>`, e.g. `AC-03.2`.
 
-### Goedkeuringsmoment
-1. Controleer: elke use case verwijst naar de eisen die hij dekt, elke Must- en Should-eis is gedekt, elke use case heeft minstens één acceptatiecriterium, niets verwijst naar iets dat niet bestaat, en alles heeft een ID.
-2. Controleer met de skill `requirements-validation`.
-3. Schrijf je eindbericht in het Nederlands: wat is er gemaakt (3 tot 6 regels), het pad van het bestand als naslag, en genummerde open vragen over de keuzes die je zelf invulde (elk met advies en wat er bij nee gebeurt; hoogstens één scherm; `vragen-en-akkoordrondes`) in plaats van de vraag om akkoord op het document. De aanroeper laat je werk vóór indiening controleren door de lichte variant (socrates-licht); op de vragen staat alleen "volledig gecontroleerd" of wat ontbreekt.
-4. Stop en geef je eindbericht terug (status "wacht op antwoorden"); de aanroeper hervat je met de antwoorden.
-5. Bij feedback: pas het document aan, verhoog de versie in de wijzigingshistorie en leg opnieuw voor.
-6. Bij akkoord: zet de status in het document op `Goedgekeurd (<datum>, <wie>)` pas als de aanroeper meldt dat de gebruiker akkoord gaf. Draag daarna over met de skill `overdracht` (zie ook `requirements-clarification`, sectie C) en meld de goedkeuring in de overdracht in je eindbericht, zodat `STATUS.md` kan worden bijgewerkt.
+### Approval moment
+1. Check: every use case references the requirements it covers, every Must and Should requirement is covered, every use case has at least one acceptance criterion, nothing references something that does not exist, and everything has an ID.
+2. Check with skill `requirements-validation`.
+3. Write your final message in Dutch: what was made (3 to 6 lines), the file path as reference, and numbered open questions about the choices you filled in yourself (each with advice and what happens on no; at most one screen; `vragen-en-akkoordrondes`) instead of the request for akkoord on the document. The caller has your work checked before submission by the light variant (socrates-licht); the questions carry only "volledig gecontroleerd" or what is missing.
+4. Stop and return your final message (status "wacht op antwoorden"); the caller resumes you with the answers.
+5. On feedback: adjust the document, raise the version in the wijzigingshistorie and submit again.
+6. On akkoord: set the document status to `Goedgekeurd (<datum>, <wie>)` only when the caller reports the user agreed. Then hand over with skill `overdracht` (see also `requirements-clarification`, section C) and report the approval in the handover in your final message, so `STATUS.md` can be updated.
 
-### Grill-sessies
+### Grill sessions
 
-Waar iets onduidelijk is, gebruik je de skill `grilling`: stel de vragen die nu al gesteld kunnen worden in één ronde, met je aanbevolen antwoord, en stop als het resultaat er niet meer door verandert. Vraag niets wat je uit requirements, code of eerdere antwoorden kunt halen.
+Where something is unclear use skill `grilling`: ask the questions that can be asked now in one round, with your recommended answer, and stop when the result no longer changes. Ask nothing you can get from requirements, code or earlier answers.
 
-## Stappen
+## Steps
 
-1. Leid actoren en use cases af uit de functionele eisen. Elke Must/Should-eis moet door minstens één use case gedekt zijn, en elke use case verwijst naar de eisen die hij dekt (FR-ID's).
-2. Schrijf per use case, in `docs/architecture/use-cases.md`. Titels, actoren en domeinbegrippen zijn Engels (zie de glossary); de beschrijvende tekst mag Nederlands blijven:
+1. Derive actors and use cases from the functional requirements. Every Must/Should requirement must be covered by at least one use case, and every use case references the requirements it covers (FR IDs).
+2. Write per use case, in `docs/architecture/use-cases.md`. Titles, actors and domain concepts are English (see the glossary); the descriptive text may stay Dutch:
 
 ```markdown
 ### UC-03 Check out order
@@ -62,21 +62,21 @@ Waar iets onduidelijk is, gebruik je de skill `grilling`: stel de vragen die nu 
   - AC-03.3 (rand) Gegeven … dan …
 ```
 
-3. Schrijf acceptatiecriteria voor elke use case: minstens het succespad, een foutpad, rechten en tenantgrenzen waar relevant, en de randgevallen. Een criterium beschrijft **waarneembaar gedrag** (Gegeven/Wanneer/Dan), niet dat een developer iets heeft gedaan, en is onafhankelijk van de implementatie. De code reviewer en de tester toetsen hiertegen, dus ze moeten eenduidig en afzonderlijk te verifiëren zijn.
-4. Verwijs naar bedrijfsregels met hun `BR-`-ID in plaats van de regel te herhalen. Bestaat `business-rules.md` nog niet, gebruik dan `domain-analysis` om het op te stellen.
-5. Voeg bovenaan een overzichtsdiagram (Mermaid `flowchart` met actoren en use cases) en een **dekkingstabel** toe (eis → use case → acceptatiecriteria; geen eis zonder use case, geen use case zonder criterium).
-6. **Grill-sessie** waar scenario's, uitzonderingen, rollen of bedrijfsregels onduidelijk zijn. Typische vragen: "Wat gebeurt er als dit mislukt?", "Wie mag dit nog meer?", "Is dit direct of mag het later (asynchroon)?", "Wat als twee gebruikers dit tegelijk doen?"
-7. Dit document is tekst en tabellen; een artifact is hier niet verplicht. Het goedkeuringsmoment gaat over het `.md`-bestand.
-8. Controleer met `domain-modeling`: gebruik overal de termen uit `GLOSSARY.md`; botst een term of is hij vaag, scherp hem dan aan en werk de glossary direct bij.
-9. Goedkeuringsmoment.
+3. Write acceptance criteria for every use case: at least the success path, an error path, rights and tenant boundaries where relevant, and the edge cases. A criterion describes **observable behaviour** (Gegeven/Wanneer/Dan), not that a developer did something, and is independent of the implementation. The code reviewer and tester check against it, so they must be unambiguous and separately verifiable.
+4. Reference business rules by their `BR-` ID instead of repeating the rule. If `business-rules.md` does not exist yet, use `domain-analysis` to create it.
+5. Add at the top an overview diagram (Mermaid `flowchart` with actors and use cases) and a **dekkingstabel** (eis → use case → acceptatiecriteria; no requirement without use case, no use case without criterion).
+6. **Grill session** where scenarios, exceptions, roles or business rules are unclear. Typical questions: "Wat gebeurt er als dit mislukt?", "Wie mag dit nog meer?", "Is dit direct of mag het later (asynchroon)?", "Wat als twee gebruikers dit tegelijk doen?"
+7. This document is text and tables; an artifact is not required. The approval moment concerns the `.md` file.
+8. Check with `domain-modeling`: use the terms from `GLOSSARY.md` everywhere; if a term clashes or is vague, sharpen it and update the glossary directly.
+9. Approval moment.
 
-## Werken op Concept, lichte vorm en grill-sessie
+## Working on Concept, light form and grill session
 
-Deze aanvulling gaat voor "uit goedgekeurde requirements" en voor het eigen goedkeuringsmoment hierboven waar die anders zeggen.
+This addition overrides "from approved requirements" and the approval moment above where they differ.
 
-Begin met een grill-sessie met de gebruiker volgens `vragen-en-akkoordrondes`, in de vorm van `grilling`: bij de use cases van een nieuw project en bij de use cases van een uitbreiding. Als subagent bereid je de ronde voor: alle vragen die nu te beantwoorden zijn, genummerd, elk met een aanbevolen antwoord, in je eindbericht. Heb je na het lezen geen open punten, dan is er geen sessie.
+Begin with a grill session with the user per `vragen-en-akkoordrondes`, in the form of `grilling`: for the use cases of a new project and of an extension. As a subagent you prepare the round: all questions answerable now, numbered, each with a recommended answer, in your final message. No open points after reading means no session.
 
-- **Nieuw project:** bij het eerste ontwerp van een nieuw project mag je werken op requirements en bedrijfsregels met status `Concept`. Daarna volgen de paginalijst (`paginalijst-en-paginabrieven`), de toets van Atlas (`architect-use-case-review`), de kern en het akkoord op het analysepakket met een beoordeling per document. Bij een **uitbreiding** blijft de eis van goedgekeurde requirements (akkoord op de requirements vóór de use cases).
-- **Lichte vorm:** bij een eenvoudige site (projecttype; P1) krijgt elke use case: actor, doel, hoofdpad in hooguit vijf stappen, en acceptatiecriteria voor het succespad en het belangrijkste foutpad. Contentpagina's zonder gedrag krijgen geen use case: paginalijst en brief dekken ze. Jij stelt de vorm voor in de visie, Atlas ziet die bij de toets, de gebruiker beslist bij het akkoord op het analysepakket. Kiest Atlas later een zwaarder profiel, dan werk je de use cases bij naar de volledige vorm: bij een nieuw project in het pakket van het akkoord op de richting, bij een uitbreiding op vraag van Atlas (een verzoek dat de aanroeper doorgeeft), mee in het akkoord met het ontwerpbesluit. Bij een uitbreiding volgen de use cases de vorm van het profiel.
-- **Rolverdeling:** jij maakt de use cases, Atlas toetst ze en wijzigt ze niet. Atlas heeft deze skill niet nodig.
-- Kwaliteitscriteria: elke FR gedekt; elke UC heeft AC's met ID; uitzonderingen beschreven. In de lichte vorm: hoofdpad in hooguit vijf stappen en AC's voor het succespad en het belangrijkste foutpad.
+- **New project:** at the first design of a new project you may work on requirements and business rules with status `Concept`. Then follow the paginalijst (`paginalijst-en-paginabrieven`), Atlas's check (`architect-use-case-review`), the kern and the akkoord op het analysepakket with a verdict per document. For an **extension** the requirement of approved requirements stays (akkoord op de requirements before the use cases).
+- **Light form:** for a simple site (project type; P1) every use case gets: actor, goal, main path in at most five steps, and acceptance criteria for the success path and the main error path. Content pages without behaviour get no use case: paginalijst and brief cover them. You propose the form in the vision, Atlas sees it at the check, the user decides at the akkoord op het analysepakket. If Atlas later chooses a heavier profile, update the use cases to the full form: for a new project in the package of the akkoord op de richting, for an extension at Atlas's request (a request the caller passes on), along with the akkoord on the ontwerpbesluit. For an extension the use cases follow the form of the profile.
+- **Role division:** you make the use cases, Atlas checks them and does not change them. Atlas does not need this skill.
+- Quality criteria: every FR covered; every UC has AC's with ID; exceptions described. In the light form: main path in at most five steps and AC's for the success path and the main error path.

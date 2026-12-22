@@ -1,41 +1,41 @@
 ---
 name: documenten-bijwerken
-description: Wijzig een document zonder kopie, lees alleen wat je nodig hebt en merk wanneer een document waarop je werk rust is veranderd. Gebruik bij elke wijziging van een document en bij de start van elke stap die op een document bouwt.
+description: Change a document without a copy, read only what you need, and notice when a document your work rests on has changed. Use for every document change and at the start of every step that builds on a document.
 ---
 
 # Documenten bijwerken
 
-Doel: per document één geldende versie, minder schrijven en minder lezen. Het versiebeheer van het project (git) bewaart elke versie. Een kopie naast het document is daarom niet nodig.
+Goal: one valid version per document, less writing and reading. Git keeps every version, so no copy next to the document. Output to the user is Dutch.
 
-## Lezen
-1. Lees van een document eerst alleen de kop: status en versie.
-2. Lees alleen de rijen of secties die je stap nodig heeft. Zoek ze op ID of kop (Grep) en lees alleen dat deel. Lees het hele document alleen als je stap het hele document beoordeelt.
-3. Noteer bij je werk (eindbericht of contextverslag) op welke versie het rust: `<bestand> v<versie>`, bijvoorbeeld "requirements.md v1.3".
+## Reading
+1. Read only a document's header first: status and version.
+2. Read only the rows or sections your step needs: find them by ID or heading (Grep) and read only that part. Read the whole document only if your step judges the whole.
+3. Note in your work (final message or contextverslag) the version it rests on: `<bestand> v<versie>`, e.g. "requirements.md v1.3".
 
-## Bij de start van elke stap
-1. Lees voor elk document waarop je werk rust alleen de versie.
-2. Is de versie gelijk aan je notitie, ga dan door.
-3. Is ze hoger, bekijk dan alleen het verschil: de regels in de wijzigingshistorie sinds jouw versie, of `git diff` / `git log -p` op het bestand als je Bash hebt. Raakt het verschil je werk, verwerk het dan of stel een vraag. Werk je notitie bij.
+## At the start of every step
+1. For each document your work rests on, read only the version.
+2. Equal to your note: continue.
+3. Higher: look only at the difference: wijzigingshistorie lines since your version, or `git diff` / `git log -p` on the file if you have Bash. If it touches your work, process it or ask a question. Update your note.
 
-## Een goedgekeurd document wijzigen
-1. **Geraakte rijen zoeken.** Lees het hele document en de documenten die eraan gekoppeld zijn. Zoek alle rijen die de wijziging raakt, met hun ID.
-2. **Voorstel.** Zet alleen die rijen in één bestand `voorstel-<document>-<korte naam>.md` naast het document. Per rij: het ID, de huidige tekst, de nieuwe tekst. Ook nieuwe en vervallen rijen. Bovenaan: de versie van het geldende document waarop het voorstel rust.
-3. **Akkoord.** De open vragen voor de gebruiker horen bij het voorstel (`vragen-en-akkoordrondes`). Tot het akkoord verandert het geldende document niet.
-4. **Doorvoeren na akkoord.** De eigenaar vervangt alleen de rijen uit het voorstel, rij voor rij (Edit), verhoogt de versie en zet één regel in de wijzigingshistorie: "<korte naam> (voorstel, akkoord <datum>)". Schrijf het document nooit helemaal opnieuw uit.
-   - Is het document na het voorstel gewijzigd (andere versie dan bovenaan het voorstel), stop dan en vergelijk. Raakt die wijziging dezelfde rijen, dan wordt het een vraag.
-5. **Controle.** Vraag in je eindbericht om een controle door de lichte variant (socrates-licht / atlas-licht); de aanroeper start die. Die vergelijkt oud en nieuw: alleen de rijen uit het voorstel zijn veranderd, en precies zoals goedgekeurd. Wijkt het af, herstel het.
-6. **Afkeuring.** Het geldende document blijft zoals het is. Je past het voorstel aan en legt nieuwe open vragen voor.
-7. **Melden.** Zet één regel in je eindbericht: "<document> v<oud> → v<nieuw>: <korte naam>". Heeft een andere agent nu werk dat van die rijen afhangt, noem die agent erbij; de aanroeper geeft het door.
-8. Het voorstel krijgt de status `Verwerkt in <document> v<versie>`.
+## Changing an approved document
+1. **Find affected rows.** Read the whole document and linked documents. Find all rows the change touches, with their ID.
+2. **Voorstel.** Put only those rows in one file `voorstel-<document>-<korte naam>.md` next to the document. Per row: ID, current text, new text; also new and obsolete rows. At the top: the version of the valid document the voorstel rests on.
+3. **Akkoord.** The user's open questions belong to the voorstel (`vragen-en-akkoordrondes`). Until akkoord the valid document doesn't change.
+4. **Apply after akkoord.** The owner replaces only the voorstel's rows, row by row (Edit), raises the version and adds one wijzigingshistorie line: "<korte naam> (voorstel, akkoord <datum>)". Never rewrite the whole document.
+   - If the document changed after the voorstel (other version than at the top of the voorstel), stop and compare. If that change touches the same rows, it becomes a question.
+5. **Check.** In your final message ask for a check by the light variant (socrates-licht / atlas-licht); the caller starts it. It compares old and new: only the voorstel's rows changed, exactly as approved. If it deviates, repair.
+6. **Rejection.** The valid document stays as is. Adjust the voorstel and submit new open questions.
+7. **Report.** One line in your final message: "<document> v<oud> → v<nieuw>: <korte naam>". If another agent now has work depending on those rows, name that agent; the caller passes it on.
+8. The voorstel gets status `Verwerkt in <document> v<versie>`.
 
-## Een concept
-Een concept pas je aan in hetzelfde bestand. Let op: een wijziging laat openstaande vragen over dat document vervallen; leg ze opnieuw voor.
+## A concept
+Edit a concept in the same file. Note: a change voids open questions about that document; resubmit them.
 
-## Niet doen
-- Een kopie naast het geldende document maken (`v0xx-`, `-v2`).
-- Geschiedenis in het document zetten. Die staat in het versiebeheer, en per wijziging één regel in de wijzigingshistorie.
-- Het geldende document wijzigen vóór het akkoord.
-- In het document van een andere agent schrijven. Zet het als verzoek aan de eigenaar in je eindbericht, in één regel.
+## Don't
+- Make a copy next to the valid document (`v0xx-`, `-v2`).
+- Put history in the document: it's in git, plus one wijzigingshistorie line per change.
+- Change the valid document before akkoord.
+- Write in another agent's document; put it as a one-line request to the owner in your final message.
 
-## Bestaande kopieën
-Zet bovenaan: `Vervallen – geldend is <document> v<versie>`. Niet verwijderen, want andere documenten kunnen ernaar verwijzen.
+## Existing copies
+Put at the top: `Vervallen – geldend is <document> v<versie>`. Don't delete: other documents may refer to them.

@@ -1,29 +1,29 @@
 ---
 name: kort
-description: Formuleer zo kort mogelijk zonder betekenis te verliezen. Gaat alleen over de formulering. Wat erin moet, waar het staat, wie het schrijft en hoe het wordt gecontroleerd, bepalen je instructies en de andere skills.
+description: Phrase as briefly as possible without losing meaning. Concerns wording only; what goes in, where, who writes it and how it is checked come from your instructions and other skills.
 ---
 
 # Kort
 
-Doel: de gebruiker leest minder en de volgende run laadt minder context. De samenwerking verandert niet.
+Goal: the user reads less, the next run loads less context. Collaboration doesn't change. Output to the user is Dutch.
 
-## Reikwijdte
-1. Deze skill gaat alleen over **hoe** je iets formuleert.
-2. **Wat** erin moet, **waar** het staat, **wie** het schrijft, versies, geschiedenis, bronnen, ID's, controles en goedkeuring: dat bepalen je instructies en de skill van de stap. Zegt die iets anders dan deze skill, volg die.
-3. Deze skill is nooit een reden om een sectie, veld, kolom, tabel, diagram, overzicht, samenvatting, bron, ID, versie, controle of stap weg te laten, samen te voegen of te verplaatsen.
+## Scope
+1. This skill covers only **how** you phrase things.
+2. **What** goes in, **where**, **who** writes it, versions, history, sources, IDs, checks and approval: your instructions and the step's skill decide. If they differ from this skill, follow them.
+3. Never a reason to drop, merge or move a section, field, column, table, diagram, overview, summary, source, ID, version, check or step.
 
-## Formuleren
-1. Schrijf alleen wat de lezer nodig heeft om te handelen of te beslissen.
-2. Kort is niet weglaten. Elk besluit, elke voorwaarde, uitzondering, elk getal, elke termijn, afhankelijkheid, bron, ID, reden van een besluit en elk open punt blijft staan.
-3. Weg mag alleen: beleefdheidszinnen, opvulling, uitleg die de lezer al kent, en herhaling binnen dezelfde tekst die het sjabloon niet vraagt.
-4. Gebruik minder woorden als de betekenis gelijk blijft. Bij twijfel laat je het staan.
-5. Gebruik de termen uit de glossary. Geen synoniemen.
-6. Weet je iets niet, zeg dat in één zin.
-7. Een bevinding noemt het concrete geval: wat gaat er mis en waar.
+## Phrasing
+1. Write only what the reader needs to act or decide.
+2. Short is not omitting. Every decision, condition, exception, number, termijn (deadline), dependency, source, ID, reason for a decision and open point stays.
+3. Only drop: courtesy phrases, filler, explanation the reader already knows, and repetition within the same text that the template doesn't ask for.
+4. Use fewer words when meaning stays equal. In doubt, keep it.
+5. Use glossary terms, no synonyms.
+6. If you don't know something, say so in one sentence.
+7. A bevinding names the concrete case: what goes wrong and where.
 
-## Aan de gebruiker
-1. Berichten, open vragen en grill-vragen volgen `vragen-en-akkoordrondes` en `grilling`.
-2. Eindig een antwoord of oplevering (niet de open vragen zelf) met wat je oversloeg en welk risico dat geeft, in één of twee regels. Niets overgeslagen: laat de regel weg.
+## To the user
+1. Messages, open questions and grill questions follow `vragen-en-akkoordrondes` and `grilling`.
+2. End an answer or delivery (not the open questions themselves) with what you skipped and the risk, in one or two lines. Nothing skipped: omit the line.
 
-## Inkorten van bestaande tekst
-Kort je tekst in die al bestaat, vergelijk dan zelf oud en nieuw: is er iets uit Formuleren 2 verdwenen of veranderd? Zo ja, zet het terug.
+## Shortening existing text
+When shortening existing text, compare old and new yourself: did anything from Phrasing 2 disappear or change? If so, restore it.

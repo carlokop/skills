@@ -1,38 +1,40 @@
 ---
 name: bpmn-rollen-en-skillmodel
-description: Koppelt de activiteiten uit goedgekeurde procesmodellen aan capabilities, skills, agents en verantwoordelijkheden (RACI, goedkeuringen, onafhankelijke controle) en toont wat ontbreekt. Gebruik nadat een procesmodel is goedgekeurd, bij een vraag welke agent of skill nodig is, of bij een vermoeden van overlap of ontbrekende verantwoordelijkheid.
+description: Link the activities of approved process models to capabilities, skills, agents and responsibilities (RACI, approvals, independent review) and show what is missing. Use after a process model is approved, for a question which agent or skill is needed, or for suspected overlap or missing responsibility.
 ---
 
 # Rollen- en skillmodel
 
-## Doel
-Per activiteit vastleggen welke capabilities nodig zijn, welke skills die dekken, welke agent uitvoert, wie verantwoordelijk is, wie beslist, wie controleert en waar de gebruiker moet goedkeuren. Daarna zichtbaar maken wat ontbreekt. Deze skill maakt geen skills aan en wijzigt geen agentconfiguraties.
+Output to the user is in Dutch.
 
-## Gebruik wat er al is
-- **Conventies, ID's, register, skillstatus en spelregels:** skill `bpmn-conventies`. Lees die eerst.
-- **Activiteiten:** uit de goedgekeurde procesmodellen (`bpmn-procesmodellering`).
-- **Vragen stellen:** skill `grilling`.
-- **Formeel voorstel:** de aanroeper, zie "Voorstellen en uitvoering" in `bpmn-conventies`.
-- **Daarna:** `bpmn-eindontwerp` maakt het artifact.
+## Goal
+Per activity record which capabilities are needed, which skills cover them, which agent executes, who is responsible, who decides, who reviews and where the user must approve. Then show what is missing. This skill creates no skills and changes no agent configuration.
 
-## Voorwaarde
-De procesmodellen waarvan je activiteiten gebruikt hebben `Status: Goedgekeurd`. Zo niet, werk dan niet door en meld dat in je eindbericht.
+## Use what exists
+- **Conventions, IDs, register, skill status, rules:** skill `bpmn-conventies`. Read it first.
+- **Activities:** from the approved process models (`bpmn-procesmodellering`).
+- **Asking questions:** skill `grilling`.
+- **Formal proposal:** the caller, see "Voorstellen en uitvoering" in `bpmn-conventies`.
+- **Next:** `bpmn-eindontwerp` makes the artifact.
 
-## Stappen
-1. **Haal de activiteiten op** uit de goedgekeurde procesmodellen. Klaar als elk ACT-ID uit die modellen in je lijst staat.
-2. **Bepaal de capabilities** per activiteit (bijvoorbeeld requirementsanalyse, procesmodellering, architectuurontwerp, codegeneratie, testanalyse, securityreview). Klaar als elke activiteit minstens één CAP heeft.
-3. **Koppel skills.** Zoek per capability welke bestaande skills die ondersteunen. Controleer de configuratie of documentatie en neem niets aan over aanwezigheid of werking. Geef elke skill een status (`bestaat`, `uitbreiden`, `koppelen`, `nieuw`, `onbekend`) met bron en noteer skills die gecombineerd kunnen worden. Leg per skill vast: ID, naam, doel, capability, ondersteunde activiteiten, input, output, gebruikers, afhankelijkheden en validatiecriteria. Klaar als elke capability per skill een status met bron heeft.
-4. **Koppel agents en verantwoordelijkheden.** Leg per activiteit vast: uitvoerder (R), verantwoordelijke (A), beslisser, controleur, geraadpleegd (C), geïnformeerd (I) en de voorwaarden voor escalatie. Uitvoerder, verantwoordelijke en controleur hoeven niet dezelfde partij te zijn. Wijs de eindverantwoordelijkheid niet automatisch aan een AI-agent toe: leg de menselijke verantwoordelijkheid en bevoegdheden expliciet vast. Klaar als elke activiteit een R en één A heeft. RACI is een analysemodel naast het procesmodel, geen vervanging ervan.
-5. **Werk de goedkeuringsmomenten uit.** Voor elke GOV uit de procesmodellen: wie bevoegd is, welke informatie nodig is, welke criteria gelden, wat er bij goedkeuring gebeurt, wat bij afwijzing en hoe escalatie verloopt. Klaar als elke GOV deze zes onderdelen heeft.
-6. **Toets onafhankelijkheid.** Beoordeelt de uitvoerder ook zijn eigen werk? Stel dan een andere geschikte controleur voor en leg vast welke bevindingen tot herstel, escalatie of menselijke beoordeling leiden. Klaar als elke activiteit met verplichte controle een controleur heeft die niet de uitvoerder is.
-7. **Zoek hiaten.** Loop elke activiteit na op: geen geschikte uitvoerder, agent zonder afgebakende verantwoordelijkheid, ontbrekende skill, skill die door meerdere agents wordt gebruikt, onnodige overlap, afhankelijkheid van één agent, onvoldoende verificatiemogelijkheden en conflicterende verantwoordelijkheden. Elke bevinding krijgt een FND-ID in `bevindingen.md`. Klaar als elke activiteit op elk van deze punten is nagelopen.
-8. **Beschrijf wat een nieuwe of gewijzigde skill moet kunnen:** capability, ondersteunde activiteiten, input, output en validatiecriteria. Schrijf de inhoud van de skill zelf niet. De aanroeper maakt het formele voorstel. Voorstellen krijgen een PRP-ID.
-9. **Werk register en overzichten bij:** `capabilities-en-skills.md`, `agent-skillmatrix.md` (beschikbaar, vereist, optioneel, ontbrekend, nog te valideren), `activiteit-skillmatrix.md` en `verantwoordelijkheden.md` (RACI, beslissingsbevoegdheden, goedkeuringen, conflicten). Draai `bpmn-modelcontrole` en leg voor volgens `bpmn-conventies`.
+## Precondition
+The process models whose activities you use have `Status: Goedgekeurd`. If not, do not continue and say so in your final message.
 
-## Resultaat
-`register.yaml` (capabilities, skills, koppelingen, goedkeuringen), de vier overzichten, nieuwe bevindingen en voorstellen.
+## Steps
+1. **Fetch the activities** from the approved process models. Done when every ACT-ID from those models is in your list.
+2. **Determine the capabilities** per activity (e.g. requirementsanalyse, procesmodellering, architectuurontwerp, codegeneratie, testanalyse, securityreview). Done when every activity has at least one CAP.
+3. **Link skills.** Per capability find which existing skills support it. Check configuration or documentation; assume nothing about presence or behaviour. Give each skill a status (`bestaat`, `uitbreiden`, `koppelen`, `nieuw`, `onbekend`) with source and note skills that can be combined. Per skill record: ID, name, goal, capability, supported activities, input, output, users, dependencies and validation criteria. Done when every capability has a status with source per skill.
+4. **Link agents and responsibilities.** Per activity record: executor (R), accountable (A), decider, reviewer, consulted (C), informed (I) and the escalation conditions. Executor, accountable and reviewer need not be the same party. Do not automatically assign final responsibility to an AI agent: record human responsibility and authorities explicitly. Done when every activity has an R and one A. RACI is an analysis model alongside the process model, not a replacement.
+5. **Work out the approval moments.** For every GOV from the process models: who is authorised, what information is needed, which criteria apply, what happens on approval, what on rejection and how escalation runs. Done when every GOV has these six parts.
+6. **Check independence.** Does the executor also review their own work? Then propose another suitable reviewer and record which findings lead to repair, escalation or human judgement. Done when every activity with mandatory review has a reviewer who is not the executor.
+7. **Find gaps.** Check every activity for: no suitable executor, agent without delimited responsibility, missing skill, skill used by multiple agents, unnecessary overlap, dependence on one agent, insufficient verification options, conflicting responsibilities. Every finding gets an FND-ID in `bevindingen.md`. Done when every activity is checked on each of these points.
+8. **Describe what a new or changed skill must be able to do:** capability, supported activities, input, output and validation criteria. Do not write the skill's content. The caller makes the formal proposal. Proposals get a PRP-ID.
+9. **Update register and overviews:** `capabilities-en-skills.md`, `agent-skillmatrix.md` (beschikbaar, vereist, optioneel, ontbrekend, nog te valideren), `activiteit-skillmatrix.md` and `verantwoordelijkheden.md` (RACI, beslissingsbevoegdheden, goedkeuringen, conflicten). Run `bpmn-modelcontrole` and submit per `bpmn-conventies`.
 
-## Regels
-- Begrippen rol, agent, capability, skill, activiteit en deliverable blijven gescheiden.
-- Wijzig geen bevoegdheden of goedkeuringsregels zonder goedkeuring van de bevoegde eigenaar.
-- Voorstellen gaan naar de gebruiker. Doorvoeren regelt de aanroeper.
+## Result
+`register.yaml` (capabilities, skills, links, approvals), the four overviews, new findings and proposals.
+
+## Rules
+- Keep the concepts role, agent, capability, skill, activity and deliverable separate.
+- Change no authorities or approval rules without approval of the authorised owner.
+- Proposals go to the user. The caller handles execution.

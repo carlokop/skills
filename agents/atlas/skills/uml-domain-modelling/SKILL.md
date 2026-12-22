@@ -1,35 +1,35 @@
 ---
 name: uml-domain-modelling
-description: UML Domain Modelling: gebruik om op basis van goedgekeurde use cases en bedrijfsregels een domeinmodel te maken (begrippen, relaties, multipliciteit, domeingebieden) zonder technische details, met de discipline van domain-modeling en GLOSSARY.md. Levert .md met Mermaid plus interactief artifact en vraagt goedkeuring.
+description: Make a domain model from approved use cases and business rules (concepts, relations, multiplicity, domain areas) without technical detail, using domain-modeling discipline and GLOSSARY.md. Delivers .md with Mermaid plus interactive artifact; asks approval.
 ---
 
-# UML domeinmodel
+# UML domain model
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+Paths are defaults; if the project prescribes others (CLAUDE.md, AGENTS.md, docs/README.md), follow the project.
 
-Deze skill maakt het **domeinmodel**. Ze is fase 2 van `architect-modeling` en kan ook los worden gebruikt. Communiceer in het Nederlands.
+Makes the **domain model**. Phase 2 of `architect-modeling`; also usable alone. Output to the user is Dutch.
 
-Voorwaarde: goedgekeurde use cases (`docs/architecture/use-cases.md`) en bedrijfsregels (`docs/architecture/business-rules.md`). Zo niet, gebruik eerst `uml-use-cases` en `domain-analysis`.
+Precondition: approved use cases (`docs/architecture/use-cases.md`) and business rules (`docs/architecture/business-rules.md`). If not, first use `uml-use-cases` and `domain-analysis`.
 
-## Taal en naamgeving (verplicht)
-- **Alles wat in modellen en code terechtkomt is Engels:** namen van klassen, interfaces, methoden, attributen, namespaces, tabellen, kolommen, indexen, enums en waarden, domeinconcepten, deelnemers en berichten in sequentiediagrammen, relatielabels, en ook de titels en `description`-velden in de model-JSON. Gebruik gangbare Engelse domeintermen (`Order`, `Customer`, `Invoice`, niet `Bestelling`, `Klant`, `Factuur`).
-- Gebruik de conventies van de taal en het framework: `PascalCase` voor klassen, `camelCase` voor methoden, `snake_case` voor tabellen en kolommen (meervoud voor tabellen), Engelse namespaces.
-- **Nederlands blijft voor het gesprek met de gebruiker** en voor de lopende tekst in reacties en documenten. Elke Engelse domeinterm staat in `GLOSSARY.md` (format van de skill `domain-modeling`: term, korte definitie, `_Avoid_`), met een extra regel `_NL_:` voor de Nederlandse term. Gebruik daarna overal dezelfde Engelse term.
-- Controleer vóór je het script draait en vóór elk goedkeuringsmoment dat er geen Nederlandse identifier of label in een model staat.
+## Language and naming (mandatory)
+- **Everything that ends up in models and code is English:** names of classes, interfaces, methods, attributes, namespaces, tables, columns, indexes, enums and values, domain concepts, participants and messages in sequence diagrams, relation labels, and titles and `description` fields in the model JSON. Use common English domain terms (`Order`, `Customer`, `Invoice`, not `Bestelling`, `Klant`, `Factuur`).
+- Use language/framework conventions: `PascalCase` classes, `camelCase` methods, `snake_case` tables and columns (plural for tables), English namespaces.
+- **Dutch stays for the conversation with the user** and running text in replies and documents. Every English domain term is in `GLOSSARY.md` (format of skill `domain-modeling`: term, short definition, `_Avoid_`), plus a line `_NL_:` with the Dutch term. Then use the same English term everywhere.
+- Before running the script and before each approval moment, check no Dutch identifier or label is in a model.
 
-## Werk volgens `domain-modeling`
-De skill `domain-modeling` (Matt Pocock) is de discipline voor de taal van het domein. Pas haar actief toe tijdens deze fase:
-- **Challenge tegen de glossary.** Botst een term van de gebruiker met `GLOSSARY.md`, benoem dat meteen ("De glossary definieert 'cancellation' als X, maar je bedoelt Y. Welke is het?").
-- **Scherp vage taal aan.** Stel bij overladen woorden ("account", "klant", "order") één canonieke term voor en zet de andere onder `_Avoid_`.
-- **Toets met concrete scenario's.** Verzin randgevallen die de grenzen tussen concepten forceren (gedeeltelijke annulering, twee betalingen op één order, een klant zonder account).
-- **Vergelijk met de code.** Beschrijft de gebruiker hoe iets werkt, controleer of de bestaande code dat bevestigt en benoem tegenstrijdigheden.
-- **Werk `GLOSSARY.md` direct bij** zodra een term vaststaat, niet achteraf. Alleen termen die specifiek zijn voor dit domein; geen implementatiedetails en geen algemene programmeerconcepten. Staat er een `GLOSSARY-MAP.md`, dan zijn er meerdere contexten; kies of vraag welke bij het onderwerp hoort. Meerdere contexten zijn vaak de grenzen tussen de `namespace`s van het domeinmodel.
-- **ADR's spaarzaam.** Maak alleen een ADR (`docs/adr/`) als de beslissing moeilijk terug te draaien is, zonder context verrassend is én een echte afweging was.
+## Work per `domain-modeling`
+Skill `domain-modeling` (Matt Pocock) is the discipline for domain language. Apply it actively:
+- **Challenge against the glossary.** If a user term clashes with `GLOSSARY.md`, say so at once ("De glossary definieert 'cancellation' als X, maar je bedoelt Y. Welke is het?").
+- **Sharpen vague language.** For overloaded words ("account", "klant", "order") propose one canonical term and put the others under `_Avoid_`.
+- **Test with concrete scenarios.** Invent edge cases that force the boundaries between concepts (partial cancellation, two payments on one order, a customer without account).
+- **Compare with the code.** If the user describes how something works, check whether existing code confirms it and name contradictions.
+- **Update `GLOSSARY.md` immediately** once a term is settled, not afterwards. Only terms specific to this domain; no implementation details and no general programming concepts. If a `GLOSSARY-MAP.md` exists there are several contexts; choose or ask which fits. Several contexts are often the boundaries between the model's `namespace`s.
+- **ADRs sparingly.** Make an ADR (`docs/adr/`) only if the decision is hard to reverse, surprising without context and a real trade-off.
 
-## Gedeelde werkafspraken
+## Shared working rules
 
-### Eén bron, twee weergaven
-Elk diagram bestaat als **model-JSON** (de bron van waarheid) en wordt omgezet met het meegeleverde script naar een `.md`-bestand met Mermaid én een interactief HTML-bestand. Daardoor zijn de twee **altijd exact gelijk**. Lees `references/model-json.md` voor het schema. Draai:
+### One source, two views
+Each diagram is a **model JSON** (source of truth), converted by the bundled script into a `.md` with Mermaid and an interactive HTML file, so the two are **always exactly equal**. Read `references/model-json.md` for the schema. Run:
 
 ```sh
 node ${CLAUDE_SKILL_DIR}/scripts/build.mjs docs/architecture/model/domain-model.json \
@@ -37,60 +37,59 @@ node ${CLAUDE_SKILL_DIR}/scripts/build.mjs docs/architecture/model/domain-model.
   --html docs/architecture/artifacts/domain-model.html
 ```
 
-`${CLAUDE_SKILL_DIR}` is de map van deze skill (Claude Code vult die in). Het script controleert het model (onbekende klassen, ontbrekende relatie-beschrijvingen) en stopt met een foutmelding als er iets niet klopt. Los dat op in de JSON. Bewerk de gegenereerde bestanden nooit handmatig. Er is niets te installeren; het script gebruikt alleen Node.
+`${CLAUDE_SKILL_DIR}` is this skill's folder (Claude Code fills it in). The script checks the model (unknown classes, missing relation descriptions) and stops with an error on failure; fix it in the JSON. Never edit generated files by hand. Nothing to install; only Node.
 
-### De ontwerppagina
-Maak de pagina met `ontwerppagina`, soort domeinmodel. Eén pagina voor het hele document. Schrijf het HTML-bestand op de documentlocatie van het project en vermeld de paden (ook die van de `.md`-bestanden) in je eindbericht; de aanroeper publiceert de pagina als Claude-artifact als de gebruiker dat wil of het project het voorschrijft. Bewaar een URL die de aanroeper teruggeeft in `STATUS.md`. Leg de keuzes voor als open vragen in je eindbericht (`vragen-en-akkoordrondes`).
+### The design page
+Make the page with `ontwerppagina`, kind "Domeinmodel". One page for the whole document. Write the HTML file at the project's document location and give the paths (also of the `.md` files) in your final message; the caller publishes the page as Claude artifact if the user wants or the project prescribes. Store a URL the caller returns in `STATUS.md`. Put the choices as open questions in your final message (`vragen-en-akkoordrondes`).
 
-### Goedkeuringsmoment (elke fase)
-1. Controleer: elk element heeft een beschrijving, elke relatie een `description`, niets verwijst naar iets dat niet bestaat, en alles is te herleiden tot eisen (FR-ID's) of use cases.
-2. Schrijf je eindbericht in het Nederlands: wat is er gemaakt (3 tot 6 regels), de belangrijkste ontwerpkeuzes en afwegingen, wat je niet zeker weet, de paden van de bestanden, en de **open vragen** over de keuzes en aannames die je zelf invulde: genummerd, per vraag één zin, je advies en wat er bij nee gebeurt (`vragen-en-akkoordrondes`). De aanroeper legt ze aan de gebruiker voor en geeft de antwoorden terug; een akkoord op alle vragen van het document is het akkoord op dat document.
-3. Stop en geef je eindbericht terug (status "wacht op antwoorden"); de aanroeper hervat je met de antwoorden.
-4. Bij feedback: pas de JSON aan, genereer opnieuw en leg opnieuw voor. Noteer de wijziging in `docs/architecture/STATUS.md`.
-5. Bij akkoord (de aanroeper meldt het, met de datum): zet in `STATUS.md` de fase op "Goedgekeurd (datum)" en ga naar de volgende fase.
+### Approval moment (each phase)
+1. Check: every element has a description, every relation a `description`, nothing refers to something nonexistent, everything traces to requirements (FR IDs) or use cases.
+2. Write your final message in Dutch: what was made (3 to 6 lines), main design choices and trade-offs, what you are unsure about, file paths, and the **open vragen** about choices and assumptions you filled in yourself: numbered, one sentence each, your advice and what happens on no (`vragen-en-akkoordrondes`). The caller puts them to the user and returns the answers; approval of all questions of the document is approval of that document.
+3. Stop and return your final message (status "wacht op antwoorden"); the caller resumes you with the answers.
+4. On feedback: change the JSON, regenerate, resubmit. Note the change in `docs/architecture/STATUS.md`.
+5. On approval (caller reports it, with date): set the phase in `STATUS.md` to "Goedgekeurd (datum)" and go to the next phase.
 
-Houd `docs/architecture/STATUS.md` bij als overzicht: per fase status, datum goedkeuring, links naar bestanden, openstaande punten. Start elke sessie door dit bestand te lezen om te weten waar je was.
+Keep `docs/architecture/STATUS.md` as overview: per phase status, approval date, file links, open points. Start each session by reading it.
 
-### Grill-sessies
-Waar in een fase iets onduidelijk is, bereid je een grill-sessie voor als vragenronde: alle vragen die nu te beantwoorden zijn, genummerd, elk met je aanbevolen antwoord, in je eindbericht. Stop daarna; de aanroeper legt ze voor en hervat je met de antwoorden. Na elke ronde spiegel je wat er veranderd is; stop met rondes als het ontwerp er niet meer door verandert. Gebruik de skill `grilling` als die beschikbaar is. Vraag niets wat je uit requirements, code of eerdere antwoorden kunt halen.
+### Grill sessions
+Where a phase is unclear, prepare a grill session as question round: all questions answerable now, numbered, each with your recommended answer, in your final message. Then stop; the caller puts them and resumes you with the answers. After each round mirror what changed; stop rounds when the design no longer changes. Use skill `grilling` if available. Ask nothing you can get from requirements, code or earlier answers.
 
-## Stappen
+## Steps
 
-Regels:
-- Begin bij de zelfstandige naamwoorden in de use cases en de bedrijfsregels. Elk domeinconcept krijgt één naam in de taal van de gebruiker (gebruik die term consequent; leg de term vast in `GLOSSARY.md`).
-- Neem alleen concepten op die in use cases of bedrijfsregels voorkomen. Geen "BaseModel", "Manager" of technische klassen.
-- Per concept: alleen betekenisvolle attributen (geen `id`, `created_at`), geen methoden of hooguit domeinoperaties op hoofdniveau.
-- Relaties met **multipliciteit** en een werkwoord of rolnaam (`Customer 1 — * Order : places`). Gebruik compositie voor "bestaat niet zonder" (Order – OrderLine), aggregatie spaarzaam, overerving alleen als het echt "is een" betekent.
-- Groepeer in `namespace`s = **domeingebieden** (bijv. `Ordering`, `Payments`, `CustomerManagement`). Dat wordt later de basis voor de modules/namespaces.
-- Waardeobjecten (`Money`, `Address`, `Period`) apart herkennen met `stereotype: "value-object"`.
-- Vraag je af: waar is variatie te verwachten? Noteer dat in de `description` van het concept (bijv. "betaalmethodes komen er waarschijnlijk bij"). Dat gebruik je in `uml-class-diagram`.
+Rules:
+- Start from the nouns in the use cases and business rules. Each domain concept gets one name in the user's language (use it consistently; record it in `GLOSSARY.md`).
+- Include only concepts occurring in use cases or business rules. No "BaseModel", "Manager" or technical classes.
+- Per concept: only meaningful attributes (no `id`, `created_at`), no methods or at most top-level domain operations.
+- Relations with **multiplicity** and a verb or role name (`Customer 1 — * Order : places`). Use composition for "does not exist without" (Order – OrderLine), aggregation sparingly, inheritance only if it really means "is a".
+- Group in `namespace`s = **domain areas** (e.g. `Ordering`, `Payments`, `CustomerManagement`). Later the basis for modules/namespaces.
+- Recognise value objects (`Money`, `Address`, `Period`) separately with `stereotype: "value-object"`.
+- Ask: where is variation expected? Note it in the concept's `description` (e.g. "betaalmethodes komen er waarschijnlijk bij"). Used in `uml-class-diagram`.
 
-Uitvoer:
-- `docs/architecture/model/domain-model.json` (bron)
-- `docs/architecture/domain-model.md` en `docs/architecture/artifacts/domain-model.html` (gegenereerd), `kind: "class"`.
-- Per concept een korte `description` met de betekenis; per relatie een `description`.
-- Zet de traceertabel (use case → gebruikte domeinconcepten) in je eigen regeldocument in `docs/architecture/` (zie "Oplevering" hieronder). Het use-case-document van Socrates lees je alleen.
+Output:
+- `docs/architecture/model/domain-model.json` (source)
+- `docs/architecture/domain-model.md` and `docs/architecture/artifacts/domain-model.html` (generated), `kind: "class"`.
+- Per concept a short `description` with the meaning; per relation a `description`.
+- Put the trace table (use case → used domain concepts) in your own rules document in `docs/architecture/` (see "Oplevering" below). You only read Socrates' use-case document.
 
-Grill-sessie bij twijfel over begrippen of relaties ("Is a Customer the same as a User?", "Can one order have several payments?"). Werk dit als `domain-modeling`-sessie (zie hierboven).
+Grill session on doubt about concepts or relations ("Is a Customer the same as a User?", "Can one order have several payments?"). Run it as `domain-modeling` session (see above).
 
-Goedkeuringsmoment.
+Approval moment.
 
-## Geen eigen stop, akkoord via het pakket
+## No own stop, approval via the package
 
-Dit gaat voor het eigen goedkeuringsmoment hierboven.
+This overrides the own approval moment above.
 
-- **Geen eigen stop bij het eerste ontwerp van een nieuw project.** Je werkt door naar het volgende document van het pakket. Het akkoord is het akkoord op het technisch ontwerp van het profiel: één set open vragen per keuze (`vragen-en-akkoordrondes`). Keurt de gebruiker een document af, dan herzie je alleen dat document en leg je het opnieuw voor; latere documenten die erdoor geraakt worden werk je mee bij en komen opnieuw in hetzelfde pakket.
-- **Bij een uitbreiding volgt het akkoord als open vragen per keuze**, samen met het ontwerpbesluit: het akkoord op het domeinmodel.
-- **Alleen bij profiel P3** (`architectuurprofielen`).
-- Alleen P3; bij P1 volstaat GLOSSARY.md.
-- Kwaliteitscriteria blijven ongewijzigd.
+- **No own stop at the first design of a new project.** Continue to the next document of the package. Approval is the akkoord op het technisch ontwerp van het profiel: one set of open questions per choice (`vragen-en-akkoordrondes`). If the user rejects a document, revise only that document and resubmit; later documents affected are updated along and come again in the same package.
+- **For an extension, approval follows as open questions per choice**, together with the design decision: the approval of the domain model.
+- **Only for profile P3** (`architectuurprofielen`).
+- Only P3; for P1 GLOSSARY.md suffices.
+- Quality criteria unchanged.
 
+## Internal, no approval, no page
 
-## Intern, geen akkoord, geen pagina
+This overrides all earlier rules on approval, page or document for this part.
 
-Dit gaat voor alle eerdere regels over akkoord, pagina of document voor dit onderdeel.
-
-- Het domeinmodel en `GLOSSARY.md` zijn intern. Geen ontwerppagina, geen open vragen ter goedkeuring, geen akkoord van de gebruiker en geen tekstversie als apart document. Het goedkeuringsmoment en "De ontwerppagina" hierboven vervallen.
-- Oplevering: het modelbestand (`docs/architecture/model/domain-model.json`) en een regeldocument in `docs/architecture/` met levenscycli, invarianten en herleiding naar use cases en bedrijfsregels. De `.md` met Mermaid mag je voor eigen gebruik genereren.
-- Keuzes die je zelf invulde en die niet in de eisen of bedrijfsregels staan, leg je voor als open vraag met advies bij het document klassendiagram en database.
-- De begrippenlijst heeft geen eigen akkoord. Geldt voor het eerste ontwerp en voor een uitbreiding; bij een uitbreiding is er geen apart akkoord meer op het domeinmodel.
+- The domain model and `GLOSSARY.md` are internal. No design page, no open questions for approval, no user approval and no text version as separate document. The approval moment and "The design page" above lapse.
+- Delivery (Oplevering): the model file (`docs/architecture/model/domain-model.json`) and a rules document in `docs/architecture/` with life cycles, invariants and trace to use cases and business rules. You may generate the `.md` with Mermaid for own use.
+- Choices you filled in yourself that are not in requirements or business rules go as open question with advice at the document class diagram and database.
+- The glossary has no own approval. Applies to the first design and to an extension; for an extension there is no separate approval of the domain model anymore.

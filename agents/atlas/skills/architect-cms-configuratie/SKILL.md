@@ -1,44 +1,46 @@
 ---
 name: architect-cms-configuratie
-description: Maakt het technisch ontwerp bij profiel P1 (CMS): het contentmodel met de velden per template en blok, templates, plugins, integraties en platformconfiguratie. Gebruik na het akkoord op de richting met profiel P1 en per slice bij een uitbreiding.
+description: "Write the technical design for profile P1 (CMS): content model with fields per template and block, templates, plugins, integrations and platform configuration. Use after the akkoord op de richting with profile P1 and per slice on an extension."
 ---
 
-# Contentmodel en platformconfiguratie (P1)
+# Content model and platform configuration (P1)
 
-## Doel
-Het technisch ontwerp bij profiel P1: het contentmodel met de velden per template en blok (contenttypen, velden, taxonomieën, rollen), templates en blokken per paginatype, plugins, integraties en platformconfiguratie. Bij een uitbreiding hetzelfde voor de slice. Het **templatecontract** per slice maak je hier niet: dat doet `architect-api-contracts`, op basis van dit contentmodel. Het contentmodel werk je per slice bij als een uitbreiding dat vraagt.
+Output to the user is Dutch.
+
+## Goal
+Technical design for profile P1: the content model with fields per template and block (content types, fields, taxonomies, roles), templates and blocks per paginatype, plugins, integrations and platform configuration. On an extension the same for the slice. The per-slice **template contract** is not made here: `architect-api-contracts` does that, based on this content model. Update the content model per slice if an extension requires.
 
 ## Trigger
-Profiel P1 is goedgekeurd bij het akkoord op de richting. Ook na afkeuring van het contentmodel bij het akkoord op het technisch ontwerp: dan herzie je het en leg je het opnieuw voor. Bij een uitbreiding: het ontwerp per slice bij P1.
+Profile P1 approved at the akkoord op de richting. Also after afkeuring of the content model at the akkoord op het technisch ontwerp: revise and put again. On an extension: the design per slice for P1.
 
 ## Input
-Het profiel-ADR (platform, thema, plugins, hosting), de paginabrieven, de ontwerpen en de patroonbibliotheek.
+The profile ADR (platform, theme, plugins, hosting), paginabrieven, designs and pattern library.
 
 ## Output
-Eén document voor het akkoord op het technisch ontwerp: het contentmodel, de templates en blokken per paginatype, de plugins en de integraties; optioneel een sequentiediagram, alleen voor een koppeling. Het contentmodel noemt per template en blok de velden met hun bron.
+One document for the akkoord op het technisch ontwerp: content model, templates and blocks per paginatype, plugins and integrations; optionally a sequence diagram, only for an integration. The content model names per template and block the fields with their source.
 
-## Werkwijze
-1. Lees het profiel-ADR, de brieven, de ontwerpen en de patroonbibliotheek.
-2. Bepaal de contenttypen per paginatype. Neem de velden over uit de brieven, met hun bron.
-3. Leg de taxonomieën en de rollen vast: wie beheert welke content.
-4. Leg per paginatype een template vast met zijn blokken, volgens het ontwerp en het patroon.
-5. Leg plugins en integraties vast. Maak alleen voor een koppeling een sequentiediagram (`uml-sequence-diagrams`), binnen dit document.
-6. Controleer het document met de kwaliteitscriteria.
-7. Leg de keuzes uit het document voor als open vragen in je eindbericht, één per keuze (`vragen-en-akkoordrondes`). Een akkoord op alle vragen is het akkoord op het technisch ontwerp. Bij afkeuring herzie je het document en leg je het opnieuw voor.
+## Steps
+1. Read the profile ADR, briefs, designs and pattern library.
+2. Determine the content types per paginatype. Take fields from the briefs, with source.
+3. Record taxonomies and roles: who manages which content.
+4. Per paginatype record a template with its blocks, following design and pattern.
+5. Record plugins and integrations. Make a sequence diagram (`uml-sequence-diagrams`) only for an integration, inside this document.
+6. Check the document against the quality criteria.
+7. Put the document's choices as open questions in your final message, one per choice (`vragen-en-akkoordrondes`). An akkoord on all questions is the akkoord op het technisch ontwerp. On afkeuring revise and put again.
 
-## De pagina voor de gebruiker
-Maak de pagina met `ontwerppagina`, soort contentmodel. Eén pagina voor het hele document. Schrijf het HTML-bestand en vermeld het pad in je eindbericht; de aanroeper publiceert het als Claude-artifact als de gebruiker dat wil of het project het voorschrijft. Bewaar een URL die de aanroeper teruggeeft in het statusbestand. Leg de keuzes voor als open vragen in je eindbericht (`vragen-en-akkoordrondes`).
+## The page for the user
+Make the page with `ontwerppagina`, kind contentmodel. One page for the whole document. Write the HTML file and give the path in your final message; the caller publishes it as a Claude artifact if the user wants or the project prescribes. Store a URL the caller returns in the status file. Put the choices as open questions in your final message (`vragen-en-akkoordrondes`).
 
-## Kwaliteitscriteria
-- Elk paginatype heeft een template.
-- Elk veld uit de brieven staat in het contentmodel; geen veld uit mock data.
-- Elke brief heeft een plek in het ontwerp en het document past bij de profieltabel (criterium voor het akkoord op het technisch ontwerp).
+## Quality criteria
+- Every paginatype has a template.
+- Every field from the briefs is in the content model; no field from mock data.
+- Every brief has a place in the design and the document fits the profile table (criterion for the akkoord op het technisch ontwerp).
 
-## Tools en templates
-Sjabloon voor het contentmodel (tabel contenttype × veld × bron) en voor templates en blokken.
+## Tools and templates
+Template for the content model (table content type × field × source) and for templates and blocks.
 
-## Afhankelijkheden
-`architectuurprofielen`, `architect-architecture-choice` (profiel-ADR). `architect-api-contracts` hangt bij P1 van deze skill af, en niet andersom.
+## Dependencies
+`architectuurprofielen`, `architect-architecture-choice` (profile ADR). `architect-api-contracts` depends on this skill for P1, not the other way round.
 
-## Voorbeeld
-De bakkerij op een CMS (P1): contenttype *Product* met naam, prijs, foto en allergenen (bron: brief *Productpagina*, BR-03); taxonomie *Categorie*; template *Productpagina* met de blokken *Kop*, *Productinformatie* en *Allergenen*; een plugin voor het contactformulier. `architect-api-contracts` maakt daaruit het templatecontract van slice 1.
+## Example
+Bakery on a CMS (P1): content type *Product* with naam, prijs, foto, allergenen (bron: brief *Productpagina*, BR-03); taxonomy *Categorie*; template *Productpagina* with blocks *Kop*, *Productinformatie*, *Allergenen*; a contact-form plugin. `architect-api-contracts` derives slice 1's template contract from this.

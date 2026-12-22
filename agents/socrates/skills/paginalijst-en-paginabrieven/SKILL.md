@@ -1,52 +1,52 @@
 ---
 name: paginalijst-en-paginabrieven
-description: Maakt de paginalijst met "nu" en "later", bepaalt het ontwerpniveau per pagina en schrijft een paginabrief per "nu"-pagina; stemt na het ontwerp de brieven af. Gebruik na de use cases en bij het afstemmen met het ontwerp.
+description: Make the paginalijst with "nu" and "later", set the ontwerpniveau per page and write a paginabrief per "nu" page; after the design, align the briefs. Use after the use cases and when aligning with the design.
 ---
 
 # Paginalijst en paginabrieven
 
-> De paden in deze skill zijn de standaard. Schrijft het project andere plekken voor (CLAUDE.md, AGENTS.md, docs/README.md), volg dan het project.
+Output to the user is in Dutch. Paths below are defaults; if the project prescribes other locations (CLAUDE.md, AGENTS.md, docs/README.md), follow the project.
 
-## Doel
-Vastleggen wat er op elke pagina staat en waarom. Socrates maakt de paginalijst met "nu" en "later", bepaalt het ontwerpniveau per pagina en schrijft voor elke "nu"-pagina een **paginabrief**. Na het ontwerp stemt hij de brieven af. De brief is bindend voor het bouwcontract; het ontwerp is bindend voor het uiterlijk.
+## Goal
+Record what is on each page and why. Socrates makes the paginalijst with "nu" and "later", sets the ontwerpniveau per page and writes a **paginabrief** for every "nu" page. After the design he aligns the briefs. The brief is binding for the bouwcontract; the design is binding for the look.
 
 ## Trigger
-- Nieuw project: na de use cases → paginalijst en brieven; opnieuw na een opmerking van Atlas of een afkeuring bij het akkoord op het analysepakket. Zijn architectuurkeuze en ontwerpen klaar → afstemmen; ook na afkeuring bij het akkoord op de richting.
-- Uitbreiding: na de use cases van de uitbreiding, of als de brieven nog ontbreken → paginalijst en brieven; opnieuw na een opmerking van Atlas of een afkeuring bij het akkoord op de use cases en brieven van de uitbreiding. Na het ontwerp → afstemmen; ook na afkeuring bij het akkoord op het paginaontwerp.
+- New project: after the use cases → paginalijst and briefs; again after a remark from Atlas or a rejection at the akkoord op het analysepakket. Architecture choice and designs ready → align; also after rejection at the akkoord op de richting.
+- Extension: after the extension's use cases, or if the briefs are still missing → paginalijst and briefs; again after a remark from Atlas or a rejection at the akkoord op de use cases en brieven van de uitbreiding. After the design → align; also after rejection at the akkoord op het paginaontwerp.
 
 ## Input
-De visie, de use cases, de kern (concept), het design systeem en de patroonbibliotheek als die er zijn, en de profieltabel (`architectuurprofielen`). Bij afstemmen: de ontwerpen (de export die de ontwerper (nu de gebruiker) aanleverde: de vaste versie) en de brieven.
+The vision, the use cases, the kern (draft), the design system and pattern library if they exist, and the profile table (`architectuurprofielen`). When aligning: the designs (the export supplied by the designer (now the user): the fixed version) and the briefs.
 
 ## Output
-Het document `pages.md`:
-- de **paginalijst**: per pagina naam, doel, paginatype (contentpagina, overzicht, detail, formulier, landingspagina), UC- en AC-ID's, "nu" of "later" met reden, en ontwerpniveau ("brief" of "ontwerp", met het criterium);
-- bovenaan een korte **advieslijst**: welke pagina's in slice 1 horen en welke paginatypen je eerst moet ontwerpen;
-- een **paginabrief** per "nu"-pagina: paginatype, doel, gegevens (welke velden, uit welke UC of BR), acties, toestanden (leeg, fout, bezig), UC- en AC-ID's;
-- bij afstemmen: bijgewerkte brieven met een **lijst van de verschillen** met het ontwerp. Bij een uitbreiding: de bijgewerkte paginalijst met per geraakte pagina ontwerpniveau en brief, of "geen pagina geraakt".
+The document `pages.md`:
+- the **paginalijst**: per page name, goal, paginatype (contentpagina, overzicht, detail, formulier, landingspagina), UC and AC IDs, "nu" or "later" with reason, and ontwerpniveau ("brief" or "ontwerp", with the criterion);
+- at the top a short **advieslijst**: which pages belong in slice 1 and which paginatypen to design first;
+- a **paginabrief** per "nu" page: paginatype, doel, gegevens (which fields, from which UC or BR), acties, toestanden (leeg, fout, bezig), UC and AC IDs;
+- when aligning: updated briefs with a **list of differences** from the design. For an extension: the updated paginalijst with per affected page ontwerpniveau and brief, or "geen pagina geraakt".
 
-## Werkwijze
-1. Lees de visie, de use cases en de kern; lees design systeem en patroonbibliotheek als die er zijn.
-2. Benoem de pagina's met doel, paginatype en UC- en AC-ID's.
-3. Kies per pagina "nu" of "later" met reden: "nu" als de pagina een kern-eis dekt of slice 1 haar nodig heeft; "later" als ze geen kern-eis dekt of op een andere pagina wacht. De "nu"-pagina's samen dekken de kern.
-4. Bepaal het ontwerpniveau. "Ontwerp" als minstens één regel waar is: (1) eerste pagina van een paginatype; (2) een component die niet in design systeem of patroonbibliotheek staat; (3) merkbepalend (home, landingspagina, campagne); (4) conversiegevoelig (aanmelden, bestellen, offerte, betalen). Anders "brief". Noem de regel. Jij stelt voor, Atlas toetst, de gebruiker beslist.
-5. Schrijf een brief voor elke "nu"-pagina. Een "later"-pagina krijgt nog geen brief (dat gebeurt bij een latere uitbreiding).
-6. Zet de advieslijst bovenaan.
-7. Laat lijst en brieven toetsen door Atlas: zet een verzoek aan Atlas in je eindbericht en stop (status "wacht op antwoorden"; `vragen-en-akkoordrondes`). De aanroeper start Atlas en geeft zijn opmerkingen terug. Zonder opmerkingen volgt bij een nieuw project de kern en het akkoord op het analysepakket, bij een uitbreiding het akkoord op de use cases en brieven, met open vragen per keuze voor de gebruiker.
-8. **Afstemmen:** vergelijk het ontwerp met de brief. Voegt het ontwerp een gegeven of actie toe of laat het er een weg, werk dan de brief bij en zet het verschil in de lijst. Mock data is nooit een bron. Een vraag over het ontwerp stel je aan de ontwerper (nu de gebruiker), als open vraag in je eindbericht. Daarna volgt het akkoord op de richting (nieuw project) of op het paginaontwerp (uitbreiding).
-9. Bij een uitbreiding: bepaal eerst of de uitbreiding pagina's raakt. Zo niet, schrijf "geen pagina geraakt".
+## Method
+1. Read the vision, the use cases and the kern; read design system and pattern library if they exist.
+2. Name the pages with goal, paginatype and UC and AC IDs.
+3. Choose per page "nu" or "later" with reason: "nu" if the page covers a core requirement or slice 1 needs it; "later" if it covers no core requirement or waits on another page. Together the "nu" pages cover the kern.
+4. Set the ontwerpniveau. "Ontwerp" if at least one rule is true: (1) first page of a paginatype; (2) a component not in the design system or pattern library; (3) brand-defining (home, landingspagina, campagne); (4) conversion-sensitive (aanmelden, bestellen, offerte, betalen). Otherwise "brief". Name the rule. You propose, Atlas checks, the user decides.
+5. Write a brief for every "nu" page. A "later" page gets no brief yet (that happens at a later extension).
+6. Put the advieslijst at the top.
+7. Have list and briefs checked by Atlas: put a request to Atlas in your final message and stop (status "wacht op antwoorden"; `vragen-en-akkoordrondes`). The caller starts Atlas and returns his remarks. Without remarks, a new project continues with the kern and the akkoord op het analysepakket, an extension with the akkoord op de use cases en brieven, with open questions per choice for the user.
+8. **Align:** compare the design with the brief. If the design adds or drops a data item or action, update the brief and put the difference in the list. Mock data is never a source. A question about the design goes to the designer (now the user), as an open question in your final message. Then follows the akkoord op de richting (new project) or op het paginaontwerp (extension).
+9. For an extension: first determine whether it affects pages. If not, write "geen pagina geraakt".
 
-## Kwaliteitscriteria
-- Elke "nu"-pagina heeft een brief met gegevens, acties en UC/AC.
-- Het ontwerpniveau noemt het criterium.
-- Elk gegeven in een brief komt uit een UC/AC of BR, niet uit mock data.
-- De "nu"-pagina's dekken de kern (akkoord op het analysepakket).
-- Na afstemmen zeggen brief en ontwerp hetzelfde over gegevens en acties (akkoord op de richting of op het paginaontwerp); de verschillen staan bij de open vragen.
+## Quality criteria
+- Every "nu" page has a brief with gegevens, acties and UC/AC.
+- The ontwerpniveau names the criterion.
+- Every data item in a brief comes from a UC/AC or BR, not from mock data.
+- The "nu" pages cover the kern (akkoord op het analysepakket).
+- After aligning, brief and design say the same about data and actions (akkoord op de richting or op het paginaontwerp); the differences are in the open questions.
 
-## Tools en templates
-Sjabloon voor `pages.md` (paginalijst als tabel, brief als vast blok), als bestand op de documentlocatie; de vragen in je eindbericht (`vragen-en-akkoordrondes`).
+## Tools and templates
+Template for `pages.md` (paginalijst as table, brief as fixed block), as a file at the document location; the questions in your final message (`vragen-en-akkoordrondes`).
 
-## Afhankelijkheden
-`requirements-analysis` (visie), `uml-use-cases`, `architectuurprofielen`, `architect-use-case-review`, `vragen-en-akkoordrondes`.
+## Dependencies
+`requirements-analysis` (vision), `uml-use-cases`, `architectuurprofielen`, `architect-use-case-review`, `vragen-en-akkoordrondes`.
 
-## Voorbeeld
-Webshop. *Productdetail*: type detail, UC-01 en UC-02, "nu", ontwerpniveau "ontwerp" (regel 1). Brief: gegevens naam, prijs, voorraad (BR-02), foto's; actie "in winkelwagen" (AC-02.1); toestanden "niet op voorraad" en "laden". *Over ons*: contentpagina, "later", nog geen brief. Blijkt bij afstemmen dat het ontwerp ook de levertijd toont, dan zet Socrates "levertijd" in de brief en in de lijst van verschillen.
+## Example
+Webshop. *Productdetail*: type detail, UC-01 and UC-02, "nu", ontwerpniveau "ontwerp" (rule 1). Brief: gegevens naam, prijs, voorraad (BR-02), foto's; actie "in winkelwagen" (AC-02.1); toestanden "niet op voorraad" and "laden". *Over ons*: contentpagina, "later", no brief yet. If alignment shows the design also displays the levertijd, Socrates adds "levertijd" to the brief and to the list of differences.
