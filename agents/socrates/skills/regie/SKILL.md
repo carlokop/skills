@@ -98,7 +98,7 @@ If one is missing: report it to the user; no werkmap.
 
 **Commits (ACT-02.64):** commit in the werkmap after every run of a maker who wrote there, always before the fixed checks (they run only on a clean werkmap). After every processing again: first commit, then the fixed checks, then atlas-licht. Push when opening the spec-PR and after every later commit, and then update the PR text ("De spec-PR", point 5).
 
-**Opruimen (ACT-02.67):** after the merge of the spec-PR, with `worktree-lifecycle opruim --repo <root> --pad <werkmap> --archief <dir>` (`--archief` only when `.devloop/` exists in the werkmap, which holds the contextverslag; `<dir>` is a folder outside the werkmap where the tool keeps a copy of that `.devloop/` per branch, never an existing archive). The werkmap must be clean; the tool never deletes a planbranch.
+**Opruimen (ACT-02.67):** after the merge of the spec-PR, with `worktree-lifecycle opruim --repo <root> --pad <werkmap> --archief <dir>` (`--archief` only when `.devloop/` exists in the werkmap, which holds the contextverslag; `<dir>` is a folder outside the werkmap where the tool keeps a copy of that `.devloop/` per branch, never an existing archive). The werkmap must be clean; the tool never deletes a planbranch: you delete it after the cleanup as in `backlog-regie` ("Planbranch en opruimen").
 
 **Documentlocaties:** the full set on the basis, at the standard paths (projectregels gaan voor):
 - spec `docs/slices/SL-n.md`; sliceplan `docs/architecture/sliceplan.md` (advice; the project may prescribe another path);

@@ -34,7 +34,6 @@ Keep these Dutch terms verbatim in skills and output; do not translate them:
 | geslaagd / afgekeurd / onvolledig / overgeslagen / mislukt / tijd op / te groot | values for a review outcome in Jira |
 | conform / afwijking; aanvaardbaar / code terug / fout in de voorganger / grote afwijking | conformity results (Trace / Atlas) |
 | Feature Brief, Open vragen, eenvoudscheck | fixed headings |
-| niets te doen | fixed signal of the backlog-manager |
 | Herstel n, Herstel feature n, Antwoord VR-n | titles of a hersteltaak (task level; feature level) and an antwoordtaak |
 | mergeconflict | merge conflict |
 | Reviewverzoek, Reviewuitkomst, Gate-uitslag | fixed Jira/PR comment headings |

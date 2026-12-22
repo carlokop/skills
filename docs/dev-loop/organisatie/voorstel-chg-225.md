@@ -1,13 +1,13 @@
 # Voorstel CHG-225 – Jira-gaten en planbranch na de Loop 1-doorvoer
 
-Status: **Concept** · Versie: 0.2 · Datum: 2026-12-22 · Door: Socrates (AGT-02) · B-219 gereserveerd voor het besluit op vraag 153-158
+Status: **Goedgekeurd (2026-12-22, Carlo)** · Versie: 1.0 · Datum: 2026-12-22 · Door: Socrates (AGT-02) · Besluit B-219: vraag 153-158 alle ja volgens het advies; vraag 157 is de go op `backlog-manager.md`
 
 | | |
 | --- | --- |
 | Rust op | `docs/dev-loop/organisatie/register.yaml` 0.22 (OPEN-267..270), `voorstel-chg-224.md` v1.0 (B-218; §9 voor de vrije ID's), `open-vragen.md`, `eindontwerp.html` 0.22. Skills en agentbestanden op commit 6cce511 (gelezen 2026-12-22): `agents/devloop/skills/jira-taakstroom/SKILL.md`, `agents/devloop/agents/backlog-manager.md`, `agents/devloop/TERMS.md`, `agents/socrates/skills/backlog-regie/SKILL.md`, `agents/socrates/skills/regie/SKILL.md`. Werkmiddel `docs/dev-loop/werkmiddelen-staging/worktree-lifecycle/worktree-lifecycle.py`. Model 1.0 `organisatie/register.yaml` (alleen gelezen) |
 | Aanleiding | Opdracht van Carlo (2026-12-22, via de hoofdsessie): een klein eigen voorstel voor de drie Jira-gaten uit de doorvoer van CHG-224 (OPEN-267, OPEN-268, OPEN-269), met OPEN-270 als vierde punt |
-| Wijzigt | Nu niets buiten de boeking als Concept (register OPEN-267..270 en meta, `voorstellen.md`, `open-vragen.md`, `wijzigingen.md`). Na akkoord en go: de bestanden van §3 (vijf skill- en agentbestanden, twee `plugin.json`, het dev-loop-model met `eindontwerp.html`, en model 1.0 met een eigen kleine wijziging, vraag 158). Doorvoerlijst: nog niets |
-| Controle | v0.1: socrates-licht en atlas-licht (2026-12-22); verwerkt in v0.2 (historie) |
+| Wijzigt | De bestanden van §3 (vijf skill- en agentbestanden, twee `plugin.json`, het dev-loop-model met `eindontwerp.html`, en model 1.0 met een eigen kleine wijziging CHG-088, vraag 158). Geboekt in register 0.23 en de logboeken; doorvoer per stap in `doorvoerlijst.md`, deel CHG-225 |
+| Controle | v0.1: socrates-licht en atlas-licht (2026-12-22); verwerkt in v0.2 (historie). v0.2: drie kleine punten van atlas-licht, verwerkt in v1.0 zonder nieuwe keuze |
 
 **Legenda.** **AGT-08** hoofdsessie · **AGT-32** backlog-manager · **ROL-01** Carlo · **Create** = opdracht in `jira-taakstroom` die na het akkoord op het sliceplan het epic en de slice-taken maakt · **Inspect** = nieuwe opdracht die een Jira-project nagaat en de projecttabel vult (dit voorstel) · **Status** = opdracht die de status van een slice-taak zet · **projecttabel** = `.devloop/jira.json`, per machine en developer, buiten git · **planbranch** = branch van een plan-werkmap (Loop 1) · **r.N** = regel in het huidige bestand · **[vN]** = vraag N in §8.
 
@@ -33,10 +33,10 @@ Status: **Concept** · Versie: 0.2 · Datum: 2026-12-22 · Door: Socrates (AGT-0
 
 ### A. Leeg Jira-project: Inspect, en statussen uit de eerste slice-taak (OPEN-267) [v153, v157]
 1. **Nieuwe opdracht Inspect** in `jira-taakstroom` (de "inspect" uit `backlog-regie` r.66): project zoeken op sleutel; cloud-id en account-id; de issuetypes van het project (zie B); het koppeltype "wordt geblokkeerd door" (Blocks); de statussen van het project, als de koppeling die zonder issue kan lezen (ASM-322); deel 1 van de projecttabel schrijven. Uitkomst: bruikbaar, of wat ontbreekt. Ontbreekt een van de vijf statussen (To Do, In Progress, In Review, Klaar voor merge, Done), dan meldt Inspect dat vooraf; de hoofdsessie vraagt de gebruiker ze aan de workflow toe te voegen vóór de eerste bouwrun. Create wacht daar niet op.
-2. **Projecttabel in twee delen.** Deel 1: project, cloud-id, account-id, `issuetype` (B). Deel 2: alleen de **status-id's** van de vijf statussen, geen overgangs-id's. Deel 2 vult de backlog-manager als onderdeel van Create, uit de eerste slice-taak die hij net maakte: To Do uit de status van dat issue, de andere uit `to.id` van zijn overgangen; ontbrekende statussen meldt hij (zie punt 1). Heeft het project al issues en is deel 2 er nog niet, dan vult Inspect deel 2 zo uit een bestaand issue.
+2. **Projecttabel in twee delen.** Deel 1: project, cloud-id, account-id, `issuetype` (B). Deel 2: alleen de **status-id's** van de vijf statussen, geen overgangs-id's. Deel 2 vult de backlog-manager als onderdeel van Create, uit de eerste slice-taak die hij net maakte: To Do uit de status van dat issue, de andere uit `to.id` van zijn overgangen; ontbrekende statussen meldt hij (zie punt 1). Heeft het project al issues en is deel 2 er nog niet, dan vult Inspect deel 2 zo uit een bestaand issue. Een status zonder overgang vanuit To Do (de workflow staat die wissel vanuit To Do niet toe) is niet vooraf te bepalen: het id blijft leeg, de backlog-manager meldt de status als "niet vooraf te bepalen" en vult het id aan bij de eerste wissel naar die status (punt 4).
 3. **Volgorde in Create** (r.25): eerst zoeken, dan alleen maken wat ontbreekt; dan deel 2 vullen uit de eerste net gemaakte slice-taak; dan teruglezen (sleutels, parents, koppelingen, status To Do).
-4. **Status (en Done):** bij elke wissel leest de backlog-manager de overgangen van dat issue en kiest die met `to.id` gelijk aan de status-id uit deel 2; geen zo'n overgang: stoppen en melden. Read en Assign hebben alleen deel 1 en de status-id's nodig.
-5. **Volgorde in `backlog-regie`** ("Na het akkoord op het sliceplan: Jira"): sleutel in de stand, Inspect, dan Create, dan één keer teruglezen. Inspect is de nagang uit G-02.15.
+4. **Status (en Done):** bij elke wissel leest de backlog-manager de overgangen van dat issue en kiest die met `to.id` gelijk aan de status-id uit deel 2. Is dat id nog leeg (punt 2), dan kiest hij de overgang naar de status met die naam en vult hij het id in deel 2 aan. Geen zo'n overgang: stoppen en melden. Read en Assign hebben alleen deel 1 en de status-id's nodig.
+5. **Volgorde in `backlog-regie`** ("Na het akkoord op het sliceplan: Jira"): sleutel in de stand, Inspect, dan Create. Het teruglezen in Create (punt 3) is de enige leesronde: de hoofdsessie vergelijkt die uitkomst één keer met het sliceplan, zonder tweede leesronde in Jira. Inspect is de nagang uit G-02.15.
 6. `backlog-manager.md` r.3 en r.18 noemen Inspect bij de vaste momenten van Loop 1 (beschermd bestand, [v157]).
 
 ### B. Issuetype voor epic en slice-taak (OPEN-268) [v154]
@@ -110,22 +110,22 @@ Schrappen: de rij in `TERMS.md` r.37 en "signals verbatim (`niets te doen`)" in 
 
 | ID | Soort | Tekst | Stand |
 | --- | --- | --- | --- |
-| ASM-319 | aanname | Create heeft de status-id's niet nodig: een nieuw issue start in de beginstatus van het project, en het teruglezen controleert dat die To Do is | te bevestigen [v153] |
+| ASM-319 | aanname | Create heeft de status-id's niet nodig om te maken: een nieuw issue start in de beginstatus van het project, en het teruglezen controleert dat die To Do is | bevestigd (B-219 vraag 153) |
 | ASM-320 | aanname | De Atlassian-koppeling heeft een tool om de issuetypes van een project te lezen, en de tool om een issue te maken neemt een typenaam; niet nagegaan in deze sessie | te bevestigen bij de proef (§4 stap 6) |
-| ASM-321 | aanname | Een planbranch die een voorganger is van `origin/<basis>` heeft geen werk dat niet op main staat; `git branch -D` verliest dan niets | te bevestigen [v156] |
+| ASM-321 | aanname | Een planbranch die een voorganger is van `origin/<basis>` heeft geen werk dat niet op main staat; `git branch -D` verliest dan niets | bevestigd (B-219 vraag 156) |
 | ASM-322 | aanname | De koppeling kan de statussen van een project lezen zonder issue; anders meldt Create de ontbrekende statussen direct na het vullen van deel 2 | te bevestigen bij de proef (§4 stap 6) |
-| ASM-323 | aanname | Met "Automatically delete head branches" verwijdert GitHub de remote planbranch na de merge van een PR | te bevestigen [v156] |
-| OPEN-267 | open | Leeg Jira-project: Create vóór de projecttabel | voorstel PRP-293 [v153, v157] |
-| OPEN-268 | open | Issuetype voor epic en slice-taak | voorstel PRP-294 [v154] |
-| OPEN-269 | open | Signaal "niets te doen" zonder lezer | voorstel PRP-295 [v155, v157] |
-| OPEN-270 | open | Lokale planbranch blijft staan | voorstel PRP-296 [v156] |
-| PRP-293 | voorstel | Inspect, projecttabel in twee delen (deel 2 alleen status-id's, gevuld in Create), overgang per wissel via `to.id` (§2 A) | Concept [v153, v157] |
-| PRP-294 | voorstel | Issuetype met naam en id in de projecttabel; epic = epic-niveau, slice-taak = Task of Taak op het gewone niveau (§2 B) | Concept [v154] |
-| PRP-295 | voorstel | Signaal "niets te doen" schrappen (§2 C) | Concept [v155, v157] |
-| PRP-296 | voorstel | Lokale planbranch verwijderen na elk opruimen als hij op main staat; remote via de GitHub-instelling (§2 D) | Concept [v156] |
+| ASM-323 | aanname | Met "Automatically delete head branches" verwijdert GitHub de remote planbranch na de merge van een PR | bevestigd (B-219 vraag 156); of het ook geldt bij een merge via de terminal: §10 |
+| OPEN-267 | open | Leeg Jira-project: Create vóór de projecttabel | beantwoord (B-219 vraag 153, 157): PRP-293 |
+| OPEN-268 | open | Issuetype voor epic en slice-taak | beantwoord (B-219 vraag 154): PRP-294 |
+| OPEN-269 | open | Signaal "niets te doen" zonder lezer | beantwoord (B-219 vraag 155, 157): PRP-295 |
+| OPEN-270 | open | Lokale planbranch blijft staan | beantwoord (B-219 vraag 156): PRP-296 |
+| PRP-293 | voorstel | Inspect, projecttabel in twee delen (deel 2 alleen status-id's, gevuld in Create), overgang per wissel via `to.id` (§2 A) | aangenomen (B-219 vraag 153, 157) |
+| PRP-294 | voorstel | Issuetype met naam en id in de projecttabel; epic = epic-niveau, slice-taak = Task of Taak op het gewone niveau (§2 B) | aangenomen (B-219 vraag 154) |
+| PRP-295 | voorstel | Signaal "niets te doen" schrappen (§2 C) | aangenomen (B-219 vraag 155, 157) |
+| PRP-296 | voorstel | Lokale planbranch verwijderen na elk opruimen als hij op main staat; remote via de GitHub-instelling (§2 D) | aangenomen (B-219 vraag 156) |
 
 ## 8. Vragen aan Carlo
-Samen het akkoord op dit voorstel; vraag 157 is de go op één beschermd agentbestand. Verdeling: ronde 1: 153, 154, 155, 156; ronde 2: 157, 158.
+Samen het akkoord op dit voorstel; vraag 157 is de go op één beschermd agentbestand. Verdeling: ronde 1: 153, 154, 155, 156; ronde 2: 157, 158. **Beantwoord 2026-12-22 (B-219):** alle zes ja volgens het advies; geen nacontrole nodig.
 
 153. Het gaat om een nieuw, leeg Jira-project: de backlog-manager legt eerst vast wat zonder issue te lezen is (project, account, issuetypes), maakt dan het epic en de slice-taken, leest daarna uit de eerste slice-taak welke statussen er zijn, en zoekt bij elke statuswissel op dat moment de juiste overgang op; ontbreken In Review of Klaar voor merge (een nieuw project heeft ze meestal niet), dan vraagt hij jou ze toe te voegen vóór de eerste bouw. Advies: ja; zo lukt de eerste keer zonder handwerk. Bij nee maak je in elk nieuw project eerst zelf één issue en de statussen aan, en blijft de werkwijze van nu.
 154. Het gaat om het soort Jira-issue: een epic wordt het epic-type van het project en een slice-taak het gewone type Taak (Task), geen Story of subtaak; de backlog-manager legt naam en nummer per project vast en vraagt het jou als er niet precies één past. Advies: ja; "taak" past bij de slice-taak uit je eerdere besluit. Bij nee noem je het type dat je wilt (bijvoorbeeld Story); de rest blijft gelijk.
@@ -150,3 +150,4 @@ CHG-225; B-219 (besluit op vraag 153-158); ASM-319..323; PRP-293..296; vragen 15
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-22 | Opgesteld na de opdracht van Carlo (OPEN-267..270) | Socrates (AGT-02) |
 | 0.2 | 2026-12-22 | Controle socrates-licht en atlas-licht verwerkt. atlas-licht: slice-taak = Task of Taak op het gewone niveau, epic = epic-niveau, anders vragen (B.2); `issuetype` met naam en id, Create met de naam (B.1, B.3, ASM-320); volgorde in Create: maken, deel 2 vullen, teruglezen (A.3); deel 2 alleen status-id's, overgang per wissel via `to.id`, ontbrekende statussen vooraf melden (A.1, A.2, A.4, feit 11, ASM-322); `is-ancestor` met uitkomst 0, 1 of fout (D.1); remote planbranch en "Automatically delete head branches" (D.3, feit 10, ASM-323, vraag 156); `backlog-regie` r.37 in §3 (feit 12). socrates-licht: PRP-293 ook vraag 157; wie en wanneer deel 2 vult (A.2); §3 gesplitst per regelblok van `jira-taakstroom`; feit 9 "moeten aanstaan"; `eindontwerp.html` r.216 in §3 en §4 (feit 13); telling van de geraakte bestanden in de kop. Vraag 153, 154 en 156 herschreven | Socrates (AGT-02) |
+| 1.0 | 2026-12-22 | Goedgekeurd door Carlo (B-219): vraag 153-158 alle ja volgens het advies, met de go op `backlog-manager.md` (157). Vooraf drie kleine punten van atlas-licht verwerkt, zonder nieuwe keuze: een status zonder overgang vanuit To Do is "niet vooraf te bepalen" en krijgt zijn id bij de eerste wissel (A.2, A.4); ASM-319 "om te maken"; het teruglezen in A.3 en A.5 is één leesronde (A.5). §7 met de stand na het besluit | Socrates (AGT-02) |

@@ -1,12 +1,12 @@
 # devloop: plugin voor de dev-loop
 
-**Status: versie 0.6.0, in de marketplace `carlokop` (`/.claude-plugin/marketplace.json`).** Inhoud volgens CHG-214..218 en CHG-224 (fase 4, 2026-12-20); nog niet beproefd (fase 5).
+**Status: versie 0.6.1, in de marketplace `carlokop` (`/.claude-plugin/marketplace.json`).** Inhoud volgens CHG-214..218, CHG-224 en CHG-225 (fase 4, 2026-12-20; CHG-225 2026-12-22); nog niet beproefd (fase 5).
 
 ## Wat zit erin
 
 | Onderdeel | Inhoud |
 |---|---|
-| `.claude-plugin/plugin.json` | manifest: naam `devloop`, versie `0.6.0` |
+| `.claude-plugin/plugin.json` | manifest: naam `devloop`, versie `0.6.1` |
 | `agents/` | `backlog-manager.md` (AGT-32) |
 | `skills/` | 12 skills; naam in de frontmatter = mapnaam |
 | `TERMS.md` | taalregel en vaste Nederlandse termen |

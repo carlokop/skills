@@ -34,7 +34,7 @@ Atlas also keeps `STATUS.md` for his own documents. On a difference the stand wi
 Do this first, before other work:
 
 1. **Read the stand** in `<root>/.devloop/`. Missing: create it with the six sections.
-2. **Melding bij openen.** Report in at most one screen what waits on the user: open questions (also waiting Loop 1 questions), akkoorden, escalations, blockades, a doorloop waiting on Jira, an epic whose slice tasks are all picked up, and a planbranch on origin that is not on main (after `git fetch origin`, as in `regie`). For that planbranch the user chooses: wait (recommended), merge it himself, or delete. Whether all slice tasks of an epic are picked up is not in the stand: have the backlog-manager read the epic's slice tasks (Read in `devloop:jira-taakstroom`). In plain words, from the stand and that read.
+2. **Melding bij openen.** Report in at most one screen what waits on the user: open questions (also waiting Loop 1 questions), akkoorden, escalations, blockades, a doorloop waiting on Jira, an epic whose slice tasks are all picked up, and a planbranch on origin that is not on main (after `git fetch origin`, as in `regie`). For that planbranch the user chooses: wait (recommended), merge it himself, or delete. Also name a local planbranch the user chose to keep ("Planbranch en opruimen") and a merged planbranch still on origin; for the latter the user chooses before the next `maak-plan` whether it goes. Whether all slice tasks of an epic are picked up is not in the stand: have the backlog-manager read the epic's slice tasks (Read in `devloop:jira-taakstroom`). In plain words, from the stand and that read.
 3. **A doorloop waiting on Jira**: retry that step: the Jira project (ACT-02.59), the epic and slice tasks, or the read-back check.
 
 You start no new doorloop here. Done when the stand is read, the notice given and a waiting Jira step retried.
@@ -46,7 +46,7 @@ A doorloop starts only on user request (for a new project: the opdracht, before 
 1. **A doorloop already running**: nothing starts. A user request goes at the top of `<root>/.devloop/uitbreidingslijst.md`; report that.
 2. **Plan-werkmap.** Make it yourself with `worktree-lifecycle maak-plan` (ACT-02.66), after the conditions and the start-point guard in `regie` (first `git fetch`): from `origin/<basis>`; map `.worktrees/plan-<slice>` (new project `plan-SL-1`, wens `plan-<wens>`; the first slice of a wens continues in `plan-<wens>`), planbranch per the project's branch pattern.
 3. **Choose** the next slice from the approved sliceplan. Plan empty: take the top wens of the uitbreidingslijst, or the wens from the user's request.
-4. **Unclear**, or nothing left: ask the user for a choice, with "niets" as one of the answers. On "niets" the doorloop ends without spec. With approved documents in the werkmap: commit and push the planbranch and open a PR with only those already approved documents (PR text "Al goedgekeurd", with date); the user merges it; then clean up the werkmap (ACT-02.67, as in `regie`, "Opruimen"). Without approved documents: nothing is pushed; first commit or discard what is in the werkmap (the tool refuses a dirty werkmap), then clean it up; the local planbranch stays (the tool never deletes a planbranch, and a later `maak-plan` with the same name refuses: `bestaat_lokaal`). If he does not answer, the doorloop waits with its werkmap and the melding bij openen names the open question.
+4. **Unclear**, or nothing left: ask the user for a choice, with "niets" as one of the answers. On "niets" the doorloop ends without spec. With approved documents in the werkmap: commit and push the planbranch and open a PR with only those already approved documents (PR text "Al goedgekeurd", with date); the user merges it; then clean up the werkmap (ACT-02.67, as in `regie`, "Opruimen") and the planbranch ("Planbranch en opruimen"). Without approved documents: nothing is pushed; first commit or discard what is in the werkmap (the tool refuses a dirty werkmap), then clean it up and the planbranch too ("Planbranch en opruimen"; the tool never deletes a planbranch, and a later `maak-plan` with the same name refuses: `bestaat_lokaal`). If he does not answer, the doorloop waits with its werkmap and the melding bij openen names the open question.
 5. Record the doorloop in the stand and pass the slice or wens on per `regie`.
 
 Done when the doorloop is in the stand and Atlas (or for a wens or new project Socrates) is started, or the user chose "niets".
@@ -63,9 +63,9 @@ Done when every later-page and every user wens is on the list.
 
 ## Na het akkoord op het sliceplan: Jira
 
-Is there a usable Jira project in the stand (key known; types, statuses and links per `devloop:jira-taakstroom`)? No: ask the user directly for the key and record it in the stand; have the backlog-manager inspect the project. An answer without usable project counts as an attempt; after 2 attempts the user gets the options project aanpassen, ander project or doorloop stoppen.
+Is there a usable Jira project in the stand (key known; types, statuses and links per `devloop:jira-taakstroom`)? No: ask the user directly for the key and record it in the stand; have the backlog-manager run Inspect (`devloop:jira-taakstroom`). An answer without usable project counts as an attempt; after 2 attempts the user gets the options project aanpassen, ander project or doorloop stoppen.
 
-Then the backlog-manager makes the epic and all its slice tasks (Create in `devloop:jira-taakstroom`). You read back once: keys, parent and links against the sliceplan. A difference goes back to the backlog-manager.
+Then the backlog-manager makes the epic and all its slice tasks (Create in `devloop:jira-taakstroom`). Its read-back is the only read round: compare it once with the sliceplan (keys, parent, links, type, status To Do). A difference goes back to the backlog-manager. If Inspect or Create reports a missing status (In Review, Klaar voor merge): ask the user to add it to the project's workflow before the first build run; Create does not wait for it.
 
 Jira unreachable or waiting: the doorloop waits and the melding bij openen names it. Done when the project is usable and the read-back matches the sliceplan.
 
@@ -89,7 +89,14 @@ After 2 rounds, or if (3) fails a second time for the same slice, put it to the 
 ### 2. Planbranch en opruimen
 You commit in the werkmap (ACT-02.64) and open the spec-PR as in `regie`. After the merge of the spec-PR (GOV-31): update the uitbreidingslijst and the stand (ACT-02.17), then clean up the werkmap with `worktree-lifecycle opruim --repo <root> --pad <werkmap> --archief <dir>` (ACT-02.67; `regie`, "Opruimen").
 
-Done when the spec-PR is merged and the werkmap is cleaned up.
+After every cleanup of a plan-werkmap (here, after the PR with only approved documents, and on "niets" without approved documents) the planbranch: `git fetch origin`, then `git merge-base --is-ancestor <planbranch> origin/<basis>`.
+- Exit 0: `git branch -D <planbranch>`. `-D`, not `-d`: `-d` tests against the main worktree, which can lag behind `origin/<basis>`; this check replaces that test.
+- Exit 1: ask the user whether the branch with unmerged work may go. On no it stays and the melding bij openen names it.
+- Any other exit is an error, not a no: stop and report.
+
+On origin the planbranch disappears at the merge when the user turned on "Automatically delete head branches" for the client repo (next to merge commits only). Is it still on origin, report it before the next `maak-plan` (melding bij openen). A planbranch that was never pushed has no remote.
+
+Done when the spec-PR is merged and the werkmap and the planbranch are cleaned up.
 
 ### 3. Afsluiten (ACT-02.17)
 After the merge of the spec-PR and the cleanup record the closing of the doorloop in `<root>/.devloop/stand-van-de-keten.md`. Done when the doorloop is in the stand as afgesloten.
