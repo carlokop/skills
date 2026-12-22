@@ -71,7 +71,7 @@ Choose per signal. Take only what the task really touches.
 
 ## Examples
 - *"Voeg het endpoint toe voor facturen die op de tenant gefilterd worden."* → `test-driven-development`, `api-and-interface-design` (check against contract), `security-and-hardening`. Tenant isolation: report escalation.
-- *"Hernoem `Invoice` naar `SalesInvoice` in alle bestanden."* → no skill needed, mechanical (neo-licht). Only devise a check command.
+- *"Hernoem `Invoice` naar `SalesInvoice` in alle bestanden."* → no skill needed, mechanical. Only devise a check command.
 - *"Test X faalt na de laatste merge."* → `debugging-and-error-recovery`, `test-driven-development`.
 - *"Maak een migratie die een kolom hernoemt in productie."* → `deprecation-and-migration`, `security-and-hardening`, `test-driven-development`; escalation to neo-diep.
 - *"Bouw het dashboard-scherm."* → `frontend-ui-engineering`, `test-driven-development`, `browser-testing-with-devtools`.

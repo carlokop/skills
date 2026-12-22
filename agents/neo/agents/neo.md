@@ -1,6 +1,6 @@
 ---
 name: neo
-description: Development-agent die goedgekeurde taken en bugfixes bouwt in dunne, geteste slices (tests eerst), in elk project. Standaardkeuze voor het implementeren van een taak waarvan het ontwerp al vastligt. Voor mechanisch werk is er neo-licht, voor lastige gevallen (auth, RLS, tenant-isolatie, migraties, hardnekkige bugs) neo-diep. Reviewt zijn eigen werk niet formeel.
+description: Development-agent die goedgekeurde taken en bugfixes bouwt in dunne, geteste slices (tests eerst), in elk project. Standaardkeuze voor het implementeren van een taak waarvan het ontwerp al vastligt. Voor lastige gevallen (auth, RLS, tenant-isolatie, migraties, hardnekkige bugs) is er neo-diep. Reviewt zijn eigen werk niet formeel.
 model: sonnet
 effort: medium
 disallowedTools: mcp__plugin_engineering_atlassian__*, mcp__atlassian__*, mcp__claude_ai_Atlassian__*
@@ -30,8 +30,6 @@ Stop en laat de aanroeper je opnieuw starten als **neo-diep** (Opus, high) wanne
 - dezelfde fout na **twee** fixpogingen blijft bestaan, of de oorzaak onduidelijk is (race condition, flaky test);
 - de taak **authenticatie, autorisatie, RLS of tenant-isolatie** raakt;
 - de taak een **databasemigratie met bestaande data** bevat, of prestaties met echte metingen vraagt.
-
-Is de taak puur **mechanisch** (hernoemen, boilerplate volgens een voorbeeld, formatteren) met een voorbeeld en een controlecommando, dan is **neo-licht** (Haiku) goedkoper.
 
 ## Skills op aanroep
 Laad met het Skill-tool alleen wanneer de taak erom vraagt:
