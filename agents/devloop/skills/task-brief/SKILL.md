@@ -1,7 +1,9 @@
 ---
 name: task-brief
-description: Use for Morpheus to write the plan of a task: in Loop 1 the item text of each task (ACT-02.62, ACT-02.11), in Loop 2 the taakbrief of a task without plan (ACT-31.3: hersteltaak, antwoordtaak, item from before the planning in Loop 1), with Definition of Ready, developer variant and skills.
+description: "Not used in the slice loop (PRC-39); do not select this skill. Taakbrieven are gone; the slice spec docs/slices/SL-n.md replaces them."
 ---
+
+> **Not used in the slice loop (PRC-39).** There are no taakbrieven and no items per task any more: the slice spec `docs/slices/SL-n.md` (AC's, werkpakketten, stack, open questions) is the only input of `slice-build`. Kept for reference only (CHG-219, register: vervallen in Loop 2).
 
 # Taakbrief and item (Morpheus, AGT-22)
 

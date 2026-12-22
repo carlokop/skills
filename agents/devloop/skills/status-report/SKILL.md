@@ -1,51 +1,34 @@
 ---
 name: status-report
-description: "Use when the loop must tell Carlo something: a VR comment for an applied choice or a decision, the overview on the epic, the measurement after a slice, a pause or stilstand alert, the Feature Brief in the feature PR, or the message at Klaar voor merge."
+description: "Use when the loop must tell a human something: the message after a slice-run (ACT-39.17), the message at Klaar voor merge, a pause for the limit, a direct question (GOV-37), the measurement after a slice, or the one short line in Jira."
 ---
 
 # Status report
 
-**Language:** this skill is English. All output is for Carlo and is Dutch, in plain language; templates below are verbatim.
+**Language:** this skill is English. All output is for a human and is Dutch, in plain language.
 
 ## Purpose
-Carlo sees at a glance what happened and what waits for him, without reading reports. The state lives in Jira (`jira-taakstroom`); there is no state file.
+The assigned human sees at a glance what happened and what waits for them, without reading logs. Jira holds the status per slice (`jira-taakstroom`); logs and decisions stay local (`.devloop/`); there is no state file and no statuskolom in the sliceplan.
 
 ## Who
-The backlog-manager (AGT-32) posts VR comments, the overview, the Feature Brief (ACT-34.6) and the Klaar voor merge message (ACT-34.8). The main session supplies number, content, recommended choice and options, and writes the session messages; the backlog-manager never judges.
+The main session (AGT-08) writes the messages. The backlog-manager (AGT-32) posts only the short line in Jira (ACT-39.23); it judges nothing.
 
-## VR (ACT-27.9, applied choice)
-Jira comment on the epic. Template:
+## Short line in Jira (ACT-39.23)
+One line per status change, with a link, in the form of `jira-taakstroom`. No VR, no BES, no review outcomes, no logs.
+
+## Message after a run (ACT-39.17, in the session)
+Per run: the end status and its reason; the slice-PR link; per review the verdict and head, and the CI (a flaky check named); fix rounds used; then what waits for whom: product questions, open P2/P3 and design questions, each with your advice, to the owner per profile (`dev-loop-orchestration`). One bundle per run; one screen.
+
+## Message at Klaar voor merge
 ```
-[backlog-manager] VR-<nr> op <epic>  [type] korte titel  status: aangenomen
-Taak: <sleutel> | geen
-Vraag: Het gaat om …
-Waarom: …
-Toegepaste keuze: …
-Opties en gevolgen: A … / B …
-Gevolg bij een ander antwoord: <antwoordtaak "Antwoord VR-<nr>">
+<SL-n> <titel> staat op Klaar voor merge: <PR-link>
+Code- en securityreview approved op <head>; CI groen. <Open punten: n | Geen open punten.>
 ```
-One VR per decision. The number comes from the main session. Hard questions are no VR: the task or epic is parked with its reason and choices (`jira-taakstroom`, ACT-37.7).
 
-## Messages in the session (main session)
-- **Overview** (`question-pack` step 4).
-- **Stilstand:** "De loop staat stil: <reden>. Wat wacht: <punten>. Het overzicht volgt."
-- **Pause for the limit:** "Gepauzeerd tot <tijd>: <5-uurs- of weeklimiet> op <p>%. Lopende agents maken hun werk af; hervatten om <tijd>." With a weekly reset more than 24 h away: "… hervat de loop zelf na <tijd>."
-- **Direct question** (GOV-37): what happened, what was tried, recommended choice, options opnieuw or pauzeren.
-- **Measurement after each slice:** duration per phase (bouwen, testen, review, merge, gates), peak memory, disruptions, N and M used, number of AGT-32 orders and Trace starts.
-
-## Feature Brief (at most one page, in the feature PR)
-Wat is er veranderd · DoD van de feature met bewijs · afwijkingen · bewuste shortcuts · risico's · diff-omvang · tests (+X regels, Y uitgebreid, Z nieuw) · rework en kosten. **Every claim ends with a reference** to its source, for example `[→ PROJ-12 commentaar Trace]`, `[→ PR #34 review code]` or `[→ .devloop/<epic>/_feature/featuretest-r1.md#S03-F1]`. Build it only from those sources, never from memory.
-Write it when the feature PR is opened (ACT-34.6). Update it after the security review (ACT-34.7) and the CI (ACT-34.11), before Klaar voor merge. A skipped security review reads in the PR: "Securityreview overgeslagen (besluit Carlo)".
-
-## Mechanical check (when writing and after each update)
-For every sentence with a claim: does it end with a reference, and does the comment, review or file and section exist? If not: drop the claim or request the report.
-
-## Message at Klaar voor merge (Jira comment on the epic; the main session shows the same text without the prefix)
-```
-<epic> <titel> staat op Klaar voor merge: <PR-link>
-Securityreview geslaagd | Securityreview overgeslagen op jouw besluit; CI groen. Feature Brief staat in de PR.
-```
-Choose one of the two security phrases.
+## Other messages
+- **Pause for the limit:** "Gepauzeerd: <5-uurs- of weeklimiet> op <p>%. Er start geen run; hervatten zodra de limiet-poort normaal is."
+- **Direct question (GOV-37):** what happened, what was tried, what fails, recommended choice, options (opnieuw, planwijziging, stoppen).
+- **Measurement after each slice** (first real slices: OPEN-240, OPEN-243, OPEN-245, OPEN-256): duration per phase, tokens and duration per AC-group (Trace), peak memory and number of npm processes, CI duration and flaky checks, Sentinel parts and duration per review, fix rounds and vervolgrondes, disruptions.
 
 ## Validation
-No VR without "Het gaat om", applied choice and consequence of another answer; no claim without reference; each message fits one screen.
+Each message fits one screen; nothing in Jira beyond the short line; every question starts with "Het gaat om" (`question-pack`).

@@ -1,7 +1,9 @@
 ---
 name: task-allocation
-description: Use for Morpheus in Loop 1 to work out the tasks of a slice from Atlas' approved design (ACT-02.62), write the item and epic concepts with dependencies and the task graph (ACT-02.11), and process Atlas' findings (ACT-03.7).
+description: "Not used in the slice loop (PRC-39); do not select this skill. Atlas puts the werkpakketten (at most 10) in the slice spec; there are no tasks or task graph."
 ---
+
+> **Not used in the slice loop (PRC-39).** There is no splitting into tasks and no task graph: Atlas puts the werkpakketten (id, titel, ui, at most 10) in the slice spec `docs/slices/SL-n.md`, and `slice-build` builds them in order. Kept for reference only (CHG-219).
 
 # Task allocation (Morpheus, Loop 1)
 

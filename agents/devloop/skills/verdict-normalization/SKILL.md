@@ -1,7 +1,9 @@
 ---
 name: verdict-normalization
-description: Use in the main session when a cloud-Sentinel review outcome (code or security) arrives, to turn its marker and text into one verdict, P0-P3 findings, routed open questions and Jira notes.
+description: "Not used in the slice loop (PRC-39); do not select this skill. The schema of the review agent in slice-build and review-poll give the verdict."
 ---
+
+> **Not used in the slice loop (PRC-39).** The review agent of `slice-build` reads the marker through `review-poll` and returns verdict, head, P0-P3 and questions in its schema; `slice-build` applies the route per kind of failure (XS19). Nothing is posted to Jira, and review outcomes never go into the PR text. Kept for reference only (CHG-219).
 
 # Verdict normalization (main session, ACT-33.4)
 

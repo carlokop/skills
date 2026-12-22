@@ -1,7 +1,9 @@
 ---
 name: review-triage
-description: "Use as Morpheus when the main session hands you P2/P3 review findings of a task or feature PR: judge each finding and write the hersteltaak description."
+description: "Not used in the slice loop (PRC-39); do not select this skill. P0/P1 give a fix round; P2/P3 become open points with advice from the main session (GOV-45)."
 ---
+
+> **Not used in the slice loop (PRC-39).** Morpheus no longer triages and there are no hersteltaken: P0/P1 always give a fix round inside the run (at most 2), and P2/P3 are not repaired by the run but reach the human as open points with the advice of the main session (GOV-45). Kept for reference only (CHG-219, B-210 vraag 20).
 
 # Review triage (Morpheus, AGT-22, ACT-33.5 and ACT-33.6)
 
