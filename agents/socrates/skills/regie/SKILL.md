@@ -88,13 +88,13 @@ A phase starts only after a visible user akkoord on the previous one. On an uitb
 You make, commit and clean up the plan-werkmap and planbranch yourself (ACT-02.66, 02.64, 02.67) with `worktree-lifecycle`, not the backlog-manager. Name `plan-SL-1` (new project) or `plan-<wens>`; the first slice of a wens continues in `plan-<wens>`, as slice 1 of a new project in `plan-SL-1`; every later slice gets its own doorloop `plan-<slice>` (`backlog-regie`, "Volgende slice of wens"). `.devloop/analyse/` is no longer used.
 
 **Voorwaarden vóór de eerste werkmap:**
-1. The client repo is a git repo with `origin/<basis>` (otherwise `maak-plan` refuses: `basis_onbekend`).
+1. The client repo is a git repo whose **basisbranch** is known: the default branch of origin (for example `master`). Determine it after `git fetch origin`: `git symbolic-ref --short refs/remotes/origin/HEAD` without `origin/`; not set: `git ls-remote --symref origin HEAD` (the line `ref: refs/heads/<naam>`); both empty: stop and ask the user. Record it in the stand (section Doorloop). Without `origin/<basisbranch>` `maak-plan` refuses: `basis_onbekend`.
 2. `worktree-lifecycle ignore-voorstel` shows no missing rule for `.devloop/` and `.worktrees/`; otherwise first add the rule, with the user's akkoord.
 3. Absolute path rules exist for `<werkmap>/docs/` and `<werkmap>/.devloop/`.
 
 If one is missing: report it to the user; no werkmap.
 
-**Startpunt `origin/<basis>`, bewaakt door jou:** first `git fetch origin` (the tool never fetches), then read-only `git for-each-ref refs/remotes/origin/<prefix>*` and `git merge-base --is-ancestor`. If origin has a planbranch that is not on main, first the melding bij openen (`backlog-regie`) and the user's choice (wait, merge or delete); only then `maak-plan`. This check is the guard: without it `maak-plan` itself starts on the newest open planbranch. An open spec-PR therefore makes the next doorloop wait.
+**Startpunt `origin/<basisbranch>`, bewaakt door jou:** first `git fetch origin` (the tool never fetches), then read-only `git for-each-ref refs/remotes/origin/<prefix>*` and `git merge-base --is-ancestor`. If origin has a planbranch that is not on `origin/<basisbranch>`, first the melding bij openen (`backlog-regie`) and the user's choice (wait, merge or delete); only then `maak-plan`. This check is the guard: without it `maak-plan` itself starts on the newest open planbranch. An open spec-PR therefore makes the next doorloop wait.
 
 **Commits (ACT-02.64):** commit in the werkmap after every run of a maker who wrote there, always before the fixed checks (they run only on a clean werkmap). After every processing again: first commit, then the fixed checks, then atlas-licht. Push when opening the spec-PR and after every later commit, and then update the PR text ("De spec-PR", point 5).
 
@@ -114,13 +114,13 @@ If one is missing: report it to the user; no werkmap.
 2. Start atlas-licht with the spec, the implementatieplan, Atlas' open questions and `CONSTRAINTS.md` (`ontwerp-controle`); the eenvoudscheck is in the same call.
 3. Findings go to Atlas. RECHTVAARDIGEN becomes an aanname in §9 of the spec. A SCHRAPPEN or VEREENVOUDIGEN that Atlas refuses becomes a question to the user with both standpoints, asked before the spec-PR (escalation GOV-31).
 4. **Tweede run.** After every change of the spec (processing of findings or of an answer): first commit, then the fixed checks again, then atlas-licht with the eenvoudscheck again. After an answer that deviated from the advice, the nacontrole of a slice-spec also does the eenvoudscheck (`ontwerp-controle`).
-5. Open the spec-PR from the planbranch to main and push. Content: all documents the doorloop made or changed; `.devloop/` is ignored and never committed; no code. The first spec-PR of a new project contains analysis, richting, technisch ontwerp, sliceplan, the documents of slice 1 and the regelbestanden. PR text (Dutch):
+5. Open the spec-PR from the planbranch to the basisbranch and push. Content: all documents the doorloop made or changed; `.devloop/` is ignored and never committed; no code. The first spec-PR of a new project contains analysis, richting, technisch ontwerp, sliceplan, the documents of slice 1 and the regelbestanden. PR text (Dutch):
    - **Ter akkoord:** the spec with the aanpak per werkpakket; the bouwcontract; the ontwerp per slice and the implementatieplan only if a condition from `architect-implementation-plan` ("Conditional approval") holds, with that condition; otherwise under "Ter informatie".
    - **Al goedgekeurd, met datum:** eisen, bedrijfsregels, use cases, visie (`vision.md`; part of the akkoord on the analysepakket), paginalijst and paginabrieven, ontwerp-export, richting with ADR's, technisch ontwerp, sliceplan.
    - **Ter informatie:** in slice 1 the conventiebestand and the regelbestanden (`CONSTRAINTS.md`, `CLAUDE.md`, `AGENTS.md`; no own akkoord); `GLOSSARY.md`; `STATUS.md` and `artifacts/` if they go along; the ontwerp per slice and the implementatieplan without condition.
    - Literally the eenvoudscheck line ("eenvoudscheck: n schrappen, n vereenvoudigen, n te rechtvaardigen; onderengineering: ja of nee") from atlas-licht's last run.
 
-   On a conflict with main, merge main into the planbranch with `--no-ff`; never rebase or force. After every later commit: push and update the PR text (the division and the eenvoudscheck line from the newest run).
+   On a conflict with the basisbranch, merge `origin/<basisbranch>` into the planbranch with `--no-ff`; never rebase or force. After every later commit: push and update the PR text (the division and the eenvoudscheck line from the newest run).
 6. The user merges (in a team the product owner): akkoord on contract, spec and aanpak (GOV-31). No agent merges. Then clean up the plan-werkmap (ACT-02.67, "Opruimen" above).
 7. **Niet gemerged of opmerkingen.** If the user does not merge the spec-PR or gives remarks on it, have Atlas revise the spec in Loop 1 (`slice-spec`) and update the PR: commit again, the fixed checks, atlas-licht with the eenvoudscheck, and the new eenvoudscheck line in the PR text (point 4 and 5).
 

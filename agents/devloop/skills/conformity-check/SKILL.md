@@ -10,7 +10,7 @@ description: Use for Trace in the AC-verification of a slice (ACT-39.11) to chec
 ## Purpose
 Establish whether what was built still follows what the human approved. Not a code review (that is the cloud Sentinel). Every finding cites a source (file and heading, or AC-id); no source, no finding.
 
-**Sources:** slice spec `docs/slices/SL-n.md` and the design documents it names (class diagram, implementation plan, contract), always **read at the basis sha** (`git show <basis>:<path>`), never from the working tree.
+**Sources:** slice spec `docs/slices/<slice-id>.md` and the design documents it names (class diagram, implementation plan, contract), always **read at the basis sha** (`git show <basis>:<path>`), never from the working tree.
 
 ## Trace mode (ACT-39.11)
 Trace only establishes "conform"; never classifies a deviation.

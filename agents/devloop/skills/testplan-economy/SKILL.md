@@ -18,7 +18,7 @@ Cover every criterion (AC-id `AC-n.m`) with as few new tests as possible. The te
 **Input:** spec and contract; no production code, no builder reasoning (neither exists yet).
 2. **Extend first.** Per AC: a case in the existing test file of that area (UITBREIDEN; AANPASSEN only when behaviour changes on purpose, with reason); NIEUW only if neither works. Target file and reason per row, one line.
 3. **Every AC at least one failing test.** Run them and show they are red **for the right reason**: the behaviour or module the contract fixes does not exist yet. A fault in the test itself (syntax, a path the contract does not name) is not red: repair it. A criterion that cannot be tested: stop and return the question.
-4. Commit only test files as `test(SL-n): rode tests per AC`; report `red_sha`, the test files and per AC its test. No push. These files are fixed: the builder may not change them (extra tests only in new files).
+4. Commit only test files as `test(<slice-id>): rode tests per AC`; report `red_sha`, the test files and per AC its test. No push. These files are fixed: the builder may not change them (extra tests only in new files).
 
 ## AC-verification after the build (ACT-39.11, per group)
 One Trace agent per group of coherent criteria (per use case, or the same code or data), at most 3 at a time per machine over all slices. Input: spec, branch and the gates' outcome (reused: run no project test script and no full suite).

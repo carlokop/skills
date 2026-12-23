@@ -1,13 +1,13 @@
 export const meta = {
   name: 'slice-build',
-  description: 'Bouwt één hele slice uit docs/slices/SL-n.md: rode tests, bouw per werkpakket, controles, slice-PR, CI, code- en daarna securityreview (in delen)',
-  whenToUse: 'Na een gemergede spec-PR. args: {slice:"SL-1", repo:"owner/naam", werkmap:"/pad/slice-werkmap", hoofdworktree:"/pad/hoofdworktree", basis:"<sha>", allowlist:"...", vervolg?:{start,vanaf_wp,red_sha,bestanden,antwoorden}}',
+  description: 'Bouwt één hele slice uit docs/slices/<slice-id>.md: rode tests, bouw per werkpakket, controles, slice-PR, CI, code- en daarna securityreview (in delen)',
+  whenToUse: 'Na een gemergede spec-PR. args: {slice:"F2", key:"FC-6", basisbranch:"master", repo:"owner/naam", werkmap:"/pad/slice-werkmap", hoofdworktree:"/pad/hoofdworktree", basis:"<sha>", allowlist:"...", gates:["label=commando",...], gates_snel:["label=commando",...], vervolg?:{start,vanaf_wp,red_sha,bestanden,antwoorden}}',
   phases: [
-    { title: 'Preflight', detail: 'spec op origin/main, schone hoofdworktree, branch slice/SL-n' },
+    { title: 'Preflight', detail: 'args gecontroleerd, spec op origin/<basisbranch>, schone werkmap, branch slice/<slice-id>' },
     { title: 'Gate-proef', detail: 'gates één keer op de basis vóór de bouw; INFRA of rood stopt hier' },
     { title: 'Rood', detail: 'Trace schrijft per AC een falende test; de tests liggen daarna vast' },
     { title: 'Bouw', detail: 'Neo of Neo-diep volgens de aanpak, Impeccable bij UI' },
-    { title: 'Controle', detail: 'gates + gitleaks, afzwakcontrole, AC-verificatie; hoogstens 2 fixrondes' },
+    { title: 'Controle', detail: 'gates uit de allowlist (incl. secrets-gate), afzwakcontrole, AC-verificatie; hoogstens 2 fixrondes' },
     { title: 'Review', detail: 'slice-PR, CI, codereview, dan securityreview (in delen)' },
   ],
 }
@@ -16,13 +16,22 @@ const MAX_FIX = 2, MAX_WP = 10, MAX_AC_TEGELIJK = 3
 // De body staat in main(); de wrapper onderaan voegt `meting` toe aan elke uitkomst (ook aan een vroege uitgang).
 const meting = { werkpakketten: [], fixrondes: [] }
 const main = async () => {
-const { slice, repo, werkmap, basis } = args
+const { slice, key, basisbranch, repo, werkmap, basis, gates, gates_snel } = args
 const hoofd = args.hoofdworktree
 const vervolg = args.vervolg || {}
 const ORDE = ['rood', 'bouw', 'controle', 'basis', 'review']
 const vanaf = (stap) => ORDE.indexOf(vervolg.start || 'rood') <= ORDE.indexOf(stap) // zonder vervolg: alles
 const allowlist = args.allowlist || '~/.config/devloop/allowlist-test-devloop.json'
-if (!slice || !repo || !werkmap || !hoofd || !basis) return { status: 'GEBLOKKEERD', reden: 'args slice, repo, werkmap, hoofdworktree en basis zijn verplicht' }
+const blok = (reden) => ({ status: 'GEBLOKKEERD', stap: 'preflight', reden })
+if (!slice || !key || !basisbranch || !repo || !werkmap || !hoofd || !basis) return blok('args slice, key, basisbranch, repo, werkmap, hoofdworktree en basis zijn verplicht')
+// Patronen gelijk aan worktree-lifecycle (NAAM/geldige_naam, SLICE, JIRA/eis_jira): de waarden staan in shellcommando's van de prompts.
+const isStr = (x) => typeof x === 'string'
+if (!isStr(basisbranch) || basisbranch.length > 100 || !/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/.test(basisbranch) || basisbranch.includes('..') || /(\/|\.lock|\.)$/.test(basisbranch)) return blok(`basisbranch ${JSON.stringify(basisbranch)} is geen geldige branchnaam`)
+if (!isStr(slice) || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/.test(slice) || slice.includes('..')) return blok(`slice ${JSON.stringify(slice)} is geen geldige slice-id`)
+if (!isStr(key) || key.length > 32 || !/^[A-Z][A-Z0-9]+-[0-9]+$/.test(key)) return blok(`key ${JSON.stringify(key)} is geen Jira-sleutel`)
+// Gates komen letterlijk uit de allowlist (de hoofdsessie leest ze); geen enkel aanhalingsteken, want ze staan tussen '…' in de opdracht.
+const gateLijst = (l) => Array.isArray(l) && l.length > 0 && l.every((g) => isStr(g) && /^[A-Za-z0-9_-]+=[^'\n]+$/.test(g))
+if (!gateLijst(gates) || !gateLijst(gates_snel)) return blok('args gates en gates_snel zijn verplicht: niet-lege lijsten "label=commando" uit de allowlist, zonder \'')
 const spec = `docs/slices/${slice}.md`
 const branch = `slice/${slice}`
 const antw = vervolg.antwoorden && vervolg.antwoorden.length ? `\nAnswers from the user to earlier questions (follow them): ${JSON.stringify(vervolg.antwoorden)}` : ''
@@ -31,11 +40,11 @@ const S = (props, required) => ({ type: 'object', properties: props, required: r
 const str = { type: 'string' }, bool = { type: 'boolean' }, arr = (i) => ({ type: 'array', items: i })
 
 const PRE = S({
-  ok: bool, reden: str, spec_sha: str, regels_schatting: { type: 'number' }, stack: str, gates: arr(str),
+  ok: bool, reden: str, spec_sha: str, regels_schatting: { type: 'number' }, stack: str,
   acs: arr(str), ac_groepen: arr(S({ naam: str, acs: arr(str) })), werkpakketten: arr(S({ id: str, titel: str, ui: bool, aanpak: str })), productvragen: arr(str),
 })
 const RED = S({ ok: bool, ran_red: bool, red_sha: str, bestanden: arr(str), per_ac: arr(S({ ac: str, test: str })), opmerking: str })
-const BOUW = S({ ok: bool, commits: arr(str), gates_snel: str, productvraag: str, opmerking: str, diep_nodig: bool, diep_reden: str })
+const BOUW = S({ ok: bool, commits: arr(str), gates_uitslag: str, productvraag: str, opmerking: str, diep_nodig: bool, diep_reden: str })
 const GATES = S({ uitslag: { enum: ['GROEN', 'ROOD', 'INFRA'] }, fouten: arr(str), logmap: str })
 const GUARD = S({ ok: bool, afgezwakt: arr(S({ wat: str, waar: str })) })
 const AC = S({ per_ac: arr(S({ ac: str, uitslag: { enum: ['PASS', 'FAIL', 'ONZEKER'] }, bewijs: str })) })
@@ -52,11 +61,10 @@ const CI = S({ ci: { enum: ['groen', 'rood', 'hangt', 'geen'] }, details: str })
 phase('Preflight')
 const pre = await agent(`${WERK}
 Preflight, alleen controleren en voorbereiden:
-1. Fetch niet (de aanroeper deed dat); staat ${spec} op origin/main (\`git cat-file -e origin/main:${spec}\`)? Lees de spec uit origin/main en geef spec_sha (\`git rev-parse origin/main:${spec}\`).
+1. Fetch niet (de aanroeper deed dat); staat ${spec} op origin/${basisbranch} (\`git cat-file -e origin/${basisbranch}:${spec}\`)? Lees de spec uit origin/${basisbranch} en geef spec_sha (\`git rev-parse origin/${basisbranch}:${spec}\`).
 2. Is deze werkmap schoon (\`git status --porcelain\`, .devloop telt niet mee), staat ${branch} bestaand en uitgecheckt, en is basis ${basis} een voorganger van de branch (of de branch zelf)? Maak niets aan.
 3. Lees de spec: AC-id's (bijv. AC-3.2), werkpakketten in bouwvolgorde (id, titel, ui=true als het scherm of component bouwt, aanpak = alleen het sleutelwoord uit de kolom Aanpak: standaard of oordeel; een lege tekst als die ontbreekt, geen standaardwaarde), de stack, de schatting van regels (alleen ter informatie), de ACs gegroepeerd op samenhang (ac_groepen: per use case of werkpakket volgens de spec, naam + AC-id's), en open productvragen (sectie Aannames/Open vragen die nog een antwoord van Carlo nodig hebben).
-4. gates: de commando's als "label=commando" die op deze stack bestaan (lint, typecheck, test, build; alleen scripts uit package.json op de basis) plus "secrets=gitleaks dir . --redact --no-banner" als gitleaks bestaat. Verifieer dat ze bestaan; zet niets nieuws op.
-5. ok=false met reden als iets niet klopt: spec niet op main, werkmap vuil, branch ontbreekt. De grootte van de slice is geen reden om te stoppen.
+4. ok=false met reden als iets niet klopt: spec niet op origin/${basisbranch}, werkmap vuil, branch ontbreekt. De grootte van de slice is geen reden om te stoppen.
 Voer geen code uit buiten deze controles.`, { model: 'haiku', schema: PRE, label: 'preflight' })
 if (!pre || !pre.ok) return { status: 'GEBLOKKEERD', stap: 'preflight', pre }
 if (pre.werkpakketten.length > MAX_WP) return { status: 'GEBLOKKEERD', stap: 'preflight', reden: `${pre.werkpakketten.length} werkpakketten, hoogstens ${MAX_WP}`, wp_aantal: pre.werkpakketten.length }
@@ -81,10 +89,9 @@ if (rest.length) groepen.push({ naam: 'rest', acs: rest })
 if (!ACS.length) return { status: 'GEBLOKKEERD', stap: 'preflight', reden: 'geen AC-id\'s herkend in pre.acs', pre }
 
 // ---- Gate-proef: de gates één keer op de basis, vóór de dure rondes. Omgevingsfouten (INFRA) komen zo goedkoop boven; de basis moet groen zijn.
-const SECRET_GATE = 'secret_scan=gitleaks git --redact --no-banner .'
-const gateArgs = pre.gates.map((g) => (/^secret/.test(g) ? SECRET_GATE : g)).map((g) => `--gate '${g}'`).join(' ')
+const gateArgs = gates.map((g) => `--gate '${g}'`).join(' ')
 const gatesAgent = (label) => agent(`${WERK}
-Maak eerst de map ${hoofd}/.devloop aan als die ontbreekt (mkdir -p; hij staat in .gitignore, gate-runner eist hem). Draai daarna de volledige gates met gate-runner (alleen dit werkmiddel, geen eigen commando's): \`python3 -I ~/.config/devloop/bin/gate-runner.py run --worktree ${werkmap} --key ${slice} --basis ${basis} --log-dir ${hoofd}/.devloop/${slice}-gates --allowlist ${allowlist} --eis-schoon ${gateArgs}\`.
+Maak eerst de map ${hoofd}/.devloop aan als die ontbreekt (mkdir -p; hij staat in .gitignore, gate-runner eist hem). Draai daarna de volledige gates met gate-runner (alleen dit werkmiddel, geen eigen commando's): \`python3 -I ~/.config/devloop/bin/gate-runner.py run --worktree ${werkmap} --key ${key} --basis ${basis} --log-dir ${hoofd}/.devloop/${slice}-gates --allowlist ${allowlist} --eis-schoon ${gateArgs}\`.
 Vertaal de uitslag: GROEN, ROOD (met de falende gates en de eerste foutregels in fouten) of INFRA (time-out, programma niet gevonden, geweigerd: geen herstelronde). Verzin niets: alleen wat het script meldt.`, { model: 'haiku', schema: GATES, label })
 phase('Gate-proef')
 const proef = vervolg.start ? { uitslag: 'GROEN' } : await gatesAgent('gate-proef')
@@ -108,7 +115,7 @@ const bouwPrompt = (wp, diep, reden) => `${WERK}
 Je bent ${diep ? 'Neo-diep' : 'Neo'}. Bouw werkpakket ${wp.id} (${wp.titel}) uit de spec, tests eerst waar de spec dat vraagt. De rode tests van Trace liggen vast en zijn alleen-lezen: ${vast}. Pas ze niet aan en haal geen assertion, skip of drempel weg. Extra tests mag in nieuwe bestanden.
 ${wp.ui ? 'Dit werkpakket bouwt UI: gebruik Impeccable (verplicht) volgens de paginabrief in de spec.\n' : ''}Stack: ${pre.stack}. Houd je aan de aannames in de spec. Raakt een beslissing een echte productkeuze die niet in de spec staat: bouw niet door, zet haar in productvraag en stop.
 ${reden ? `Een eerdere poging van Neo stopte omdat Neo-diep nodig is: ${reden}. De werkboom in ${werkmap} is van de loop (de commits én de niet-gecommitte wijzigingen van Neo in deze slice-werkmap): ga verder op die stand, draai niets terug.\n` : ''}${diep || wp.aanpak !== 'standaard' ? '' : 'Heb je Neo-diep nodig (neo.md: auth, RLS, migratie met bestaande data, prestaties met metingen, hardnekkige fout)? Zet dan diep_nodig=true met de reden in diep_reden, in plaats van alleen te stoppen.\n'}Zet in elke uitkomst diep_nodig=false en diep_reden="" als dat niet nodig is. commits zijn de sha's van je commits.
-Draai vóór de oplevering de snelle gates (lint, typecheck, de tests van dit werkpakket) en commit op ${branch} ("feat(${slice}): ${wp.id} ..."). Geen push.`
+Draai vóór de oplevering de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}. Zet per gate de uitslag in gates_uitslag. Commit daarna op ${branch} ("feat(${slice}): ${wp.id} ..."). Geen push.`
 for (const wp of vanaf('bouw') ? WP : []) {
   const m = { id: wp.id, aanpak: wp.aanpak, bouwers: [], commits: [] }
   meting.werkpakketten.push(m)
@@ -131,7 +138,6 @@ for (const wp of vanaf('bouw') ? WP : []) {
 }
 
 // ---- Controle en review in één lus; samen hoogstens MAX_FIX fixrondes
-// De secrets-poort staat vast op het commando van de allowlist (`secret_scan`); zie de gate-proef.
 // AC-verificatie in groepen, hoogstens MAX_AC_TEGELIJK Trace-agents tegelijk; ONZEKER telt als FAIL.
 const acGroep = (g, gates) => agent(`${WERK}
 Je bent Trace. Verifieer per AC van groep "${g.naam}" (${g.acs.join(', ')}) met bewijs uit een test die je leest of een gericht testbestand dat je draait, of uit code die je leest: PASS, FAIL of ONZEKER. ONZEKER telt als FAIL. De gates draaiden net GROEN op deze head${gates && gates.logmap ? ` (logs: ${gates.logmap})` : ''}: draai het testscript van het project (npm test e.d.) niet zelf en niet de hele suite; vertrouw op die uitslag. Lees de spec en test het gedrag, niet de bedoeling van de bouwer; controleer ook ontwerptrouw. Gebruik verification-before-completion en conformity-check. Bij UI: controleer de paginabrief en draai de browsercheck als een browser beschikbaar is, anders ONZEKER met de reden. Geef alleen AC's van deze groep.`,
@@ -170,7 +176,7 @@ ok=true alleen als er niets is. Lees niet wat de bouwer beweert; lees de diff.`,
   return open
 }
 const fix = (open, bron) => agent(`${WERK}
-Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Draai de snelle gates, commit op ${branch}. Zet diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
+Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Draai de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; zet per gate de uitslag in gates_uitslag. Commit op ${branch}. Zet diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
   { ...DIEP, schema: BOUW, label: `neo-fix-${bron}` })
 const bijwerken = async (open, bron, fixes) => {
   const infra = open.filter((o) => o.soort === 'infra')
@@ -207,7 +213,7 @@ const maxSec = (type) => { const K = 2 * Math.max(1, pr.parts || 1); return (180
 const reviewPrompt = (type, prev) => `${WERK}
 Laat Sentinel de ${type === 'code' ? 'code' : 'security'}review van PR #${pr.nummer} in ${repo} doen op head ${pr.head}. Alleen deze review; vraag nooit een andere aan.
 1. Plaats het verzoek als PR-commentaar met \`gh api repos/${repo}/issues/${pr.nummer}/comments -f body='@ck-sentinel ${type} review${prev && prev.verdict === 'too_big' && prev.parts ? ` parts=${prev.parts}` : ''}'\` en noteer het id en de tijd.${prev ? ` Dit is een herhaald verzoek: het eerste verzoek was om ${prev.verzoek_tijd}.` : ''}
-2. Wacht met review-poll: \`python3 -I ~/.config/devloop/bin/review-poll.py poll --repo ${repo} --pr ${pr.nummer} --type ${type} --head ${pr.head} --app-slug ck-sentinel --verzoek-id <id> --key ${slice} --hoofdworktree ${hoofd} --max ${maxSec(type)}${prev ? ` --eerste-verzoek ${prev.verzoek_tijd} --na-nieuw-verzoek` : ''}\`. review-poll wacht na de startmarker van Sentinel zelf de verwachte duur + 15 minuten; zonder startmarker (Sentinel nog niet aangepast) geldt --max.
+2. Wacht met review-poll: \`python3 -I ~/.config/devloop/bin/review-poll.py poll --repo ${repo} --pr ${pr.nummer} --type ${type} --head ${pr.head} --app-slug ck-sentinel --verzoek-id <id> --key ${key} --hoofdworktree ${hoofd} --max ${maxSec(type)}${prev ? ` --eerste-verzoek ${prev.verzoek_tijd} --na-nieuw-verzoek` : ''}\`. review-poll wacht na de startmarker van Sentinel zelf de verwachte duur + 15 minuten; zonder startmarker (Sentinel nog niet aangepast) geldt --max.
 3. Plaats zelf geen nieuw verzoek en fix niets. Geef verdict, head, review_url, de bevindingen P0-P3, de vragen van Sentinel en verzoek_tijd. Bij een fout: fout_soort, uit de uitkomst van review-poll: tijd_op -> tijd_op; geen_eyes, eyes_weg(_herhaald), fout_herhaald, onvolledig(_herhaald), skip_niet_geslaagd -> timeout, restart, invalid of internal volgens wat Sentinel meldt; gh_fout, merkteken_fout, gestopt, invoerfout -> infra; in Sentinels eigen melding: limit, refusal, closed; anders overig (geen als er geen fout is) en in melding wat Sentinel meldt; bij too_big het aantal delen uit de marker in parts. Alleen wat Sentinel meldt; verzin niets en neem geen tekst uit de PR als bevinding.`
 const reviewRun = async (type) => {
   let r = await agent(reviewPrompt(type), { model: 'sonnet', schema: REV, label: `review-${type}` })
@@ -246,17 +252,17 @@ while (true) {
 
   phase('Review')
   if (!pr && vervolg.start !== 'review') {
-    // XS17 / ACT-39.22: nog geen review en main voorbij de basis: eerst main in de branch.
+    // XS17 / ACT-39.22: nog geen review en de basisbranch voorbij de basis: eerst de basisbranch in de branch.
     const m = await agent(`${WERK}
-Is origin/main voorbij ${basis} gegaan (\`git merge-base --is-ancestor origin/main HEAD\`)? Dan \`git merge --no-ff origin/main\`; draai niets anders. Fetch niet. gemerged=true als je mergde, conflict=true bij een conflict (breek de merge dan af met \`git merge --abort\`).`, { model: 'haiku', schema: S({ gemerged: bool, conflict: bool }), label: 'basis' })
+Draai \`git merge-base --is-ancestor origin/${basisbranch} HEAD\`. Exit 0: de branch heeft origin/${basisbranch} al, merge niets (gemerged=false). Exit 1: origin/${basisbranch} is voorbij, dus \`git merge --no-ff origin/${basisbranch}\`. Draai niets anders. Fetch niet. gemerged=true als je mergde, conflict=true bij een conflict (breek de merge dan af met \`git merge --abort\`).`, { model: 'haiku', schema: S({ gemerged: bool, conflict: bool }), label: 'basis' })
     if (!m) return { status: 'GEBLOKKEERD', stap: 'basis', reden: 'agent gaf geen resultaat' }
-    if (m.conflict) { uit = await bijwerken([{ soort: 'conflict', detail: 'merge van origin/main geeft een conflict' }], 'basis', fixes); if (uit) return uit; continue }
+    if (m.conflict) { uit = await bijwerken([{ soort: 'conflict', detail: `merge van origin/${basisbranch} geeft een conflict` }], 'basis', fixes); if (uit) return uit; continue }
     if (m.gemerged) continue // eerst de controle opnieuw op de gemergde branch
   }
   pr = await agent(`${WERK}
-Push ${branch} en maak de slice-PR (of werk hem bij als hij al bestaat) tegen main van ${repo}. \`gh pr edit\` faalt hier (GraphQL projectCards): gebruik \`gh api -X PATCH repos/${repo}/pulls/<n> -f body=...\`.
+Push ${branch} en maak de slice-PR (of werk hem bij als hij al bestaat) tegen ${basisbranch} van ${repo}. \`gh pr edit\` faalt hier (GraphQL projectCards): gebruik \`gh api -X PATCH repos/${repo}/pulls/<n> -f body=...\`.
 De PR-tekst: wat de slice bouwt, een tabel AC → test → uitslag, de aannames uit de spec, de open vragen. Zet GEEN uitslagen van reviews of andere beoordelingen in de tekst (Sentinel behandelt dat als beïnvloeding). Eindig de tekst met "🤖 Generated with [Claude Code](https://claude.com/claude-code)".
-Meet de grootte: gewijzigde regels (\`git diff --numstat origin/main...HEAD\`, zonder lockfiles) en parts = ceil(regels / 400), zonder bovengrens. Geef nummer, head-sha, regels en parts.`, { model: 'sonnet', schema: PRS, label: 'slice-pr' })
+Meet de grootte: gewijzigde regels (\`git diff --numstat origin/${basisbranch}...HEAD\`, zonder lockfiles) en parts = ceil(regels / 400), zonder bovengrens. Geef nummer, head-sha, regels en parts.`, { model: 'sonnet', schema: PRS, label: 'slice-pr' })
   if (!pr || !pr.ok) return { status: 'GEBLOKKEERD', stap: 'pr', pr }
 
   if (!args.zonder_ci) {

@@ -9,7 +9,11 @@ Keep these Dutch terms verbatim in skills and output; do not translate them:
 | taakbrief | task brief: made by `itemplan brief` from the item |
 | item, item-ID | backlog item (task) in Jira; its own number like `S03-004`, first in the title |
 | taakbranch / featurebranch / planbranch | task branch / feature branch / branch with the plan documents of a slice |
-| hoofdworktree | the main worktree; stays on the base branch; holds `.devloop/` |
+| hoofdworktree | the main worktree; stays on the basisbranch; holds `.devloop/` |
+| basisbranch | the default branch of origin (`main` or `master`), read from the repo; `basis` in slice-build is a sha |
+| slice-id | the id of a slice in the sliceplan and `args.slice`, without prefix (`F2`, `1`, `4a`); the Jira title is `SL-<slice-id> <titel>` |
+| key | the Jira key of the slice task (`FC-6`): the key of the work tools and in `.worktrees/<key>-feature`; `args.key` of slice-build |
+| losse taak | a Jira issue under an epic that is not a slice task (title does not start with `SL-`); the loop never makes or changes it; as a predecessor it must be in the role Done |
 | taakworktree, integratieworktree, featureworktree, plan-werkmap | `.worktrees/<epic>-<taak>`, detached `.worktrees/<epic>-integratie`, temporary `.worktrees/<epic>-feature`, `.worktrees/plan-<slice>` |
 | omgevingsbestand | `.devloop/omgeving/<worktree>.env`: ports and database name of a worktree |
 | poortblok | fixed range of ports per worktree |
