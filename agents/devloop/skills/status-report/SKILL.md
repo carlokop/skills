@@ -21,7 +21,7 @@ Per run: end status and reason; slice-PR link; per review verdict and head, and 
 
 ## Message at Klaar voor merge
 ```
-<SL-n> <titel> staat op Klaar voor merge: <PR-link>
+SL-<slice-id> <titel> staat op Klaar voor merge: <PR-link>
 Code- en securityreview approved op <head>; CI groen. <Open punten: n | Geen open punten.>
 ```
 
