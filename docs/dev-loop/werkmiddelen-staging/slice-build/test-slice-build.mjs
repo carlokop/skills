@@ -4,16 +4,17 @@ import assert from 'node:assert/strict'
 const src = readFileSync(new URL('./slice-build.js', import.meta.url), 'utf8').replace('export const meta', 'const meta')
 const run = (args, fake) => {
   const calls = []
-  const types = {}
-  const agent = async (p, o) => { calls.push(o.label); types[o.label] = o.agentType; return fake(o.label, calls) }
+  const types = {}, prompts = {}
+  const agent = async (p, o) => { calls.push(o.label); types[o.label] = o.agentType; prompts[o.label] = p; return fake(o.label, calls) }
   const parallel = (ts) => Promise.all(ts.map((t) => t()))
-  return new Function('args', 'agent', 'parallel', 'phase', 'log', `return (async()=>{${src}})()`)(args, agent, parallel, () => {}, () => {}).then((r) => ({ r, calls, types }))
+  return new Function('args', 'agent', 'parallel', 'phase', 'log', `return (async()=>{${src}})()`)(args, agent, parallel, () => {}, () => {}).then((r) => ({ r, calls, types, prompts }))
 }
-const A = { slice: 'SL-1', repo: 'o/r', werkmap: '/w', hoofdworktree: '/h', basis: 'abc1234' }
-const ok = (l, c) => l.startsWith('neo-fix') ? { ok: true, commits: ['f'], gates_snel: 'groen', productvraag: '', opmerking: '', diep_nodig: false, diep_reden: '' } : ({
-  'preflight': { ok: true, reden: '', spec_sha: 's', regels_schatting: 5000, stack: 'nextjs', gates: ['test=npm test'], acs: ['AC-01.1 t/m AC-01.2 (groep zoals de preflight die levert)'], werkpakketten: [{ id: 'WP1', titel: 't', ui: false, aanpak: 'standaard' }], productvragen: [] },
+const A = { slice: 'F2', key: 'FC-6', basisbranch: 'master', repo: 'o/r', werkmap: '/w', hoofdworktree: '/h', basis: 'abc1234',
+  gates: ['suite=npm test', 'secret_scan=gitleaks git --redact --no-banner .'], gates_snel: ['suite=npm test'] }
+const ok = (l, c) => l.startsWith('neo-fix') ? { ok: true, commits: ['f'], gates_uitslag: 'groen', productvraag: '', opmerking: '', diep_nodig: false, diep_reden: '' } : ({
+  'preflight': { ok: true, reden: '', spec_sha: 's', regels_schatting: 5000, stack: 'nextjs', acs: ['AC-01.1 t/m AC-01.2 (groep zoals de preflight die levert)'], werkpakketten: [{ id: 'WP1', titel: 't', ui: false, aanpak: 'standaard' }], productvragen: [] },
   'trace-rood': { ok: true, ran_red: true, red_sha: 'r', bestanden: ['a.test.ts'], per_ac: [{ ac: 'AC-01.1', test: 'a' }, { ac: 'AC-01.2', test: 'b' }], opmerking: '' },
-  'neo-WP1': { ok: true, commits: ['c'], gates_snel: 'groen', productvraag: '', opmerking: '', diep_nodig: false, diep_reden: '' },
+  'neo-WP1': { ok: true, commits: ['c'], gates_uitslag: 'groen', productvraag: '', opmerking: '', diep_nodig: false, diep_reden: '' },
   'gates': { uitslag: 'GROEN', fouten: [], logmap: '' },
   'gate-proef': { uitslag: 'GROEN', fouten: [], logmap: '' },
   'guard': { ok: true, afgezwakt: [] },
@@ -47,7 +48,7 @@ let n = 0
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.fixrondes, 1)
 
 // productvraag stopt de run; rode tests zonder dekking blokkeren
-;({ r } = await run(A, (l, c) => (l === 'neo-WP1' ? { ok: false, commits: [], gates_snel: '', productvraag: 'welke kleur?', opmerking: '' } : ok(l, c))))
+;({ r } = await run(A, (l, c) => (l === 'neo-WP1' ? { ok: false, commits: [], gates_uitslag: '', productvraag: 'welke kleur?', opmerking: '' } : ok(l, c))))
 assert.equal(r.status, 'WACHT_OP_CARLO')
 ;({ r } = await run(A, (l, c) => (l === 'trace-rood' ? { ...ok(l), per_ac: [] } : ok(l, c))))
 assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'rood')
@@ -163,10 +164,10 @@ n = 0
 assert.equal(types['neo-fix-review'], 'neo:neo-diep'); assert.deepEqual(r.meting.fixrondes[0].bevindingen.map((x) => x.bestand), ['f'])
 // vangnet: diep_nodig bij standaard -> één herstart met neo-diep, vóór productvraag
 n = 0
-;({ r, calls, types } = await run(A, (l, c) => (l === 'neo-WP1' ? { ok: false, commits: [], gates_snel: '', productvraag: 'x?', opmerking: '', diep_nodig: true, diep_reden: 'rls' } : ok(l === 'neo-diep-herstart-WP1' ? 'neo-WP1' : l, c))))
+;({ r, calls, types } = await run(A, (l, c) => (l === 'neo-WP1' ? { ok: false, commits: [], gates_uitslag: '', productvraag: 'x?', opmerking: '', diep_nodig: true, diep_reden: 'rls' } : ok(l === 'neo-diep-herstart-WP1' ? 'neo-WP1' : l, c))))
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(types['neo-diep-herstart-WP1'], 'neo:neo-diep'); assert.equal(calls.filter((x) => x.startsWith('neo-diep')).length, 1); assert.deepEqual(r.meting.werkpakketten[0].bouwers, ['Neo', 'Neo-diep'])
 // geen tweede herstart: Neo-diep zet zelf diep_nodig -> geblokkeerd
-;({ r, calls } = await run(A, (l, c) => (l === 'neo-WP1' || l === 'neo-diep-herstart-WP1' ? { ok: false, commits: [], gates_snel: '', productvraag: '', opmerking: '', diep_nodig: true, diep_reden: 'rls' } : ok(l, c))))
+;({ r, calls } = await run(A, (l, c) => (l === 'neo-WP1' || l === 'neo-diep-herstart-WP1' ? { ok: false, commits: [], gates_uitslag: '', productvraag: '', opmerking: '', diep_nodig: true, diep_reden: 'rls' } : ok(l, c))))
 assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(calls.filter((x) => x.startsWith('neo-diep')).length, 1)
 // aanpak ontbreekt of ongeldig -> geblokkeerd, met meting
 for (const a of ['', 'anders']) { ;({ r } = await run(A, WP2(a))); assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'preflight'); assert.deepEqual(r.meting.werkpakketten, []) }
@@ -185,9 +186,51 @@ const WP3 = [1, 2, 3].map((i) => ({ id: `WP${i}`, titel: 't', ui: false, aanpak:
 ;({ r, calls } = await run({ ...A, vervolg: { start: 'bouw', vanaf_wp: 'WP2', red_sha: 'r', bestanden: ['a.test.ts'] } }, (l, c) => (l === 'preflight' ? { ...ok(l), werkpakketten: WP3 } : l.startsWith('neo-WP') ? ok('neo-WP1') : ok(l, c))))
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.deepEqual(calls.filter((x) => x.startsWith('neo-WP')), ['neo-WP2', 'neo-WP3'])
 // XS8: Neo-diep meldt zelf diep_nodig, ook met ok=true -> GEBLOKKEERD op bouw, geen tweede herstart
-;({ r, calls } = await run(A, (l, c) => (l === 'neo-WP1' ? { ok: false, commits: [], gates_snel: '', productvraag: '', opmerking: '', diep_nodig: true, diep_reden: 'rls' } : l === 'neo-diep-herstart-WP1' ? { ok: true, commits: ['d'], gates_snel: 'groen', productvraag: '', opmerking: '', diep_nodig: true, diep_reden: 'nog meer' } : ok(l, c))))
+;({ r, calls } = await run(A, (l, c) => (l === 'neo-WP1' ? { ok: false, commits: [], gates_uitslag: '', productvraag: '', opmerking: '', diep_nodig: true, diep_reden: 'rls' } : l === 'neo-diep-herstart-WP1' ? { ok: true, commits: ['d'], gates_uitslag: 'groen', productvraag: '', opmerking: '', diep_nodig: true, diep_reden: 'nog meer' } : ok(l, c))))
 assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'bouw WP1'); assert.equal(calls.filter((x) => x.startsWith('neo-diep')).length, 1)
 // oordeel-werkpakket: Neo meldt niets, maar diep_nodig van Neo-diep zelf blokkeert; geen herstart
-;({ r, calls } = await run(A, (l, c) => (l === 'neo-diep-WP1' ? { ok: true, commits: ['d'], gates_snel: 'groen', productvraag: '', opmerking: '', diep_nodig: true, diep_reden: 'x' } : WP2('oordeel')(l, c))))
+;({ r, calls } = await run(A, (l, c) => (l === 'neo-diep-WP1' ? { ok: true, commits: ['d'], gates_uitslag: 'groen', productvraag: '', opmerking: '', diep_nodig: true, diep_reden: 'x' } : WP2('oordeel')(l, c))))
 assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'bouw WP1'); assert.deepEqual(calls.filter((x) => x.startsWith('neo-')), ['neo-diep-WP1'])
+// CHG-226: verplichte args met patroon; fout = GEBLOKKEERD in de preflight, vóór elke agent
+const geblokt = async (args, wat) => {
+  const { r, calls } = await run(args, ok)
+  assert.equal(r.status, 'GEBLOKKEERD', wat); assert.equal(r.stap, 'preflight', wat); assert.deepEqual(calls, [], wat)
+}
+const zonder = (k) => { const a = { ...A }; delete a[k]; return a }
+// basisbranch: verplicht, patroon van worktree-lifecycle (geldige_naam), geen standaardwaarde
+await geblokt(zonder('basisbranch'), 'basisbranch ontbreekt')
+for (const b of ['main;rm', 'a..b', 'x/', 'x.lock', 'x.', '-x', 'a b', 'x'.repeat(101)]) await geblokt({ ...A, basisbranch: b }, `basisbranch ${b}`)
+;({ r } = await run({ ...A, basisbranch: 'release/2.0' }, ok)); assert.equal(r.status, 'KLAAR_VOOR_CARLO')
+// slice: SLICE-patroon van worktree-lifecycle
+for (const s of ['F2', '4a', '1']) { ;({ r } = await run({ ...A, slice: s }, ok)); assert.equal(r.status, 'KLAAR_VOOR_CARLO', `slice ${s}`) }
+await geblokt(zonder('slice'), 'slice ontbreekt')
+for (const s of ['../x', 'a b', 'a..b', '-x', 'x'.repeat(41)]) await geblokt({ ...A, slice: s }, `slice ${s}`)
+// key: Jira-sleutel, volledige match, hoogstens 32 tekens
+await geblokt(zonder('key'), 'key ontbreekt')
+const key33 = 'A'.repeat(31) + '-1'
+assert.equal(key33.length, 33)
+for (const k of ['F2', 'SL-F2', 'fc-6', 'FC-6 ', 'FC-6\n', key33]) await geblokt({ ...A, key: k }, `key ${JSON.stringify(k)}`)
+;({ r } = await run({ ...A, key: 'A'.repeat(30) + '-1' }, ok)); assert.equal(r.status, 'KLAAR_VOOR_CARLO')
+// gates en gates_snel: verplicht en niet leeg; een gate is label=commando zonder enkel aanhalingsteken (shell-quoting in de prompt)
+for (const k of ['gates', 'gates_snel']) { await geblokt(zonder(k), `${k} ontbreekt`); await geblokt({ ...A, [k]: [] }, `${k} leeg`) }
+for (const g of ["suite=npm test'; rm -rf /'", 'zonder-label', '=npm test', 'a b=npm test']) await geblokt({ ...A, gates: [g] }, `gate ${g}`)
+// gates uit de args letterlijk in de gate-runner-opdracht; geen eigen secrets-gate; key, basisbranch en slice-id op hun plek
+let prompts
+;({ r, prompts } = await run(A, ok))
+assert.equal(r.status, 'KLAAR_VOOR_CARLO')
+for (const l of ['gate-proef', 'gates']) {
+  assert.ok(prompts[l].includes("--key FC-6 --basis abc1234 --log-dir /h/.devloop/F2-gates"), l)
+  assert.ok(prompts[l].includes("--eis-schoon --gate 'suite=npm test' --gate 'secret_scan=gitleaks git --redact --no-banner .'`"), l)
+}
+assert.ok(!Object.values(prompts).some((p) => /origin\/main|tegen main/.test(p)), 'geen vaste main meer in de opdrachten')
+assert.ok(prompts.preflight.includes('git cat-file -e origin/master:docs/slices/F2.md'))
+assert.ok(!/gates?:|gitleaks/.test(prompts.preflight), 'preflight kiest geen gates')
+assert.ok(prompts.basis.includes('git merge --no-ff origin/master'))
+assert.ok(prompts['slice-pr'].includes('tegen master') && prompts['slice-pr'].includes('git diff --numstat origin/master...HEAD'))
+assert.ok(prompts['review-code'].includes('--key FC-6 ') && prompts['review-security'].includes('--key FC-6 '))
+assert.ok(prompts['neo-WP1'].includes('suite=npm test') && !prompts['neo-WP1'].includes('gitleaks'), 'Neo draait gates_snel')
+assert.ok(prompts['trace-rood'].includes('"test(F2): rode tests per AC"') && prompts['neo-WP1'].includes('slice/F2'))
+k = 0
+;({ prompts } = await run(A, (l, c) => (l === 'gates' && k++ === 0 ? { uitslag: 'ROOD', fouten: ['lint'], logmap: '' } : ok(l, c))))
+assert.ok(prompts['neo-fix-controle'].includes('suite=npm test') && !prompts['neo-fix-controle'].includes('gitleaks'), 'fixronde draait gates_snel')
 console.log('slice-build droogtest: ok')

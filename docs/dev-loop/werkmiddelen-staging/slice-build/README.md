@@ -2,24 +2,30 @@
 
 **Status: concept voor de proef (stap 7 van de planning), niet geïnstalleerd en nog nooit gedraaid.** Bron: `../../organisatie/advies-ultracode-slices.md`. Het is een Workflow-script (ultracode); `slice-build.js` hoort uiteindelijk in `.claude/workflows/` van het klantproject.
 
-Bouwt één slice uit `docs/slices/SL-n.md` (spec-PR gemerged op main) tot een slice-PR met code- en securityreview en groene CI. Carlo merget.
+Bouwt één slice uit `docs/slices/<slice-id>.md` (spec-PR gemerged op de basisbranch) tot een slice-PR met code- en securityreview en groene CI. Carlo merget.
 
 ## Aanroep
 
-`Workflow` met `scriptPath` en `args`: `{"slice":"SL-1","repo":"carlokop/test","werkmap":"/home/carlo/Development/test-devloop","basis":"<sha>","allowlist":"~/.config/devloop/allowlist-test-devloop.json"}`. Optioneel `zonder_ci:true` als het project geen CI heeft. Hervatten na een productvraag: antwoord in de spec of aannames zetten, dan `resumeFromRunId`.
+`Workflow` met `scriptPath` en `args`: `{"slice":"1","key":"<Jira-sleutel van de slice-taak>","basisbranch":"main","repo":"carlokop/test","werkmap":"/home/carlo/Development/test-devloop/.worktrees/<key>-feature","hoofdworktree":"/home/carlo/Development/test-devloop","basis":"<sha>","allowlist":"~/.config/devloop/allowlist-test-devloop.json","gates":["lint=npm run lint","typecheck=npm run typecheck","suite=npm test","build=npm run build","secret_scan=gitleaks git --redact --no-banner ."],"gates_snel":["lint=npm run lint","typecheck=npm run typecheck","suite=npm test","build=npm run build"]}`.
 
-**Eigen werkmap (PRP-250):** `werkmap` is de slice-werkmap (`.worktrees/SL-n-feature`), `hoofdworktree` (verplicht) krijgt de `.devloop`-map met de gate-logs en gaat naar review-poll. De branch `slice/SL-n` bestaat al op de basis; de preflight maakt niets aan en fetcht niet (de hoofdsessie deed dat).
+**Verplichte args (CHG-226), gecontroleerd vóór elke agent; een fout geeft `GEBLOKKEERD` (stap `preflight`):**
+- `slice`: de slice-id uit het sliceplan, zonder voorvoegsel (`F2`, `1`, `4a`); patroon `[A-Za-z0-9][A-Za-z0-9._-]{0,39}` zonder `..` (SLICE van worktree-lifecycle). Specpad `docs/slices/<slice-id>.md`, branch `slice/<slice-id>`, gate-logs `.devloop/<slice-id>-gates`.
+- `key`: de Jira-sleutel van de slice-taak (FC-6 voor F2); volledige match op `[A-Z][A-Z0-9]+-[0-9]+`, hoogstens 32 tekens. Gaat als `--key` naar gate-runner en review-poll.
+- `basisbranch`: de standaardbranch van origin (main of master), door de hoofdsessie bepaald; patroon `[A-Za-z0-9][A-Za-z0-9._/-]*`, hoogstens 100 tekens, geen `..`, niet eindigend op `/`, `.lock` of `.` (`geldige_naam` van worktree-lifecycle). Geen standaardwaarde. `basis` is de sha.
+- `gates`: de volledige gates als `label=commando`, letterlijk uit de allowlist (`gates_volledig`, anders `gates_snel`, plus `secret_scan=<waarde van secret_scan>` als die sleutel bestaat). `gates_snel`: `gates_snel` uit de allowlist, anders `gates` zonder de secrets-gate. Beide niet leeg; geen `'` in een gate (ze staan tussen enkele aanhalingstekens in de opdracht). Optioneel `zonder_ci:true` als het project geen CI heeft. Hervatten na een productvraag: antwoord in de spec of aannames zetten, dan `resumeFromRunId`.
 
-**Vervolgmodus (ACT-39.22, XS17):** `vervolg: {start:'rood'|'bouw'|'controle'|'basis'|'review', vanaf_wp, red_sha, bestanden, antwoorden:[{vraag,antwoord}]}`. De preflight draait altijd; gate-proef en (vanaf `bouw`) de rode tests worden overgeslagen; `basis` en `review` slaan ook de eerste controle over. `basis` merget `origin/main` in de branch als main voorbij de basis is (conflict = fixronde).
+**Eigen werkmap (PRP-250):** `werkmap` is de slice-werkmap (`.worktrees/<key>-feature`), `hoofdworktree` (verplicht) krijgt de `.devloop`-map met de gate-logs en gaat naar review-poll. De branch `slice/<slice-id>` bestaat al op de basis; de preflight maakt niets aan en fetcht niet (de hoofdsessie deed dat).
+
+**Vervolgmodus (ACT-39.22, XS17):** `vervolg: {start:'rood'|'bouw'|'controle'|'basis'|'review', vanaf_wp, red_sha, bestanden, antwoorden:[{vraag,antwoord}]}`. De preflight draait altijd; gate-proef en (vanaf `bouw`) de rode tests worden overgeslagen; `basis` en `review` slaan ook de eerste controle over. `basis` merget `origin/<basisbranch>` in de branch als die voorbij de basis is (conflict = fixronde).
 
 ## Stappen en uitkomsten
 
 | Fase | Wat | Stopt met |
 |---|---|---|
-| Preflight | spec op origin/main, schone werkmap, branch bestaat, gates bestaan; meer dan 10 werkpakketten blokkeert; geen regelgrens (schatting alleen ter informatie) | `GEBLOKKEERD`, `WACHT_OP_CARLO` (open productvragen) |
+| Preflight | args met patroon, spec op `origin/<basisbranch>`, schone werkmap, branch bestaat (kiest geen gates; gate-runner controleert npm-scripts tegen de basis); meer dan 10 werkpakketten blokkeert; geen regelgrens (schatting alleen ter informatie) | `GEBLOKKEERD`, `WACHT_OP_CARLO` (open productvragen) |
 | Rood | Trace: per AC een falende test, gecommit; die bestanden liggen vast | `GEBLOKKEERD` als een AC geen test heeft of de tests niet rood zijn |
-| Bouw | Neo of Neo-diep volgens de aanpak, Impeccable bij UI, vaste tests alleen-lezen | `WACHT_OP_CARLO` bij een productvraag |
-| Controle | gate-runner + gitleaks en afzwakcontrole parallel; daarna AC-verificatie in groepen (samenhang uit de spec, hoogstens 3 Trace-agents tegelijk, sonnet, effort medium, geen eigen testrun; PASS/FAIL/ONZEKER, ONZEKER = FAIL) | na 2 fixrondes `GEBLOKKEERD` |
+| Bouw | Neo of Neo-diep volgens de aanpak, Impeccable bij UI, vaste tests alleen-lezen; Neo en de fixrondes draaien `args.gates_snel` en melden `gates_uitslag` | `WACHT_OP_CARLO` bij een productvraag |
+| Controle | gate-runner met `args.gates` (incl. de secrets-gate) en afzwakcontrole parallel; daarna AC-verificatie in groepen (samenhang uit de spec, hoogstens 3 Trace-agents tegelijk, sonnet, effort medium, geen eigen testrun; PASS/FAIL/ONZEKER, ONZEKER = FAIL) | na 2 fixrondes `GEBLOKKEERD` |
 | PR en CI | slice-PR, dan CI vóór de reviews: rood of hangend → één herhaling (falende checks opnieuw resp. herstart); flaky wordt gemeld; rood na herhaling = fixronde (binnen de 2), hangt na herstart = `GEBLOKKEERD` | `GEBLOKKEERD` (stap `ci`) |
 | Review | eerst `@ck-sentinel code review`; pas bij approved zonder P0/P1 daarna `security review`, elk los (geen `parts` in het eerste verzoek) | zie onder |
 | Klaar | code en security approved op dezelfde head, CI groen | `KLAAR_VOOR_CARLO` |
@@ -49,13 +55,13 @@ Geen meting van duur en tokens in het script (Workflow kent geen klok; lees ze u
 
 ## Test
 
-`node test-slice-build.mjs`: droogtest van de besturing met nepagents (happy path, afzwakken, ONZEKER, volgorde CI → codereview → securityreview, rode en flaky CI, hangende CI, fouten van Sentinel, too_big, geen 2000-regelstop, meer dan 10 werkpakketten, groepsgrootte hoogstens 3, vervolgmodus, agentType Neo/Neo-diep per pad incl. fixrondes ci, controle en basis, een geldige `vanaf_wp`, `diep_nodig` van Neo-diep zelf bij standaard en oordeel). Dit bewijst de besturing, niet de prompts.
+`node test-slice-build.mjs`: droogtest van de besturing met nepagents (happy path, afzwakken, ONZEKER, volgorde CI → codereview → securityreview, rode en flaky CI, hangende CI, fouten van Sentinel, too_big, geen 2000-regelstop, meer dan 10 werkpakketten, groepsgrootte hoogstens 3, vervolgmodus, agentType Neo/Neo-diep per pad incl. fixrondes ci, controle en basis, een geldige `vanaf_wp`, `diep_nodig` van Neo-diep zelf bij standaard en oordeel; CHG-226: `basisbranch`, `slice`, `key`, `gates` en `gates_snel` ontbreken of ongeldig, en de gates, key, basisbranch en slice-id letterlijk in de opdrachten). Dit bewijst de besturing, niet de prompts.
 
 ## Omgeving en volgorde van de controle
 
 - De hoofdworktree heeft een `.devloop`-map (gate-runner eist hem; de gate-agent maakt hem aan, hij staat in `.gitignore`).
-- De allowlist heet `allowlist-<projectnaam>.json` (gate-runner koppelt de naam aan het project); geef het pad mee in `args.allowlist`.
-- De secrets-poort is vast: `secret_scan=gitleaks git --redact --no-banner .`.
+- De allowlist heet `allowlist-<projectnaam>.json` (gate-runner koppelt de naam aan het project); geef het pad mee in `args.allowlist`. De hoofdsessie leest er de gates uit en geeft ze mee als `args.gates` en `args.gates_snel`; zonder `gates_snel` en `gates_volledig` geen run.
+- De secrets-poort komt uit `secret_scan` van de allowlist (in `args.gates`); geen `secret_scan` = geen secrets-gate (de hoofdsessie meldt dat vóór de run). Een commando buiten `exact` weigert gate-runner.
 - **Gate-proef:** vóór rood en bouw draaien de gates één keer op de basis. INFRA of rood stopt de run daar (`stap: 'gate-proef'`), voordat een dure agent start.
 - **Controle:** gates en guard draaien eerst; de AC-verificatie (Trace, Sonnet medium, per groep) pas als de gates GROEN zijn en de guard geen afzwakking meldt.
 - **INFRA in de controle:** direct stoppen. Alleen een time-out krijgt één herhaling.
