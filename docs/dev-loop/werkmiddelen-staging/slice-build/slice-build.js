@@ -254,7 +254,7 @@ while (true) {
   if (!pr && vervolg.start !== 'review') {
     // XS17 / ACT-39.22: nog geen review en de basisbranch voorbij de basis: eerst de basisbranch in de branch.
     const m = await agent(`${WERK}
-Is origin/${basisbranch} voorbij ${basis} gegaan (\`git merge-base --is-ancestor origin/${basisbranch} HEAD\`)? Dan \`git merge --no-ff origin/${basisbranch}\`; draai niets anders. Fetch niet. gemerged=true als je mergde, conflict=true bij een conflict (breek de merge dan af met \`git merge --abort\`).`, { model: 'haiku', schema: S({ gemerged: bool, conflict: bool }), label: 'basis' })
+Draai \`git merge-base --is-ancestor origin/${basisbranch} HEAD\`. Exit 0: de branch heeft origin/${basisbranch} al, merge niets (gemerged=false). Exit 1: origin/${basisbranch} is voorbij, dus \`git merge --no-ff origin/${basisbranch}\`. Draai niets anders. Fetch niet. gemerged=true als je mergde, conflict=true bij een conflict (breek de merge dan af met \`git merge --abort\`).`, { model: 'haiku', schema: S({ gemerged: bool, conflict: bool }), label: 'basis' })
     if (!m) return { status: 'GEBLOKKEERD', stap: 'basis', reden: 'agent gaf geen resultaat' }
     if (m.conflict) { uit = await bijwerken([{ soort: 'conflict', detail: `merge van origin/${basisbranch} geeft een conflict` }], 'basis', fixes); if (uit) return uit; continue }
     if (m.gemerged) continue // eerst de controle opnieuw op de gemergde branch
