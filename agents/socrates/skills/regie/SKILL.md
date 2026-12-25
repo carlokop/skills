@@ -121,13 +121,10 @@ If one is missing: report it to the user; no werkmap.
    - Literally the eenvoudscheck line ("eenvoudscheck: n schrappen, n vereenvoudigen, n te rechtvaardigen; onderengineering: ja of nee") from atlas-licht's last run.
 
    On a conflict with the basisbranch, merge `origin/<basisbranch>` into the planbranch with `--no-ff`; never rebase or force. After every later commit: push and update the PR text (the division and the eenvoudscheck line from the newest run).
-6. The user merges (in a team the product owner): akkoord on contract, spec and aanpak (GOV-31). No agent merges. Notice the merge yourself: right after "wacht op merge" start this loop in the background from the client repo (Bash with `run_in_background`; every 60 s, at most 12 hours), one per PR:
-   ```bash
-   for i in $(seq 720); do s=$(gh pr view <n> --json state --jq .state); case "$s" in MERGED|CLOSED) echo "$s"; exit 0;; esac; sleep 60; done; echo TIMEOUT
-   ```
+6. The user merges (in a team the product owner): akkoord on contract, spec and aanpak (GOV-31). No agent merges. Notice the merge yourself: right after "wacht op merge" follow `devloop:pr-lifecycle`, "Noticing the merge" (first one read in the foreground, then its one background loop per PR; no loop of your own). Then for the spec-PR:
    - `MERGED`: continue without a question: uitbreidingslijst and stand, then clean up the plan-werkmap (ACT-02.67, "Opruimen" above) and the planbranch (`backlog-regie`).
    - `CLOSED`: report it to the user; clean up nothing.
-   - `TIMEOUT`: report that the PR is still open; the melding bij openen picks it up.
+   - Exit 124 (12 hours): read the state once more and act on that: merged or closed as above, still open: report it (the melding bij openen picks it up), an error: report the error, never "still open".
 
    Start the preparation or build of a next slice only if the user said so beforehand for that slice.
 7. **Niet gemerged of opmerkingen.** If the user does not merge the spec-PR or gives remarks on it, have Atlas revise the spec in Loop 1 (`slice-spec`) and update the PR: commit again, the fixed checks, atlas-licht with the eenvoudscheck, and the new eenvoudscheck line in the PR text (point 4 and 5).
