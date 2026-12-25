@@ -582,7 +582,8 @@ await geval('alleen het pad of de pakketnaam is geen bron', async () => {
 })
 await geval('nieuw pakket nooit stil door met geen', async () => {
   await naarCarlo(G([F(1, { waar: 'package.json' })]), {}, LZ)
-  const r = await aanvaardt(G([F(1, { waar: 'package.json' })]), {}, LZ, ['| WP1 | zod | 4.1.0 | . | - |']); assert.match(r.aanvaarde_afwijkingen[0].bron, /zod/)
+  await naarCarlo(G([F(1, { waar: 'package.json' })]), {}, LZ, ['Pakket zod wordt niet toegevoegd'])
+  await naarCarlo(G([F(1, { waar: CFG })]), metAntw({ ...DREMPEL, akkoord: false }), LC) // geweigerd, guard zegt geen
   await naarCarlo(AVD('spec §11: iets anders dat niet klopt', 'package.json'), metAntw(ZODJA), LZ) // akkoord kan over een andere versie gaan
 })
 await geval('open punten uit goedgekeurde reviews blijven over een vervolgrun', async () => {

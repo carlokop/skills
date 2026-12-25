@@ -273,10 +273,9 @@ const beoordeel = (p, f) => {
   const b = plek === 'antwoord' && citaat ? besluit(bestand, pakket, citaat) : undefined
   const laatste = pakket ? besluit(bestand, pakket, '') : b
   if (laatste && !laatste.akkoord) return { ...punt, oordeel: 'afgezwakt', soort: 'herstelbaar', wat: `${p.wat} (geweigerd door Carlo: haal het weg)` }
-  if (p.oordeel === 'geen' && f && ['nieuw_pakket', 'pakket_onleesbaar'].includes(f.soort)) {
-    const regel = pakket && (pre.spec_akkoord || []).find((r) => noemt(r, pakket))
-    return regel ? { ...punt, oordeel: 'aanvaard', bron: `spec: ${regel}` } : { ...punt, oordeel: 'afgezwakt', soort: 'mens', wat: `${p.wat} (pakket zonder akkoord)` }
-  }
+  if (p.oordeel === 'geen' && f && ['nieuw_pakket', 'pakket_onleesbaar'].includes(f.soort)) return { ...punt, oordeel: 'afgezwakt', soort: 'mens', wat: `${p.wat} (pakket zonder akkoord)` }
+  // Weigerde Carlo iets in dit bestand, dan is 'geen' niet genoeg: hij ziet het punt zelf.
+  if (p.oordeel === 'geen' && (besluit(bestand, '', '') || {}).akkoord === false) return { ...punt, oordeel: 'afgezwakt', soort: 'mens', wat: `${p.wat} (Carlo weigerde eerder een wijziging in dit bestand)` }
   if (p.oordeel === 'geen' && f && (f.soort.startsWith('vast_') || red.bestanden.includes(bestand))) return { ...punt, oordeel: 'afgezwakt', soort: 'herstelbaar' }
   const inSpec = plek !== 'antwoord' && citaat.length >= 10 && (pre.spec_akkoord || []).some((r) => plat(r).includes(citaat) && noemt(r, pakket || bestand))
   if (p.oordeel === 'aanvaard' && !b && !inSpec) return { ...punt, oordeel: 'afgezwakt', soort: 'mens', wat: `${p.wat} (aanvaard zonder geldige bron)` }
