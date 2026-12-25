@@ -18,6 +18,9 @@ Search the file for the subject. Decision found: use it, ask nothing. Assumption
 ### BES-<nr>  <korte titel>  (<datum>)
 Vraag: Het gaat om …
 Antwoord: <letterlijk, of "aanname: …">
+Akkoord: <ja | nee>
+Bestand: <volledig pad vanaf de repo-root; geen bij een productvraag>
+Wijziging: <precieze wijziging, bij een pakket met naam en versie; bij een productvraag de keuze in één hele zin>
 Door: <gebruiker | aanname (standaardantwoord)>
 Gevolg: <slice, document of plan dat ervan afhangt>
 Bron: <rapport, bestand of PR>
@@ -25,7 +28,8 @@ Status: besloten | aanname (open) | open (wacht) | vervallen
 ```
 - An assumption only for a question that is technical, reversible and not blocking (ACT-27.5), never a product choice or P0/P1; it gets `aanname (open)`, becoming `besloten` once the human answers.
 - `open (wacht)`: no answer; the slice waits.
-- Akkoord on a change to an existing test or check: one entry per file and kind of change, with the file and the exact change in `Vraag` and the literal answer. It holds for nothing else; never an assumption.
+- `Akkoord`, `Bestand` and `Wijziging` go unchanged into `args.vervolg.antwoorden` (`dev-loop-orchestration`, Vervolgrun; ja = `true`, nee = `false`); leave them out when the answer does not go to a run.
+- A change to an existing test or check, or a package outside the spec: one entry per file and kind of change, also for a refusal. It holds for nothing else; never an assumption.
 
 ## Limits
 - Never change an earlier decision; add a new one that replaces it (`Status: vervallen` on the old).
