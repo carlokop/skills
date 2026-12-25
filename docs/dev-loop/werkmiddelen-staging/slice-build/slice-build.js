@@ -161,11 +161,13 @@ const pasLater = (x, wp) => {
 // ---- Bouw
 phase('Bouw')
 const DIEP = { agentType: 'neo:neo-diep', model: 'opus', effort: 'high' }
+const LOG = 'Schrijf de volledige uitvoer naar een log buiten de repo, met de exitcode (`log=$(mktemp); { <commando>; } > "$log" 2>&1; echo "exit=$? log=$log"`), en zoek in dat log in plaats van het commando opnieuw te draaien.'
 const bouwPrompt = (wp, diep, reden) => `${WERK}
 Je bent ${diep ? 'Neo-diep' : 'Neo'}. Bouw werkpakket ${wp.id} (${wp.titel}) uit de spec, tests eerst waar de spec dat vraagt. De rode tests van Trace liggen vast en zijn alleen-lezen: ${vast}. Pas ze niet aan en haal geen assertion, skip of drempel weg. Extra tests mag in nieuwe bestanden.
+Jouw deel van de spec: in §2 de rijen (AC's en eisen zonder AC) met ${wp.id} in de kolom WP, in §3 de rij van ${wp.id}, en de algemene delen (opdracht, bouwcontract, stack, poorten, breaking changes, aannames). In het implementatieplan: de inleiding van §7, ${wp.id} zelf en elk item dat ${wp.id} noemt. De rest hoef je niet te lezen.
 ${wp.ui ? 'Dit werkpakket bouwt UI: gebruik Impeccable (verplicht) volgens de paginabrief in de spec.\n' : ''}Stack: ${pre.stack}. Houd je aan de aannames in de spec. Raakt een beslissing een echte productkeuze die niet in de spec staat: bouw niet door, zet haar in productvraag en stop.
 ${reden ? `Een eerdere poging van Neo stopte omdat Neo-diep nodig is: ${reden}. De werkboom in ${werkmap} is van de loop (de commits én de niet-gecommitte wijzigingen van Neo in deze slice-werkmap): ga verder op die stand, draai niets terug.\n` : ''}${diep || wp.aanpak !== 'standaard' ? '' : 'Heb je Neo-diep nodig (neo.md: auth, RLS, migratie met bestaande data, prestaties met metingen, hardnekkige fout)? Zet dan diep_nodig=true met de reden in diep_reden, in plaats van alleen te stoppen.\n'}Zet in elke uitkomst diep_nodig=false en diep_reden="" als dat niet nodig is. commits zijn de sha's van je commits.
-Draai vóór de oplevering de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}. Zet per gate de uitslag in gates_uitslag. Commit daarna op ${branch} ("feat(${slice}): ${wp.id} ..."). Geen push.
+Testen: draai tijdens het bouwen alleen gerichte tests (het testbestand of de testnaam die bij je wijziging hoort). Draai aan het eind elke snelle gate uit de allowlist één keer (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; een gate opnieuw alleen na een wijziging die hem raakt. ${LOG} Een testset buiten deze lijst draai je alleen als die een bestand controleert dat jij wijzigde, en dan één keer. Zet per gate de uitslag in gates_uitslag. Commit daarna op ${branch} ("feat(${slice}): ${wp.id} ..."). Geen push.
 Zet in rood elke test die na je werk nog rood is, met het AC en de oorzaak: later_wp als hij alleen rood is omdat een later werkpakket uit de spec nog niet gebouwd is, anders eigen. Een test die bij je start groen was en nu rood is, is altijd eigen. Is alles van dit werkpakket af en is er alleen nog later_wp rood, commit dan toch. Niets rood = een lege lijst.`
 for (const wp of vanaf('bouw') ? WP : []) {
   const m = { id: wp.id, aanpak: wp.aanpak, bouwers: [], commits: [] }
@@ -243,6 +245,7 @@ const guardRun = async () => {
   }
   return { fout: `afzwakcontrole onvolledig: ${!g ? 'guard gaf geen resultaat' : g.fout || `${g.feiten.length} oordelen bij ${g.aantal_feiten} feiten`}` }
 }
+let laatsteAc = null // uitslagen van de laatste AC-verificatie, voor de PR-tekst
 const verifieer = async () => {
   phase('Controle')
   const [g, guard] = await parallel([
@@ -251,6 +254,7 @@ const verifieer = async () => {
   ])
   // De AC-verificatie pas als de gates groen zijn en de guard niets open heeft: anders toetst hij code die toch terug moet.
   const ac = g && g.uitslag === 'GROEN' && guard && !guard.fout && !guard.herstelbaar.length && !guard.mens.length ? await acVerificatie(g) : null
+  if (ac) laatsteAc = { per_ac: ac.per_ac, logmap: g.logmap }
   const open = []
   if (!g || g.uitslag === 'INFRA') open.push({ soort: 'infra', detail: g ? g.fouten : 'gates gaf geen resultaat' })
   else if (g.uitslag === 'ROOD') open.push({ soort: 'gates', detail: g.fouten })
@@ -266,7 +270,7 @@ const verifieer = async () => {
   return open
 }
 const fix = (open, bron) => agent(`${WERK}
-Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Alleen terugzetten naar precies de stand van de rode tests mag (\`git checkout ${red.red_sha} -- '<bestand>'\`). Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Draai de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; zet per gate de uitslag in gates_uitslag. Commit op ${branch}. Zet in rood elke test die nog rood is (oorzaak eigen), diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
+Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Alleen terugzetten naar precies de stand van de rode tests mag (\`git checkout ${red.red_sha} -- '<bestand>'\`). Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Heb je niets in de repo gewijzigd, draai dan geen gates en zet dat in gates_uitslag. Wel gewijzigd: draai de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; zet per gate de uitslag in gates_uitslag. ${LOG} Commit op ${branch}. Zet in rood elke test die nog rood is (oorzaak eigen), diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
   { ...DIEP, schema: BOUW, label: `neo-fix-${bron}` })
 const bijwerken = async (alles, bron, fixes) => {
   // Wat alleen Carlo kan beslissen gaat nooit naar Neo-diep. Eerst de rest; blijft alleen dat over, dan alle punten in één keer naar Carlo.
@@ -386,6 +390,7 @@ Draai \`git merge-base --is-ancestor origin/${basisbranch} HEAD\`. Exit 0: de br
   }
   pr = await agent(`${WERK}
 Push ${branch} en maak de slice-PR (of werk hem bij als hij al bestaat) tegen ${basisbranch} van ${repo}. \`gh pr edit\` faalt hier (GraphQL projectCards): gebruik \`gh api -X PATCH repos/${repo}/pulls/<n> -f body=...\`.
+Draai geen tests, build of e2e. ${laatsteAc ? `De uitslagen voor de tabel: ${JSON.stringify(laatsteAc.per_ac.map((x) => ({ ...x, test: red.per_ac.filter((t) => t.ac === x.ac).map((t) => t.test).join(', ') })))}. Gate-logs: ${laatsteAc.logmap || 'geen'}.` : 'Er zijn in deze run geen AC-uitslagen: heeft de PR al een tabel, laat die dan staan; anders is de uitslag per AC "niet opnieuw gedraaid, zie CI".'}
 De PR-tekst: wat de slice bouwt, een tabel AC → test → uitslag, de aannames uit de spec, de open vragen. Zet GEEN uitslagen van reviews of andere beoordelingen in de tekst (Sentinel behandelt dat als beïnvloeding). Eindig de tekst met "🤖 Generated with [Claude Code](https://claude.com/claude-code)".
 Meet de grootte: gewijzigde regels (\`git diff --numstat origin/${basisbranch}...HEAD\`, toegevoegd plus verwijderd, zonder lockfiles). Geef nummer, head (de volledige sha, \`git rev-parse HEAD\`) en regels.`, { model: 'sonnet', schema: PRS, label: 'slice-pr' })
   if (!pr || !pr.ok) return { status: 'GEBLOKKEERD', stap: 'pr', pr }

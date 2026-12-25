@@ -39,7 +39,8 @@ Any refusal (`loopt_nog`, `uitgecheckt_elders`, `geen_vrij_poortblok`, `vuil`, �
 1. Push `slice/<slice-id>`; make the slice-PR to the basisbranch, not draft; look it up first and update it when it exists.
 2. `gh pr edit` fails here (GraphQL projectCards): update with `gh api -X PATCH repos/<repo>/pulls/<n> -f body=…`.
 3. **PR text:** what the slice builds; a table AC → test → result; the assumptions from the spec; the open questions. **No review outcomes and no other assessments** (Sentinel treats them as influence). End with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
-4. Report number, head sha and changed lines (`git diff --numstat origin/<basisbranch>...HEAD`, without lockfiles). The script computes `parts = ceil(lines / 300)`, no upper limit.
+4. **Run no tests, build or e2e here.** The results come from the order (`per_ac` and the log folder of the control). Missing (vervolgrun): leave the existing table, or write "niet opnieuw gedraaid, zie CI".
+5. Report number, head sha and changed lines (`git diff --numstat origin/<basisbranch>...HEAD`, without lockfiles). The script computes `parts = ceil(lines / 300)`, no upper limit.
 
 ## Basisbranch into the branch (ACT-39.22)
 Only when no review has run yet and `origin/<basisbranch>` is past the basis (`git merge-base --is-ancestor origin/<basisbranch> HEAD`): `cd <W> && git merge --no-ff origin/<basisbranch>`; fetch nothing. Conflict: `git merge --abort`, report; it becomes a fix round. After a merge the control (gates, guard, AC-verification) runs again.

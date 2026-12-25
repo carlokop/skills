@@ -371,4 +371,11 @@ assert.ok(prompts.guard.includes(`python3 -I /proef/bin/afzwak-feiten.py --workt
 assert.ok(prompts.preflight.includes('/proef/bin/afzwak-feiten.py')); assert.ok(prompts.gates.includes('~/.config/devloop/bin/gate-runner.py'))
 ;({ prompts } = await run(A, ok)); assert.ok(prompts.guard.includes('~/.config/devloop/bin/afzwak-feiten.py'))
 await geblokt({ ...A, bin: '/x; id' }, 'bin')
+// ---- sneller H: minder dubbel testen (opdrachttekst)
+;({ r, prompts } = await run(A, ok))
+assert.ok(/gerichte tests/.test(prompts['neo-WP1']) && /elke snelle gate uit de allowlist één keer/.test(prompts['neo-WP1']) && prompts['neo-WP1'].includes('met WP1 in de kolom WP') && prompts['neo-WP1'].includes('mktemp'))
+assert.ok(/Draai geen tests, build of e2e/.test(prompts['slice-pr']) && prompts['slice-pr'].includes('{"ac":"AC-01.1","uitslag":"PASS","bewijs":"x","test":"a"}'))
+;({ prompts } = await run({ ...A, vervolg: { start: 'review', red_sha: RS, bestanden: ['a.test.ts'] } }, ok)); assert.match(prompts['slice-pr'], /niet opnieuw gedraaid, zie CI/)
+k = 0
+;({ prompts } = await run(A, (l, c) => (l === 'gates' && k++ === 0 ? { uitslag: 'ROOD', fouten: ['lint'], logmap: '' } : ok(l, c)))); assert.match(prompts['neo-fix-controle'], /niets in de repo gewijzigd, draai dan geen gates/)
 console.log('slice-build droogtest: ok')
