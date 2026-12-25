@@ -17,6 +17,7 @@ Cover every criterion (AC-id `AC-n.m`) with as few new tests as possible. The te
 ## Red tests before the build (ACT-39.7, in the run)
 **Input:** spec and contract; no production code, no builder reasoning (neither exists yet).
 2. **Extend first.** Per AC: a case in the existing test file of that area (UITBREIDEN; AANPASSEN only when behaviour changes on purpose, with reason); NIEUW only if neither works. Target file and reason per row, one line.
+   - **Shared test data:** set it up so that each werkpakket adds a **new** file (e.g. a folder the fixture reads whole); no fixed file has to grow. Where separation between organisations applies, a fixed test guards that every table has rows for two organisations; it reads the tables from the schema, so it names no table that does not exist yet.
 3. **Every AC at least one failing test.** Run them and show they are red **for the right reason**: the behaviour or module the contract fixes does not exist yet. A fault in the test itself (syntax, a path the contract does not name) is not red: repair it. A criterion that cannot be tested: stop and return the question.
 4. Commit only test files as `test(<slice-id>): rode tests per AC`; report `red_sha`, the test files and per AC its test and `groen_na`: the id of the last werkpakket, in build order, that contributes to this AC according to the column WP of the spec (none named: empty, never a guess). No push. These files are fixed: the builder may not change them (extra tests only in new files).
 
