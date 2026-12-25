@@ -25,6 +25,7 @@ Status: besloten | aanname (open) | open (wacht) | vervallen
 ```
 - An assumption only for a question that is technical, reversible and not blocking (ACT-27.5), never a product choice or P0/P1; it gets `aanname (open)`, becoming `besloten` once the human answers.
 - `open (wacht)`: no answer; the slice waits.
+- Akkoord on a change to an existing test or check: one entry per file and kind of change, with the file and the exact change in `Vraag` and the literal answer. It holds for nothing else; never an assumption.
 
 ## Limits
 - Never change an earlier decision; add a new one that replaces it (`Status: vervallen` on the old).

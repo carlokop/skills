@@ -20,7 +20,7 @@ const ok = (l, c) => l.startsWith('neo-fix') ? { ok: true, commits: ['f'], gates
   'neo-WP1': { ok: true, commits: ['c'], gates_uitslag: 'groen', productvraag: '', opmerking: '', diep_nodig: false, diep_reden: '' },
   'gates': { uitslag: 'GROEN', fouten: [], logmap: '' },
   'gate-proef': { uitslag: 'GROEN', fouten: [], logmap: '' },
-  'guard': { ok: true, afgezwakt: [] },
+  'guard': { fout: '', aantal_feiten: 0, feiten: [], extra: [] },
   'basis': { gemerged: false, conflict: false },
   'ac-rest': { per_ac: [{ ac: 'AC-01.1', uitslag: 'PASS', bewijs: 'x' }, { ac: 'AC-01.2', uitslag: 'PASS', bewijs: 'x' }] },
   'slice-pr': { ok: true, nummer: 7, head: HEAD, regels: 500, parts: 2, reden: '' },
@@ -34,7 +34,7 @@ let { r, calls } = await run(A, ok)
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.open_p2_p3.length, 1); assert.equal(r.fixrondes, 0)
 
 // afzwakken: twee fixrondes, daarna geblokkeerd
-;({ r } = await run(A, (l, c) => (l === 'guard' ? { ok: false, afgezwakt: [{ wat: 'skip', waar: 'a.test.ts' }] } : ok(l, c))))
+;({ r } = await run(A, (l, c) => (l === 'guard' ? { fout: '', aantal_feiten: 1, feiten: [{ id: 'F1', oordeel: 'afgezwakt', soort: 'herstelbaar', wat: 'skip', waar: 'a.test.ts', bron: '' }], extra: [] } : ok(l, c))))
 assert.equal(r.status, 'GEBLOKKEERD'); assert.match(r.reden, /2 fixrondes/)
 
 // ONZEKER telt als FAIL
@@ -332,4 +332,43 @@ assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.fixrondes, 1); assert
 ;({ r } = await bevRun({ verwacht: 9, verwacht_hoog: 1, bevindingen: B(1, 'P1') }, { bevindingen: B(5) })); assert.equal(r.status, 'GEBLOKKEERD'); assert.match(r.reden, /2 fixrondes/)
 // geen telling in de marker: lezen en melden
 ;({ r } = await bevRun({ verwacht: -1, verwacht_hoog: -1, bevindingen: B(2) }, { bevindingen: B(2) })); assert.deepEqual(r.bevindingen_onvolledig, ['security: 2 van onbekend'])
+// ---- sneller G: de guard oordeelt per feit, het script beslist
+const F = (n, x = {}) => ({ id: `F${n}`, oordeel: 'geen', soort: 'mens', wat: 'w', waar: 'src/x.ts', bron: '', ...x })
+const G = (feiten, x = {}) => ({ fout: '', aantal_feiten: feiten.length, feiten, extra: [], ...x })
+const guardMet = (g, extra = {}) => { let i = 0; return run({ ...A, ...extra }, (l, c) => l === 'guard' ? (Array.isArray(g) ? g[Math.min(i++, g.length - 1)] : g) : ok(l, c)) }
+const telt = (calls, l) => calls.filter((x) => x === l).length
+;({ r, calls } = await guardMet(G([F(1), F(2)]))); assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.deepEqual(r.aanvaarde_afwijkingen, [])
+// onvolledig: ontbrekend, dubbel of verkeerd id, verkeerd aantal, fout van het hulpmiddel, geen resultaat -> één nieuwe poging, dan geblokkeerd zonder Neo-diep of AC
+for (const g of [G([F(1)], { aantal_feiten: 2 }), G([F(1), F(1)]), G([F(2)]), G([], { aantal_feiten: 3 }), G([], { fout: '--red is geen commit' }), null]) {
+  ;({ r, calls } = await guardMet(g)); assert.equal(r.status, 'GEBLOKKEERD'); assert.match(JSON.stringify(r.open), /afzwakcontrole onvolledig/)
+  assert.equal(telt(calls, 'guard'), 2); assert.ok(!calls.some((x) => x.startsWith('neo-fix') || x.startsWith('ac-')))
+}
+;({ r } = await guardMet([G([], { aantal_feiten: 1 }), G([F(1)])])); assert.equal(r.status, 'KLAAR_VOOR_CARLO')
+// herstelbaar -> fixronde; mens -> direct naar Carlo met alle punten, zonder Neo-diep
+const HER = { oordeel: 'afgezwakt', soort: 'herstelbaar', wat: 'skip' }, MENS = { oordeel: 'afgezwakt', soort: 'mens', wat: 'pakket zod', waar: 'package.json' }
+;({ r, calls } = await guardMet([G([F(1, HER)]), G([])])); assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.fixrondes, 1)
+;({ r, calls } = await guardMet(G([F(1, MENS)], { extra: [{ ...MENS, wat: 'drempel' }] })))
+assert.equal(r.status, 'WACHT_OP_CARLO'); assert.equal(r.vragen.length, 2); assert.equal(r.afwijkingen.length, 2); assert.ok(!calls.some((x) => x.startsWith('neo-fix'))); assert.ok(r.rood_stand)
+// gemengd: eerst de fixronde (zonder de mens-punten in de opdracht), daarna Carlo
+;({ r, calls, prompts } = await guardMet([G([F(1, HER), F(2, MENS)]), G([F(1, MENS)])]))
+assert.equal(r.status, 'WACHT_OP_CARLO'); assert.equal(telt(calls, 'neo-fix-controle'), 1); assert.ok(!prompts['neo-fix-controle'].includes('pakket zod'))
+// extra telt ook mee
+;({ r } = await guardMet([G([], { extra: [{ ...HER, waar: 'x', bron: '' }] }), G([])])); assert.equal(r.fixrondes, 1)
+// aanvaard: alleen met spec §9/§11 of een letterlijk citaat uit een antwoord van Carlo
+const ZOD = 'package.json: zod 4.1.0 toegevoegd, aanvaard door Carlo', AV = (bron) => G([F(1, { oordeel: 'aanvaard', wat: 'zod', waar: 'package.json', bron })])
+const ANTW = { vervolg: { antwoorden: [{ vraag: 'mag de drempel omlaag naar 60?', antwoord: ZOD }] } }
+for (const bron of ['spec §11: zod 4.1.0', 'antwoord: "zod 4.1.0  toegevoegd, aanvaard door Carlo"']) {
+  ;({ r } = await guardMet(AV(bron), ANTW)); assert.equal(r.status, 'KLAAR_VOOR_CARLO', bron); assert.deepEqual(r.aanvaarde_afwijkingen, [{ wat: 'zod', waar: 'package.json', bron }])
+}
+for (const bron of ['', 'commitbericht van Neo', 'spec §3: zod', 'spec §1', 'antwoord: ', 'antwoord: zod', 'antwoord: mag de drempel omlaag naar 60', 'antwoord: vitest mag naar versie 5']) {
+  ;({ r } = await guardMet(AV(bron), ANTW)); assert.equal(r.status, 'WACHT_OP_CARLO', bron); assert.deepEqual(r.aanvaarde_afwijkingen, [])
+}
+// een vast bestand kan niet met 'geen' worden afgedaan
+;({ r } = await guardMet(G([F(1, { waar: 'a.test.ts:12' })]))); assert.equal(r.status, 'GEBLOKKEERD'); assert.match(r.reden, /2 fixrondes/)
+// de opdracht: volledig pad, sha, basis en bestandsnaam tussen aanhalingstekens; bin alleen met een geldig pad
+;({ prompts } = await run({ ...A, bin: '/proef/bin', vervolg: { start: 'controle', red_sha: RS, bestanden: ['test/een vaste.test.ts', 'b.test.ts'] } }, ok))
+assert.ok(prompts.guard.includes(`python3 -I /proef/bin/afzwak-feiten.py --worktree /w --red ${RS} --basis "$(git merge-base origin/master HEAD)" --vast 'test/een vaste.test.ts' --vast 'b.test.ts' > /h/.devloop/F2-afzwak.json`))
+assert.ok(prompts.preflight.includes('/proef/bin/afzwak-feiten.py')); assert.ok(prompts.gates.includes('~/.config/devloop/bin/gate-runner.py'))
+;({ prompts } = await run(A, ok)); assert.ok(prompts.guard.includes('~/.config/devloop/bin/afzwak-feiten.py'))
+await geblokt({ ...A, bin: '/x; id' }, 'bin')
 console.log('slice-build droogtest: ok')

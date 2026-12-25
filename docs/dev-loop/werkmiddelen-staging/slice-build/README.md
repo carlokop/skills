@@ -38,6 +38,14 @@ Bouwt één slice uit `docs/slices/<slice-id>.md` (spec-PR gemerged op de basisb
 
 **Alle bevindingen:** Sentinel zet hoogstens 30 bevindingen inline en de rest in de reviewtekst; zijn marker telt ze alle. De reviewagent geeft `verwacht` en `verwacht_hoog` (P0 en P1) uit die telling. Klopt de lijst niet, dan haalt één leesagent (`bevindingen-<type>`) ze opnieuw uit de geplaatste review. Ontbreekt daarna nog een P0 of P1: `REVIEW_ONVOLLEDIG` (reden `bevindingen_onvolledig`); ontbreekt iets anders, dan staat het in `bevindingen_onvolledig`, bijvoorbeeld `["security: 3 van 38"]`. Sentinel laat bij een te lange review zelf bevindingen weg ("finding(s) not shown"); die blijven ontbreken.
 
+**Afzwakcontrole:** `afzwak-feiten.py` (map `../afzwak-feiten/`) verzamelt feiten; de guard oordeelt over elk feit (`geen`, `aanvaard`, `afgezwakt`) en leest zelf de diff voor `extra`. Het script beslist:
+- ontbreekt een feit, klopt het aantal niet of faalt het hulpmiddel: één nieuwe poging, daarna `GEBLOKKEERD`;
+- `aanvaard` telt alleen met als bron `spec §9: …`, `spec §11: …` of `antwoord: <citaat>`; het citaat (minstens 10 tekens) moet letterlijk in `antwoord` van een item in `vervolg.antwoorden` staan. Anders is het een punt voor Carlo;
+- een wijziging aan een vast testbestand kan niet `geen` zijn;
+- `afgezwakt` en `herstelbaar` gaat naar de fixronde. Blijft alleen `mens` over, dan `WACHT_OP_CARLO` met alle punten in `vragen` en `afwijkingen`, zonder Neo-diep. Verder met `vervolg.start: 'controle'`.
+
+Wat aanvaard is staat in `aanvaarde_afwijkingen`. De basis voor de feiten is `git merge-base origin/<basisbranch> HEAD`, zodat wijzigingen uit een merge van de basisbranch niet meetellen. `args.bin` (alleen voor de proef) wijst een andere map voor `afzwak-feiten.py` aan; de andere hulpmiddelen blijven `~/.config/devloop/bin`.
+
 **Aanpak per werkpakket:** de spec geeft elk werkpakket `standaard` of `oordeel`. `standaard` bouwt Neo (`neo:neo`), `oordeel` Neo-diep (`neo:neo-diep`, Opus high); alle fixrondes draaien op Neo-diep. Ontbreekt de aanpak of is ze ongeldig, of is `vanaf_wp` geen werkpakket uit de spec, dan `GEBLOKKEERD` (stap `preflight`).
 
 **Doorbouwen:** Trace legt per AC `groen_na` vast (het laatste werkpakket dat eraan bijdraagt). De bouwer meldt in `rood` elke test die nog rood is, met oorzaak `eigen` of `later_wp`. Levert hij `ok=false` met commits en is elk rood punt `later_wp` met een `groen_na` na het huidige werkpakket, dan gaat de bouw door. Elk ander `ok=false` en elk `eigen` punt (ook bij `ok=true`) is `GEBLOKKEERD`. Wat open bleef staat in `open_punten` met `bevestigd`. De controle na het laatste werkpakket eist alles groen.

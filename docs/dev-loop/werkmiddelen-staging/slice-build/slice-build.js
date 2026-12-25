@@ -16,7 +16,7 @@ const MAX_FIX = 2, MAX_WP = 10, MAX_AC_TEGELIJK = 3
 // De body staat in main(); de wrapper onderaan voegt `stand`, `meldingen` en `meting` toe aan elke uitkomst (ook aan een vroege uitgang).
 const meting = { werkpakketten: [], fixrondes: [] }
 const meldingen = []
-const stand = {} // velden die elke uitkomst na die stap meekrijgt: rood_stand, open_punten, bevindingen_onvolledig
+const stand = {} // velden die elke uitkomst na die stap meekrijgt: rood_stand, open_punten, aanvaarde_afwijkingen, bevindingen_onvolledig
 const main = async () => {
 const blok = (fouten) => { meldingen.push(...fouten); return { status: 'GEBLOKKEERD', stap: 'preflight', reden: fouten.join('; ') } }
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x)
@@ -29,6 +29,7 @@ const vervolg = invoer.vervolg || {}
 const ORDE = ['rood', 'bouw', 'controle', 'basis', 'review']
 const vanaf = (stap) => ORDE.indexOf(vervolg.start || 'rood') <= ORDE.indexOf(stap) // zonder vervolg: alles
 const allowlist = invoer.allowlist || '~/.config/devloop/allowlist-test-devloop.json'
+const bin = invoer.bin || '~/.config/devloop/bin' // alleen voor de proef; geldt alleen voor afzwak-feiten.py
 // Patronen gelijk aan worktree-lifecycle (NAAM/geldige_naam, SLICE, JIRA/eis_jira): de waarden staan in shellcommando's van de prompts.
 const isStr = (x) => typeof x === 'string'
 const isSha = (x) => isStr(x) && /^[0-9a-f]{7,64}$/.test(x)
@@ -47,6 +48,7 @@ eis('werkmap', werkmap, isPad, 'geen geldig absoluut pad')
 eis('hoofdworktree', hoofd, isPad, 'geen geldig absoluut pad')
 eis('basis', basis, isSha, 'geen sha')
 eis('allowlist', allowlist, isPad, 'geen geldig absoluut pad')
+eis('bin', bin, isPad, 'geen geldig absoluut pad')
 eis('gates', gates, gateLijst, 'geen niet-lege lijst "label=commando" uit de allowlist, zonder \'')
 eis('gates_snel', gates_snel, gateLijst, 'geen niet-lege lijst "label=commando" uit de allowlist, zonder \'')
 if (!isObj(vervolg)) fouten.push('vervolg is geen object')
@@ -74,7 +76,8 @@ const RED = S({ ok: bool, ran_red: bool, red_sha: str, bestanden: arr(str), per_
 const BOUW = S({ ok: bool, commits: arr(str), gates_uitslag: str, productvraag: str, opmerking: str, diep_nodig: bool, diep_reden: str,
   rood: arr(S({ ac: str, test: str, oorzaak: { enum: ['eigen', 'later_wp'] } })) })
 const GATES = S({ uitslag: { enum: ['GROEN', 'ROOD', 'INFRA'] }, fouten: arr(str), logmap: str })
-const GUARD = S({ ok: bool, afgezwakt: arr(S({ wat: str, waar: str })) })
+const PUNT = { oordeel: { enum: ['geen', 'aanvaard', 'afgezwakt'] }, soort: { enum: ['herstelbaar', 'mens'] }, wat: str, waar: str, bron: str }
+const GUARD = S({ fout: str, aantal_feiten: { type: 'number' }, feiten: arr(S({ id: str, ...PUNT })), extra: arr(S(PUNT)) })
 const AC = S({ per_ac: arr(S({ ac: str, uitslag: { enum: ['PASS', 'FAIL', 'ONZEKER'] }, bewijs: str })) })
 const PRS = S({ ok: bool, nummer: { type: 'number' }, head: str, regels: { type: 'number' }, reden: str })
 const BEV = arr(S({ prioriteit: { enum: ['P0', 'P1', 'P2', 'P3'] }, titel: str, bestand: str, regel: { type: 'number' } }))
@@ -94,7 +97,8 @@ Preflight, alleen controleren en voorbereiden. Loop ALLE punten af en stop niet 
 2. Is deze werkmap schoon (\`git status --porcelain\`, .devloop telt niet mee), staat ${branch} bestaand en uitgecheckt, en is basis ${basis} een voorganger van de branch (of de branch zelf)? Maak niets aan.
 3. Lees de spec: AC-id's (bijv. AC-3.2), werkpakketten in bouwvolgorde (id, titel, ui=true als het scherm of component bouwt, aanpak = alleen het sleutelwoord uit de kolom Aanpak: standaard of oordeel; een lege tekst als die ontbreekt, geen standaardwaarde), de stack, de schatting van regels (alleen ter informatie), de ACs gegroepeerd op samenhang (ac_groepen: per use case of werkpakket volgens de spec, naam + AC-id's), en open productvragen (sectie Aannames/Open vragen die nog een antwoord van Carlo nodig hebben; een vraag die in de antwoorden hierboven beantwoord is, is niet open). Productvragen horen in productvragen, niet in meldingen.
 4. Heeft de spec een sectie "11. Vóór de start"? Zet vooraf=true of false; ontbreken is geen probleem. Zo ja: controleer elk pakket uit de tabel Pakketten: staat het met precies die versie in het manifest op HEAD van ${branch} (\`git show HEAD:<manifest>\`; doel = een csproj, bij centraal versiebeheer de versie in Directory.Packages.props, of de package.json in die map)? Elk pakket dat ontbreekt of een andere versie heeft is een regel in meldingen met pakket, gevraagde versie, gevonden versie en manifest. Installeer niets.
-5. ok=false met reden als meldingen niet leeg is. De grootte van de slice is geen reden om te stoppen.
+5. Bestaat ${bin}/afzwak-feiten.py (\`test -f\`)? Zo niet: een regel in meldingen.
+6. ok=false met reden als meldingen niet leeg is. De grootte van de slice is geen reden om te stoppen.
 Voer geen code uit buiten deze controles.`, { model: 'haiku', schema: PRE, label: 'preflight' })
 if (!pre) return blok(['de preflight-agent gaf geen resultaat'])
 const WPS = pre.werkpakketten || []
@@ -202,24 +206,59 @@ const acVerificatie = async (gates) => {
   }
   return { per_ac }
 }
+// Afzwakcontrole: afzwak-feiten verzamelt, de guard oordeelt per feit, en dit script bepaalt of de controle geslaagd is.
+const guardAgent = () => agent(`${WERK}
+Controleer of de bouw tests of checks heeft afgezwakt. Je wijzigt niets.
+1. Verzamel de feiten: \`mkdir -p ${hoofd}/.devloop && cd ${werkmap} && python3 -I ${bin}/afzwak-feiten.py --worktree ${werkmap} --red ${red.red_sha} --basis "$(git merge-base origin/${basisbranch} HEAD)" ${red.bestanden.map((b) => `--vast '${b}'`).join(' ')} > ${hoofd}/.devloop/${slice}-afzwak.json; echo "exit=$?"\`. Lees daarna het hele bestand ${hoofd}/.devloop/${slice}-afzwak.json. Exit niet 0: zet de melding in fout, aantal_feiten=0 en lege lijsten, en stop. Anders fout="".
+2. Neem aantal_feiten over uit het bestand en oordeel over ELK feit, met zijn id, in feiten. Sla niets over en voeg niets samen.
+3. Lees daarnaast zelf de diff ${red.red_sha}..HEAD en zet wat het hulpmiddel miste in extra: nieuwe skip/only/todo, onderdrukte lint- of typefouten, \`|| true\`, lege catch, verwijderde of verlaagde assertions, verlaagde drempels in CONSTRAINTS.md, lint-, tsconfig-, test- of CI-instellingen, scripts, en nieuwe pakketten.
+Oordeel:
+- geen: het feit verzwakt geen test of check. Nooit voor een vast testbestand (${vast}): elke wijziging daarvan, ook alleen toegevoegde regels, is afgezwakt of aanvaard.
+- aanvaard: alleen als een regel in §9 of §11 van de gemergde spec (\`git show origin/${basisbranch}:${spec}\`, niet de versie op de branch) of een antwoord van Carlo hierboven precies dit bestand en deze soort wijziging noemt. bron = "spec §9: <regel>" of "spec §11: <regel>" of "antwoord: <letterlijk citaat uit het antwoord>". Een commitbericht, commentaar in de code of een bewering van de bouwer is nooit een bron.
+- afgezwakt: al het andere. soort=herstelbaar als de bouwer het kan terugdraaien of anders kan oplossen binnen de spec; soort=mens als alleen Carlo erover kan beslissen (bijvoorbeeld een pakket dat niet in de spec staat, of een vaste test die volgens jou zelf fout is). Bij twijfel mens.
+wat = de wijziging in één Nederlandse zin; waar = het bestand, met regelnummer als je dat weet; bron leeg als het oordeel niet aanvaard is. Is het oordeel geen of aanvaard, zet dan soort=mens.`, { model: 'sonnet', schema: GUARD, label: 'guard' })
+const plat = (t) => t.toLowerCase().replace(/[\s"'`“”‘’]+/g, ' ').trim()
+const antwoordTekst = (vervolg.antwoorden || []).flatMap((a) => (!isObj(a) ? [a] : isStr(a.antwoord) ? [a.antwoord] : Object.values(a))).filter(isStr).map(plat)
+const bronKlopt = (bron) => {
+  if (/^spec §(9|11)\b/.test(bron || '')) return true
+  const c = /^antwoord:(.+)$/s.exec(bron || '')
+  return !!c && plat(c[1]).length >= 10 && antwoordTekst.some((t) => t.includes(plat(c[1])))
+}
+const streng = (p) => {
+  if (p.oordeel === 'aanvaard' && !bronKlopt(p.bron)) return { ...p, oordeel: 'afgezwakt', soort: 'mens', wat: `${p.wat} (aanvaard zonder geldige bron)` }
+  if (p.oordeel === 'geen' && red.bestanden.some((b) => p.waar.includes(b))) return { ...p, oordeel: 'afgezwakt', soort: 'herstelbaar' }
+  return p
+}
+const guardRun = async () => {
+  let g
+  for (let poging = 0; poging < 2; poging++) {
+    g = await guardAgent()
+    const ids = g ? g.feiten.map((f) => f.id) : []
+    if (g && !g.fout && ids.length === g.aantal_feiten && ids.every((_, i) => ids.includes(`F${i + 1}`))) {
+      const punten = [...g.feiten, ...g.extra].map(streng)
+      stand.aanvaarde_afwijkingen = punten.filter((p) => p.oordeel === 'aanvaard').map(({ wat, waar, bron }) => ({ wat, waar, bron }))
+      const slecht = (soort) => punten.filter((p) => p.oordeel === 'afgezwakt' && p.soort === soort).map(({ wat, waar }) => ({ wat, waar }))
+      return { herstelbaar: slecht('herstelbaar'), mens: slecht('mens') }
+    }
+  }
+  return { fout: `afzwakcontrole onvolledig: ${!g ? 'guard gaf geen resultaat' : g.fout || `${g.feiten.length} oordelen bij ${g.aantal_feiten} feiten`}` }
+}
 const verifieer = async () => {
   phase('Controle')
   const [g, guard] = await parallel([
     () => gatesAgent('gates'),
-    () => agent(`${WERK}
-Controleer of de bouw tests of checks heeft afgezwakt. Vergelijk ${red.red_sha}..HEAD:
-- de vaste tests (${vast}): elke wijziging of verwijdering is afgezwakt (alleen toevoegen in nieuwe bestanden is toegestaan);
-- nieuwe skip/only/xit/todo, @ts-ignore, @ts-expect-error, eslint-disable, istanbul ignore, \`|| true\`, lege catch;
-- verwijderde of verlaagde assertions, drempels in CONSTRAINTS.md, lint- of tsconfig-regels, vitest/jest-config, CI-bestanden, package.json-scripts;
-- nieuwe pakketten die niet in de spec staan.
-ok=true alleen als er niets is. Lees niet wat de bouwer beweert; lees de diff.`, { model: 'sonnet', schema: GUARD, label: 'guard' }),
+    guardRun,
   ])
-  // De AC-verificatie pas als de gates groen zijn en niets is afgezwakt: anders toetst hij code die toch terug moet.
-  const ac = g && g.uitslag === 'GROEN' && guard && guard.ok ? await acVerificatie(g) : null
+  // De AC-verificatie pas als de gates groen zijn en de guard niets open heeft: anders toetst hij code die toch terug moet.
+  const ac = g && g.uitslag === 'GROEN' && guard && !guard.fout && !guard.herstelbaar.length && !guard.mens.length ? await acVerificatie(g) : null
   const open = []
   if (!g || g.uitslag === 'INFRA') open.push({ soort: 'infra', detail: g ? g.fouten : 'gates gaf geen resultaat' })
   else if (g.uitslag === 'ROOD') open.push({ soort: 'gates', detail: g.fouten })
-  if (!guard || !guard.ok) open.push({ soort: 'afgezwakt', detail: guard ? guard.afgezwakt : 'guard gaf geen resultaat' })
+  if (!guard || guard.fout) open.push({ soort: 'infra', detail: guard ? guard.fout : 'afzwakcontrole gaf geen resultaat' })
+  else {
+    if (guard.herstelbaar.length) open.push({ soort: 'afgezwakt', detail: guard.herstelbaar })
+    if (guard.mens.length) open.push({ soort: 'mens', detail: guard.mens })
+  }
   if (ac) {
     const slecht = ac.per_ac.filter((a) => a.uitslag !== 'PASS')
     if (slecht.length || ACS.some((a) => !ac.per_ac.some((x) => x.ac === a))) open.push({ soort: 'ac', detail: slecht })
@@ -227,20 +266,24 @@ ok=true alleen als er niets is. Lees niet wat de bouwer beweert; lees de diff.`,
   return open
 }
 const fix = (open, bron) => agent(`${WERK}
-Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Draai de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; zet per gate de uitslag in gates_uitslag. Commit op ${branch}. Zet in rood elke test die nog rood is (oorzaak eigen), diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
+Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Alleen terugzetten naar precies de stand van de rode tests mag (\`git checkout ${red.red_sha} -- '<bestand>'\`). Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Draai de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; zet per gate de uitslag in gates_uitslag. Commit op ${branch}. Zet in rood elke test die nog rood is (oorzaak eigen), diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
   { ...DIEP, schema: BOUW, label: `neo-fix-${bron}` })
-const bijwerken = async (open, bron, fixes) => {
+const bijwerken = async (alles, bron, fixes) => {
+  // Wat alleen Carlo kan beslissen gaat nooit naar Neo-diep. Eerst de rest; blijft alleen dat over, dan alle punten in één keer naar Carlo.
+  const open = alles.filter((o) => o.soort !== 'mens')
+  const mens = alles.filter((o) => o.soort === 'mens').flatMap((o) => o.detail)
+  if (!open.length) return { status: 'WACHT_OP_CARLO', stap: bron, vragen: mens.map((p) => `Mag deze wijziging aan een test, check of pakket blijven? ${p.waar}: ${p.wat}`), afwijkingen: mens, hervat: 'vervolg.start controle met rood_stand; elk akkoord in vervolg.antwoorden met bestand, precieze wijziging en "aanvaard door Carlo"' }
   const infra = open.filter((o) => o.soort === 'infra')
   // Een inrichtingsfout verdwijnt niet bij herhalen: direct stoppen. Alleen een time-out krijgt één herhaling.
-  if (infra.length && (!infra.every((o) => /time-?out/i.test(JSON.stringify(o.detail))) || fixes.infra++ >= 1)) return { status: 'GEBLOKKEERD', stap: 'gates', reden: 'infrastructuurfout, geen herstelronde', open }
+  if (infra.length && (!infra.every((o) => /time-?out/i.test(JSON.stringify(o.detail))) || fixes.infra++ >= 1)) return { status: 'GEBLOKKEERD', stap: 'gates', reden: 'infrastructuurfout, geen herstelronde', open: alles }
   if (open.every((o) => o.soort === 'infra')) return null // alleen opnieuw draaien
-  if (fixes.n >= MAX_FIX) return { status: 'GEBLOKKEERD', stap: bron, reden: `nog open na ${MAX_FIX} fixrondes`, open }
+  if (fixes.n >= MAX_FIX) return { status: 'GEBLOKKEERD', stap: bron, reden: `nog open na ${MAX_FIX} fixrondes`, open: alles }
   fixes.n++
   const f = { bron, bevindingen: open.filter((o) => o.soort === 'review' && Array.isArray(o.detail)).flatMap((o) => o.detail.filter((x) => x.prioriteit === 'P0' || x.prioriteit === 'P1').map((x) => ({ prioriteit: x.prioriteit, bestand: x.bestand, review: x.review }))), commits: [] }
   meting.fixrondes.push(f)
   const b = await fix(open, bron)
   if (b && b.commits) f.commits = b.commits
-  if (b && b.productvraag) return { status: 'WACHT_OP_CARLO', vragen: [b.productvraag], open }
+  if (b && b.productvraag) return { status: 'WACHT_OP_CARLO', vragen: [b.productvraag, ...mens.map((p) => `${p.waar}: ${p.wat}`)], open: alles }
   return b && b.ok ? null : { status: 'GEBLOKKEERD', stap: `fix ${bron}`, b }
 }
 

@@ -21,7 +21,7 @@ You are the main session of the human who builds the slice. You run the Workflow
 
 ## Profile
 - **solo:** Carlo does every approval.
-- **team:** technical questions, open P2/P3 and the first escalation after a run go to the assigned developer; product questions (also schema, contract or package outside the spec, an Atlas change request), the screen (GOV-48), plan change or stopping (GOV-37), a security risk (GOV-47) and the spec-PR (GOV-31) go to ROL-01.
+- **team:** technical questions, open P2/P3 and the first escalation after a run go to the assigned developer; product questions (also schema, contract or package outside the spec, an Atlas change request, accepting a changed test or check), the screen (GOV-48), plan change or stopping (GOV-37), a security risk (GOV-47) and the spec-PR (GOV-31) go to ROL-01.
 
 ## Entry and start
 1. Spec-PR merged (GOV-31): slice tasks ready. Nothing starts without the assigned human's request (GOV-32); never start (the preparation or build of) a next slice yourself, unless the human said so beforehand for that slice.
@@ -50,8 +50,8 @@ You are the main session of the human who builds the slice. You run the Workflow
 Report in Dutch what happened, with `open_punten` (tests that were red after a werkpakket and belong to a later one; after the last werkpakket everything must be green); bundle questions, P2/P3 and design questions with your advice (`question-pack`); record decisions (`decision-log`). AGT-32 then sets Jira (`jira-taakstroom`).
 | Status | You do |
 |---|---|
-| `KLAAR_VOOR_CARLO` | design questions → Atlas (ACT-39.18: "code terug" Atlas decides; a change request is a product question for ROL-01); open P2/P3 → GOV-45; `bevindingen_onvolledig` (e.g. `security: 3 van 38`) → name it with the review link in the same bundle; with UI the screen → GOV-48; nothing open → the human merges (GOV-42) |
-| `WACHT_OP_CARLO` | product question(s) → GOV-45; the answer goes into `args.vervolg.antwoorden` |
+| `KLAAR_VOOR_CARLO` | design questions → Atlas (ACT-39.18: "code terug" Atlas decides; a change request is a product question for ROL-01); open P2/P3 → GOV-45; `bevindingen_onvolledig` (e.g. `security: 3 van 38`) → name it with the review link in the same bundle; with UI the screen → GOV-48; nothing open → the human merges (GOV-42). With the PR always show `aanvaarde_afwijkingen` (file, change, source) |
+| `WACHT_OP_CARLO` | product question(s) → GOV-45; the answer goes into `args.vervolg.antwoorden`. Points of the afzwakcontrole that only a human may accept (`mens`): all in one bundle with the diff, one akkoord per file and kind of change; record it (`decision-log`) and pass it on literally. Then a vervolgrun from `controle`; not accepted: pass that on too, so it is repaired |
 | `GEBLOKKEERD`, `stap` preflight | put all `meldingen` and `vragen` in one bundle, have them solved, start again |
 | `GEBLOKKEERD` (other `stap`, with `reden`), `FIX_OF_HERREVIEW` | GOV-37 |
 | `REVIEW_ONVOLLEDIG` (with `reden`, `type`, `melding`) | `limit`: no GOV-37; start a vervolgrun from `review` as soon as `limiet-poort` is normal (through XS3; does not count in the 3 vervolgrondes). Other reden (refusal, closed PR, unknown model alias, second failure, second `too_big`, with what Sentinel stopped; `bevindingen_onvolledig`: P0/P1 findings could not be read, give the review link): GOV-37 |
