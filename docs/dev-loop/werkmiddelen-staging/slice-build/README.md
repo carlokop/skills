@@ -26,7 +26,7 @@ Bouwt één slice uit `docs/slices/<slice-id>.md` (spec-PR gemerged op de basisb
 | Rood | Trace: per AC een falende test, gecommit; die bestanden liggen vast | `GEBLOKKEERD` als een AC geen test heeft of de tests niet rood zijn |
 | Bouw | Neo of Neo-diep volgens de aanpak, Impeccable bij UI, vaste tests alleen-lezen; Neo test tijdens de bouw gericht en draait `args.gates_snel` één keer aan het eind; een fixronde draait ze alleen als er iets gewijzigd is; beide melden `gates_uitslag` | `WACHT_OP_CARLO` bij een productvraag |
 | Controle | gate-runner met `args.gates` (incl. de secrets-gate) en afzwakcontrole parallel; daarna AC-verificatie in groepen (samenhang uit de spec, hoogstens 3 Trace-agents tegelijk, sonnet, effort medium, geen eigen testrun; PASS/FAIL/ONZEKER, ONZEKER = FAIL) | na 2 fixrondes `GEBLOKKEERD` |
-| PR en CI | slice-PR (draait zelf geen tests; krijgt de uitslagen van de AC-verificatie en de logmap mee), dan CI vóór de reviews: rood of hangend → één herhaling (falende checks opnieuw resp. herstart); flaky wordt gemeld; rood na herhaling = fixronde (binnen de 2), hangt na herstart = `GEBLOKKEERD` | `GEBLOKKEERD` (stap `ci`) |
+| PR en CI | slice-PR (draait zelf geen tests; krijgt de uitslagen van de AC-verificatie en de logmap mee), dan CI vóór de reviews: rood of hangend → één herhaling (falende checks opnieuw resp. herstart); flaky wordt gemeld; rood na herhaling = fixronde (binnen de 2), hangt na herstart = `GEBLOKKEERD`; `niet_gestart` (geen job begonnen, bijvoorbeeld betaling of limiet) = direct `GEBLOKKEERD` met de annotatie, zonder herhaling of fixronde; weigeren de rechten `gh run rerun`, dan staat dat in `meldingen` | `GEBLOKKEERD` (stap `ci`) |
 | Review | eerst `@ck-sentinel code review`; pas bij approved zonder P0/P1 daarna `security review`, elk los (`parts=` in het eerste verzoek alleen boven 10 delen) | zie onder |
 | Klaar | code en security approved op dezelfde head, CI groen | `KLAAR_VOOR_CARLO` |
 
@@ -71,7 +71,7 @@ Geen meting van duur en tokens in het script (Workflow kent geen klok; lees ze u
 
 ## Test
 
-`node test-slice-build.mjs`: droogtest van de besturing met nepagents (happy path, afzwakken, ONZEKER, volgorde CI → codereview → securityreview, rode en flaky CI, hangende CI, fouten van Sentinel, too_big, geen 2000-regelstop, meer dan 10 werkpakketten, groepsgrootte hoogstens 3, vervolgmodus, agentType Neo/Neo-diep per pad incl. fixrondes ci, controle en basis, een geldige `vanaf_wp`, `diep_nodig` van Neo-diep zelf bij standaard en oordeel; CHG-226: `basisbranch`, `slice`, `key`, `gates` en `gates_snel` ontbreken of ongeldig, en de gates, key, basisbranch en slice-id letterlijk in de opdrachten). Dit bewijst de besturing, niet de prompts.
+`node test-slice-build.mjs`: droogtest van de besturing met nepagents (happy path, afzwakken, ONZEKER, volgorde CI → codereview → securityreview, rode en flaky CI, hangende CI, fouten van Sentinel, too_big, geen 2000-regelstop, meer dan 10 werkpakketten, groepsgrootte hoogstens 3, vervolgmodus, agentType Neo/Neo-diep per pad incl. fixrondes ci, controle en basis, een geldige `vanaf_wp`, `diep_nodig` van Neo-diep zelf bij standaard en oordeel; CHG-226: `basisbranch`, `slice`, `key`, `gates` en `gates_snel` ontbreken of ongeldig, en de gates, key, basisbranch en slice-id letterlijk in de opdrachten; sneller A, B, C, E, G, H en I: elk een eigen blok onderaan de test). Dit bewijst de besturing, niet de prompts.
 
 ## Omgeving en volgorde van de controle
 
@@ -84,7 +84,7 @@ Geen meting van duur en tokens in het script (Workflow kent geen klok; lees ze u
 
 ## Nog niet
 - Het maximum van 3 Trace-agents per machine (vraag 88) geldt per run; bij twee slices tegelijk is het niet bewaakt.
-- CI-wachten en review-poll met uren `--max` in één agent-Bash zijn niet geprobeerd (Bash-limiet); het model wil een werkmiddel met merkteken.
+- **Wachten:** review-poll en `gh pr checks --watch` draaien in de voorgrond met `timeout 590` (tooltimeout 600000 ms); bij exit 124 herhaalt de agent hetzelfde commando, bij CI hoogstens 3 keer (30 minuten). Elke herhaling van review-poll begint zonder geheugen: verdwijnt 👀 tussen twee aanroepen zonder uitkomst, dan komt dat als `geen_eyes` terug in plaats van `eyes_weg`, en na een nieuw verzoek pas als de tijd op is.
 - `fout_soort` volgt de uitkomst van review-poll (`tijd_op` en `infra` gaan direct naar REVIEW_ONVOLLEDIG).
 
 - **Review-poll:** de geïnstalleerde versie kent de startmarker en elk aantal delen (hoogstens 4 cijfers); `--max` begrenst alleen nog de tijd tot de startmarker.

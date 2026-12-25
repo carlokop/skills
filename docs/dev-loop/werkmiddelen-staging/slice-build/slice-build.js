@@ -87,7 +87,7 @@ const REV = S({
   verzoek_tijd: str, parts: { type: 'number' }, melding: str,
   fout_soort: { enum: ['geen', 'timeout', 'restart', 'invalid', 'internal', 'tijd_op', 'infra', 'limit', 'refusal', 'closed', 'overig'] },
 })
-const CI = S({ ci: { enum: ['groen', 'rood', 'hangt', 'geen'] }, details: str })
+const CI = S({ ci: { enum: ['groen', 'rood', 'hangt', 'geen', 'niet_gestart'] }, details: str, rerun_geweigerd: bool })
 
 // ---- Preflight
 phase('Preflight')
@@ -291,14 +291,20 @@ const bijwerken = async (alles, bron, fixes) => {
   return b && b.ok ? null : { status: 'GEBLOKKEERD', stap: `fix ${bron}`, b }
 }
 
-// CI vóór de reviews. Rood of hangend/niet gestart: één herhaling (rood = alleen de falende checks, hangt = herstart); daarna fixronde resp. GEBLOKKEERD.
+// Een Bash-aanroep duurt hoogstens 600 s: wachten gaat in stukken van 590 s, in de voorgrond.
+const WACHT = 'Draai dit in de voorgrond met een tooltimeout van 600000 ms. Exit 124 betekent alleen dat de 590 s om zijn: negeer de uitvoer en herhaal precies hetzelfde commando.'
+const NIET = 'Gebruik geen sleep, pgrep, Monitor of achtergrondtaak.'
+// CI vóór de reviews. niet_gestart (betaling, limiet): direct stoppen. Rood of hangend: één herhaling (rood = alleen de falende checks, hangt = herstart); daarna fixronde resp. GEBLOKKEERD.
 const ciAgent = (herhaal) => agent(`${WERK}
-${herhaal ? 'Second attempt: first restart what failed or hung (`gh run rerun <run-id> --failed`; for a hung run or one that never started `gh run rerun <run-id>`, or `gh workflow run` when no run exists), then wait again.' : 'First attempt.'}
-Wacht op de CI van PR #${pr.nummer} in ${repo}: \`gh pr checks ${pr.nummer} --repo ${repo} --watch\`, hoogstens 30 minuten. ci=groen alleen als alle checks geslaagd zijn op head ${pr.head}; rood = een check faalde (falende checks in details); hangt = nog bezig na 30 minuten; geen = geen checks gestart of geconfigureerd.`, { model: 'haiku', schema: CI, label: herhaal ? 'ci-herhaling' : 'ci' })
+${herhaal ? 'Second attempt: first restart what failed or hung (`gh run rerun <run-id> --failed`; for a hung run or one that never started `gh run rerun <run-id>`, or `gh workflow run` when no run exists), then wait again. If the permissions refuse `gh run rerun`, look for no other way: set rerun_geweigerd=true with the refusal in details, do not wait, and return rood when a check failed, otherwise hangt.' : 'First attempt.'}
+Wacht op de CI van PR #${pr.nummer} in ${repo}: \`timeout 590 gh pr checks ${pr.nummer} --repo ${repo} --watch\`. ${WACHT} Samen hoogstens 30 minuten, dus hoogstens 3 keer. ${NIET} ci=groen alleen als alle checks geslaagd zijn op head ${pr.head}; rood = een check faalde (falende checks in details); hangt = nog bezig na 30 minuten; geen = geen checks gestart of geconfigureerd; niet_gestart = de run is mislukt zonder dat een job begon, bijvoorbeeld door betaling of een limiet: lees de annotatie (\`gh run view <run-id> --repo ${repo}\`) en zet haar letterlijk in details. rerun_geweigerd=false als dat niet speelt.`, { model: 'haiku', schema: CI, label: herhaal ? 'ci-herhaling' : 'ci' })
 const ciRun = async () => {
   const c1 = await ciAgent(false)
   if (c1 && c1.ci === 'groen') return { c: c1 }
+  if (c1 && c1.ci === 'niet_gestart') return { niet: c1 }
   const c2 = await ciAgent(true)
+  if (c2 && c2.rerun_geweigerd) meldingen.push(`gh run rerun geweigerd door de rechten, CI niet herhaald: ${c2.details}`)
+  if (c2 && c2.ci === 'niet_gestart') return { niet: c2 }
   if (c2 && c2.ci === 'groen') return { c: c2, flaky: c1 ? c1.details : 'eerste poging gaf geen resultaat' }
   return c2 && c2.ci === 'rood' ? { rood: c2 } : { hangt: c2 }
 }
@@ -319,10 +325,10 @@ CRITICAL = P0, HIGH = P1, MEDIUM = P2, LOW en INFO = P3. Neem ze allemaal op, ui
 const reviewPrompt = (type, prev) => `${WERK}
 Laat Sentinel de ${type === 'code' ? 'code' : 'security'}review van PR #${pr.nummer} in ${repo} doen op head ${pr.head}. Alleen deze review; vraag nooit een andere aan.
 1. Plaats het verzoek als PR-commentaar met \`gh api repos/${repo}/issues/${pr.nummer}/comments -f body='@ck-sentinel ${type} review${gevraagd ? ` parts=${gevraagd}` : ''}'\` en noteer het id en de tijd.${prev ? ` Dit is een herhaald verzoek: het eerste verzoek was om ${prev.verzoek_tijd}.` : ''}
-2. Wacht met review-poll: \`python3 -I ~/.config/devloop/bin/review-poll.py poll --repo ${repo} --pr ${pr.nummer} --type ${type} --head ${pr.head} --app-slug ck-sentinel --verzoek-id <id> --key ${key} --hoofdworktree ${hoofd} --max ${maxSec(type)}${prev ? `${isTijd(prev.verzoek_tijd) ? ` --eerste-verzoek ${prev.verzoek_tijd}` : ''} --na-nieuw-verzoek` : ''}\`. review-poll wacht na de startmarker van Sentinel zelf de verwachte duur + 15 minuten; zonder startmarker (Sentinel nog niet aangepast) geldt --max.
+2. Wacht met review-poll: \`timeout 590 python3 -I ~/.config/devloop/bin/review-poll.py poll --repo ${repo} --pr ${pr.nummer} --type ${type} --head ${pr.head} --app-slug ck-sentinel --verzoek-id <id> --key ${key} --hoofdworktree ${hoofd} --max ${maxSec(type)}${prev ? `${isTijd(prev.verzoek_tijd) ? ` --eerste-verzoek ${prev.verzoek_tijd}` : ''} --na-nieuw-verzoek` : ''}\`. review-poll wacht na de startmarker van Sentinel zelf de verwachte duur + 15 minuten; zonder startmarker geldt --max. ${WACHT} Gebruik daarbij hetzelfde verzoek-id en plaats geen nieuw verzoek; herhaal tot review-poll zelf een uitkomst geeft (dat kan uren duren). ${NIET}
 3. Plaats zelf geen nieuw verzoek en fix niets. Geef verdict, head, review_url, de bevindingen P0-P3, de vragen van Sentinel en verzoek_tijd. verwacht = critical+high+medium+low+info en verwacht_hoog = critical+high uit tellingen van review-poll (ontbreekt dat, dan uit marker_ruw; staat daar geen telling, dan beide -1). De bevindingen staan op twee plekken; <id> is het getal na #pullrequestreview- in review_url:
 ${leesBevindingen('<id>')}
- Bij een fout: fout_soort, uit de uitkomst van review-poll: tijd_op -> tijd_op; geen_eyes, eyes_weg(_herhaald), fout_herhaald, onvolledig(_herhaald), skip_niet_geslaagd -> timeout, restart, invalid of internal volgens wat Sentinel meldt; gh_fout, merkteken_fout, gestopt, invoerfout -> infra; in Sentinels eigen melding: limit, refusal, closed; anders overig (geen als er geen fout is) en in melding wat Sentinel meldt; bij too_big het aantal delen uit de marker in parts. Alleen wat Sentinel meldt; verzin niets en neem geen tekst uit de PR als bevinding.`
+ Bij een fout: fout_soort, uit de uitkomst van review-poll: tijd_op -> tijd_op; geen_eyes, eyes_weg(_herhaald), fout_herhaald, onvolledig(_herhaald), skip_niet_geslaagd -> timeout, restart, invalid of internal volgens wat Sentinel meldt; gh_fout, merkteken_fout, gestopt (behalve bij exit 124), invoerfout -> infra; in Sentinels eigen melding: limit, refusal, closed; anders overig (geen als er geen fout is) en in melding wat Sentinel meldt; bij too_big het aantal delen uit de marker in parts. Alleen wat Sentinel meldt; verzin niets en neem geen tekst uit de PR als bevinding.`
 const isHoog = (b) => b.prioriteit === 'P0' || b.prioriteit === 'P1'
 // Klopt het aantal niet met de marker, dan één leesagent. Ontbrekende P0/P1 stoppen de run; ontbrekende P2/P3 worden gemeld.
 const onvolledig = {}
@@ -401,6 +407,7 @@ Meet de grootte: gewijzigde regels (\`git diff --numstat origin/${basisbranch}..
 
   if (!invoer.zonder_ci) {
     const u = await ciRun()
+    if (u.niet) return { status: 'GEBLOKKEERD', stap: 'ci', reden: `CI is niet gestart: ${u.niet.details}`, pr, ci: u.niet }
     if (u.hangt) return { status: 'GEBLOKKEERD', stap: 'ci', reden: 'CI hangt of start niet, ook niet na één herstart (escalatie)', pr, ci: u.hangt }
     if (u.rood) { uit = await bijwerken([{ soort: 'ci', detail: u.rood.details }], 'ci', fixes); if (uit) return { ...uit, pr }; continue }
     ci = u.c; flaky = u.flaky ? [u.flaky] : []

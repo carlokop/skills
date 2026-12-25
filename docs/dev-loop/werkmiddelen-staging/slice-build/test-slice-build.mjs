@@ -378,4 +378,16 @@ assert.ok(/Draai geen tests, build of e2e/.test(prompts['slice-pr']) && prompts[
 ;({ prompts } = await run({ ...A, vervolg: { start: 'review', red_sha: RS, bestanden: ['a.test.ts'] } }, ok)); assert.match(prompts['slice-pr'], /niet opnieuw gedraaid, zie CI/)
 k = 0
 ;({ prompts } = await run(A, (l, c) => (l === 'gates' && k++ === 0 ? { uitslag: 'ROOD', fouten: ['lint'], logmap: '' } : ok(l, c)))); assert.match(prompts['neo-fix-controle'], /niets in de repo gewijzigd, draai dan geen gates/)
+// ---- sneller I: wachten in stukken van 590 s, niet_gestart zonder herhaling
+;({ r, prompts } = await run(A, ok))
+assert.ok(prompts.ci.includes('`timeout 590 gh pr checks 7 --repo o/r --watch`') && prompts['review-code'].includes('`timeout 590 python3 -I ~/.config/devloop/bin/review-poll.py poll'))
+for (const l of ['ci', 'review-code', 'review-security']) assert.ok(/Exit 124/.test(prompts[l]) && /600000 ms/.test(prompts[l]) && /geen sleep, pgrep, Monitor of achtergrondtaak/.test(prompts[l]), l)
+;({ r, calls } = await run(A, (l, c) => (l === 'ci' ? { ci: 'niet_gestart', details: 'recent account payments have failed' } : ok(l, c))))
+assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'ci'); assert.match(r.reden, /payments/); assert.ok(!calls.includes('ci-herhaling') && !calls.some((x) => x.startsWith('neo-fix') || x.startsWith('review-')))
+;({ r, calls } = await run(A, (l, c) => (l === 'ci' ? { ci: 'rood', details: 'x' } : l === 'ci-herhaling' ? { ci: 'niet_gestart', details: 'limiet' } : ok(l, c))))
+assert.equal(r.status, 'GEBLOKKEERD'); assert.match(r.reden, /limiet/); assert.ok(!calls.some((x) => x.startsWith('neo-fix')))
+// herstart geweigerd door de rechten: gemeld; hangend blokkeert, echt rood gaat naar de fixronde
+;({ r } = await run(A, (l, c) => (l.startsWith('ci') ? { ci: 'hangt', details: 'denied', rerun_geweigerd: l === 'ci-herhaling' } : ok(l, c)))); assert.equal(r.status, 'GEBLOKKEERD'); assert.match(r.meldingen.join(), /rerun geweigerd/)
+q = 0
+;({ r } = await run(A, (l, c) => (l.startsWith('ci') && q++ < 2 ? { ci: 'rood', details: 'lint', rerun_geweigerd: l === 'ci-herhaling' } : ok(l, c)))); assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.fixrondes, 1); assert.match(r.meldingen.join(), /rerun geweigerd/)
 console.log('slice-build droogtest: ok')

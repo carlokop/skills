@@ -46,12 +46,15 @@ Any refusal (`loopt_nog`, `uitgecheckt_elders`, `geen_vrij_poortblok`, `vuil`, �
 Only when no review has run yet and `origin/<basisbranch>` is past the basis (`git merge-base --is-ancestor origin/<basisbranch> HEAD`): `cd <W> && git merge --no-ff origin/<basisbranch>`; fetch nothing. Conflict: `git merge --abort`, report; it becomes a fix round. After a merge the control (gates, guard, AC-verification) runs again.
 
 ## CI (ACT-39.16, before the reviews)
-Wait through a tool with a lopend-merkteken (not a bare `gh pr checks --watch`). Failed checks: one repeat (`gh run rerun <run-id> --failed`); a check green only at the repeat is reported as flaky. Hung (30 min) or not started: one restart, then GOV-37. "No CI" counts only with `zonder_ci`.
+Wait in the foreground (Waiting, below) with `gh pr checks <n> --repo <owner/repo> --watch`, at most 30 minutes in total. Failed checks: one repeat (`gh run rerun <run-id> --failed`); a check green only at the repeat is reported as flaky. Hung (30 min): one restart, then GOV-37. `niet_gestart` (no job began, e.g. payment or limit; read the annotation): no repeat, no fix round, `GEBLOKKEERD` step ci with the reason. `gh run rerun` refused by the permissions: report that at once. "No CI" counts only with `zonder_ci`.
+
+## Waiting (workflow agents, CI and review-poll)
+In the foreground as `timeout 590 <command>` with tool timeout 600000 ms. Exit 124 is no failure: run the same command again, for review-poll with the same `--verzoek-id`. No sleep, pgrep, Monitor or background task.
 
 ## Review requests (ACT-39.14)
 - Order: first `@<app_slug> code review`; `@<app_slug> security review` only after a code review approved without P0/P1 (not incomplete, too_big or failed). After a fix round: a new head, so code review first. Each request on its own line, never quoted; the first with `parts=<n>` only above 10 parts (Sentinel's own default).
-- The id is the number after `#issuecomment-` in the returned URL. Wait with `review-poll.py poll --repo <owner/repo> --pr <n> --type <code|security> --head <sha> --app-slug <app_slug> --verzoek-id <id> --key <key> --hoofdworktree <H> [--eerste-verzoek <time> --na-nieuw-verzoek]`. Check each value before use (repo `owner/repo`; numbers; head 40 hex; ISO time; slug `[a-z0-9-]`).
-- Waiting: after Sentinel's start marker the expected duration + 15 min; request to start marker at most 180 min; 👀 within 5 min. Until review-poll knows the start marker, slice-build passes `--max`.
+- The id is the number after `#issuecomment-` in the returned URL. Wait (Waiting, above) with `review-poll.py poll --repo <owner/repo> --pr <n> --type <code|security> --head <sha> --app-slug <app_slug> --verzoek-id <id> --key <key> --hoofdworktree <H> [--eerste-verzoek <time> --na-nieuw-verzoek]`. Check each value before use (repo `owner/repo`; numbers; head 40 hex; ISO time; slug `[a-z0-9-]`).
+- Limits: after Sentinel's start marker the expected duration + 15 min; request to start marker at most 180 min; 👀 within 5 min. Until review-poll knows the start marker, slice-build passes `--max`.
 - **Count the findings:** compare the number read with the number in Sentinel's marker (`verwacht`; `verwacht_hoog` = P0 or P1). Different: agent `bevindingen-<type>` reads only the findings of the posted review; no new request. Still a P0/P1 missing: `REVIEW_ONVOLLEDIG` (`bevindingen_onvolledig`); only P2/P3 missing: the run goes on and names it in `bevindingen_onvolledig`.
 - **One new request** per review and head, for a temporary failure; `too_big`: one new request with `parts=<n>` from the marker, never lower than requested before. `limit`, `refusal`, `closed` and a second failure: no request, report (`dev-loop-orchestration`).
 

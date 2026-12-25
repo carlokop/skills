@@ -1,6 +1,6 @@
 # review-poll outcomes → next step (PRC-39, XS13, XS19)
 
-The review agent of `slice-build` runs `review-poll` per review with `--verzoek-id`, `--key`, `--hoofdworktree` and, after the one new request, `--eerste-verzoek` and `--na-nieuw-verzoek`; it places nothing. Per review: 5 min for 👀 after the request, at most one new request, wait after Sentinel's start marker for the expected duration + 15 min, at most 180 min from request to start marker (until review-poll knows the start marker: `--max`).
+The review agent of `slice-build` runs `review-poll` per review with `--verzoek-id`, `--key`, `--hoofdworktree` and, after the one new request, `--eerste-verzoek` and `--na-nieuw-verzoek`; it places nothing. It runs in the foreground under `timeout 590`; exit 124 (also when the output says `gestopt`) is no outcome: the same command again with the same `--verzoek-id`. Per review: 5 min for 👀 after the request, at most one new request, wait after Sentinel's start marker for the expected duration + 15 min, at most 180 min from request to start marker (until review-poll knows the start marker: `--max`).
 
 | `uitkomst` | Meaning | Next |
 |---|---|---|
@@ -10,7 +10,7 @@ The review agent of `slice-build` runs `review-poll` per review with `--verzoek-
 | `fout_herhaald`, `eyes_weg_herhaald`, `onvolledig_herhaald` | second failure | `REVIEW_ONVOLLEDIG` → GOV-37 |
 | `tijd_op` | the wait limit passed | `REVIEW_ONVOLLEDIG` (`tijd_op`) → GOV-37 |
 | `too_big` | fields `lines` and `parts` (or `null`) | first time: one new request with `parts=<n>` from the marker, never lower than requested before, without a fixed limit; second time `REVIEW_ONVOLLEDIG` with what Sentinel stopped |
-| `gh_fout`, `merkteken_fout`, `gestopt`, `INVOERFOUT` | tool or call problem | `REVIEW_ONVOLLEDIG` (`infra`); with `INVOERFOUT` fix the call (nothing was placed) |
+| `gh_fout`, `merkteken_fout`, `gestopt` (without exit 124), `INVOERFOUT` | tool or call problem | `REVIEW_ONVOLLEDIG` (`infra`); with `INVOERFOUT` fix the call (nothing was placed) |
 | error `limit` in Sentinel's message | token limit | `REVIEW_ONVOLLEDIG` (`limit`): no GOV-37, vervolgrun from `review` when `limiet-poort` is normal |
 | error `refusal` or `closed`, unknown model alias | not repairable | `REVIEW_ONVOLLEDIG` → GOV-37, no new request |
 
