@@ -19,7 +19,12 @@ First the result: "volledig gecontroleerd" or "niet volledig" (nacontrole: "verw
 ## Steps
 1. Determine which documents are in the package.
 2. Per document check the **general criteria** and that document's criteria below. Each document also has quality criteria in the skill Atlas made it with; check those too.
-3. Do the **beeldcontrole** if the package has diagrams or an ontwerppagina. The diagram's `build.mjs` writes one SVG per diagram in `controle/svg/`; render to PNG with `node ${CLAUDE_PLUGIN_ROOT}/skills/uml-class-diagram/scripts/render-png.mjs controle --theme both` (as in `uml-class-diagram`, Controle) and view every PNG. If the call can't find the script, Glob `**/uml-class-diagram/scripts/render-png.mjs`. Report what the script doesn't see, e.g. unreadable labels or tangled lines. If `sharp` is unavailable (via `SHARP_PATH` or `node_modules` in the working dir), don't install it; report that the beeldcontrole wasn't done. Done when every PNG is viewed, or you report why not.
+3. Do the **beeldcontrole** if the package has diagrams or an ontwerppagina. Never regenerate the page: use the page, `controle.md` and the SVGs in `controle/svg/` as delivered. First check with git that they are not stale, for the page and for `controle.json`:
+   ```bash
+   git status --porcelain -- <pagina> <controle.json> <model>/*.json <dcd.md> GLOSSARY.md   # must be empty
+   c=$(git log -1 --format=%H -- <pagina of controle.json>); git log --oneline "$c"..HEAD -- <model>/*.json <dcd.md> GLOSSARY.md   # c not empty, output empty
+   ```
+   Anything else, a missing file or doubt is a bevinding: Atlas regenerates. If Atlas reports that regenerating gave no difference, the page is current. Then render to PNG with `node ${CLAUDE_PLUGIN_ROOT}/skills/uml-class-diagram/scripts/render-png.mjs controle --theme both` (as in `uml-class-diagram`, Controle) and view every PNG. If the call can't find the script, Glob `**/uml-class-diagram/scripts/render-png.mjs`. Report what the script doesn't see, e.g. unreadable labels or tangled lines. If `sharp` is unavailable (via `SHARP_PATH` or `node_modules` in the working dir), don't install it; report that the beeldcontrole wasn't done. Done when every PNG is viewed, or you report why not.
 4. Write the result. Done when every document of the package is checked against every criterion and every bevinding names an element and an action.
 
 ## General criteria (every document)

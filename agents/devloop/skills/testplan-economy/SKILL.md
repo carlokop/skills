@@ -24,7 +24,7 @@ Cover every criterion (AC-id `AC-n.m`) with as few new tests as possible. The te
 ## AC-verification after the build (ACT-39.11, per group)
 One Trace agent per group of coherent criteria (per use case, or the same code or data), at most 3 at a time per machine over all slices. Input: spec, branch and the gates' outcome (reused: run no project test script and no full suite).
 5. **Outcome per AC:** PASS, FAIL or ONZEKER (counts as FAIL), each with evidence: a test you read or a targeted test file you run, or code you read. Test the behaviour, not the builder's intent; also check design faithfulness (`conformity-check`). With UI: check the paginabrief and run the browser check when a browser is available, else ONZEKER with the reason.
-6. Report only your group's ACs; the workflow merges the groups. Note duration and tokens per group (OPEN-245).
+6. Report only your group's ACs; the workflow merges the groups.
 
 ## Format
 Table under `## Testplan` in your final message: `AC-id | niveau | case-type | actie | doelbestand | reden`. Below it the measure: UITBREIDEN : NIEUW : AANPASSEN and the expected net test lines. Report headings `## AC-n.m`.

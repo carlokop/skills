@@ -32,7 +32,7 @@ You are the main session of the human who builds the slice. You run the Workflow
    - A slice in the review phase counts, except one that only waits on Sentinel or CI, **when its run starts no fix round itself after the poll but stops and returns through XS3** (the waiting slice does not count; no separate review limit).
    - At most 3 Trace agents (AC-verification) at a time per machine, over all slices.
 6. **XS4 independence** (new run): independent of all slices In Progress or In Review (all developers) → go; doubt → ACT-39.2: give Atlas that list from AGT-32 (he has no Jira tool), the specs and design of those slices and the new one, and name the basisbranch in the order (he reads spec and plan from `origin/<basisbranch>`). Dependent → wait.
-7. **ACT-39.3 work folder:** branch `slice/<slice-id>` on the basis and `.worktrees/<key>-feature` (port block, env file, install), with the commands of `pr-lifecycle`; `<key>` = Jira key of the slice task (from Read). `.devloop/` lives only in the hoofdworktree (ignored by git), which stays on the basisbranch; no `cd`, no `git -C`. Tools only as `python3 -I ~/.config/devloop/bin/<tool>.py …` (`gate-runner`, `worktree-lifecycle`, `review-poll`, `limiet-poort`).
+7. **ACT-39.3 work folder:** branch `slice/<slice-id>` on the basis and `.worktrees/<key>-feature` (port block, env file, install), with the commands of `pr-lifecycle`; `<key>` = Jira key of the slice task (from Read). `.devloop/` lives only in the hoofdworktree (ignored by git), which stays on the basisbranch; no `cd`, no `git -C`. Tools only as `python3 -I ~/.config/devloop/bin/<tool>.py …` (`gate-runner`, `worktree-lifecycle`, `review-poll`, `limiet-poort`, `slice-meting`; `slice-build` itself calls `afzwak-feiten`).
 8. **Start check (before ACT-39.4):** read §10 and §11 (`Vóór de start`) of the spec and the `open (wacht)` lines in `.devloop/besluiten.md`; put everything open in one bundle to the human (`question-pack`) before the run. A spec without §11: use §10 and the log, no blockade. For the packages of §11 the bundle holds one Dutch plakblok with literal values, which the human runs himself (agents install nothing):
    ```
    cd <werkmap> &&
@@ -73,13 +73,13 @@ An answer that touches code or spec, or a run that waited, gives a vervolgrun on
 - **Emergency stop:** stop the runs and background commands you started.
 
 ## After the merge (ACT-39.21)
-A human merges (GOV-42); you notice it with the read loop of `pr-lifecycle` and continue without being asked: the cleanup of `pr-lifecycle` (work folder, port block, local branch), AGT-32 sets the task Done, and you report the stand. A stopped slice: same cleanup, task To Do with the reason.
+A human merges (GOV-42); you notice it with the read loop of `pr-lifecycle` and continue without being asked: the cleanup of `pr-lifecycle` (work folder, port block, local branch), AGT-32 sets the task Done, you add the measurement (`status-report`) and report the stand. A stopped slice: same cleanup, task To Do with the reason.
 
 ## Files
-`.devloop/` in the hoofdworktree, outside git, Dutch, never overwritten: `besluiten.md` (you; `decision-log`), `<slice-id>-gates/` (gate-runner), `lopend/`, `omgeving/`, `poortblokken.json`, `limiet-poort/` (tools, never edit), `jira.json` (AGT-32, per machine and developer), `stand-van-de-keten.md` and `uitbreidingslijst.md` (you, Loop 1). Never a secret in a message, report, Jira or PR text.
+`.devloop/` in the hoofdworktree, outside git, Dutch, never overwritten: `besluiten.md` (you; `decision-log`), `metingen.md` (you, one line per slice after the merge; `status-report`), `<slice-id>-gates/` (gate-runner), `lopend/`, `omgeving/`, `poortblokken.json`, `limiet-poort/` (tools, never edit), `jira.json` (AGT-32, per machine and developer), `stand-van-de-keten.md` and `uitbreidingslijst.md` (you, Loop 1). Never a secret in a message, report, Jira or PR text.
 
 ## Before the first real run
-OPEN-242: the human confirms Sentinel v0.1.5 on the NAS. Then the first slice alone (OPEN-240), then 2 at a time (OPEN-244), then up to 3. Measure duration, tokens, memory peak and npm processes; report after each slice (`status-report`).
+OPEN-242: the human confirms Sentinel v0.1.5 on the NAS. Then the first slice alone (OPEN-240), then 2 at a time (OPEN-244), then up to 3. Measure and report after each slice (`status-report`).
 
 ## Boundaries
 - **No agent merges.** No `gh pr merge`, no approve, no push to the basisbranch, no release, no rebase, no force push, no refspec to another branch. Only a human merges.
