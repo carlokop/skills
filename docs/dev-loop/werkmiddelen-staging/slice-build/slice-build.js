@@ -1,7 +1,7 @@
 export const meta = {
   name: 'slice-build',
   description: 'Bouwt één hele slice uit docs/slices/<slice-id>.md: rode tests, bouw per werkpakket, controles, slice-PR, CI, code- en daarna securityreview (in delen)',
-  whenToUse: 'Na een gemergede spec-PR. args: {slice:"F2", key:"FC-6", basisbranch:"master", repo:"owner/naam", werkmap:"/pad/slice-werkmap", hoofdworktree:"/pad/hoofdworktree", basis:"<sha>", allowlist:"...", gates:["label=commando",...], gates_snel:["label=commando",...], vervolg?:{start,vanaf_wp,red_sha,bestanden,antwoorden}} (object of JSON-tekst; antwoorden mag ook zonder start)',
+  whenToUse: 'Na een gemergede spec-PR. args: {slice:"F2", key:"FC-6", basisbranch:"master", repo:"owner/naam", werkmap:"/pad/slice-werkmap", hoofdworktree:"/pad/hoofdworktree", basis:"<sha>", allowlist:"...", gates:["label=commando",...], gates_snel:["label=commando",...], vervolg?:{start,vanaf_wp,red_sha,bestanden,per_ac,antwoorden}} (object of JSON-tekst; antwoorden mag ook zonder start)',
   phases: [
     { title: 'Preflight', detail: 'args gecontroleerd, spec op origin/<basisbranch>, schone werkmap, branch slice/<slice-id>' },
     { title: 'Gate-proef', detail: 'gates één keer op de basis vóór de bouw; INFRA of rood stopt hier' },
@@ -13,9 +13,10 @@ export const meta = {
 }
 // shortcut: gate-runner en review-poll zijn nog niet met een eigen slice-werkmap geprobeerd (PRP-250); review-poll krijgt de hoofdworktree.
 const MAX_FIX = 2, MAX_WP = 10, MAX_AC_TEGELIJK = 3
-// De body staat in main(); de wrapper onderaan voegt `meldingen` en `meting` toe aan elke uitkomst (ook aan een vroege uitgang).
+// De body staat in main(); de wrapper onderaan voegt `stand`, `meldingen` en `meting` toe aan elke uitkomst (ook aan een vroege uitgang).
 const meting = { werkpakketten: [], fixrondes: [] }
 const meldingen = []
+const stand = {} // velden die elke uitkomst na die stap meekrijgt: rood_stand, open_punten
 const main = async () => {
 const blok = (fouten) => { meldingen.push(...fouten); return { status: 'GEBLOKKEERD', stap: 'preflight', reden: fouten.join('; ') } }
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x)
@@ -51,6 +52,7 @@ eis('gates_snel', gates_snel, gateLijst, 'geen niet-lege lijst "label=commando" 
 if (!isObj(vervolg)) fouten.push('vervolg is geen object')
 if (vervolg.start && !ORDE.includes(vervolg.start)) fouten.push(`vervolg.start ${JSON.stringify(vervolg.start)} is geen van ${ORDE.join(', ')}`)
 if (vervolg.antwoorden && !Array.isArray(vervolg.antwoorden)) fouten.push('vervolg.antwoorden is geen lijst')
+if (vervolg.per_ac && !(Array.isArray(vervolg.per_ac) && vervolg.per_ac.every((t) => isObj(t) && isStr(t.ac)))) fouten.push('vervolg.per_ac is geen lijst {ac, test, groen_na}')
 if (vervolg.start && vervolg.start !== 'rood') {
   eis('vervolg.red_sha', vervolg.red_sha, isSha, 'geen sha')
   eis('vervolg.bestanden', vervolg.bestanden, (l) => Array.isArray(l) && l.length > 0 && l.every(isRepoPad), 'geen niet-lege lijst paden in de repo')
@@ -68,8 +70,9 @@ const PRE = S({
   acs: arr(str), ac_groepen: arr(S({ naam: str, acs: arr(str) })), werkpakketten: arr(S({ id: str, titel: str, ui: bool, aanpak: str })), productvragen: arr(str),
   meldingen: arr(str), vooraf: bool,
 })
-const RED = S({ ok: bool, ran_red: bool, red_sha: str, bestanden: arr(str), per_ac: arr(S({ ac: str, test: str })), opmerking: str })
-const BOUW = S({ ok: bool, commits: arr(str), gates_uitslag: str, productvraag: str, opmerking: str, diep_nodig: bool, diep_reden: str })
+const RED = S({ ok: bool, ran_red: bool, red_sha: str, bestanden: arr(str), per_ac: arr(S({ ac: str, test: str, groen_na: str })), opmerking: str })
+const BOUW = S({ ok: bool, commits: arr(str), gates_uitslag: str, productvraag: str, opmerking: str, diep_nodig: bool, diep_reden: str,
+  rood: arr(S({ ac: str, test: str, oorzaak: { enum: ['eigen', 'later_wp'] } })) })
 const GATES = S({ uitslag: { enum: ['GROEN', 'ROOD', 'INFRA'] }, fouten: arr(str), logmap: str })
 const GUARD = S({ ok: bool, afgezwakt: arr(S({ wat: str, waar: str })) })
 const AC = S({ per_ac: arr(S({ ac: str, uitslag: { enum: ['PASS', 'FAIL', 'ONZEKER'] }, bewijs: str })) })
@@ -134,13 +137,21 @@ if (!proef || proef.uitslag !== 'GROEN') return { status: 'GEBLOKKEERD', stap: '
 phase('Rood')
 const red = !vervolg.start || vervolg.start === 'rood' ? await agent(`${WERK}
 Je bent Trace. Schrijf per acceptatiecriterium uit de spec (${pre.acs.join(', ')}) minstens één falende test, volgens het testplan in de spec. Lees GEEN productiecode van de bouwer (die is er nog niet); gebruik alleen de spec, het contract en bestaande testconventies.
-Draai de tests en toon dat ze rood zijn om de juiste reden: gedrag of een module die het contract vastlegt bestaat nog niet. Een fout in de test zelf (syntaxfout, verkeerd pad dat het contract niet noemt) is geen rood: herstel die. Commit alleen testbestanden op ${branch} als "test(${slice}): rode tests per AC" en geef red_sha. Verifieer volgens verification-before-completion: ran_red=true alleen met echte uitvoer. Geen push.`,
-  { agentType: 'trace:trace', schema: RED, label: 'trace-rood' }) : { ok: true, ran_red: true, red_sha: vervolg.red_sha, bestanden: vervolg.bestanden, per_ac: ACS.map((ac) => ({ ac, test: '' })) }
-const gedekt = red && ACS.every((a) => red.per_ac.some((t) => t.ac === a))
+Draai de tests en toon dat ze rood zijn om de juiste reden: gedrag of een module die het contract vastlegt bestaat nog niet. Een fout in de test zelf (syntaxfout, verkeerd pad dat het contract niet noemt) is geen rood: herstel die. Commit alleen testbestanden op ${branch} als "test(${slice}): rode tests per AC" en geef red_sha. Geef in per_ac per AC de test en groen_na: het id van het laatste werkpakket in bouwvolgorde (${WPS.map((w) => w.id).join(', ')}) dat volgens de kolom WP in de spec aan dit AC bijdraagt; pas daarna kan de test groen zijn. Verifieer volgens verification-before-completion: ran_red=true alleen met echte uitvoer. Geen push.`,
+  { agentType: 'trace:trace', schema: RED, label: 'trace-rood' }) : { ok: true, ran_red: true, red_sha: vervolg.red_sha, bestanden: vervolg.bestanden, per_ac: vervolg.per_ac || [] }
+const vers = !vervolg.start || vervolg.start === 'rood'
+const gedekt = red && (!vers || ACS.every((a) => red.per_ac.some((t) => t.ac === a)))
 if (!red || !red.ok || !red.ran_red || !gedekt) return { status: 'GEBLOKKEERD', stap: 'rood', red, ontbrekend: red ? ACS.filter((a) => !red.per_ac.some((t) => t.ac === a)) : ACS }
 // red_sha en de paden komen van een model en staan in shellopdrachten.
 if (!isSha(red.red_sha) || !red.bestanden.length || !red.bestanden.every(isRepoPad)) return { status: 'GEBLOKKEERD', stap: 'rood', reden: 'red_sha of bestanden ongeldig', red }
 const vast = red.bestanden.join(', ')
+stand.rood_stand = { red_sha: red.red_sha, bestanden: red.bestanden, per_ac: red.per_ac }
+// Een test die door een later werkpakket groen wordt telt alleen als Trace dat vooraf vastlegde (groen_na); de bouwer kan het niet zelf bepalen.
+const wpNr = (id) => WPS.findIndex((w) => w.id === id)
+const pasLater = (x, wp) => {
+  const t = red.per_ac.filter((p) => p.ac === x.ac)
+  return x.oorzaak === 'later_wp' && t.length > 0 && t.every((p) => wpNr(p.groen_na) > wpNr(wp.id))
+}
 
 // ---- Bouw
 phase('Bouw')
@@ -149,7 +160,8 @@ const bouwPrompt = (wp, diep, reden) => `${WERK}
 Je bent ${diep ? 'Neo-diep' : 'Neo'}. Bouw werkpakket ${wp.id} (${wp.titel}) uit de spec, tests eerst waar de spec dat vraagt. De rode tests van Trace liggen vast en zijn alleen-lezen: ${vast}. Pas ze niet aan en haal geen assertion, skip of drempel weg. Extra tests mag in nieuwe bestanden.
 ${wp.ui ? 'Dit werkpakket bouwt UI: gebruik Impeccable (verplicht) volgens de paginabrief in de spec.\n' : ''}Stack: ${pre.stack}. Houd je aan de aannames in de spec. Raakt een beslissing een echte productkeuze die niet in de spec staat: bouw niet door, zet haar in productvraag en stop.
 ${reden ? `Een eerdere poging van Neo stopte omdat Neo-diep nodig is: ${reden}. De werkboom in ${werkmap} is van de loop (de commits én de niet-gecommitte wijzigingen van Neo in deze slice-werkmap): ga verder op die stand, draai niets terug.\n` : ''}${diep || wp.aanpak !== 'standaard' ? '' : 'Heb je Neo-diep nodig (neo.md: auth, RLS, migratie met bestaande data, prestaties met metingen, hardnekkige fout)? Zet dan diep_nodig=true met de reden in diep_reden, in plaats van alleen te stoppen.\n'}Zet in elke uitkomst diep_nodig=false en diep_reden="" als dat niet nodig is. commits zijn de sha's van je commits.
-Draai vóór de oplevering de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}. Zet per gate de uitslag in gates_uitslag. Commit daarna op ${branch} ("feat(${slice}): ${wp.id} ..."). Geen push.`
+Draai vóór de oplevering de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}. Zet per gate de uitslag in gates_uitslag. Commit daarna op ${branch} ("feat(${slice}): ${wp.id} ..."). Geen push.
+Zet in rood elke test die na je werk nog rood is, met het AC en de oorzaak: later_wp als hij alleen rood is omdat een later werkpakket uit de spec nog niet gebouwd is, anders eigen. Een test die bij je start groen was en nu rood is, is altijd eigen. Is alles van dit werkpakket af en is er alleen nog later_wp rood, commit dan toch. Niets rood = een lege lijst.`
 for (const wp of vanaf('bouw') ? WP : []) {
   const m = { id: wp.id, aanpak: wp.aanpak, bouwers: [], commits: [] }
   meting.werkpakketten.push(m)
@@ -168,7 +180,11 @@ for (const wp of vanaf('bouw') ? WP : []) {
   // XS8: meldt Neo-diep zelf diep_nodig (ook bij ok=true), dan GEBLOKKEERD; geen tweede herstart.
   if (b.diep_nodig && m.bouwers[m.bouwers.length - 1] === 'Neo-diep') return { status: 'GEBLOKKEERD', stap: `bouw ${wp.id}`, reden: `Neo-diep meldt zelf diep_nodig: ${b.diep_reden || 'geen reden gemeld'}`, b }
   if (b.productvraag) return { status: 'WACHT_OP_CARLO', stap: `bouw ${wp.id}`, vragen: [b.productvraag], hervat: 'antwoord in de spec of aannames, dan resumeFromRunId' }
-  if (!b.ok) return { status: 'GEBLOKKEERD', stap: `bouw ${wp.id}`, b }
+  // Doorbouwen met rood dat bij een later werkpakket hoort; de controle na het laatste werkpakket eist alles groen.
+  const rood = b.rood || []
+  const door = !rood.some((x) => x.oorzaak !== 'later_wp') && (b.ok || ((b.commits || []).length > 0 && rood.length > 0 && rood.every((x) => pasLater(x, wp))))
+  if (!door) return { status: 'GEBLOKKEERD', stap: `bouw ${wp.id}`, b }
+  stand.open_punten = [...(stand.open_punten || []), ...rood.map((x) => ({ wp: wp.id, ...x, bevestigd: pasLater(x, wp) }))]
 }
 
 // ---- Controle en review in één lus; samen hoogstens MAX_FIX fixrondes
@@ -210,7 +226,7 @@ ok=true alleen als er niets is. Lees niet wat de bouwer beweert; lees de diff.`,
   return open
 }
 const fix = (open, bron) => agent(`${WERK}
-Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Draai de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; zet per gate de uitslag in gates_uitslag. Commit op ${branch}. Zet diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
+Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Draai de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; zet per gate de uitslag in gates_uitslag. Commit op ${branch}. Zet in rood elke test die nog rood is (oorzaak eigen), diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
   { ...DIEP, schema: BOUW, label: `neo-fix-${bron}` })
 const bijwerken = async (open, bron, fixes) => {
   const infra = open.filter((o) => o.soort === 'infra')
@@ -340,4 +356,4 @@ return {
   vragen: [...rev.code.vragen, ...rev.security.vragen],
 }
 }
-return { ...(await main()), meldingen, meting }
+return { ...(await main()), ...stand, meldingen, meting }

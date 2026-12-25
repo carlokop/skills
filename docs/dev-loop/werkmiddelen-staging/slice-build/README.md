@@ -16,7 +16,7 @@ Bouwt één slice uit `docs/slices/<slice-id>.md` (spec-PR gemerged op de basisb
 
 **Eigen werkmap (PRP-250):** `werkmap` is de slice-werkmap (`.worktrees/<key>-feature`), `hoofdworktree` (verplicht) krijgt de `.devloop`-map met de gate-logs en gaat naar review-poll. De branch `slice/<slice-id>` bestaat al op de basis; de preflight maakt niets aan en fetcht niet (de hoofdsessie deed dat).
 
-**Vervolgmodus (ACT-39.22, XS17):** `vervolg: {start:'rood'|'bouw'|'controle'|'basis'|'review', vanaf_wp, red_sha, bestanden, antwoorden:[{vraag,antwoord}]}`. `antwoorden` mag ook zonder `start`, bij de eerste run; hij bevat altijd alle eerdere antwoorden van de slice. Vanaf `bouw` zijn `red_sha` en `bestanden` verplicht. De preflight draait altijd; gate-proef en (vanaf `bouw`) de rode tests worden overgeslagen; `basis` en `review` slaan ook de eerste controle over. `basis` merget `origin/<basisbranch>` in de branch als die voorbij de basis is (conflict = fixronde).
+**Vervolgmodus (ACT-39.22, XS17):** `vervolg: {start:'rood'|'bouw'|'controle'|'basis'|'review', vanaf_wp, red_sha, bestanden, per_ac, antwoorden:[{vraag,antwoord}]}`. `red_sha`, `bestanden` en `per_ac` komen uit `rood_stand` van de vorige uitkomst; zonder `per_ac` wordt er niet doorgebouwd op rood van een later werkpakket. `antwoorden` mag ook zonder `start`, bij de eerste run; hij bevat altijd alle eerdere antwoorden van de slice. Vanaf `bouw` zijn `red_sha` en `bestanden` verplicht. De preflight draait altijd; gate-proef en (vanaf `bouw`) de rode tests worden overgeslagen; `basis` en `review` slaan ook de eerste controle over. `basis` merget `origin/<basisbranch>` in de branch als die voorbij de basis is (conflict = fixronde).
 
 ## Stappen en uitkomsten
 
@@ -37,6 +37,10 @@ Bouwt één slice uit `docs/slices/<slice-id>.md` (spec-PR gemerged op de basisb
 **Reviewdelen (B-212, geen maximum):** het script rekent `parts = ceil(regels / 300)`; de PR-agent geeft alleen de regels. Sentinel deelt per bestand en kwam op 330 tot 338 regels per deel, vandaar 300. Boven 10 delen (de standaard van Sentinel) gaat `parts=<n>` mee in het eerste verzoek. Het hoogste gevraagde aantal blijft gelden voor elk later verzoek in dezelfde run.
 
 **Aanpak per werkpakket:** de spec geeft elk werkpakket `standaard` of `oordeel`. `standaard` bouwt Neo (`neo:neo`), `oordeel` Neo-diep (`neo:neo-diep`, Opus high); alle fixrondes draaien op Neo-diep. Ontbreekt de aanpak of is ze ongeldig, of is `vanaf_wp` geen werkpakket uit de spec, dan `GEBLOKKEERD` (stap `preflight`).
+
+**Doorbouwen:** Trace legt per AC `groen_na` vast (het laatste werkpakket dat eraan bijdraagt). De bouwer meldt in `rood` elke test die nog rood is, met oorzaak `eigen` of `later_wp`. Levert hij `ok=false` met commits en is elk rood punt `later_wp` met een `groen_na` na het huidige werkpakket, dan gaat de bouw door. Elk ander `ok=false` en elk `eigen` punt (ook bij `ok=true`) is `GEBLOKKEERD`. Wat open bleef staat in `open_punten` met `bevestigd`. De controle na het laatste werkpakket eist alles groen.
+
+**Rood_stand:** elke uitkomst na de stap Rood heeft `rood_stand: {red_sha, bestanden, per_ac}` voor de vervolgrun.
 
 **Vangnet:** meldt Neo bij een `standaard`-werkpakket `diep_nodig` (met `diep_reden`), dan start het script dat werkpakket één keer opnieuw met Neo-diep, op de werkboom van de loop (commits én niet-gecommitte wijzigingen). Dit gaat vóór `productvraag` en `ok`. Meldt Neo-diep zelf `diep_nodig` (ook bij `ok=true`, ook bij een `oordeel`-werkpakket), dan `GEBLOKKEERD` (stap `bouw <wp>`, XS8) en volgt geen tweede herstart. Vraagt Neo-diep alsnog een productvraag of stopt hij, dan `WACHT_OP_CARLO` of `GEBLOKKEERD` zoals gewoonlijk; de werkmap kan dan vuil zijn en de preflight van een vervolgrun weigert dat. De hoofdsessie legt dat aan Carlo voor (GOV-37); zonder zijn akkoord commit of stasht ze niets.
 

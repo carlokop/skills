@@ -276,4 +276,33 @@ d = await delen(6000, { verdict: 'too_big', parts: 12 }); assert.deepEqual(d.v, 
 // een herhaling na een tijdelijke fout houdt het gevraagde aantal
 d = await delen(6000, { verdict: 'incomplete', fout_soort: 'timeout' }); assert.deepEqual(d.v, [' parts=20', ' parts=20', ' parts=20'])
 d = await delen(undefined); assert.equal(d.r.status, 'GEBLOKKEERD'); assert.equal(d.r.stap, 'pr')
+// ---- sneller C: doorbouwen met rood van een later werkpakket
+const PER = [{ ac: 'AC-01.1', test: 'a', groen_na: 'WP1' }, { ac: 'AC-01.2', test: 'b', groen_na: 'WP3' }]
+const BW = (x = {}) => ({ ok: true, commits: ['c'], gates_uitslag: '', productvraag: '', opmerking: '', diep_nodig: false, diep_reden: '', rood: [], ...x })
+const LATER = { ac: 'AC-01.2', test: 'b', oorzaak: 'later_wp' }, EIGEN = { ac: 'AC-01.2', test: 'b', oorzaak: 'eigen' }
+const bouwRun = (perWp, extra = {}, per = PER) => run({ ...A, ...extra }, (l, c) => l === 'preflight' ? { ...ok(l), werkpakketten: WP3 } : l === 'trace-rood' ? { ...ok(l), per_ac: per } : l.startsWith('neo-WP') ? BW(perWp[l.slice(4)]) : ok(l, c))
+const VOL = { ok: false, rood: [LATER] }
+;({ r, calls, prompts } = await bouwRun({ WP1: VOL, WP2: VOL }))
+assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.deepEqual(r.open_punten.map((x) => [x.wp, x.bevestigd]), [['WP1', true], ['WP2', true]]); assert.ok(calls.includes('gates') && calls.includes('guard'))
+assert.deepEqual(r.rood_stand, { red_sha: RS, bestanden: ['a.test.ts'], per_ac: PER }); assert.ok(prompts['trace-rood'].includes('WP1, WP2, WP3'))
+const stopt = async (stap, perWp, extra, per) => { const x = await bouwRun(perWp, extra, per); assert.equal(x.r.status, 'GEBLOKKEERD', JSON.stringify(perWp)); assert.equal(x.r.stap, `bouw ${stap}`); assert.ok(x.r.rood_stand); return x }
+await stopt('WP3', { WP3: VOL })                                                    // na het laatste werkpakket is er geen later
+await stopt('WP1', { WP1: { ok: false, rood: [{ ...LATER, ac: 'AC-01.1' }] } })      // groen_na is dit werkpakket zelf
+await stopt('WP1', { WP1: { ok: false, rood: [LATER, { ...LATER, ac: 'AC-09.9' }] } }) // onbekend AC: elk punt moet bevestigd zijn
+await stopt('WP1', { WP1: { ok: false, rood: [] } })                                 // niet klaar zonder uitleg
+await stopt('WP1', { WP1: { ...VOL, commits: [] } })                                 // niets gecommit
+await stopt('WP1', { WP1: { ok: false, rood: [LATER, EIGEN] } })
+await stopt('WP1', { WP1: { ok: true, rood: [EIGEN] } })                             // eigen rood blokkeert ook bij ok=true
+await stopt('WP1', { WP1: VOL }, {}, [PER[0], { ...PER[1], groen_na: 'WP9' }])       // groen_na is geen werkpakket
+await stopt('WP1', { WP1: VOL }, {}, [...PER, { ac: 'AC-01.2', test: 'c', groen_na: 'WP1' }]) // twee tests bij een AC: beide moeten later zijn
+;({ r } = await bouwRun({ WP1: { ...VOL, productvraag: 'x?' } })); assert.equal(r.status, 'WACHT_OP_CARLO'); assert.ok(r.rood_stand)
+// ok=true met een onbevestigde later_wp gaat door, zichtbaar in open_punten
+;({ r } = await bouwRun({ WP3: { ok: true, rood: [LATER] } })); assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.deepEqual(r.open_punten, [{ wp: 'WP3', ...LATER, bevestigd: false }])
+// vervolg: rood_stand gaat heen en terug; zonder per_ac geen doorbouwen
+const VB = { start: 'bouw', vanaf_wp: 'WP2', red_sha: RS, bestanden: ['a.test.ts'] }
+;({ r } = await bouwRun({ WP2: VOL }, { vervolg: { ...VB, per_ac: PER } })); assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.deepEqual(r.rood_stand.per_ac, PER)
+await stopt('WP2', { WP2: VOL }, { vervolg: VB })
+await geblokt({ ...A, vervolg: { ...VB, per_ac: 'x' } }, 'per_ac geen lijst')
+// vóór de stap Rood geen rood_stand
+;({ r } = await run(A, (l, c) => (l === 'gate-proef' ? { uitslag: 'ROOD', fouten: [], logmap: '' } : ok(l, c)))); assert.equal(r.rood_stand, undefined)
 console.log('slice-build droogtest: ok')
