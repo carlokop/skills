@@ -300,6 +300,36 @@ class Basisbranch(Basis):
     def test_goede_merge_geeft_niets(self):
         self.assertEqual(self.feiten(basis=self.tip), {})
 
+    def test_vast_bestand_door_de_basisbranch_gewijzigd(self):
+        self.assertEqual(self.feiten(basis=self.tip, vast=("test/oud.test.ts",)).keys(), {("vast_gewijzigd", "test/oud.test.ts")})   # ook door de slice zelf gewijzigd voor --red
+
+    def test_vast_bestand_alleen_door_de_basisbranch(self):
+        self.commit()
+        self.git("checkout", "-q", "master")
+        self.schrijf("app/extra.test.ts", "it('x', () => {\n  expect(1).toBe(1)\n})\n")
+        begin = self.commit()
+        self.git("checkout", "-q", "-B", "slice/F3", "master")
+        self.schrijf("src/c.ts", "export const c = 1\n")
+        red = self.commit()
+        self.git("checkout", "-q", "master")
+        self.schrijf("app/extra.test.ts", "it('x', () => {\n  expect(1).toBe(1)\n  expect(2).toBe(2)\n})\n")
+        tip = self.commit()
+        self.git("checkout", "-q", "slice/F3")
+        self.git("merge", "-q", "--no-ff", "-m", "m", "master")
+        k = dict(red=red, basis=tip, vast=("app/extra.test.ts",))
+        self.assertEqual(self.feiten(**k), {})
+        self.git("checkout", "-q", begin, "--", "app/extra.test.ts")
+        self.assertTrue(self.feiten(**k))   # de wijziging van de basisbranch terugdraaien blijft een feit
+
+    def test_kale_return_in_test_van_de_basisbranch(self):
+        self.schrijf("test/master.test.ts", "it('m', () => {\n  return\n  expect(2).toBe(2)\n})\n")
+        self.assertIn(("skip_of_only", "test/master.test.ts"), self.feiten(basis=self.tip))
+
+    def test_skip_link_in_css_is_geen_feit(self):
+        self.commit()
+        self.schrijf("src/globals.css", ".skip-link { left: 0 }\n")
+        self.assertEqual(self.feiten(basis=self.tip), {})
+
     def test_goede_merge_en_eigen_werk(self):
         self.commit()
         self.schrijf("package.json", json.dumps({**PKG, "scripts": {"test": "vitest run --coverage", "lint": "eslint .", "seed": "x"}}, indent=2))

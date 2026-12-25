@@ -26,11 +26,13 @@ Exit 0: `{"aantal_feiten": n, "red", "basis", "head", "feiten": [{"id": "F1", "s
 
 **Na een merge van de basisbranch:**
 
-- Wat uit de basisbranch komt telt niet mee, ook niet in een bestand dat beide kanten wijzigden, behalve bij een vast testbestand.
+- Wat uit de basisbranch komt telt niet mee, ook niet in een bestand dat beide kanten wijzigden. Een vast testbestand dat de slice zelf ook wijzigde (vóór `--red` of daarna) blijft wel een feit.
 - Wat de basisbranch na de splitsing wijzigde en op HEAD weer weg of teruggedraaid is, geeft wel een feit, met dezelfde soorten. `detail` begint dan met `wijziging van de basisbranch ongedaan gemaakt (- basis, + HEAD)`. Voorbeeld: de basisbranch verhoogt een drempel van 80 naar 95 en de conflictoplossing houdt 80.
 - Verlaagt de slice zelf een waarde die de basisbranch ook wijzigde, dan zijn dat twee feiten: een met de eigen regel en een met de verdwenen regel van de basisbranch.
 
-Gemeten in een wegwerp-repo: een gewone bouw (nieuwe code en tests, een project erbij, een test aangevuld, een nieuwe versie van een pakket) en daarna een gewone merge waarin beide kanten dezelfde bestanden wijzigden, geven allebei 0 feiten.
+Gemeten in een wegwerp-repo: een gewone bouw (nieuwe code en tests, een project erbij, een test aangevuld, een nieuwe versie van een pakket) en daarna een gewone merge waarin beide kanten dezelfde bestanden wijzigden, geven allebei 0 feiten. Een nieuw project uit het .NET-sjabloon en een EF-migratie geven wel feiten (`<Nullable>`, pakketten, `#pragma warning disable`): de guard oordeelt daarover.
+
+Grens: van vóór `--red` meldt het hulpmiddel alleen pakketten. Start een vervolgrun opnieuw vanaf rood, dan ziet alleen de guard eerder werk, in de diff vanaf de basis.
 
 ## Grenzen
 

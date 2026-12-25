@@ -30,7 +30,7 @@ Aanvaarde afwijkingen in tests of checks: <per stuk bestand, wijziging, bron | g
 ## Other messages
 - **Pause for the limit:** "Gepauzeerd: <5-uurs- of weeklimiet> op <p>%. Er start geen run; hervatten zodra de limiet-poort normaal is."
 - **Direct question (GOV-37):** what happened, what was tried, what fails, recommended choice, options (opnieuw, planwijziging, stoppen).
-- **Measurement after each slice** (first real slices: OPEN-240, OPEN-243, OPEN-256): run `python3 -I ~/.config/devloop/bin/slice-meting.py <runmap> [<runmap> …]` over all runs of the slice (runmap = the folder of the run with `journal.jsonl`); it only reads. Add its line to `.devloop/metingen.md` with the reason of the longest waiting time, and what the script cannot see: tokens, duration per AC-group, peak memory, npm processes, flaky checks, Sentinel parts, disruptions. Report it in one or two sentences.
+- **Measurement after each slice** (first real slices: OPEN-240, OPEN-243, OPEN-256): run `python3 -I ~/.config/devloop/bin/slice-meting.py <runmap> [<runmap> …]` over all runs of the slice (runmap = the folder of the run with `journal.jsonl`: `~/.claude/projects/<project>/*/subagents/workflows/<run-id>/`, also those of earlier sessions); it only reads. Add its line to `.devloop/metingen.md` with the reason of the longest waiting time, and what the script cannot see: tokens, duration per AC-group, peak memory, npm processes, flaky checks, Sentinel parts, disruptions. Report it in one or two sentences.
 
 ## Validation
 Each message fits one screen; nothing in Jira beyond the short line; every question starts "Het gaat om" (`question-pack`).

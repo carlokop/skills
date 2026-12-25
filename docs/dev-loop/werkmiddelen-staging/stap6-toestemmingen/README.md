@@ -37,6 +37,7 @@ Wat **wel om toestemming blijft vragen:** alles wat niet in de lijst staat. Dat 
 - Of de schrijfwijze met `*` midden in een regel (`git push * HEAD:main*`) werkt.
 - Of `~` in een toegestaan commando overeenkomt. De agents en skills roepen de werkmiddelen nu precies zo aan (backlog-manager, pr-lifecycle, dev-loop-orchestration).
 - Of `afzwak-feiten` zonder vraag draait: `slice-build` roept hem aan in een samengesteld commando dat de uitvoer naar `.devloop/` schrijft.
+- Of de leeslus na "wacht op merge" (`timeout 43200 bash -c …`, `pr-lifecycle`) en `gh run rerun` zonder vraag draaien; er staat geen regel voor. Blijft de vraag open terwijl Carlo weg is, dan wordt de merge niet vanzelf opgemerkt.
 - De servernaam van de Atlassian-connector in een klantsessie. Na de overstap naar v2 kan de naam veranderen, en dan moeten de Jira-regels mee.
 - (bij stap 11c) Of de toestemmingsregels voor de browserkoppeling tot `localhost` kunnen beperken. Waarschijnlijk niet: dan is 'alleen localhost' een afspraak in de skills en agents, geen slot.
 - **Patroonlaag, geen slot.** De weigerregels vangen de bekende vormen. Echte bescherming van main is de branch protection op GitHub (V8).

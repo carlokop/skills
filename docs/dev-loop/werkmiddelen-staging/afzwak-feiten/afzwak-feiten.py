@@ -237,8 +237,10 @@ def verzamel(wt, red, basis, vast):
                         feit("check_gewijzigd", oud, kop + f"{k}: {kort(json.dumps(x, ensure_ascii=False), 1000)} -> {kort(json.dumps(y, ensure_ascii=False), 1000)}")
         if status != "D" and not GEEN_CODE.search(nieuw):
             for soort, patroon in PATRONEN:
+                if soort == "skip_of_only" and nieuw.endswith((".css", ".scss")):   # .skip-link
+                    continue
                 raak = [(n, t) for n, t in bij if patroon.search(t) or soort == "skip_of_only" and TEST.search(nieuw)
-                        and (RETURN_OMGEVING.search(t) or status != "A" and RETURN_KAAL.search(t))]
+                        and (RETURN_OMGEVING.search(t) or (status != "A" or nieuw in van_basis) and RETURN_KAAL.search(t))]
                 if raak:
                     feit(soort, nieuw, kop + toon([], raak))
             # Een lege catch kan over meer regels staan: zoek in het hele bestand en houd wat een toegevoegde regel raakt.
@@ -268,7 +270,7 @@ def verzamel(wt, red, basis, vast):
 
     for status, oud, nieuw, a, b, gelijk in wijzigingen(wt, red):
         # Op --red en nu gelijk aan de basisbranch van dat moment: de wijziging komt uit een merge van de basisbranch, niet uit de bouw.
-        if oud not in vast and oud not in eigen and nieuw not in eigen:
+        if oud not in eigen and nieuw not in eigen:
             continue
         weg, bij = regels(wt, a, b)
         door_basis = lambda k, y: False

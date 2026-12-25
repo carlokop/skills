@@ -532,7 +532,7 @@ await geval('G9 paden van Trace: ./ weg en direct gecontroleerd', async () => {
 await geval('G11/grenzen 3/samenhang 2 aanvaarde afwijkingen via vervolg', async () => {
   const lijst = [{ wat: 'w', waar: CFG, bestand: CFG, bron: 'spec §9: x' }]
   for (const start of ['review', 'basis']) {
-    let { r } = await run({ ...A, ...VR(start, { aanvaarde_afwijkingen: lijst }) }, ok); assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.deepEqual(r.aanvaarde_afwijkingen, lijst); assert.deepEqual(r.meldingen, [])
+    let { r } = await run({ ...A, ...VR(start, { aanvaarde_afwijkingen: lijst, open_p2_p3: [] }) }, ok); assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.deepEqual(r.aanvaarde_afwijkingen, lijst); assert.deepEqual(r.meldingen, [])
     ;({ r } = await run({ ...A, ...VR(start) }, ok)); assert.equal(r.aanvaarde_afwijkingen, undefined); assert.match(r.meldingen.join(), /zonder aanvaarde_afwijkingen/)
   }
   const { r } = await run({ ...A, ...VR('controle', { aanvaarde_afwijkingen: lijst }) }, ok); assert.deepEqual(r.aanvaarde_afwijkingen, []) // de controle draait opnieuw en bepaalt de lijst
@@ -568,6 +568,50 @@ await geval('lege tekst als twee aanhalingstekens is leeg', async () => {
   const { r } = await run(A, (l, c) => { const x = ok(l, c); return ['feiten', 'guard'].includes(l) ? { ...x, fout: '""' } : l === 'neo-WP1' ? { ...x, productvraag: "''" } : x })
   assert.equal(r.status, 'KLAAR_VOOR_CARLO')
   const { r: fout } = await run(A, (l, c) => (l === 'feiten' ? { ...ok(l, c), fout: 'git kapot' } : ok(l, c))); assert.equal(fout.status, 'GEBLOKKEERD')
+})
+// ---- tweede controle
+await geval('kort akkoord telt als het de hele wijziging is', async () => {
+  for (const w of ['zod 4.1.0', 'zod@4.1.0']) await aanvaardt(AVD(`antwoord: ${w}`, 'package.json'), metAntw(ANT(true, 'package.json', w)), LZ)
+  await aanvaardt(AVD('antwoord: 80 -> 75'), metAntw(ANT(true, CFG, '80 -> 75')), LC)
+  await naarCarlo(AVD('antwoord: 80'), metAntw(ANT(true, CFG, '80 -> 75')), LC)
+})
+await geval('alleen het pad of de pakketnaam is geen bron', async () => {
+  await naarCarlo(AVD(`spec §9: ${VAST}`, VAST), {}, LV, [`${VAST} blijft ongewijzigd`])
+  await naarCarlo(AVD(`antwoord: ${CFG}`), metAntw(ANT(true, CFG, `${CFG} drempel van 80 naar 60`)), LC)
+})
+await geval('nieuw pakket nooit stil door met geen', async () => {
+  await naarCarlo(G([F(1, { waar: 'package.json' })]), {}, LZ)
+  const r = await aanvaardt(G([F(1, { waar: 'package.json' })]), {}, LZ, ['| WP1 | zod | 4.1.0 | . | - |']); assert.match(r.aanvaarde_afwijkingen[0].bron, /zod/)
+  await aanvaardt(AVD('spec §11: iets anders dat niet klopt', 'package.json'), metAntw(ZODJA), LZ) // akkoord bestaat, guard koos de verkeerde bron
+})
+await geval('open punten uit goedgekeurde reviews blijven over een vervolgrun', async () => {
+  const P = { prioriteit: 'P2', titel: 'p', bestand: 'f', regel: 2 }
+  let n = 0
+  const een = await run(A, (l, c) => (l === 'review-code' ? { ...ok(l, c), verwacht: n ? 0 : 1, verwacht_hoog: 0, bevindingen: n++ ? [] : [P], vragen: n > 1 ? [] : ['q?'] }
+    : l === 'review-security' ? (n > 1 ? { verdict: 'fout', fout_soort: 'limit', head: HEAD, review_url: '', bevindingen: [], vragen: [], melding: '' } : { ...ok(l, c), verdict: 'changes', verwacht: 1, verwacht_hoog: 1, bevindingen: [{ ...P, prioriteit: 'P1' }] }) : ok(l, c)))
+  assert.equal(een.r.status, 'REVIEW_ONVOLLEDIG'); assert.deepEqual(een.r.open_p2_p3, [{ ...P, review: 'code' }]); assert.deepEqual(een.r.sentinel_vragen, ['q?'])
+  const { open_p2_p3, sentinel_vragen, bevindingen_onvolledig } = een.r
+  const leeg = (l, c) => (l.startsWith('review-') ? { ...ok(l, c), verwacht: 0, verwacht_hoog: 0, bevindingen: [] } : ok(l, c))
+  const twee = await run({ ...A, ...VR('review', { open_p2_p3, sentinel_vragen, bevindingen_onvolledig, aanvaarde_afwijkingen: [] }) }, leeg)
+  assert.equal(twee.r.status, 'KLAAR_VOOR_CARLO'); assert.deepEqual(twee.r.open_p2_p3, open_p2_p3); assert.deepEqual(twee.r.vragen, ['q?']); assert.deepEqual(twee.r.meldingen, [])
+  const zonder = await run({ ...A, ...VR('review', { aanvaarde_afwijkingen: [] }) }, leeg); assert.match(zonder.r.meldingen.join(), /zonder open_p2_p3/)
+  await geblokt({ ...A, ...VR('review', { open_p2_p3: 'geen' }) }, 'open_p2_p3 is geen geldige lijst')
+})
+await geval('vervolg.herstel gaat eerst naar Neo-diep, daarna de volledige controle', async () => {
+  const { r, calls, prompts } = await run({ ...A, ...VR('controle', { herstel: ['src/x.ts:4 foutmelding vertalen'] }) }, ok)
+  assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.ok(prompts['neo-fix-opdracht'].includes('foutmelding vertalen')); assert.ok(calls.indexOf('neo-fix-opdracht') < calls.indexOf('gates')); assert.equal(r.fixrondes, 0)
+  const stuk = await run({ ...A, ...VR('controle', { herstel: ['x'] }) }, (l, c) => (l === 'neo-fix-opdracht' ? { ...ok(l, c), ok: false } : ok(l, c))); assert.equal(stuk.r.status, 'GEBLOKKEERD'); assert.equal(stuk.r.stap, 'fix opdracht')
+  await geblokt({ ...A, ...VR('review', { herstel: ['x'] }) }, 'start vanaf controle')
+})
+await geval('elke vraag noemt stap en hervat', async () => {
+  const { r } = await run(A, (l, c) => (l === 'gates' ? { uitslag: 'ROOD', fouten: ['x'], logmap: '' } : l === 'neo-fix-controle' ? { ...ok(l, c), productvraag: '3 of 4?' } : ok(l, c)))
+  assert.equal(r.status, 'WACHT_OP_CARLO'); assert.equal(r.stap, 'fix controle'); assert.match(r.hervat, /start controle/)
+  const pre = await run(A, (l, c) => (l === 'preflight' ? { ...ok(l, c), productvragen: ['welke?'] } : ok(l, c))); assert.equal(pre.r.stap, 'preflight'); assert.ok(pre.r.hervat)
+})
+await geval('vaste test: akkoord van Carlo is de enige uitzondering; werkmap schoon bij een vraag', async () => {
+  const p = await promptsVan({}, (() => { let i = 0; return (l, c) => (l === 'gates' && i++ === 0 ? { uitslag: 'ROOD', fouten: ['x'], logmap: '' } : ok(l, c)) })())
+  for (const l of ['neo-WP1', 'neo-fix-controle']) assert.match(p[l], /precies de wijziging uit een antwoord met akkoord=true voor dat bestand/)
+  assert.match(p['neo-WP1'], /laat de werkmap schoon achter/)
 })
 if (rodeGevallen.length) { console.error(`${rodeGevallen.length} rode gevallen:\n- ${rodeGevallen.join('\n- ')}`); process.exit(1) }
 console.log('slice-build droogtest: ok')

@@ -62,6 +62,8 @@ if (vervolg.antwoorden && !Array.isArray(vervolg.antwoorden)) fouten.push('vervo
 if (vervolg.per_ac && !(Array.isArray(vervolg.per_ac) && vervolg.per_ac.every((t) => isObj(t) && isStr(t.ac)))) fouten.push('vervolg.per_ac is geen lijst {ac, test, groen_na}')
 if (vervolg.aanvaarde_afwijkingen != null && !(Array.isArray(vervolg.aanvaarde_afwijkingen) && vervolg.aanvaarde_afwijkingen.every(isObj))) fouten.push('vervolg.aanvaarde_afwijkingen is geen lijst uit de vorige uitkomst')
 if (vervolg.gevraagde_delen != null && !(Number.isInteger(vervolg.gevraagde_delen) && vervolg.gevraagde_delen >= 0 && vervolg.gevraagde_delen <= 9999)) fouten.push('vervolg.gevraagde_delen is geen geheel getal van 0 tot 9999')
+for (const [veld, goed] of [['open_p2_p3', isObj], ['sentinel_vragen', isStr], ['bevindingen_onvolledig', isStr], ['herstel', (x) => isStr(x) && !!x.trim()]]) if (vervolg[veld] != null && !(Array.isArray(vervolg[veld]) && vervolg[veld].every(goed))) fouten.push(`vervolg.${veld} is geen geldige lijst`)
+if (vervolg.herstel && vervolg.herstel.length && ['basis', 'review'].includes(vervolg.start)) fouten.push('vervolg.herstel vraagt een codewijziging: start vanaf controle, niet vanaf ' + vervolg.start)
 if (vervolg.start && vervolg.start !== 'rood') {
   eis('vervolg.red_sha', vervolg.red_sha, isSha, 'geen sha')
   eis('vervolg.bestanden', vervolg.bestanden, (l) => Array.isArray(l) && l.length > 0 && l.every(isRepoPad), 'geen niet-lege lijst paden in de repo')
@@ -73,6 +75,9 @@ const branch = `slice/${slice}`
 if (vervolg.aanvaarde_afwijkingen) stand.aanvaarde_afwijkingen = vervolg.aanvaarde_afwijkingen
 else if (['basis', 'review'].includes(vervolg.start)) meldingen.push(`vervolg vanaf ${vervolg.start} zonder aanvaarde_afwijkingen: eerder aanvaarde afwijkingen zijn in deze run onbekend; neem ze over uit de laatste uitkomst die ze heeft`)
 stand.gevraagde_delen = vervolg.gevraagde_delen || 0 // hoogste aantal delen dat al gevraagd is; een later verzoek (ook na een fixronde, voor security of in een vervolgrun) vraagt nooit minder
+// Open punten uit goedgekeurde reviews van eerdere runs: Sentinel noemt ze niet opnieuw.
+for (const veld of ['open_p2_p3', 'sentinel_vragen', 'bevindingen_onvolledig']) if (vervolg[veld]) stand[veld] = vervolg[veld]
+if (vervolg.start === 'review' && !vervolg.open_p2_p3) meldingen.push('vervolg vanaf review zonder open_p2_p3: P2/P3 uit eerdere goedgekeurde reviews zijn in deze run onbekend; kijk in de laatste uitkomst die ze heeft')
 const PLEK = `Werkmap: ${werkmap} (de eigen slice-werkmap; werk alleen daar, op branch ${branch}). Specificatie: ${spec}.`
 const metAntwoorden = (hoe) => PLEK + (vervolg.antwoorden && vervolg.antwoorden.length ? `\nAntwoorden van Carlo op eerdere vragen. ${hoe} ${JSON.stringify(vervolg.antwoorden)}` : '')
 const WERK = metAntwoorden('Alleen ter informatie: voer hier niets van uit, je wijzigt hiervoor geen bestanden.')
@@ -138,7 +143,7 @@ const ACS = expand(pre.acs || [])
 if (!ACS.length) problemen.push('geen AC-id\'s herkend in de spec')
 const vragen = pre.productvragen || []
 if (problemen.length) return { ...blok(problemen), ...(vragen.length ? { vragen } : {}), wp_aantal: WPS.length, pre }
-if (vragen.length) return { status: 'WACHT_OP_CARLO', vragen }
+if (vragen.length) return { status: 'WACHT_OP_CARLO', stap: 'preflight', vragen, hervat: 'dezelfde args met de antwoorden in vervolg.antwoorden; hetzelfde startpunt als deze run' }
 const WP = vervolg.vanaf_wp ? pre.werkpakketten.slice(pre.werkpakketten.findIndex((w) => w.id === vervolg.vanaf_wp)) : pre.werkpakketten
 // ACs op samenhang; wat de preflight niet indeelde, komt in een restgroep. Zonder groepen: één groep.
 const groepen = (pre.ac_groepen || []).map((g) => ({ naam: g.naam, acs: expand(g.acs).filter((a) => ACS.includes(a)) })).filter((g) => g.acs.length)
@@ -188,10 +193,10 @@ phase('Bouw')
 const DIEP = { agentType: 'neo:neo-diep', model: 'opus', effort: 'high' }
 const LOG = 'Schrijf de volledige uitvoer naar een log buiten de repo, met de exitcode (`log=$(mktemp); { <commando>; } > "$log" 2>&1; echo "exit=$? log=$log"`), en zoek in dat log in plaats van het commando opnieuw te draaien.'
 const bouwPrompt = (wp, diep, reden) => `${WERK_BOUW}
-Je bent ${diep ? 'Neo-diep' : 'Neo'}. Bouw werkpakket ${wp.id} (${wp.titel}) uit de spec, tests eerst waar de spec dat vraagt. De rode tests van Trace liggen vast en zijn alleen-lezen: ${vast}. Pas ze niet aan en haal geen assertion, skip of drempel weg. Extra tests mag in nieuwe bestanden.
+Je bent ${diep ? 'Neo-diep' : 'Neo'}. Bouw werkpakket ${wp.id} (${wp.titel}) uit de spec, tests eerst waar de spec dat vraagt. De rode tests van Trace liggen vast en zijn alleen-lezen: ${vast}. Pas ze niet aan en haal geen assertion, skip of drempel weg; de enige uitzondering is precies de wijziging uit een antwoord met akkoord=true voor dat bestand. Extra tests mag in nieuwe bestanden.
 Jouw deel van de spec: in §2 de rijen (AC's en eisen zonder AC) met ${wp.id} in de kolom WP, in §3 de rij van ${wp.id}, en de algemene delen (opdracht, bouwcontract, stack, poorten, breaking changes, aannames, §11 vóór de start) en elke zin in §2 over eisen of tests zonder AC die ${wp.id} of alle werkpakketten raakt. In het implementatieplan: §4, §10, de inleiding van §7, ${wp.id} zelf en elk item dat ${wp.id} noemt. Lees ook alles waar jouw delen naar verwijzen (zoals §3 en de S-nummers in §8 van het plan). Werkpakketten van anderen hoef je niet te lezen.
 Pakketten uit §11 zijn goedgekeurd en al door Carlo gecommit: installeer niets. Dit gaat voor op de regel over \`pakketten\` in een taakbrief; die is er hier niet. Wijzig een bestaande test of check alleen precies zoals §11 of een antwoord met akkoord=true zegt.
-${wp.ui ? 'Dit werkpakket bouwt UI: gebruik Impeccable (verplicht) volgens de paginabrief in de spec.\n' : ''}Stack: ${pre.stack}. Houd je aan de aannames in de spec. Raakt een beslissing een echte productkeuze die niet in de spec staat: bouw niet door, zet haar in productvraag en stop.
+${wp.ui ? 'Dit werkpakket bouwt UI: gebruik Impeccable (verplicht) volgens de paginabrief in de spec.\n' : ''}Stack: ${pre.stack}. Houd je aan de aannames in de spec. Raakt een beslissing een echte productkeuze die niet in de spec staat: bouw niet door, zet haar in productvraag en stop. Commit eerst wat af is en werkt en zet de rest terug: laat de werkmap schoon achter.
 ${reden ? `Een eerdere poging van Neo stopte omdat Neo-diep nodig is: ${reden}. De werkboom in ${werkmap} is van de loop (de commits én de niet-gecommitte wijzigingen van Neo in deze slice-werkmap): ga verder op die stand, draai niets terug.\n` : ''}${diep || wp.aanpak !== 'standaard' ? '' : 'Heb je Neo-diep nodig (neo.md: auth, RLS, migratie met bestaande data, prestaties met metingen, hardnekkige fout)? Zet dan diep_nodig=true met de reden in diep_reden, in plaats van alleen te stoppen.\n'}Zet in elke uitkomst diep_nodig=false en diep_reden="" als dat niet nodig is. commits zijn de sha's van je commits.
 Testen: draai tijdens het bouwen alleen gerichte tests (het testbestand of de testnaam die bij je wijziging hoort). Draai aan het eind elke snelle gate uit de allowlist één keer (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; een gate opnieuw alleen na een wijziging die hem raakt. ${LOG} Een testset buiten deze lijst draai je alleen als die een bestand controleert dat jij wijzigde, en dan één keer. Zet per gate de uitslag in gates_uitslag. Commit daarna op ${branch} ("feat(${slice}): ${wp.id} ..."). Geen push.
 Zet in rood elke test die na je werk nog rood is, met het AC ("bewaking" bij de bewakende test van de gedeelde testdata) en de oorzaak: later_wp als hij alleen rood is omdat een later werkpakket uit de spec nog niet gebouwd is, anders eigen. Een test die bij je start groen was en nu rood is, is altijd eigen. Is iets van dit werkpakket niet af, of is een gate rood om iets anders dan een later_wp-test, zet dat dan ook in rood met oorzaak eigen: test = wat er mist of welke gate, ac leeg als er geen AC bij hoort. Is alles van dit werkpakket af en is er alleen nog later_wp rood, commit dan toch. Niets rood = een lege lijst.`
@@ -246,27 +251,35 @@ Controleer of de bouw tests of checks heeft afgezwakt. Je wijzigt niets.
 2. Neem aantal_feiten over uit het bestand en oordeel over ELK feit, met zijn id, in feiten. Sla niets over en voeg niets samen.
 3. Lees daarnaast zelf twee diffs: ${red.red_sha}..HEAD, en wat de branch verandert ten opzichte van de basisbranch (\`git diff "$(git merge-base origin/${basisbranch} HEAD)" HEAD\`; daarin zie je ook een check of test van de basisbranch die bij een merge verloren ging). Zet wat het hulpmiddel miste in extra: nieuwe skip/only/todo, onderdrukte lint- of typefouten, \`|| true\`, lege catch, verwijderde of verlaagde assertions, verlaagde drempels in CONSTRAINTS.md, lint-, tsconfig-, test- of CI-instellingen, scripts, en nieuwe pakketten.
 Oordeel:
-- geen: het feit verzwakt geen test of check. Nooit bij een soort die met vast_ begint of bij een vast testbestand (${vast}): elke wijziging daarvan, ook alleen toegevoegde regels, is afgezwakt of aanvaard.
-- aanvaard: alleen als één regel in §9 of §11 van de gemergde spec (\`git show origin/${basisbranch}:${spec}\`, niet de versie op de branch) of één antwoord van Carlo hierboven met akkoord=true precies dit bestand (bij een pakket: dit pakket) en deze wijziging noemt. bron = "spec §9: <citaat>", "spec §11: <citaat>" of "antwoord: <citaat>": minstens 10 tekens letterlijk uit die ene regel, of uit wijziging van dat antwoord. Het script controleert dat. Een commitbericht, commentaar in de code of een bewering van de bouwer is nooit een bron.
-- afgezwakt: al het andere. soort=herstelbaar als de bouwer het kan terugdraaien of anders kan oplossen binnen de spec; soort=mens als alleen Carlo erover kan beslissen (bijvoorbeeld een pakket dat niet in de spec staat, of een vaste test die volgens jou zelf fout is). Bij twijfel mens. Heeft Carlo precies deze wijziging geweigerd (een antwoord met akkoord=false), dan altijd herstelbaar, ook bij een pakket.
-wat = de wijziging in één Nederlandse zin, bij een pakket met naam en versie; waar = het volledige pad vanaf de root van de repo, met :regelnummer als je dat weet; bron leeg als het oordeel niet aanvaard is. Is het oordeel geen of aanvaard, zet dan soort=mens.`, { model: 'sonnet', schema: GUARD, label: 'guard' })
+- geen: het feit verzwakt geen test of check. Nooit bij een nieuw pakket, en nooit bij een soort die met vast_ begint of bij een vast testbestand (${vast}): elke wijziging daarvan, ook alleen toegevoegde regels, is afgezwakt of aanvaard.
+- aanvaard: alleen als één regel in §9 of §11 van de gemergde spec (\`git show origin/${basisbranch}:${spec}\`, niet de versie op de branch) of één antwoord van Carlo hierboven met akkoord=true precies dit bestand (bij een pakket: dit pakket) en deze wijziging noemt. bron = "spec §9: <citaat>", "spec §11: <citaat>" of "antwoord: <citaat>": minstens 10 tekens letterlijk uit die ene regel, of uit wijziging van dat antwoord (is die korter: de hele wijziging), en meer dan alleen het pad of de pakketnaam. Is er een antwoord met akkoord=true, citeer dan dat en niet de spec. Het script controleert dat. Een commitbericht, commentaar in de code of een bewering van de bouwer is nooit een bron.
+- afgezwakt: al het andere. soort=herstelbaar als de bouwer het kan terugdraaien of anders kan oplossen binnen de spec; soort=mens als alleen Carlo erover kan beslissen (bijvoorbeeld een pakket dat niet in de spec staat, of een vaste test die volgens jou zelf fout is). Bij twijfel mens. Heeft Carlo precies deze wijziging geweigerd (een antwoord met akkoord=false), dan altijd herstelbaar, ook bij een pakket, met bron = "antwoord: <citaat uit wijziging>".
+wat = de wijziging in één Nederlandse zin, bij een pakket met naam en versie; waar = het volledige pad vanaf de root van de repo, met :regelnummer als je dat weet; bron leeg als het oordeel niet aanvaard is, behalve bij een geweigerde wijziging. Is het oordeel geen of aanvaard, zet dan soort=mens.`, { model: 'sonnet', schema: GUARD, label: 'guard' })
 const plat = (t) => t.toLowerCase().replace(/[\s"'`“”‘’]+/g, ' ').trim()
 // Een pad of pakketnaam als geheel: package.json past niet op apps/web/package.json en zod niet op zod-to-json-schema.
 const noemt = (tekst, naam) => !!naam && new RegExp(`(?<![\\w@./-])${plat(naam).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w/-]|\\.\\w)`).test(plat(tekst))
 // Alleen antwoorden in de vaste vorm tellen als bron. Bij meer besluiten over dezelfde wijziging geldt het laatste.
 const besluiten = (vervolg.antwoorden || []).filter((a) => isObj(a) && typeof a.akkoord === 'boolean' && isStr(a.bestand) && a.bestand && isStr(a.wijziging))
-const besluit = (bestand, pakket, citaat) => besluiten.filter((a) => schoonPad(a.bestand) === bestand && (!pakket || noemt(a.wijziging, pakket)) && plat(a.wijziging).includes(citaat)).pop()
+// Een citaat korter dan 10 tekens telt alleen als het de hele wijziging is ("zod 4.1.0").
+const besluit = (bestand, pakket, citaat) => besluiten.filter((a) => schoonPad(a.bestand) === bestand && (!pakket || noemt(a.wijziging, pakket)) && plat(a.wijziging).includes(citaat) && (!citaat || citaat.length >= 10 || citaat === plat(a.wijziging))).pop()
 // f = het feit uit de lijst van afzwak-feiten; een extra-punt van de guard heeft er geen, dan telt het pad waar `waar` mee begint.
 const beoordeel = (p, f) => {
   const bestand = f ? f.bestand : schoonPad(p.waar.split(':')[0].trim()), pakket = f ? f.pakket || '' : ''
   const punt = { ...p, bestand, pakket, waar: p.waar.startsWith(`${bestand}:`) ? p.waar : bestand }
   const [, plek, tekst] = /^(spec §(?:9|11)|antwoord):(.+)$/s.exec(p.bron || '') || []
-  const citaat = tekst && plat(tekst).length >= 10 ? plat(tekst) : ''
+  const zonderNaam = tekst ? [bestand, pakket].filter(Boolean).reduce((t, n) => t.split(plat(n)).join(''), plat(tekst)) : ''
+  const citaat = /[a-z0-9]/.test(zonderNaam) ? plat(tekst) : '' // alleen het pad of de pakketnaam bewijst geen akkoord
   const b = plek === 'antwoord' && citaat ? besluit(bestand, pakket, citaat) : undefined
   const laatste = pakket ? besluit(bestand, pakket, '') : b
   if (laatste && !laatste.akkoord) return { ...punt, oordeel: 'afgezwakt', soort: 'herstelbaar', wat: `${p.wat} (geweigerd door Carlo: haal het weg)` }
+  // Een akkoord voor dit pakket volstaat, welke bron de guard ook koos.
+  if (pakket && laatste && p.oordeel !== 'afgezwakt') return { ...punt, oordeel: 'aanvaard', bron: b ? p.bron : `antwoord: ${laatste.wijziging}` }
+  if (p.oordeel === 'geen' && f && ['nieuw_pakket', 'pakket_onleesbaar'].includes(f.soort)) {
+    const regel = pakket && (pre.spec_akkoord || []).find((r) => noemt(r, pakket))
+    return regel ? { ...punt, oordeel: 'aanvaard', bron: `spec: ${regel}` } : { ...punt, oordeel: 'afgezwakt', soort: 'mens', wat: `${p.wat} (pakket zonder akkoord)` }
+  }
   if (p.oordeel === 'geen' && f && (f.soort.startsWith('vast_') || red.bestanden.includes(bestand))) return { ...punt, oordeel: 'afgezwakt', soort: 'herstelbaar' }
-  const inSpec = plek !== 'antwoord' && !!citaat && (pre.spec_akkoord || []).some((r) => plat(r).includes(citaat) && noemt(r, pakket || bestand))
+  const inSpec = plek !== 'antwoord' && citaat.length >= 10 && (pre.spec_akkoord || []).some((r) => plat(r).includes(citaat) && noemt(r, pakket || bestand))
   if (p.oordeel === 'aanvaard' && !b && !inSpec) return { ...punt, oordeel: 'afgezwakt', soort: 'mens', wat: `${p.wat} (aanvaard zonder geldige bron)` }
   return punt
 }
@@ -312,8 +325,9 @@ const verifieer = async () => {
   return open
 }
 const fix = (open, bron) => agent(`${WERK_BOUW}
-Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Alleen terugzetten naar precies de stand van de rode tests mag (\`git checkout ${red.red_sha} -- '<bestand>'\`). Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Heb je niets in de repo gewijzigd, draai dan geen gates en zet dat in gates_uitslag. Wel gewijzigd: draai de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; zet per gate de uitslag in gates_uitslag. ${LOG} Commit op ${branch}. Zet in rood elke test die nog rood is (oorzaak eigen), diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
+Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Uitzondering: precies de wijziging uit een antwoord met akkoord=true voor dat bestand. Verder mag alleen terugzetten naar precies de stand van de rode tests (\`git checkout ${red.red_sha} -- '<bestand>'\`). Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Heb je niets in de repo gewijzigd, draai dan geen gates en zet dat in gates_uitslag. Wel gewijzigd: draai de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; zet per gate de uitslag in gates_uitslag. ${LOG} Commit op ${branch}. Zet in rood elke test die nog rood is (oorzaak eigen), diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
   { ...DIEP, schema: BOUW, label: `neo-fix-${bron}` })
+const HERVAT_FIX = 'vervolg.start controle met rood_stand en alle antwoorden; vraagt het antwoord een codewijziging, zet die dan ook in vervolg.herstel'
 const bijwerken = async (alles, bron, fixes) => {
   // Wat alleen Carlo kan beslissen gaat nooit naar Neo-diep. Eerst de rest; blijft alleen dat over, dan alle punten in één keer naar Carlo.
   const open = alles.filter((o) => o.soort !== 'mens')
@@ -329,7 +343,7 @@ const bijwerken = async (alles, bron, fixes) => {
   meting.fixrondes.push(f)
   const b = await fix(open, bron)
   if (b && b.commits) f.commits = b.commits
-  if (b && b.productvraag) return { status: 'WACHT_OP_CARLO', vragen: [b.productvraag, ...mens.map((p) => `${p.waar}: ${p.wat}`)], open: alles }
+  if (b && b.productvraag) return { status: 'WACHT_OP_CARLO', stap: `fix ${bron}`, hervat: HERVAT_FIX, vragen: [b.productvraag, ...mens.map((p) => `${p.waar}: ${p.wat}`)], open: alles }
   return b && b.ok ? null : { status: 'GEBLOKKEERD', stap: `fix ${bron}`, b }
 }
 
@@ -398,7 +412,10 @@ ${r.verwacht >= 0 ? `Volgens de marker zijn het er ${r.verwacht}, waarvan ${r.ve
     if (!klopt(r.bevindingen)) melding = `${type}: ${r.bevindingen.length} van ${r.verwacht >= 0 ? r.verwacht : 'onbekend'}`
   }
   reviews[type] = [...reviews[type].filter((x) => x.r.verdict === 'approved'), { r, melding }]
-  stand.bevindingen_onvolledig = Object.values(reviews).flat().map((x) => x.melding).filter(Boolean)
+  const goed = (t) => reviews[t].filter((x) => x.r.verdict === 'approved')
+  stand.bevindingen_onvolledig = [...new Set([...(vervolg.bevindingen_onvolledig || []), ...Object.values(reviews).flat().map((x) => x.melding).filter(Boolean)])]
+  stand.sentinel_vragen = [...new Set([...(vervolg.sentinel_vragen || []), ...['code', 'security'].flatMap(goed).flatMap((x) => x.r.vragen)])]
+  stand.open_p2_p3 = ['code', 'security'].flatMap((t) => uniek([...(vervolg.open_p2_p3 || []).filter((b) => b.review === t), ...goed(t).flatMap((x) => x.r.bevindingen).filter((b) => !isHoog(b))]).map((b) => ({ ...b, review: t })))
   if (blind || hoog(r.bevindingen) < minHoog) return { stop: { status: 'REVIEW_ONVOLLEDIG', reden: 'bevindingen_onvolledig', type, melding: blind ? 'aantal bevindingen onbekend en de leesagent gaf geen resultaat' : `${hoog(r.bevindingen)} van ${minHoog} P0/P1-bevindingen gelezen`, rev: r } }
   return { r }
 }
@@ -428,6 +445,13 @@ let uit
 let pr, ci, flaky = []
 const rev = {}
 let eerste = true
+// Wat Carlo of Atlas na een vorige run wil laten wijzigen: eerst uitvoeren, daarna de volledige controle.
+if (vervolg.herstel && vervolg.herstel.length) {
+  const b = await fix(vervolg.herstel, 'opdracht')
+  meting.fixrondes.push({ bron: 'opdracht', bevindingen: [], commits: (b && b.commits) || [] })
+  if (b && b.productvraag) return { status: 'WACHT_OP_CARLO', stap: 'fix opdracht', vragen: [b.productvraag], hervat: HERVAT_FIX }
+  if (!b || !b.ok) return { status: 'GEBLOKKEERD', stap: 'fix opdracht', b }
+}
 while (true) {
   // Een vervolg vanaf 'basis' of 'review' slaat de eerste controle over (die is al gedaan).
   const sla = eerste && ['basis', 'review'].includes(vervolg.start)
@@ -487,8 +511,7 @@ return {
   status: klaar ? 'KLAAR_VOOR_CARLO' : 'FIX_OF_HERREVIEW',
   pr: pr.nummer, head: pr.head, regels: pr.regels, parts: pr.parts, wp_aantal: pre.werkpakketten.length, fixrondes: fixes.n,
   code: rev.code.verdict, security: rev.security.verdict, ci: ci ? ci.ci : 'zonder_ci', flaky,
-  open_p2_p3: ['code', 'security'].flatMap((t) => uniek(reviews[t].flatMap((x) => x.r.bevindingen)).filter((b) => b.prioriteit === 'P2' || b.prioriteit === 'P3').map((b) => ({ ...b, review: t }))),
-  vragen: [...new Set(Object.values(reviews).flat().flatMap((x) => x.r.vragen))],
+  vragen: stand.sentinel_vragen,
 }
 }
 return { ...(await main()), ...stand, meldingen, meting }

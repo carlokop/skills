@@ -22,7 +22,7 @@ First the result: "volledig gecontroleerd" or "niet volledig" (nacontrole: "verw
 3. Do the **beeldcontrole** if the package has diagrams or an ontwerppagina. Never regenerate the page: use the page, `controle.md` and the SVGs in `controle/svg/` as delivered. First check with git, in the plan-werkmap, that they are not stale. `<GLOSSARY.md>` is the one the script used: the first found from the document's folder upwards (`counts.glossary` in `controle.json`; `null`: leave it out). Keep the quotes: git then also sees a deleted model.
    ```bash
    cd <werkmap> && git ls-files --error-unmatch -- <pagina> <controle.json> '<model>/*.json' <dcd.md> <GLOSSARY.md> >/dev/null && echo tracked   # "tracked"
-   cd <werkmap> && git status --porcelain -- <pagina> <controle-map> '<model>/*.json' <dcd.md> <GLOSSARY.md>   # empty
+   cd <werkmap> && git status --porcelain -- <pagina> <controle-map> '<model>/*.json' <dcd.md> <GLOSSARY.md> ':!<controle-map>/png'   # empty; png = your own beeldcontrole
    cd <werkmap> && grep -m1 '"ok"' <controle.json>   # "ok": true
    cd <werkmap> && c=$(git log -1 --format=%H -- <pagina>) && echo "c=$c" && git log --oneline "$c"..HEAD -- '<model>/*.json' <dcd.md> <GLOSSARY.md>   # c=<hash>, then nothing
    ```
