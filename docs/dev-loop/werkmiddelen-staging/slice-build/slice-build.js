@@ -16,7 +16,11 @@ const MAX_FIX = 2, MAX_WP = 10, MAX_AC_TEGELIJK = 3
 const meting = { werkpakketten: [], fixrondes: [] }
 const meldingen = []
 const stand = {} // velden die elke uitkomst na die stap meekrijgt: rood_stand, open_punten, aanvaarde_afwijkingen, gevraagde_delen, bevindingen_onvolledig
+// Een klein model schrijft een lege tekst soms als twee aanhalingstekens (gezien bij haiku, 2026-12-25); hier één keer rechtgezet voor elk antwoord.
+const roep = agent
+const leeg = (x) => typeof x === 'string' ? (/^\s*(""|''|``)?\s*$/.test(x) ? '' : x) : Array.isArray(x) ? x.map(leeg) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, leeg(v)])) : x
 const main = async () => {
+const agent = async (...a) => leeg(await roep(...a))
 const blok = (fouten) => { meldingen.push(...fouten); return { status: 'GEBLOKKEERD', stap: 'preflight', reden: fouten.join('; ') } }
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x)
 let invoer = args // hierna wordt args nergens meer gebruikt
@@ -234,11 +238,11 @@ const acVerificatie = async (gates) => {
 const FEITENBESTAND = `${hoofd}/.devloop/${slice}-afzwak.json`
 const feitenAgent = () => agent(`${WERK}
 Draai alleen dit hulpmiddel en neem de uitkomst over; oordeel niet en wijzig niets.
-1. \`mkdir -p ${hoofd}/.devloop && cd ${werkmap} && python3 -I ${bin}/afzwak-feiten.py --worktree ${werkmap} --red ${red.red_sha} --basis "$(git merge-base origin/${basisbranch} HEAD)" ${red.bestanden.map((b) => `--vast '${b}'`).join(' ')} > ${FEITENBESTAND}; echo "exit=$?"\`. Exit niet 0: zet de melding uit het bestand in fout, aantal_feiten=0 en een lege lijst, en stop. Anders fout="".
+1. \`mkdir -p ${hoofd}/.devloop && cd ${werkmap} && python3 -I ${bin}/afzwak-feiten.py --worktree ${werkmap} --red ${red.red_sha} --basis "$(git merge-base origin/${basisbranch} HEAD)" ${red.bestanden.map((b) => `--vast '${b}'`).join(' ')} > ${FEITENBESTAND}; echo "exit=$?"\`. Exit niet 0: zet de melding uit het bestand in fout, aantal_feiten=0 en een lege lijst, en stop. Anders blijft fout leeg (geen tekens).
 2. \`grep -E '^ *"(aantal_feiten|id|soort|bestand|pakket)": ' ${FEITENBESTAND}\` toont de velden. Neem aantal_feiten en van ELK feit id, soort, bestand en pakket letterlijk over in feiten. Sla niets over.`, { model: 'haiku', schema: FEITEN, label: 'feiten' })
 const guardAgent = () => agent(`${WERK}
 Controleer of de bouw tests of checks heeft afgezwakt. Je wijzigt niets.
-1. Lees het hele bestand ${FEITENBESTAND}: de feiten van afzwak-feiten.py, net verzameld. Is het niet leesbaar, zet dat dan in fout, aantal_feiten=0 en lege lijsten, en stop. Anders fout="".
+1. Lees het hele bestand ${FEITENBESTAND}: de feiten van afzwak-feiten.py, net verzameld. Is het niet leesbaar, zet dat dan in fout, aantal_feiten=0 en lege lijsten, en stop. Anders blijft fout leeg (geen tekens).
 2. Neem aantal_feiten over uit het bestand en oordeel over ELK feit, met zijn id, in feiten. Sla niets over en voeg niets samen.
 3. Lees daarnaast zelf twee diffs: ${red.red_sha}..HEAD, en wat de branch verandert ten opzichte van de basisbranch (\`git diff "$(git merge-base origin/${basisbranch} HEAD)" HEAD\`; daarin zie je ook een check of test van de basisbranch die bij een merge verloren ging). Zet wat het hulpmiddel miste in extra: nieuwe skip/only/todo, onderdrukte lint- of typefouten, \`|| true\`, lege catch, verwijderde of verlaagde assertions, verlaagde drempels in CONSTRAINTS.md, lint-, tsconfig-, test- of CI-instellingen, scripts, en nieuwe pakketten.
 Oordeel:

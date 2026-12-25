@@ -564,5 +564,10 @@ await geval('I5 herhaling zonder resultaat: hangt, geen reviews', async () => {
   const { r, calls } = await run(A, (l, c) => (l === 'ci' ? { ci: 'rood', details: 'x' } : l === 'ci-herhaling' ? null : ok(l, c)))
   assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'ci'); assert.match(r.ci.details, /geen resultaat/); assert.ok(!calls.includes('review-code'))
 })
+await geval('lege tekst als twee aanhalingstekens is leeg', async () => {
+  const { r } = await run(A, (l, c) => { const x = ok(l, c); return ['feiten', 'guard'].includes(l) ? { ...x, fout: '""' } : l === 'neo-WP1' ? { ...x, productvraag: "''" } : x })
+  assert.equal(r.status, 'KLAAR_VOOR_CARLO')
+  const { r: fout } = await run(A, (l, c) => (l === 'feiten' ? { ...ok(l, c), fout: 'git kapot' } : ok(l, c))); assert.equal(fout.status, 'GEBLOKKEERD')
+})
 if (rodeGevallen.length) { console.error(`${rodeGevallen.length} rode gevallen:\n- ${rodeGevallen.join('\n- ')}`); process.exit(1) }
 console.log('slice-build droogtest: ok')
