@@ -1,6 +1,6 @@
 ---
 name: pr-lifecycle
-description: "Use for git, GitHub and the worktree tools of one slice (PRC-39): slice branch and work folder (main session), and for the slice-build agents slice-pr and basis: push, slice-PR to the basisbranch, basisbranch into the slice branch, CI, review requests to the cloud Sentinel, cleanup after the merge. Never a merge."
+description: "Use for git, GitHub and the worktree tools of one slice (PRC-39): slice branch and work folder (main session), and for the slice-build agents slice-pr and basis: push, slice-PR to the basisbranch, basisbranch into the slice branch, CI, review requests to the cloud Sentinel, noticing the merge and the cleanup after it. Never a merge."
 ---
 
 # PR lifecycle (slice)
@@ -52,6 +52,13 @@ Wait through a tool with a lopend-merkteken (not a bare `gh pr checks --watch`).
 - The id is the number after `#issuecomment-` in the returned URL. Wait with `review-poll.py poll --repo <owner/repo> --pr <n> --type <code|security> --head <sha> --app-slug <app_slug> --verzoek-id <id> --key <key> --hoofdworktree <H> [--eerste-verzoek <time> --na-nieuw-verzoek]`. Check each value before use (repo `owner/repo`; numbers; head 40 hex; ISO time; slug `[a-z0-9-]`).
 - Waiting: after Sentinel's start marker the expected duration + 15 min; request to start marker at most 180 min; 👀 within 5 min. Until review-poll knows the start marker, slice-build passes `--max`.
 - **One new request** per review and head, for a temporary failure; `too_big`: one new request with `parts=<n>` from the marker, never lower than requested before. `limit`, `refusal`, `closed` and a second failure: no request, report (`dev-loop-orchestration`).
+
+## Noticing the merge (main session)
+After every "wacht op merge" (spec-PR or slice-PR) start one read loop per PR with Bash, `run_in_background: true`, literally:
+```
+timeout 43200 bash -c 'until gh pr view <n> --repo <owner/repo> --json state --jq .state | grep -xE "MERGED|CLOSED"; do sleep 60; done'
+```
+It only reads; the merge stays with the human. `MERGED`: continue by yourself (slice-PR: After the merge; spec-PR: Loop 1). `CLOSED`: report, clean up nothing. Exit 124 (12 hours): report that the PR is still open.
 
 ## After the merge (ACT-39.21, main session)
 `worktree-lifecycle.py opruim --repo <H> --pad <H>/.worktrees/<key>-feature --archief <dir>` (`--archief` only when `.devloop/` exists in the folder); then delete the local branch (`git branch -d slice/<slice-id>`, separately).

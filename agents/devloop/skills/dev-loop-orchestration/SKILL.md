@@ -24,7 +24,7 @@ You are the main session of the human who builds the slice. You run the Workflow
 - **team:** technical questions, open P2/P3 and the first escalation after a run go to the assigned developer; product questions (also schema, contract or package outside the spec, an Atlas change request), the screen (GOV-48), plan change or stopping (GOV-37), a security risk (GOV-47) and the spec-PR (GOV-31) go to ROL-01.
 
 ## Entry and start
-1. Spec-PR merged (GOV-31): slice tasks ready. Nothing starts without the assigned human's request (GOV-32); never start the next slice yourself.
+1. Spec-PR merged (GOV-31): slice tasks ready. Nothing starts without the assigned human's request (GOV-32); never start (the preparation or build of) a next slice yourself, unless the human said so beforehand for that slice.
 2. **ACT-39.24 assign or pick up** (via AGT-32, then read back): a slice task assigned to someone else is not picked up; unassigned, in Carlo's session assign to Carlo; a developer assigns a free slice (predecessors merged on GitHub) to himself. Status stays To Do.
 3. **ACT-39.1 prepare:** `git fetch origin` once; determine the **basisbranch** as in `pr-lifecycle`; read the slice task (assignee, status) and the slices In Progress or In Review of all developers (via AGT-32); open PRs and runs; `limiet-poort stand`; memory rule.
 4. **XS1:** all predecessors (Blocks) in the role Done, a losse taak among them too; assigned to this human, or unassigned and To Do, spec on `origin/<basisbranch>`, no open slice-PR → go. Assigned to someone else or In Progress with someone else → report, no run.
@@ -55,6 +55,7 @@ Report in Dutch what happened, with `open_punten` (tests that were red after a w
 | `GEBLOKKEERD`, `stap` preflight | put all `meldingen` and `vragen` in one bundle, have them solved, start again |
 | `GEBLOKKEERD` (other `stap`, with `reden`), `FIX_OF_HERREVIEW` | GOV-37 |
 | `REVIEW_ONVOLLEDIG` (with `reden`, `type`, `melding`) | `limit`: no GOV-37; start a vervolgrun from `review` as soon as `limiet-poort` is normal (through XS3; does not count in the 3 vervolgrondes). Other reden (refusal, closed PR, unknown model alias, second failure, second `too_big`, with what Sentinel stopped): GOV-37 |
+- An open question holds back only what depends on it: findings that do not depend on it go back to the maker first, then you ask. A spec-PR does wait for the answer.
 - The slice-PR stays open on every failure; only "stoppen" (GOV-37) closes it.
 - GOV-37 outcomes: again (vervolgrun or ACT-39.1); keep a security finding → GOV-47 (ROL-01; accepted → merge, else repair); plan change → Loop 1; stop → ACT-39.21 and the task To Do with the reason.
 - Jira after the run (XS15, `jira-taakstroom`): `KLAAR_VOOR_CARLO` → Klaar voor merge; any other status with an open slice-PR → In Review; a run that stops before there is a slice-PR → To Do with the reason, assignment stays. After GOV-37 "stoppen": To Do with the reason.
@@ -72,7 +73,7 @@ An answer that touches code or spec, or a run that waited, gives a vervolgrun on
 - **Emergency stop:** stop the runs and background commands you started.
 
 ## After the merge (ACT-39.21)
-A human merges (GOV-42). Then the cleanup of `pr-lifecycle` (work folder, port block, local branch), and AGT-32 sets the task Done. A stopped slice: same cleanup, task To Do with the reason.
+A human merges (GOV-42); you notice it with the read loop of `pr-lifecycle` and continue without being asked: the cleanup of `pr-lifecycle` (work folder, port block, local branch), AGT-32 sets the task Done, and you report the stand. A stopped slice: same cleanup, task To Do with the reason.
 
 ## Files
 `.devloop/` in the hoofdworktree, outside git, Dutch, never overwritten: `besluiten.md` (you; `decision-log`), `<slice-id>-gates/` (gate-runner), `lopend/`, `omgeving/`, `poortblokken.json`, `limiet-poort/` (tools, never edit), `jira.json` (AGT-32, per machine and developer), `stand-van-de-keten.md` and `uitbreidingslijst.md` (you, Loop 1). Never a secret in a message, report, Jira or PR text.
