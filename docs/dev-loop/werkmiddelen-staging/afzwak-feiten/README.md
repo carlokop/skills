@@ -26,7 +26,7 @@ Exit 0: `{"aantal_feiten": n, "red", "basis", "head", "feiten": [{"id": "F1", "s
 
 **Na een merge van de basisbranch:**
 
-- Wat uit de basisbranch komt telt niet mee, ook niet in een bestand dat beide kanten wijzigden. Een vast testbestand dat de slice zelf ook wijzigde (vóór `--red` of daarna) blijft wel een feit.
+- Wat uit de basisbranch komt telt niet mee, ook niet in een bestand dat beide kanten wijzigden. Dat geldt ook voor een vast testbestand; een eigen wijziging daaraan, of het terugdraaien van die van de basisbranch, blijft een feit.
 - Wat de basisbranch na de splitsing wijzigde en op HEAD weer weg of teruggedraaid is, geeft wel een feit, met dezelfde soorten. `detail` begint dan met `wijziging van de basisbranch ongedaan gemaakt (- basis, + HEAD)`. Voorbeeld: de basisbranch verhoogt een drempel van 80 naar 95 en de conflictoplossing houdt 80.
 - Verlaagt de slice zelf een waarde die de basisbranch ook wijzigde, dan zijn dat twee feiten: een met de eigen regel en een met de verdwenen regel van de basisbranch.
 
@@ -43,4 +43,4 @@ Grens: van vóór `--red` meldt het hulpmiddel alleen pakketten. Start een vervo
 
 ## Test
 
-`python3 test_afzwak_feiten.py`: 35 tests tegen een echte tijdelijke git-repo.
+`python3 test_afzwak_feiten.py`: 39 tests tegen een echte tijdelijke git-repo.

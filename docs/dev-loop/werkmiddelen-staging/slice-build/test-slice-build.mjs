@@ -577,12 +577,13 @@ await geval('kort akkoord telt als het de hele wijziging is', async () => {
 })
 await geval('alleen het pad of de pakketnaam is geen bron', async () => {
   await naarCarlo(AVD(`spec §9: ${VAST}`, VAST), {}, LV, [`${VAST} blijft ongewijzigd`])
+  await naarCarlo(AVD('spec §9: unit/a.test.ts', VAST), {}, LV, [`${VAST} blijft ongewijzigd`])
   await naarCarlo(AVD(`antwoord: ${CFG}`), metAntw(ANT(true, CFG, `${CFG} drempel van 80 naar 60`)), LC)
 })
 await geval('nieuw pakket nooit stil door met geen', async () => {
   await naarCarlo(G([F(1, { waar: 'package.json' })]), {}, LZ)
   const r = await aanvaardt(G([F(1, { waar: 'package.json' })]), {}, LZ, ['| WP1 | zod | 4.1.0 | . | - |']); assert.match(r.aanvaarde_afwijkingen[0].bron, /zod/)
-  await aanvaardt(AVD('spec §11: iets anders dat niet klopt', 'package.json'), metAntw(ZODJA), LZ) // akkoord bestaat, guard koos de verkeerde bron
+  await naarCarlo(AVD('spec §11: iets anders dat niet klopt', 'package.json'), metAntw(ZODJA), LZ) // akkoord kan over een andere versie gaan
 })
 await geval('open punten uit goedgekeurde reviews blijven over een vervolgrun', async () => {
   const P = { prioriteit: 'P2', titel: 'p', bestand: 'f', regel: 2 }
@@ -595,12 +596,15 @@ await geval('open punten uit goedgekeurde reviews blijven over een vervolgrun', 
   const twee = await run({ ...A, ...VR('review', { open_p2_p3, sentinel_vragen, bevindingen_onvolledig, aanvaarde_afwijkingen: [] }) }, leeg)
   assert.equal(twee.r.status, 'KLAAR_VOOR_CARLO'); assert.deepEqual(twee.r.open_p2_p3, open_p2_p3); assert.deepEqual(twee.r.vragen, ['q?']); assert.deepEqual(twee.r.meldingen, [])
   const zonder = await run({ ...A, ...VR('review', { aanvaarde_afwijkingen: [] }) }, leeg); assert.match(zonder.r.meldingen.join(), /zonder open_p2_p3/)
-  await geblokt({ ...A, ...VR('review', { open_p2_p3: 'geen' }) }, 'open_p2_p3 is geen geldige lijst')
+  await geblokt({ ...A, ...VR('review', { open_p2_p3: 'geen' }) }, 'open_p2_p3 is geen geldige lijst'); await geblokt({ ...A, ...VR('review', { open_p2_p3: [P] }) }, 'open_p2_p3 is geen geldige lijst')
 })
 await geval('vervolg.herstel gaat eerst naar Neo-diep, daarna de volledige controle', async () => {
   const { r, calls, prompts } = await run({ ...A, ...VR('controle', { herstel: ['src/x.ts:4 foutmelding vertalen'] }) }, ok)
   assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.ok(prompts['neo-fix-opdracht'].includes('foutmelding vertalen')); assert.ok(calls.indexOf('neo-fix-opdracht') < calls.indexOf('gates')); assert.equal(r.fixrondes, 0)
   const stuk = await run({ ...A, ...VR('controle', { herstel: ['x'] }) }, (l, c) => (l === 'neo-fix-opdracht' ? { ...ok(l, c), ok: false } : ok(l, c))); assert.equal(stuk.r.status, 'GEBLOKKEERD'); assert.equal(stuk.r.stap, 'fix opdracht')
+  const niet = await run({ ...A, ...VR('controle', { herstel: ['x'] }) }, (l, c) => (l === 'neo-fix-opdracht' ? { ...ok(l, c), commits: [], opmerking: 'f:1 niet gedaan' } : ok(l, c)))
+  assert.deepEqual(niet.r.herstel, ['x']); assert.match(niet.r.meldingen.join(), /geen wijziging: f:1 niet gedaan/); assert.deepEqual(r.herstel, [])
+  const vraag = await run({ ...A, ...VR('controle', { herstel: ['x', 'y'] }) }, (l, c) => (l === 'neo-fix-opdracht' ? { ...ok(l, c), productvraag: '?' } : ok(l, c))); assert.deepEqual(vraag.r.herstel, ['x', 'y'])
   await geblokt({ ...A, ...VR('review', { herstel: ['x'] }) }, 'start vanaf controle')
 })
 await geval('elke vraag noemt stap en hervat', async () => {

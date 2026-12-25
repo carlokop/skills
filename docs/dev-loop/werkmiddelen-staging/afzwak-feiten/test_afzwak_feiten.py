@@ -301,7 +301,10 @@ class Basisbranch(Basis):
         self.assertEqual(self.feiten(basis=self.tip), {})
 
     def test_vast_bestand_door_de_basisbranch_gewijzigd(self):
-        self.assertEqual(self.feiten(basis=self.tip, vast=("test/oud.test.ts",)).keys(), {("vast_gewijzigd", "test/oud.test.ts")})   # ook door de slice zelf gewijzigd voor --red
+        k = dict(basis=self.tip, vast=("test/oud.test.ts",))
+        self.assertEqual(self.feiten(**k), {})   # beide kanten wijzigden het; alleen de regel van de basisbranch kwam erbij
+        self.schrijf("test/oud.test.ts", "it('oud', () => {\n  expect(1).toBe(2)\n})\n")
+        self.assertTrue(any(s.startswith("vast_") for s, _ in self.feiten(**k)))   # de test van de slice weggehaald
 
     def test_vast_bestand_alleen_door_de_basisbranch(self):
         self.commit()

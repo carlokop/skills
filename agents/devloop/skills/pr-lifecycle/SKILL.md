@@ -67,7 +67,7 @@ It only reads; the merge stays with the human. `MERGED`: continue by yourself (s
 
 ## After the merge (ACT-39.21, main session)
 `worktree-lifecycle.py opruim --repo <H> --pad <H>/.worktrees/<key>-feature --archief <dir>` (`--archief` only when `.devloop/` exists in the folder); then the local branch, separately: `git fetch origin && git merge-base --is-ancestor slice/<slice-id> origin/<basisbranch>`.
-- Exit 0: `git branch -D slice/<slice-id>`. Not `-d`: that tests against the hoofdworktree, which can lag behind; this check replaces that test.
+- Exit 0: `git branch -d slice/<slice-id>`. Refuses it with "not fully merged" (it tests against the hoofdworktree, which can lag behind): `git branch -D slice/<slice-id>`; the check above replaces that test. `-D` can ask for permission; do the rest of the cleanup first, so that nothing waits for it.
 - Exit 1: the branch has commits that are not merged: keep it and ask the human.
 - Any other exit is an error: stop and report.
 

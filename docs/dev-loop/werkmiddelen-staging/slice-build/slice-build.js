@@ -62,7 +62,7 @@ if (vervolg.antwoorden && !Array.isArray(vervolg.antwoorden)) fouten.push('vervo
 if (vervolg.per_ac && !(Array.isArray(vervolg.per_ac) && vervolg.per_ac.every((t) => isObj(t) && isStr(t.ac)))) fouten.push('vervolg.per_ac is geen lijst {ac, test, groen_na}')
 if (vervolg.aanvaarde_afwijkingen != null && !(Array.isArray(vervolg.aanvaarde_afwijkingen) && vervolg.aanvaarde_afwijkingen.every(isObj))) fouten.push('vervolg.aanvaarde_afwijkingen is geen lijst uit de vorige uitkomst')
 if (vervolg.gevraagde_delen != null && !(Number.isInteger(vervolg.gevraagde_delen) && vervolg.gevraagde_delen >= 0 && vervolg.gevraagde_delen <= 9999)) fouten.push('vervolg.gevraagde_delen is geen geheel getal van 0 tot 9999')
-for (const [veld, goed] of [['open_p2_p3', isObj], ['sentinel_vragen', isStr], ['bevindingen_onvolledig', isStr], ['herstel', (x) => isStr(x) && !!x.trim()]]) if (vervolg[veld] != null && !(Array.isArray(vervolg[veld]) && vervolg[veld].every(goed))) fouten.push(`vervolg.${veld} is geen geldige lijst`)
+for (const [veld, goed] of [['open_p2_p3', (x) => isObj(x) && ['code', 'security'].includes(x.review) && ['P2', 'P3'].includes(x.prioriteit) && isStr(x.bestand) && isStr(x.titel)], ['sentinel_vragen', isStr], ['bevindingen_onvolledig', isStr], ['herstel', (x) => isStr(x) && !!x.trim()]]) if (vervolg[veld] != null && !(Array.isArray(vervolg[veld]) && vervolg[veld].every(goed))) fouten.push(`vervolg.${veld} is geen geldige lijst`)
 if (vervolg.herstel && vervolg.herstel.length && ['basis', 'review'].includes(vervolg.start)) fouten.push('vervolg.herstel vraagt een codewijziging: start vanaf controle, niet vanaf ' + vervolg.start)
 if (vervolg.start && vervolg.start !== 'rood') {
   eis('vervolg.red_sha', vervolg.red_sha, isSha, 'geen sha')
@@ -77,7 +77,8 @@ else if (['basis', 'review'].includes(vervolg.start)) meldingen.push(`vervolg va
 stand.gevraagde_delen = vervolg.gevraagde_delen || 0 // hoogste aantal delen dat al gevraagd is; een later verzoek (ook na een fixronde, voor security of in een vervolgrun) vraagt nooit minder
 // Open punten uit goedgekeurde reviews van eerdere runs: Sentinel noemt ze niet opnieuw.
 for (const veld of ['open_p2_p3', 'sentinel_vragen', 'bevindingen_onvolledig']) if (vervolg[veld]) stand[veld] = vervolg[veld]
-if (vervolg.start === 'review' && !vervolg.open_p2_p3) meldingen.push('vervolg vanaf review zonder open_p2_p3: P2/P3 uit eerdere goedgekeurde reviews zijn in deze run onbekend; kijk in de laatste uitkomst die ze heeft')
+if (!vervolg.start || vervolg.start === 'rood') stand.open_p2_p3 = stand.open_p2_p3 || []
+else if (vervolg.start !== 'bouw' && !vervolg.open_p2_p3) meldingen.push('vervolg zonder open_p2_p3: P2/P3 uit eerdere goedgekeurde reviews zijn in deze run onbekend; kijk in de laatste uitkomst die ze heeft')
 const PLEK = `Werkmap: ${werkmap} (de eigen slice-werkmap; werk alleen daar, op branch ${branch}). Specificatie: ${spec}.`
 const metAntwoorden = (hoe) => PLEK + (vervolg.antwoorden && vervolg.antwoorden.length ? `\nAntwoorden van Carlo op eerdere vragen. ${hoe} ${JSON.stringify(vervolg.antwoorden)}` : '')
 const WERK = metAntwoorden('Alleen ter informatie: voer hier niets van uit, je wijzigt hiervoor geen bestanden.')
@@ -267,13 +268,11 @@ const beoordeel = (p, f) => {
   const bestand = f ? f.bestand : schoonPad(p.waar.split(':')[0].trim()), pakket = f ? f.pakket || '' : ''
   const punt = { ...p, bestand, pakket, waar: p.waar.startsWith(`${bestand}:`) ? p.waar : bestand }
   const [, plek, tekst] = /^(spec §(?:9|11)|antwoord):(.+)$/s.exec(p.bron || '') || []
-  const zonderNaam = tekst ? [bestand, pakket].filter(Boolean).reduce((t, n) => t.split(plat(n)).join(''), plat(tekst)) : ''
-  const citaat = /[a-z0-9]/.test(zonderNaam) ? plat(tekst) : '' // alleen het pad of de pakketnaam bewijst geen akkoord
+  const heel = tekst ? plat(tekst) : ''
+  const citaat = [bestand, pakket].some((n) => n && plat(n).includes(heel)) || !/[a-z0-9]/.test(heel) ? '' : heel // (een deel van) het pad of de pakketnaam bewijst geen akkoord
   const b = plek === 'antwoord' && citaat ? besluit(bestand, pakket, citaat) : undefined
   const laatste = pakket ? besluit(bestand, pakket, '') : b
   if (laatste && !laatste.akkoord) return { ...punt, oordeel: 'afgezwakt', soort: 'herstelbaar', wat: `${p.wat} (geweigerd door Carlo: haal het weg)` }
-  // Een akkoord voor dit pakket volstaat, welke bron de guard ook koos.
-  if (pakket && laatste && p.oordeel !== 'afgezwakt') return { ...punt, oordeel: 'aanvaard', bron: b ? p.bron : `antwoord: ${laatste.wijziging}` }
   if (p.oordeel === 'geen' && f && ['nieuw_pakket', 'pakket_onleesbaar'].includes(f.soort)) {
     const regel = pakket && (pre.spec_akkoord || []).find((r) => noemt(r, pakket))
     return regel ? { ...punt, oordeel: 'aanvaard', bron: `spec: ${regel}` } : { ...punt, oordeel: 'afgezwakt', soort: 'mens', wat: `${p.wat} (pakket zonder akkoord)` }
@@ -327,7 +326,7 @@ const verifieer = async () => {
 const fix = (open, bron) => agent(`${WERK_BOUW}
 Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Uitzondering: precies de wijziging uit een antwoord met akkoord=true voor dat bestand. Verder mag alleen terugzetten naar precies de stand van de rode tests (\`git checkout ${red.red_sha} -- '<bestand>'\`). Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Heb je niets in de repo gewijzigd, draai dan geen gates en zet dat in gates_uitslag. Wel gewijzigd: draai de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; zet per gate de uitslag in gates_uitslag. ${LOG} Commit op ${branch}. Zet in rood elke test die nog rood is (oorzaak eigen), diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
   { ...DIEP, schema: BOUW, label: `neo-fix-${bron}` })
-const HERVAT_FIX = 'vervolg.start controle met rood_stand en alle antwoorden; vraagt het antwoord een codewijziging, zet die dan ook in vervolg.herstel'
+const HERVAT_FIX = 'vervolg.start controle met rood_stand en alle antwoorden; vraagt het antwoord een codewijziging, zet die dan ook in vervolg.herstel, samen met wat nog in herstel van deze uitkomst staat'
 const bijwerken = async (alles, bron, fixes) => {
   // Wat alleen Carlo kan beslissen gaat nooit naar Neo-diep. Eerst de rest; blijft alleen dat over, dan alle punten in één keer naar Carlo.
   const open = alles.filter((o) => o.soort !== 'mens')
@@ -413,7 +412,8 @@ ${r.verwacht >= 0 ? `Volgens de marker zijn het er ${r.verwacht}, waarvan ${r.ve
   }
   reviews[type] = [...reviews[type].filter((x) => x.r.verdict === 'approved'), { r, melding }]
   const goed = (t) => reviews[t].filter((x) => x.r.verdict === 'approved')
-  stand.bevindingen_onvolledig = [...new Set([...(vervolg.bevindingen_onvolledig || []), ...Object.values(reviews).flat().map((x) => x.melding).filter(Boolean)])]
+  stand.bevindingen_onvolledig = [...new Set([...(vervolg.bevindingen_onvolledig || []), ...['code', 'security'].flatMap(goed).map((x) => x.melding).filter(Boolean)])]
+  if (melding && r.verdict !== 'approved') meldingen.push(`bevindingen onvolledig gelezen: ${melding}`) // de volgende review beoordeelt alles opnieuw
   stand.sentinel_vragen = [...new Set([...(vervolg.sentinel_vragen || []), ...['code', 'security'].flatMap(goed).flatMap((x) => x.r.vragen)])]
   stand.open_p2_p3 = ['code', 'security'].flatMap((t) => uniek([...(vervolg.open_p2_p3 || []).filter((b) => b.review === t), ...goed(t).flatMap((x) => x.r.bevindingen).filter((b) => !isHoog(b))]).map((b) => ({ ...b, review: t })))
   if (blind || hoog(r.bevindingen) < minHoog) return { stop: { status: 'REVIEW_ONVOLLEDIG', reden: 'bevindingen_onvolledig', type, melding: blind ? 'aantal bevindingen onbekend en de leesagent gaf geen resultaat' : `${hoog(r.bevindingen)} van ${minHoog} P0/P1-bevindingen gelezen`, rev: r } }
@@ -447,10 +447,14 @@ const rev = {}
 let eerste = true
 // Wat Carlo of Atlas na een vorige run wil laten wijzigen: eerst uitvoeren, daarna de volledige controle.
 if (vervolg.herstel && vervolg.herstel.length) {
+  stand.herstel = vervolg.herstel // blijft in de uitkomst staan tot het gedaan is
   const b = await fix(vervolg.herstel, 'opdracht')
   meting.fixrondes.push({ bron: 'opdracht', bevindingen: [], commits: (b && b.commits) || [] })
   if (b && b.productvraag) return { status: 'WACHT_OP_CARLO', stap: 'fix opdracht', vragen: [b.productvraag], hervat: HERVAT_FIX }
   if (!b || !b.ok) return { status: 'GEBLOKKEERD', stap: 'fix opdracht', b }
+  if (b.commits.length) stand.herstel = []
+  else meldingen.push('de herstelopdracht gaf geen wijziging: ' + (b.opmerking || 'geen reden gegeven'))
+  if (b.commits.length && b.opmerking) meldingen.push(`herstelopdracht: ${b.opmerking}`)
 }
 while (true) {
   // Een vervolg vanaf 'basis' of 'review' slaat de eerste controle over (die is al gedaan).

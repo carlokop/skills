@@ -275,7 +275,7 @@ def verzamel(wt, red, basis, vast):
         weg, bij = regels(wt, a, b)
         door_basis = lambda k, y: False
         pad = next((p for p in (nieuw, oud) if p in van_basis), None)
-        if pad and oud not in vast and status != "D" and a != b:   # beide kanten wijzigden dit bestand: houd alleen de eigen regels
+        if pad and status != "D" and a != b:   # beide kanten wijzigden dit bestand: houd alleen de eigen regels
             delta, s, t = basis_delta(pad)
             voor, na = tel(wt, a), tel(wt, b)
             weg = houd(weg, lambda t: delta[t] >= 0 or voor[t] - na[t] > -delta[t])
