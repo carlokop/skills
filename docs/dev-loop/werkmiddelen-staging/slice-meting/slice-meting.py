@@ -64,7 +64,9 @@ def lees_agent(pad):
 def slice_uit_json(runmap):
     try:
         args = json.loads((runmap.parents[2] / "workflows" / f"{runmap.name}.json").read_text(encoding="utf-8"))["args"]
-        return (json.loads(args) if isinstance(args, str) else args)["slice"] or None
+        for _ in range(2):  # slice-build aanvaardt args als tekst, ook dubbel verpakt
+            args = json.loads(args) if isinstance(args, str) else args
+        return args["slice"] or None
     except (OSError, ValueError, KeyError, TypeError, IndexError):
         return None
 

@@ -82,6 +82,10 @@ class Meting(unittest.TestCase):
         self.assertIn("2 run(s), 3 agents (0 afgebroken) | in runs 31,0 min | tussen runs 1,5 u (langste 1,5 u:", uit[0])
         self.assertTrue(uit[0].endswith("bouw 30,0 min, fix-ci 1,0 min"), uit)
 
+    def test_args_dubbel_verpakt(self):
+        uit = self.meet(self.run_map("wf_1", [("a", "preflight", 0, 1)], json.dumps('{"slice":"F1"}')))
+        self.assertTrue(uit[0].startswith("F1: "), uit)
+
     def test_onbekende_tijd_is_nooit_nul(self):
         d = self.run_map("wf_1", [("a", "ci", None, None, {"afgebroken": True}), ("b", "gates", 0, 0),
                                   ("c", "guard", 0, 1, {"eindtijd": "kapot"})], {"slice": "F1"})
