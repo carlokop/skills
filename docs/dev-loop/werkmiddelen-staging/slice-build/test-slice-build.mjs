@@ -5,7 +5,9 @@ const src = readFileSync(new URL('./slice-build.js', import.meta.url), 'utf8').r
 const run = (args, fake) => {
   const calls = []
   const types = {}, prompts = {}
-  const agent = async (p, o) => { calls.push(o.label); types[o.label] = o.agentType; prompts[o.label] = p; return fake(o.label, calls, p) }
+  const agent = async (p, o) => { calls.push(o.label); types[o.label] = o.agentType; prompts[o.label] = p; const x = await fake(o.label, calls, p)
+    // Een nepreview zonder telling krijgt de telling die bij zijn bevindingen hoort.
+    return x && x.bevindingen && o.label.startsWith('review-') ? { verwacht: x.bevindingen.length, verwacht_hoog: x.bevindingen.filter((b) => /P0|P1/.test(b.prioriteit)).length, ...x } : x }
   const parallel = (ts) => Promise.all(ts.map((t) => t()))
   return new Function('args', 'agent', 'parallel', 'phase', 'log', `return (async()=>{${src}})()`)(args, agent, parallel, () => {}, () => {}).then((r) => ({ r, calls, types, prompts }))
 }
@@ -305,4 +307,29 @@ await stopt('WP2', { WP2: VOL }, { vervolg: VB })
 await geblokt({ ...A, vervolg: { ...VB, per_ac: 'x' } }, 'per_ac geen lijst')
 // vóór de stap Rood geen rood_stand
 ;({ r } = await run(A, (l, c) => (l === 'gate-proef' ? { uitslag: 'ROOD', fouten: [], logmap: '' } : ok(l, c)))); assert.equal(r.rood_stand, undefined)
+// ---- sneller E: alle bevindingen van de marker
+const B = (n, prioriteit = 'P2') => Array.from({ length: n }, (_, i) => ({ prioriteit, titel: `${prioriteit}${i}`, bestand: 'f', regel: i }))
+const URL_ = 'https://github.com/o/r/pull/7#pullrequestreview-991'
+const bevRun = (rev, lees) => run(A, (l, c) => l === 'review-security' ? REVOK('s', { review_url: URL_, ...rev }) : l === 'bevindingen-security' ? lees : ok(l, c))
+;({ r, calls, prompts } = await run(A, ok)); assert.ok(!calls.some((x) => x.startsWith('bevindingen-'))); assert.deepEqual(r.bevindingen_onvolledig, [])
+assert.ok(/verwacht_hoog = critical\+high/.test(prompts['review-code']) && prompts['review-code'].includes('CRITICAL = P0'))
+;({ r, calls, prompts } = await bevRun({ verwacht: 38, verwacht_hoog: 0, bevindingen: B(3) }, { bevindingen: B(38) }))
+assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.open_p2_p3.filter((x) => x.review === 'security').length, 38); assert.deepEqual(r.bevindingen_onvolledig, [])
+assert.ok(prompts['bevindingen-security'].includes('pulls/7/reviews/991 ') && prompts['bevindingen-security'].includes('pull_request_review_id == 991)'))
+for (const lees of [{ bevindingen: B(2) }, null]) {
+  ;({ r } = await bevRun({ verwacht: 38, verwacht_hoog: 0, bevindingen: B(3) }, lees))
+  assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.deepEqual(r.bevindingen_onvolledig, ['security: 3 van 38'])
+}
+// ontbrekende P1: nooit door, ook niet bij approved en ook niet als het totaal klopt
+for (const x of [{ verwacht: 4, verwacht_hoog: 1, bevindingen: B(3) }, { verwacht: 3, verwacht_hoog: 1, bevindingen: B(3) }]) {
+  ;({ r, calls } = await bevRun(x, { bevindingen: B(3) }))
+  assert.equal(r.status, 'REVIEW_ONVOLLEDIG'); assert.equal(r.reden, 'bevindingen_onvolledig'); assert.equal(r.type, 'security'); assert.equal(calls.filter((c) => c === 'bevindingen-security').length, 1)
+}
+// de leesagent vindt de P1 alsnog: fixronde; een kortere lijst van de leesagent gooit een gevonden P1 niet weg
+q = 0
+;({ r, calls } = await run(A, (l, c) => l === 'review-security' && q++ === 0 ? REVOK('s', { verwacht: 2, verwacht_hoog: 1, bevindingen: B(1) }) : l === 'bevindingen-security' ? { bevindingen: [...B(1), ...B(1, 'P1')] } : ok(l, c)))
+assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.fixrondes, 1); assert.deepEqual(r.bevindingen_onvolledig, [])
+;({ r } = await bevRun({ verwacht: 9, verwacht_hoog: 1, bevindingen: B(1, 'P1') }, { bevindingen: B(5) })); assert.equal(r.status, 'GEBLOKKEERD'); assert.match(r.reden, /2 fixrondes/)
+// geen telling in de marker: lezen en melden
+;({ r } = await bevRun({ verwacht: -1, verwacht_hoog: -1, bevindingen: B(2) }, { bevindingen: B(2) })); assert.deepEqual(r.bevindingen_onvolledig, ['security: 2 van onbekend'])
 console.log('slice-build droogtest: ok')

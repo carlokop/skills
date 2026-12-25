@@ -23,7 +23,7 @@ Search code, slice spec, docs and the decision log (`decision-log`: `.devloop/be
 The main session never decides on content.
 
 ## Step 3: the bundle (ACT-27.2)
-Use `risk-triggers`. Before the start: the open questions of §10, the three parts of §11 (packages with the plakblok, handelingen voor Carlo, an akkoord per known change to an existing test or check) and what is `open (wacht)`. After a run: remaining questions, open P2/P3 findings and Atlas change requests, each with an advice. Red (blocking and risky or irreversible, e.g. security, data loss, production) is asked at once; the rest at the run's stop point. Previously answered points not again.
+Use `risk-triggers`. Before the start: the open questions of §10, the three parts of §11 (packages with the plakblok, handelingen voor Carlo, an akkoord per known change to an existing test or check) and what is `open (wacht)`. After a run: remaining questions, all open P2/P3 findings (how many are missing, with the review link, when `bevindingen_onvolledig` is filled) and Atlas change requests, each with an advice. Red (blocking and risky or irreversible, e.g. security, data loss, production) is asked at once; the rest at the run's stop point. Previously answered points not again.
 
 Per point, sorted by consequence (most blocking first):
 ```

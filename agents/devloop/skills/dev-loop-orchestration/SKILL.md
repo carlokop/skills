@@ -50,11 +50,11 @@ You are the main session of the human who builds the slice. You run the Workflow
 Report in Dutch what happened, with `open_punten` (tests that were red after a werkpakket and belong to a later one; after the last werkpakket everything must be green); bundle questions, P2/P3 and design questions with your advice (`question-pack`); record decisions (`decision-log`). AGT-32 then sets Jira (`jira-taakstroom`).
 | Status | You do |
 |---|---|
-| `KLAAR_VOOR_CARLO` | design questions → Atlas (ACT-39.18: "code terug" Atlas decides; a change request is a product question for ROL-01); open P2/P3 → GOV-45; with UI the screen → GOV-48; nothing open → the human merges (GOV-42) |
+| `KLAAR_VOOR_CARLO` | design questions → Atlas (ACT-39.18: "code terug" Atlas decides; a change request is a product question for ROL-01); open P2/P3 → GOV-45; `bevindingen_onvolledig` (e.g. `security: 3 van 38`) → name it with the review link in the same bundle; with UI the screen → GOV-48; nothing open → the human merges (GOV-42) |
 | `WACHT_OP_CARLO` | product question(s) → GOV-45; the answer goes into `args.vervolg.antwoorden` |
 | `GEBLOKKEERD`, `stap` preflight | put all `meldingen` and `vragen` in one bundle, have them solved, start again |
 | `GEBLOKKEERD` (other `stap`, with `reden`), `FIX_OF_HERREVIEW` | GOV-37 |
-| `REVIEW_ONVOLLEDIG` (with `reden`, `type`, `melding`) | `limit`: no GOV-37; start a vervolgrun from `review` as soon as `limiet-poort` is normal (through XS3; does not count in the 3 vervolgrondes). Other reden (refusal, closed PR, unknown model alias, second failure, second `too_big`, with what Sentinel stopped): GOV-37 |
+| `REVIEW_ONVOLLEDIG` (with `reden`, `type`, `melding`) | `limit`: no GOV-37; start a vervolgrun from `review` as soon as `limiet-poort` is normal (through XS3; does not count in the 3 vervolgrondes). Other reden (refusal, closed PR, unknown model alias, second failure, second `too_big`, with what Sentinel stopped; `bevindingen_onvolledig`: P0/P1 findings could not be read, give the review link): GOV-37 |
 - An open question holds back only what depends on it: findings that do not depend on it go back to the maker first, then you ask. A spec-PR does wait for the answer.
 - The slice-PR stays open on every failure; only "stoppen" (GOV-37) closes it.
 - GOV-37 outcomes: again (vervolgrun or ACT-39.1); keep a security finding → GOV-47 (ROL-01; accepted → merge, else repair); plan change → Loop 1; stop → ACT-39.21 and the task To Do with the reason.

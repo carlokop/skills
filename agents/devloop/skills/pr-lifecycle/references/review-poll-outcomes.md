@@ -4,7 +4,7 @@ The review agent of `slice-build` runs `review-poll` per review with `--verzoek-
 
 | `uitkomst` | Meaning | Next |
 |---|---|---|
-| `ontvangen`, verdict `approved` or `changes` | valid outcome for this type and head | XS13: a P0/P1 never passes, also not with `approved` (fix round, then the code review again); code review approved without P0/P1 → security review; security review without P0/P1 → XS14; P2/P3 are open points, no fix round |
+| `ontvangen`, verdict `approved` or `changes` | valid outcome for this type and head | first count the findings against the marker (`pr-lifecycle`); XS13: a P0/P1 never passes, also not with `approved` (fix round, then the code review again); code review approved without P0/P1 → security review; security review without P0/P1 → XS14; P2/P3 are open points, no fix round |
 | `skip_geslaagd` | no new commits; earlier `approved` for this head | counts as passed for this head |
 | `geen_eyes`, `eyes_weg`, `fout`, `onvolledig`, `skip_niet_geslaagd` | temporary failure | first time: one new request for the same review and head, poll again with the new `--verzoek-id`, the same `--eerste-verzoek` and `--na-nieuw-verzoek`; otherwise `REVIEW_ONVOLLEDIG` |
 | `fout_herhaald`, `eyes_weg_herhaald`, `onvolledig_herhaald` | second failure | `REVIEW_ONVOLLEDIG` → GOV-37 |
