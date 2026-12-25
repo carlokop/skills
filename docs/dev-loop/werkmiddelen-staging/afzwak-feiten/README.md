@@ -12,26 +12,33 @@ Python 3, alleen standaardbibliotheek, alleen lezen (git via subprocess, geen ne
 
 ## Uitvoer
 
-Exit 0: `{"aantal_feiten": n, "red", "basis", "head", "feiten": [{"id": "F1", "soort", "bestand", "detail"}]}`, ook bij nul feiten. Exit 2: `{"fout": "..."}`, zonder feiten (ongeldige sha, onbekend vast bestand, git-fout, interne fout).
+Exit 0: `{"aantal_feiten": n, "red", "basis", "head", "feiten": [{"id": "F1", "soort", "bestand", "pakket", "detail"}]}`, ook bij nul feiten. `pakket` is de pakketnaam bij `nieuw_pakket` (bij een alias `npm:x@1` de naam `x`), anders leeg. Exit 2: `{"fout": "..."}`, zonder feiten (ongeldige sha, onbekend vast bestand, git-fout, interne fout).
 
 | Soort | Wat | Bereik |
 |---|---|---|
 | `vast_gewijzigd`, `vast_aangevuld`, `vast_hernoemd`, `vast_verwijderd` | vast testbestand; `aangevuld` = alleen toegevoegde regels | red..HEAD |
-| `test_verwijderd`, `test_hernoemd`, `test_regels_weg` | ander testbestand; `regels_weg` = verwijderde of gewijzigde assertion of testkop, of een gewijzigde snapshot | red..HEAD |
-| `skip_of_only`, `onderdrukking`, `lege_catch`, `fout_genegeerd` | toegevoegde regels met skip/only/todo, `@ts-ignore`, `eslint-disable`, `#pragma warning disable`, lege catch, `\|\| true`, `continue-on-error` en dergelijke; één feit per bestand en soort | red..HEAD |
-| `check_gewijzigd` | elke wijziging in CONSTRAINTS.md, lint-, tsconfig-, test- en CI-instellingen, `package.json` buiten de pakketten, en regels in een projectbestand die waarschuwingen of tests raken; dus ook een verlaagde drempel | red..HEAD |
-| `nieuw_pakket`, `pakket_onleesbaar` | pakket dat op de basis niet in dat manifest stond (`package.json`, `*.csproj`, `Directory.Packages.props`) | basis..HEAD, dus ook van vóór `--red` |
+| `test_verwijderd`, `test_hernoemd`, `test_regels_weg` | ander testbestand dat op `--red` bestond; `regels_weg` = elke verwijderde of gewijzigde regel, ook in een snapshot | red..HEAD en basisbranch |
+| `skip_of_only`, `onderdrukking`, `lege_catch`, `fout_genegeerd` | toegevoegde regels met skip/only/todo (ook `['skip']`, `skip: true`, `Skip.If`, `SkippableFact`), in een test een `return` op een omgevingsvariabele en in een bestaande test een kale `return`, `@ts-ignore`, `eslint-disable`, `#pragma warning disable`, lege catch, `\|\| true`, `continue-on-error` en dergelijke; één feit per bestand en soort | red..HEAD en basisbranch |
+| `check_gewijzigd` | elke wijziging in CONSTRAINTS.md, lint-, tsconfig-, test-, hook- en CI-instellingen (ook `.ruleset`, `.mocharc*`, `lefthook*`), `package.json` buiten de pakketten, een verwijderde of hernoemde `package.json`, projectbestand of solution, een project dat uit `.sln`, `.slnx` of `.slnf` gaat (toevoegen is geen feit), en regels in een projectbestand die waarschuwingen of tests raken; dus ook een verlaagde drempel | red..HEAD en basisbranch |
+| `nieuw_pakket`, `pakket_onleesbaar` | pakket dat op de basis niet in dat manifest stond, of dat nu naar een ander pakket of een andere bron wijst (`npm:`, git, http, `file:`, GitHub) (`package.json`, `*.csproj`, `Directory.Packages.props`) | basis..HEAD, dus ook van vóór `--red` |
 
-`detail` geeft regels als `-<regel>: oud` en `+<regel>: nieuw`; boven 3000 tekens staat erbij hoeveel regels ontbreken.
+`detail` geeft regels als `-<regel>: oud` en `+<regel>: nieuw`. Een regel boven 300 tekens (een waarde uit `package.json` boven 1000) eindigt op `(afgekapt: lees de diff)`; boven 3000 tekens staat erbij hoeveel regels ontbreken.
 
-Wat uit een merge van de basisbranch komt telt niet mee, behalve bij een vast testbestand.
+**Na een merge van de basisbranch:**
+
+- Wat uit de basisbranch komt telt niet mee, ook niet in een bestand dat beide kanten wijzigden, behalve bij een vast testbestand.
+- Wat de basisbranch na de splitsing wijzigde en op HEAD weer weg of teruggedraaid is, geeft wel een feit, met dezelfde soorten. `detail` begint dan met `wijziging van de basisbranch ongedaan gemaakt (- basis, + HEAD)`. Voorbeeld: de basisbranch verhoogt een drempel van 80 naar 95 en de conflictoplossing houdt 80.
+- Verlaagt de slice zelf een waarde die de basisbranch ook wijzigde, dan zijn dat twee feiten: een met de eigen regel en een met de verdwenen regel van de basisbranch.
+
+Gemeten in een wegwerp-repo: een gewone bouw (nieuwe code en tests, een project erbij, een test aangevuld, een nieuwe versie van een pakket) en daarna een gewone merge waarin beide kanten dezelfde bestanden wijzigden, geven allebei 0 feiten.
 
 ## Grenzen
 
 - Patronen vinden niet alles: de guard leest daarom ook zelf de diff.
+- Regels worden op tekst geteld, niet op plaats. Staat dezelfde regel vaak in een bestand dat beide kanten wijzigden, dan kan er een feit te veel komen.
 - Een andere versie van een bestaand pakket is geen feit. Andere manifesten dan npm en .NET worden niet gelezen.
 - In documentatie, afbeeldingen en lockfiles wordt niet naar skip of lege catch gezocht.
 
 ## Test
 
-`python3 test_afzwak_feiten.py`: 19 tests tegen een echte tijdelijke git-repo.
+`python3 test_afzwak_feiten.py`: 35 tests tegen een echte tijdelijke git-repo.

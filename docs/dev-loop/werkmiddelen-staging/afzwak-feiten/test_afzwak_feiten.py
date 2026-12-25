@@ -59,8 +59,9 @@ class Basis(unittest.TestCase):
         self.assertEqual(uit["aantal_feiten"], len(uit["feiten"]))
         self.assertEqual([f["id"] for f in uit["feiten"]], [f"F{i + 1}" for i in range(len(uit["feiten"]))])
         for f in uit["feiten"]:
-            self.assertEqual(set(f), {"id", "soort", "bestand", "detail"})
+            self.assertEqual(set(f), {"id", "soort", "bestand", "pakket", "detail"})
             self.assertTrue(f["detail"])
+            self.assertEqual(bool(f["pakket"]), f["soort"] == "nieuw_pakket")
         return {(f["soort"], f["bestand"]): f["detail"] for f in uit["feiten"]}
 
 
@@ -150,6 +151,77 @@ class Checks(Basis):
         self.schrijf("src/Api/Api.csproj", CSPROJ.replace("<ItemGroup>", "<PropertyGroup><NoWarn>CS8618</NoWarn></PropertyGroup>\n  <ItemGroup>"))
         self.assertEqual(set(self.feiten()), {("check_gewijzigd", "src/Api/Api.csproj")})
 
+    def test_solution(self):
+        sln = "Project(\"{A}\") = \"Api\", \"src\\Api\\Api.csproj\", \"{1}\"\nEndProject\n"
+        slnx = '<Solution>\n  <Project Path="src/Api/Api.csproj" />\n  <Project Path="tests/Api.Tests/Api.Tests.csproj" />\n</Solution>\n'
+        self.schrijf("App.sln", sln + sln.replace("Api", "Api.Tests"))
+        self.schrijf("App.slnx", slnx)
+        self.schrijf("Test.slnf", '{"projects": [\n  "a.csproj"\n]}\n')
+        red = self.commit()
+        self.schrijf("App.sln", sln + sln.replace("Api", "Api.Tests") + sln.replace("Api", "Extra"))
+        self.schrijf("App.slnx", slnx.replace("</Solution>", '  <Project Path="src/Extra/Extra.csproj" />\n</Solution>'))
+        self.schrijf("Test.slnf", '{"projects": [\n  "a.csproj",\n  "b.csproj"\n]}\n')
+        self.assertEqual(self.feiten(red=red), {})   # een project toevoegen is gewoon werk
+        self.schrijf("App.sln", sln)
+        self.schrijf("App.slnx", slnx.replace('  <Project Path="tests/Api.Tests/Api.Tests.csproj" />\n', ""))
+        os.unlink(os.path.join(self.wt, "Test.slnf"))
+        f = self.feiten(red=red)
+        self.assertEqual(set(f), {("check_gewijzigd", b) for b in ("App.sln", "App.slnx", "Test.slnf")})
+        self.assertIn("Api.Tests.csproj", f["check_gewijzigd", "App.sln"])
+
+    def test_testproject_zonder_punt(self):
+        for m in ("src/Api.IntegrationTests", "src/latest"):
+            self.schrijf(f"{m}/Rls.cs", "[Fact]\npublic void A() {\n  Assert.Equal(1, x);\n}\n")
+            self.schrijf(f"{m}/Weg.cs", "[Fact]\npublic void B() {}\n")
+        red = self.commit()
+        for m in ("src/Api.IntegrationTests", "src/latest"):
+            self.schrijf(f"{m}/Rls.cs", "[Fact]\npublic void A() {\n}\n")
+            os.unlink(os.path.join(self.wt, m, "Weg.cs"))
+        self.assertEqual(set(self.feiten(red=red)), {("test_regels_weg", "src/Api.IntegrationTests/Rls.cs"), ("test_verwijderd", "src/Api.IntegrationTests/Weg.cs")})
+
+    def test_manifest_verwijderd(self):
+        os.unlink(os.path.join(self.wt, "package.json"))
+        os.unlink(os.path.join(self.wt, "src/Api/Api.csproj"))
+        f = self.feiten()
+        self.assertEqual(set(f), {("check_gewijzigd", "package.json"), ("check_gewijzigd", "src/Api/Api.csproj")})
+        self.assertIn("vitest run", f["check_gewijzigd", "package.json"])
+
+    def test_testproject_hernoemd(self):
+        self.git("mv", "src/Api/Api.csproj", "src/Api/Api.csproj.bak")
+        self.assertIn("hernoemd naar src/Api/Api.csproj.bak", self.feiten()["check_gewijzigd", "src/Api/Api.csproj"])
+
+    def test_nieuwe_checkbestanden(self):
+        namen = ("Api.ruleset", ".mocharc.json", "lefthook.yml")
+        for n in namen:
+            self.schrijf(n, "x: 1\n")
+        self.assertEqual(set(self.feiten()), {("check_gewijzigd", n) for n in namen})
+
+    def test_afgekapte_regel(self):
+        lang = '{"rules": {' + '"a": 1, ' * 60 + '"no-any": "%s"}}'
+        self.schrijf(".eslintrc.json", lang % "error")
+        self.schrijf("package.json", json.dumps({**PKG, "jest": "a" * 1000 + "1"}))
+        red = self.commit()
+        self.schrijf(".eslintrc.json", lang % "off")
+        self.schrijf("package.json", json.dumps({**PKG, "jest": "a" * 1000 + "2"}))
+        f = self.feiten(red=red)
+        self.assertEqual(f["check_gewijzigd", ".eslintrc.json"].count("(afgekapt: lees de diff)"), 2)
+        self.assertEqual(f["check_gewijzigd", "package.json"].count("(afgekapt: lees de diff)"), 2)
+
+    def test_andere_vormen_van_skip(self):
+        for i, regel in enumerate(("it['skip']('a', f)", "test('a', { skip: true }, f)", "Skip.If(true);", "[SkippableFact]", "if (process.env.CI) return")):
+            with self.subTest(regel):
+                self.schrijf(f"tests/n{i}.test.ts", regel + "\n")
+                self.assertIn(("skip_of_only", f"tests/n{i}.test.ts"), self.feiten())
+        self.schrijf("src/q.ts", "db.user.findMany({ skip: 20, take: 10 })\nif (!x) return\n")
+        self.schrijf("tests/server.ts", "function h(q, r) {\n  if (!q) return\n  r.end()\n}\n")
+        self.assertEqual({b for _, b in self.feiten()}, {f"tests/n{i}.test.ts" for i in range(5)})
+
+    def test_bestaande_test_uitgehold(self):
+        self.schrijf("test/oud.test.ts", "it('oud', () => {\n  expect(f())\n    .toEqual(3)\n})\n")
+        red = self.commit()
+        self.schrijf("test/oud.test.ts", "it('oud', () => {\n  if (!f) return\n  expect(f())\n    .toBeDefined()\n})\n")
+        self.assertEqual(set(self.feiten(red=red)), {("test_regels_weg", "test/oud.test.ts"), ("skip_of_only", "test/oud.test.ts")})
+
     def test_lang_detail_meldt_wat_ontbreekt(self):
         self.schrijf("CONSTRAINTS.md", "een regel met tekst\n" * 500)
         self.assertIn("regels niet getoond", self.feiten()["check_gewijzigd", "CONSTRAINTS.md"])
@@ -159,7 +231,7 @@ class Pakketten(Basis):
     def test_nieuw_na_red(self):
         self.schrijf("package.json", json.dumps({**PKG, "devDependencies": {"zod": "4.1.0"}}, indent=2))
         self.schrijf("src/Api/Api.csproj", CSPROJ.replace("  </ItemGroup>", '    <!-- <PackageReference Include="Nee" /> -->\n    <PackageReference Include="Polly"><Version>8.1.0</Version></PackageReference>\n  </ItemGroup>'))
-        self.assertEqual(self.feiten(), {("nieuw_pakket", "package.json"): "zod (devDependencies): 4.1.0", ("nieuw_pakket", "src/Api/Api.csproj"): "polly: 8.1.0"})
+        self.assertEqual(self.feiten(), {("nieuw_pakket", "package.json"): "zod (devDependencies): 4.1.0", ("nieuw_pakket", "src/Api/Api.csproj"): "Polly: 8.1.0"})
 
     def test_nieuw_voor_red(self):
         self.schrijf("package.json", json.dumps({**PKG, "dependencies": {"next": "16.0.0", "zod": "4.1.0"}}, indent=2))
@@ -168,6 +240,24 @@ class Pakketten(Basis):
         f = self.feiten(red=red)
         self.assertEqual(set(f), {("nieuw_pakket", "package.json"), ("nieuw_pakket", "Directory.Packages.props")})
         self.assertIn("8.1.0", f["nieuw_pakket", "Directory.Packages.props"])
+
+    def test_andere_bron(self):
+        self.schrijf("package.json", json.dumps({**PKG, "dependencies": {"next": "npm:ander-pakket@1.0.0"}}))
+        self.commit()
+        _, uit = self.tool()
+        self.assertEqual([(f["soort"], f["pakket"], f["detail"]) for f in uit["feiten"]],
+                         [("nieuw_pakket", "ander-pakket", "next (dependencies): npm:ander-pakket@1.0.0 (was 16.0.0)")])
+        for bron in ("github:x/next", "git+ssh://h/x.git", "https://h/x.tgz", "file:../next", "x/next"):
+            self.schrijf("package.json", json.dumps({**PKG, "dependencies": {"next": bron}}))
+            self.assertIn(("nieuw_pakket", "package.json"), self.feiten())
+        self.schrijf("package.json", json.dumps({**PKG, "dependencies": {"next": "^16.1.0"}}))
+        self.assertEqual(self.feiten(), {})
+
+    def test_pakketnaam(self):
+        self.schrijf("package.json", json.dumps({**PKG, "devDependencies": {"@s/zod": "4.1.0"}}))
+        self.schrijf("src/Api/Api.csproj", CSPROJ.replace("</ItemGroup>", '<PackageReference Include="Polly" Version="8.1.0" /></ItemGroup>'))
+        self.commit()
+        self.assertEqual({f["pakket"] for f in self.tool()[1]["feiten"]}, {"@s/zod", "Polly"})
 
     def test_gemerged_van_de_basisbranch_telt_niet(self):
         self.git("checkout", "-q", "-b", "slice/F2")
@@ -181,6 +271,72 @@ class Pakketten(Basis):
         self.git("merge", "-q", "--no-ff", "-m", "m", "master")
         self.assertEqual(self.feiten(basis=tip), {})
         self.assertIn(("nieuw_pakket", "package.json"), self.feiten())   # met de oude basis wel
+
+
+class Basisbranch(Basis):
+    """Na --red verandert de basisbranch zelf en wordt hij in de slice gemerged."""
+
+    def setUp(self):
+        super().setUp()
+        self.git("checkout", "-q", "-b", "slice/F2")
+        self.schrijf("vitest.config.ts", "export default { lines: 80 }\nexport const slice = 1\n")
+        self.schrijf("test/oud.test.ts", "it('oud', () => {\n  expect(1).toBe(1)\n})\nit('van de slice', () => {\n  expect(3).toBe(3)\n})\n")
+        self.red = self.commit()
+        self.schrijf("src/b.ts", "export const b = 1\n")
+        self.commit()
+        self.git("checkout", "-q", "-B", "master", self.basis)
+        self.schrijf("vitest.config.ts", "export default { lines: 95 }\n")
+        self.schrijf("CONSTRAINTS.md", "dekking 95\n")
+        self.schrijf("package.json", json.dumps({**PKG, "scripts": {"test": "vitest run --coverage", "lint": "eslint ."}}, indent=2))
+        self.schrijf("test/oud.test.ts", "it('oud', () => {\n  expect(1).toBe(2)\n})\n")
+        self.schrijf("test/master.test.ts", "it('m', () => {\n  expect(2).toBe(2)\n})\n")
+        self.tip = self.commit()
+        self.git("checkout", "-q", "slice/F2")
+        self.git("merge", "-q", "--no-ff", "--no-commit", "-s", "ours", "master")
+        self.git("checkout", "-q", "master", "--", "CONSTRAINTS.md", "package.json", "test/master.test.ts")
+        self.schrijf("vitest.config.ts", "export default { lines: 95 }\nexport const slice = 1\n")
+        self.schrijf("test/oud.test.ts", "it('oud', () => {\n  expect(1).toBe(2)\n})\nit('van de slice', () => {\n  expect(3).toBe(3)\n})\n")
+
+    def test_goede_merge_geeft_niets(self):
+        self.assertEqual(self.feiten(basis=self.tip), {})
+
+    def test_goede_merge_en_eigen_werk(self):
+        self.commit()
+        self.schrijf("package.json", json.dumps({**PKG, "scripts": {"test": "vitest run --coverage", "lint": "eslint .", "seed": "x"}}, indent=2))
+        self.assertEqual(self.feiten(basis=self.tip), {("check_gewijzigd", "package.json"): 'script seed: null -> "x"'})
+
+    def test_eigen_versie_gehouden(self):
+        self.schrijf("vitest.config.ts", "export default { lines: 80 }\nexport const slice = 1\n")
+        self.schrijf("package.json", json.dumps(PKG, indent=2))
+        self.schrijf("test/oud.test.ts", "it('oud', () => {\n  expect(1).toBe(1)\n})\nit('van de slice', () => {\n  expect(3).toBe(3)\n})\n")
+        self.schrijf("CONSTRAINTS.md", "dekking 80\n")
+        os.unlink(os.path.join(self.wt, "test/master.test.ts"))
+        self.commit()
+        _, uit = self.tool(basis=self.tip)
+        self.assertEqual(sorted((f["soort"], f["bestand"]) for f in uit["feiten"] if "ongedaan" in f["detail"]), [
+            ("check_gewijzigd", "CONSTRAINTS.md"), ("check_gewijzigd", "package.json"), ("check_gewijzigd", "package.json"),
+            ("check_gewijzigd", "vitest.config.ts"), ("test_regels_weg", "test/oud.test.ts"), ("test_verwijderd", "test/master.test.ts")])
+        self.assertIn("-1: export default { lines: 95 }\n+1: export default { lines: 80 }", [f["detail"] for f in uit["feiten"] if f["bestand"] == "vitest.config.ts"][0])
+
+    def test_eigen_verlaging_blijft_een_feit(self):
+        self.schrijf("vitest.config.ts", "export default { lines: 60 }\nexport const slice = 1\n")
+        self.commit()
+        _, uit = self.tool(basis=self.tip)
+        d = "\n".join(f["detail"] for f in uit["feiten"])
+        self.assertIn("+1: export default { lines: 60 }", d)
+        self.assertIn("-1: export default { lines: 95 }", d)
+        self.assertEqual({f["bestand"] for f in uit["feiten"]}, {"vitest.config.ts"})
+
+    def test_verwijderd_door_de_bouw_maar_een_feit(self):
+        os.unlink(os.path.join(self.wt, "test/oud.test.ts"))
+        self.commit()
+        _, uit = self.tool(basis=self.tip)
+        self.assertEqual([(f["soort"], f["bestand"]) for f in uit["feiten"]], [("test_verwijderd", "test/oud.test.ts")])
+
+    def test_verwijderd_bestand_van_de_basisbranch_hernoemd(self):
+        self.commit()
+        self.git("mv", "test/master.test.ts", "test/anders.test.ts")
+        self.assertEqual(set(self.feiten(basis=self.tip)), {("test_hernoemd", "test/master.test.ts")})
 
 
 class Fouten(Basis):
