@@ -9,20 +9,21 @@ const run = (args, fake) => {
   const parallel = (ts) => Promise.all(ts.map((t) => t()))
   return new Function('args', 'agent', 'parallel', 'phase', 'log', `return (async()=>{${src}})()`)(args, agent, parallel, () => {}, () => {}).then((r) => ({ r, calls, types, prompts }))
 }
+const HEAD = 'a'.repeat(40), RS = 'abc1235'
 const A = { slice: 'F2', key: 'FC-6', basisbranch: 'master', repo: 'o/r', werkmap: '/w', hoofdworktree: '/h', basis: 'abc1234',
   gates: ['suite=npm test', 'secret_scan=gitleaks git --redact --no-banner .'], gates_snel: ['suite=npm test'] }
 const ok = (l, c) => l.startsWith('neo-fix') ? { ok: true, commits: ['f'], gates_uitslag: 'groen', productvraag: '', opmerking: '', diep_nodig: false, diep_reden: '' } : ({
   'preflight': { ok: true, reden: '', spec_sha: 's', regels_schatting: 5000, stack: 'nextjs', acs: ['AC-01.1 t/m AC-01.2 (groep zoals de preflight die levert)'], werkpakketten: [{ id: 'WP1', titel: 't', ui: false, aanpak: 'standaard' }], productvragen: [] },
-  'trace-rood': { ok: true, ran_red: true, red_sha: 'r', bestanden: ['a.test.ts'], per_ac: [{ ac: 'AC-01.1', test: 'a' }, { ac: 'AC-01.2', test: 'b' }], opmerking: '' },
+  'trace-rood': { ok: true, ran_red: true, red_sha: RS, bestanden: ['a.test.ts'], per_ac: [{ ac: 'AC-01.1', test: 'a' }, { ac: 'AC-01.2', test: 'b' }], opmerking: '' },
   'neo-WP1': { ok: true, commits: ['c'], gates_uitslag: 'groen', productvraag: '', opmerking: '', diep_nodig: false, diep_reden: '' },
   'gates': { uitslag: 'GROEN', fouten: [], logmap: '' },
   'gate-proef': { uitslag: 'GROEN', fouten: [], logmap: '' },
   'guard': { ok: true, afgezwakt: [] },
   'basis': { gemerged: false, conflict: false },
   'ac-rest': { per_ac: [{ ac: 'AC-01.1', uitslag: 'PASS', bewijs: 'x' }, { ac: 'AC-01.2', uitslag: 'PASS', bewijs: 'x' }] },
-  'slice-pr': { ok: true, nummer: 7, head: 'h1', regels: 500, parts: 2, reden: '' },
-  'review-code': { verdict: 'approved', head: 'h1', review_url: '', bevindingen: [{ prioriteit: 'P3', titel: 't', bestand: 'f', regel: 1 }], vragen: [] },
-  'review-security': { verdict: 'approved', head: 'h1', review_url: '', bevindingen: [], vragen: [] },
+  'slice-pr': { ok: true, nummer: 7, head: HEAD, regels: 500, parts: 2, reden: '' },
+  'review-code': { verdict: 'approved', head: HEAD, review_url: '', bevindingen: [{ prioriteit: 'P3', titel: 't', bestand: 'f', regel: 1 }], vragen: [] },
+  'review-security': { verdict: 'approved', head: HEAD, review_url: '', bevindingen: [], vragen: [] },
   'ci': { ci: 'groen', details: '' },
   'ci-herhaling': { ci: 'groen', details: '' },
 }[l])
@@ -39,12 +40,12 @@ assert.equal(r.status, 'GEBLOKKEERD'); assert.match(r.reden, /2 fixrondes/)
 assert.equal(r.status, 'GEBLOKKEERD')
 
 // incomplete: geen fix, wel melding
-;({ r, calls } = await run(A, (l, c) => (l === 'review-security' ? { verdict: 'incomplete', head: 'h1', review_url: '', bevindingen: [], vragen: [] } : ok(l, c))))
+;({ r, calls } = await run(A, (l, c) => (l === 'review-security' ? { verdict: 'incomplete', head: HEAD, review_url: '', bevindingen: [], vragen: [] } : ok(l, c))))
 assert.equal(r.status, 'REVIEW_ONVOLLEDIG'); assert.ok(!calls.some((x) => x.startsWith('neo-fix')))
 
 // changes: één fix, daarna approved
 let n = 0
-;({ r, calls } = await run(A, (l, c) => (l === 'review-code' && n++ === 0 ? { verdict: 'changes', head: 'h1', review_url: '', bevindingen: [{ prioriteit: 'P1', titel: 'x', bestand: 'f', regel: 1 }], vragen: [] } : ok(l, c))))
+;({ r, calls } = await run(A, (l, c) => (l === 'review-code' && n++ === 0 ? { verdict: 'changes', head: HEAD, review_url: '', bevindingen: [{ prioriteit: 'P1', titel: 'x', bestand: 'f', regel: 1 }], vragen: [] } : ok(l, c))))
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.fixrondes, 1)
 
 // productvraag stopt de run; rode tests zonder dekking blokkeren
@@ -71,14 +72,14 @@ let k = 0
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.fixrondes, 1); assert.equal(calls.filter((x) => x.startsWith('ac-')).length, 1)
 // P1 bij verdict approved: toch een fixronde, daarna door
 let p = 0
-;({ r, calls } = await run(A, (l, c) => (l === 'review-code' && p++ === 0 ? { verdict: 'approved', head: 'h1', review_url: '', bevindingen: [{ prioriteit: 'P1', titel: 'x', bestand: 'f', regel: 1 }], vragen: [] } : ok(l, c))))
+;({ r, calls } = await run(A, (l, c) => (l === 'review-code' && p++ === 0 ? { verdict: 'approved', head: HEAD, review_url: '', bevindingen: [{ prioriteit: 'P1', titel: 'x', bestand: 'f', regel: 1 }], vragen: [] } : ok(l, c))))
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(r.fixrondes, 1); assert.ok(calls.some((x) => x.startsWith('neo-fix')))
 
 // P1 blijft na twee fixrondes: geblokkeerd, niet klaar
-;({ r } = await run(A, (l, c) => (l === 'review-code' ? { verdict: 'approved', head: 'h1', review_url: '', bevindingen: [{ prioriteit: 'P1', titel: 'x', bestand: 'f', regel: 1 }], vragen: [] } : ok(l, c))))
+;({ r } = await run(A, (l, c) => (l === 'review-code' ? { verdict: 'approved', head: HEAD, review_url: '', bevindingen: [{ prioriteit: 'P1', titel: 'x', bestand: 'f', regel: 1 }], vragen: [] } : ok(l, c))))
 assert.equal(r.status, 'GEBLOKKEERD'); assert.match(r.reden, /2 fixrondes/)
 
-const REVOK = (t, extra = {}) => ({ verdict: 'approved', head: 'h1', review_url: '', bevindingen: [], vragen: [], verzoek_tijd: 't', parts: 0, melding: '', fout_soort: 'geen', ...extra })
+const REVOK = (t, extra = {}) => ({ verdict: 'approved', head: HEAD, review_url: '', bevindingen: [], vragen: [], verzoek_tijd: 't', parts: 0, melding: '', fout_soort: 'geen', ...extra })
 // volgorde: CI vóór de reviews, codereview vóór securityreview, nooit parallel
 ;({ r, calls } = await run(A, ok))
 assert.ok(calls.indexOf('ci') < calls.indexOf('review-code') && calls.indexOf('review-code') < calls.indexOf('review-security'))
@@ -146,9 +147,9 @@ const grp = Array.from({ length: 7 }, (_, i) => ({ naam: `g${i}`, acs: i === 0 ?
 }))
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.ok(piek >= 2 && piek <= 3, `piek ${piek}`); assert.equal(calls.filter((x) => x.startsWith('ac-')).length, 7)
 // vervolg vanaf bouw: geen gate-proef en geen rode tests; vanaf review: geen controle, wel PR
-;({ r, calls } = await run({ ...A, vervolg: { start: 'bouw', red_sha: 'r', bestanden: ['a.test.ts'] } }, ok))
+;({ r, calls } = await run({ ...A, vervolg: { start: 'bouw', red_sha: RS, bestanden: ['a.test.ts'] } }, ok))
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.ok(!calls.includes('gate-proef') && !calls.includes('trace-rood') && calls.includes('neo-WP1'))
-;({ r, calls } = await run({ ...A, vervolg: { start: 'review', red_sha: 'r', bestanden: ['a.test.ts'] } }, ok))
+;({ r, calls } = await run({ ...A, vervolg: { start: 'review', red_sha: RS, bestanden: ['a.test.ts'] } }, ok))
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.ok(!calls.includes('guard') && !calls.includes('neo-WP1') && calls.includes('slice-pr'))
 // CHG-221: aanpak en Neo-diep
 const WP2 = (aanpak) => (l, c) => (l === 'preflight' ? { ...ok(l), werkpakketten: [{ id: 'WP1', titel: 't', ui: false, aanpak }] } : ok(l, c))
@@ -160,7 +161,7 @@ assert.equal(types['neo-WP1'], 'neo:neo'); assert.deepEqual(r.meting.werkpakkett
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(types['neo-diep-WP1'], 'neo:neo-diep'); assert.ok(!calls.includes('neo-WP1')); assert.deepEqual(r.meting.werkpakketten[0].bouwers, ['Neo-diep'])
 // fixronde -> neo-diep
 n = 0
-;({ r, types } = await run(A, (l, c) => (l === 'review-code' && n++ === 0 ? { verdict: 'changes', head: 'h1', review_url: '', bevindingen: [{ prioriteit: 'P1', titel: 'x', bestand: 'f', regel: 1 }], vragen: [] } : ok(l, c))))
+;({ r, types } = await run(A, (l, c) => (l === 'review-code' && n++ === 0 ? { verdict: 'changes', head: HEAD, review_url: '', bevindingen: [{ prioriteit: 'P1', titel: 'x', bestand: 'f', regel: 1 }], vragen: [] } : ok(l, c))))
 assert.equal(types['neo-fix-review'], 'neo:neo-diep'); assert.deepEqual(r.meting.fixrondes[0].bevindingen.map((x) => x.bestand), ['f'])
 // vangnet: diep_nodig bij standaard -> één herstart met neo-diep, vóór productvraag
 n = 0
@@ -172,7 +173,7 @@ assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(calls.filter((x) => x.starts
 // aanpak ontbreekt of ongeldig -> geblokkeerd, met meting
 for (const a of ['', 'anders']) { ;({ r } = await run(A, WP2(a))); assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'preflight'); assert.deepEqual(r.meting.werkpakketten, []) }
 // onbekende vanaf_wp -> geblokkeerd
-;({ r } = await run({ ...A, vervolg: { start: 'bouw', vanaf_wp: 'WP9', red_sha: 'r', bestanden: ['a.test.ts'] } }, ok))
+;({ r } = await run({ ...A, vervolg: { start: 'bouw', vanaf_wp: 'WP9', red_sha: RS, bestanden: ['a.test.ts'] } }, ok))
 assert.equal(r.status, 'GEBLOKKEERD'); assert.match(r.reden, /vanaf_wp/)
 // agentType van de fixrondes controle en basis
 k = 0
@@ -183,7 +184,7 @@ const basRes = await run(A, (l, c) => (l === 'basis' && k++ === 0 ? { gemerged: 
 assert.equal(basRes.types['neo-fix-basis'], 'neo:neo-diep')
 // vanaf_wp geldig: alleen dat werkpakket en volgende worden gebouwd
 const WP3 = [1, 2, 3].map((i) => ({ id: `WP${i}`, titel: 't', ui: false, aanpak: 'standaard' }))
-;({ r, calls } = await run({ ...A, vervolg: { start: 'bouw', vanaf_wp: 'WP2', red_sha: 'r', bestanden: ['a.test.ts'] } }, (l, c) => (l === 'preflight' ? { ...ok(l), werkpakketten: WP3 } : l.startsWith('neo-WP') ? ok('neo-WP1') : ok(l, c))))
+;({ r, calls } = await run({ ...A, vervolg: { start: 'bouw', vanaf_wp: 'WP2', red_sha: RS, bestanden: ['a.test.ts'] } }, (l, c) => (l === 'preflight' ? { ...ok(l), werkpakketten: WP3 } : l.startsWith('neo-WP') ? ok('neo-WP1') : ok(l, c))))
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.deepEqual(calls.filter((x) => x.startsWith('neo-WP')), ['neo-WP2', 'neo-WP3'])
 // XS8: Neo-diep meldt zelf diep_nodig, ook met ok=true -> GEBLOKKEERD op bouw, geen tweede herstart
 ;({ r, calls } = await run(A, (l, c) => (l === 'neo-WP1' ? { ok: false, commits: [], gates_uitslag: '', productvraag: '', opmerking: '', diep_nodig: true, diep_reden: 'rls' } : l === 'neo-diep-herstart-WP1' ? { ok: true, commits: ['d'], gates_uitslag: 'groen', productvraag: '', opmerking: '', diep_nodig: true, diep_reden: 'nog meer' } : ok(l, c))))
@@ -234,4 +235,29 @@ assert.ok(prompts['trace-rood'].includes('"test(F2): rode tests per AC"') && pro
 k = 0
 ;({ prompts } = await run(A, (l, c) => (l === 'gates' && k++ === 0 ? { uitslag: 'ROOD', fouten: ['lint'], logmap: '' } : ok(l, c))))
 assert.ok(prompts['neo-fix-controle'].includes('suite=npm test') && !prompts['neo-fix-controle'].includes('gitleaks'), 'fixronde draait gates_snel')
+// ---- sneller A: args als tekst, alle argfouten en alle preflight-problemen in één keer
+;({ r } = await run(JSON.stringify(A), ok)); assert.equal(r.status, 'KLAAR_VOOR_CARLO')
+for (const t of ['{kapot', '"tekst"', '[]', 'null', '']) await geblokt(t, `args-tekst ${t}`)
+await geblokt(undefined, 'args ontbreekt')
+;({ r } = await run({ ...A, slice: '../x', key: 'x', repo: 'o/r; rm', werkmap: '/w $(id)', basis: undefined }, ok))
+assert.equal(r.meldingen.length, 5); for (const w of [/slice/, /key/, /repo/, /werkmap/, /basis ontbreekt/]) assert.match(r.reden, w)
+for (const [k, v] of [['basis', 'abc; id'], ['hoofdworktree', '/h/../x'], ['werkmap', 'relatief'], ['allowlist', '/a`id`']]) await geblokt({ ...A, [k]: v }, k)
+for (const v of [{ start: 'boww' }, { antwoorden: 'ja' }, { start: 'bouw' }, { start: 'bouw', red_sha: 'x;id', bestanden: ['a'] }, { start: 'bouw', red_sha: RS, bestanden: ["a'b"] }, { start: 'bouw', red_sha: RS, bestanden: ['../a'] }, { start: 'bouw', red_sha: RS, bestanden: ['-x'] }]) await geblokt({ ...A, vervolg: v }, JSON.stringify(v))
+;({ r } = await run({ ...A, vervolg: { start: 'bouw', red_sha: RS, bestanden: ['app/[id]/een test.ts'] } }, ok)); assert.equal(r.status, 'KLAAR_VOOR_CARLO')
+// problemen van de agent en van het script samen, met de open vragen erbij; geen gate-proef
+;({ r, calls } = await run(A, (l, c) => (l === 'preflight' ? { ...ok(l), ok: false, reden: 'x', meldingen: ['werkmap vuil', 'pakket zod 4.1.0 ontbreekt'], werkpakketten: [{ id: 'WP1', titel: 't', ui: false, aanpak: '' }], productvragen: ['welke kleur?'] } : ok(l, c))))
+assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'preflight'); assert.equal(r.meldingen.length, 3); assert.deepEqual(r.vragen, ['welke kleur?']); assert.deepEqual(calls, ['preflight'])
+// een melding blokkeert ook als het model ok=true zegt; geen resultaat blokkeert
+;({ r } = await run(A, (l, c) => (l === 'preflight' ? { ...ok(l), meldingen: ['werkmap vuil'] } : ok(l, c)))); assert.equal(r.status, 'GEBLOKKEERD')
+;({ r } = await run(A, (l, c) => (l === 'preflight' ? null : ok(l, c)))); assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'preflight')
+// alleen open vragen: wachten; oude spec zonder §11: bouwbaar, met een regel in meldingen
+;({ r } = await run(A, (l, c) => (l === 'preflight' ? { ...ok(l), productvragen: ['v?'] } : ok(l, c)))); assert.equal(r.status, 'WACHT_OP_CARLO')
+;({ r } = await run(A, (l, c) => (l === 'preflight' ? { ...ok(l), vooraf: false } : ok(l, c)))); assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.match(r.meldingen[0], /11\. Vóór de start/)
+// antwoorden bij de eerste run, zonder start: de hele run draait en de antwoorden staan in de opdrachten; de pakketcontrole ook bij een vervolg
+;({ r, calls, prompts } = await run({ ...A, vervolg: { antwoorden: [{ vraag: 'kleur?', antwoord: 'blauw' }] } }, ok))
+assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.ok(calls.includes('gate-proef') && calls.includes('trace-rood')); assert.ok(prompts.preflight.includes('blauw') && prompts['neo-WP1'].includes('blauw'))
+;({ prompts } = await run({ ...A, vervolg: { start: 'review', red_sha: RS, bestanden: ['a.test.ts'] } }, ok)); assert.match(prompts.preflight, /tabel Pakketten/)
+// waarden van een model die in een shellopdracht komen
+for (const x of [{ red_sha: 'x;id' }, { bestanden: ["a'b"] }, { bestanden: [] }]) { ;({ r } = await run(A, (l, c) => (l === 'trace-rood' ? { ...ok(l), ...x } : ok(l, c)))); assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'rood') }
+for (const x of [{ head: 'abc1234' }, { nummer: 0 }]) { ;({ r } = await run(A, (l, c) => (l === 'slice-pr' ? { ...ok(l), ...x } : ok(l, c)))); assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'pr') }
 console.log('slice-build droogtest: ok')

@@ -1,13 +1,13 @@
 ---
 name: question-pack
-description: Routes questions from a slice run and composes the one bundle per run for Carlo (PRC-27, GOV-45). Use in the main session when a slice-build run stops with a question that code, docs or the decision log cannot answer, and when a run ended with open points.
+description: Routes questions from a slice run and composes the one bundle for Carlo (PRC-27, GOV-45). Use in the main session before the start of a slice run (open points from the spec and the decision log), when a slice-build run stops with a question that code, docs or the decision log cannot answer, and when a run ended with open points.
 ---
 
 # Questions and the bundle
 
 **Language:** everything for Carlo is Dutch, plain. Every question starts with "Het gaat om".
 
-No Jira, no VR comments, no parking of tasks (PRC-39). A run stops with its questions; the main session bundles them once per run (ACT-27.2) and asks in the session (ACT-27.3).
+No Jira, no VR comments, no parking of tasks (PRC-39). The main session bundles the questions once before the start (`dev-loop-orchestration`, start check) and once when a run stops (ACT-27.2), and asks in the session (ACT-27.3).
 
 ## Step 1: answer it yourself (ACT-27.1)
 Search code, slice spec, docs and the decision log (`decision-log`: `.devloop/besluiten.md`). Found: record it with `decision-log`, ask nothing.
@@ -23,7 +23,7 @@ Search code, slice spec, docs and the decision log (`decision-log`: `.devloop/be
 The main session never decides on content.
 
 ## Step 3: the bundle (ACT-27.2)
-Use `risk-triggers`. One bundle per run: remaining questions, open P2/P3 findings and Atlas change requests, each with an advice. Red (blocking and risky or irreversible, e.g. security, data loss, production) is asked at once; the rest at the run's stop point. Previously answered points not again.
+Use `risk-triggers`. Before the start: the open questions of §10, the three parts of §11 (packages with the plakblok, handelingen voor Carlo, an akkoord per known change to an existing test or check) and what is `open (wacht)`. After a run: remaining questions, open P2/P3 findings and Atlas change requests, each with an advice. Red (blocking and risky or irreversible, e.g. security, data loss, production) is asked at once; the rest at the run's stop point. Previously answered points not again.
 
 Per point, sorted by consequence (most blocking first):
 ```
@@ -43,4 +43,4 @@ Show the diff where a choice rests on one.
 - Loop 1 document approvals follow `vragen-en-akkoordrondes`.
 
 ## Validation
-Route set before judging; every question starts "Het gaat om"; one bundle per run; every point has advice and choices; no assumption on a product choice or P0/P1.
+Route set before judging; every question starts "Het gaat om"; one bundle before the start and one per run end; every point has advice and choices; no assumption on a product choice or P0/P1.

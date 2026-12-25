@@ -21,7 +21,7 @@ Per slice one branch `slice/<slice-id>` in its own work folder `.worktrees/<key>
 | ACT-39.20 merge of the slice-PR | **a human only** |
 
 ## Hard limits
-- **Commits:** only Trace (red tests), Neo (build, fixes) and the merge commit of ACT-39.22. Never by a PR or review agent.
+- **Commits:** only the human (packages from the plakblok), Trace (red tests), Neo (build, fixes) and the merge commit of ACT-39.22. Never by a PR or review agent.
 - **Plain pushes only:** `git push -u origin slice/<slice-id>` first time, then `git push`. Never force, never a refspec to another branch, never to the basisbranch. Never rebase.
 - **Merge commits** (`--no-ff`), never squash.
 - **Never merge:** no `gh pr merge`, no auto-merge, never approve a PR.
