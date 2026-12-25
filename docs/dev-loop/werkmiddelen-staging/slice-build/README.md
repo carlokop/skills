@@ -27,12 +27,14 @@ Bouwt één slice uit `docs/slices/<slice-id>.md` (spec-PR gemerged op de basisb
 | Bouw | Neo of Neo-diep volgens de aanpak, Impeccable bij UI, vaste tests alleen-lezen; Neo en de fixrondes draaien `args.gates_snel` en melden `gates_uitslag` | `WACHT_OP_CARLO` bij een productvraag |
 | Controle | gate-runner met `args.gates` (incl. de secrets-gate) en afzwakcontrole parallel; daarna AC-verificatie in groepen (samenhang uit de spec, hoogstens 3 Trace-agents tegelijk, sonnet, effort medium, geen eigen testrun; PASS/FAIL/ONZEKER, ONZEKER = FAIL) | na 2 fixrondes `GEBLOKKEERD` |
 | PR en CI | slice-PR, dan CI vóór de reviews: rood of hangend → één herhaling (falende checks opnieuw resp. herstart); flaky wordt gemeld; rood na herhaling = fixronde (binnen de 2), hangt na herstart = `GEBLOKKEERD` | `GEBLOKKEERD` (stap `ci`) |
-| Review | eerst `@ck-sentinel code review`; pas bij approved zonder P0/P1 daarna `security review`, elk los (geen `parts` in het eerste verzoek) | zie onder |
+| Review | eerst `@ck-sentinel code review`; pas bij approved zonder P0/P1 daarna `security review`, elk los (`parts=` in het eerste verzoek alleen boven 10 delen) | zie onder |
 | Klaar | code en security approved op dezelfde head, CI groen | `KLAAR_VOOR_CARLO` |
 
 **Retourstatussen:** `KLAAR_VOOR_CARLO`, `FIX_OF_HERREVIEW` (head weggelopen of CI niet groen), `WACHT_OP_CARLO` (productvraag), `GEBLOKKEERD` (met `stap` en `reden`), `REVIEW_ONVOLLEDIG` (met `reden`, `type`, `melding`; reden `limit`: vervolgrun vanaf de review, anders grijpt Carlo in).
 
-**Route per fout van Sentinel (XS19):** timeout, restart, invalid of incomplete zonder oorzaak → één nieuw verzoek (zelfde type en head); `too_big` → één nieuw verzoek met `parts=` uit de marker; `limit` → `REVIEW_ONVOLLEDIG` (reden `limit`); `refusal`, `closed`, `tijd_op`, `infra`, onbekende fout of een tweede mislukking (ook tweede `too_big`, met de melding van Sentinel) → `REVIEW_ONVOLLEDIG` met die reden. Een P0/P1 gaat nooit door, ook niet bij approved: fixronde, dan opnieuw vanaf de codereview.
+**Route per fout van Sentinel (XS19):** timeout, restart, invalid of incomplete zonder oorzaak → één nieuw verzoek (zelfde type en head); `too_big` → één nieuw verzoek met `parts=` uit de marker, nooit lager dan het eerder gevraagde; `limit` → `REVIEW_ONVOLLEDIG` (reden `limit`); `refusal`, `closed`, `tijd_op`, `infra`, onbekende fout of een tweede mislukking (ook tweede `too_big`, met de melding van Sentinel) → `REVIEW_ONVOLLEDIG` met die reden. Een P0/P1 gaat nooit door, ook niet bij approved: fixronde, dan opnieuw vanaf de codereview.
+
+**Reviewdelen (B-212, geen maximum):** het script rekent `parts = ceil(regels / 300)`; de PR-agent geeft alleen de regels. Sentinel deelt per bestand en kwam op 330 tot 338 regels per deel, vandaar 300. Boven 10 delen (de standaard van Sentinel) gaat `parts=<n>` mee in het eerste verzoek. Het hoogste gevraagde aantal blijft gelden voor elk later verzoek in dezelfde run.
 
 **Aanpak per werkpakket:** de spec geeft elk werkpakket `standaard` of `oordeel`. `standaard` bouwt Neo (`neo:neo`), `oordeel` Neo-diep (`neo:neo-diep`, Opus high); alle fixrondes draaien op Neo-diep. Ontbreekt de aanpak of is ze ongeldig, of is `vanaf_wp` geen werkpakket uit de spec, dan `GEBLOKKEERD` (stap `preflight`).
 
@@ -69,9 +71,9 @@ Geen meting van duur en tokens in het script (Workflow kent geen klok; lees ze u
 ## Nog niet
 - Het maximum van 3 Trace-agents per machine (vraag 88) geldt per run; bij twee slices tegelijk is het niet bewaakt.
 - CI-wachten en review-poll met uren `--max` in één agent-Bash zijn niet geprobeerd (Bash-limiet); het model wil een werkmiddel met merkteken.
-- `fout_soort` volgt de uitkomst van review-poll (`tijd_op` en `infra` gaan direct naar REVIEW_ONVOLLEDIG); een `too_big` met meer dan 12 delen gaat naar REVIEW_ONVOLLEDIG vóór het nieuwe verzoek.
+- `fout_soort` volgt de uitkomst van review-poll (`tijd_op` en `infra` gaan direct naar REVIEW_ONVOLLEDIG).
 
-- **Review-poll (aparte doorvoerstap, PRP-257, PRP-260):** is in staging aangepast (startmarker, geen grens 1..12) maar nog niet geïnstalleerd; Sentinel zet de startmarker nog niet. Tussenoplossing: de prompt geeft `--max` mee (seconden: 180 min rij + setup + verwachte duur voor 2× de schatting K + 15 min), met een prompt-instructie om na de startmarker de verwachte duur + 15 min te wachten. Na installatie van review-poll en de Sentinel-wijziging: `--max` en de 12-delen-escalatie uit dit script halen. Was TODO: eigen takken in review-poll voor "na de startmarker de verwachte duur + 15 min" en "van verzoek tot startmarker hoogstens 180 min", dan `--max` hier weghalen. Bekende beperking: een `too_big` met meer dan 12 delen kan tot die wijziging niet opnieuw worden aangevraagd (review-poll herkent het commentaar niet) en eindigt dan in `REVIEW_ONVOLLEDIG`. Sentinel (MAX_PARTS_HARD 24, maxParts op de NAS) hoort bij dezelfde doorvoer.
+- **Review-poll:** de geïnstalleerde versie kent de startmarker en elk aantal delen (hoogstens 4 cijfers); `--max` begrenst alleen nog de tijd tot de startmarker.
 - **Opruimen:** werkmap en lokale branch ruimt de hoofdsessie op (ACT-39.21, worktree-lifecycle); het script verwijdert niets.
 - Groepsindeling van de ACs komt van de preflight (`ac_groepen`); zonder indeling is er één groep (dus geen parallelle verificatie). Duur en tokens per groep staan niet in het script (OPEN-245).
 - Runtime-ondersteuning van agentType `neo:neo-diep` en alias `opus` in `agent()` is nooit tegen echte agents geprobeerd (ASM-292/293, OPEN-257); de droogtest gebruikt nepagents.

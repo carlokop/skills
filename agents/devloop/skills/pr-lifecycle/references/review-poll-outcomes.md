@@ -9,7 +9,7 @@ The review agent of `slice-build` runs `review-poll` per review with `--verzoek-
 | `geen_eyes`, `eyes_weg`, `fout`, `onvolledig`, `skip_niet_geslaagd` | temporary failure | first time: one new request for the same review and head, poll again with the new `--verzoek-id`, the same `--eerste-verzoek` and `--na-nieuw-verzoek`; otherwise `REVIEW_ONVOLLEDIG` |
 | `fout_herhaald`, `eyes_weg_herhaald`, `onvolledig_herhaald` | second failure | `REVIEW_ONVOLLEDIG` → GOV-37 |
 | `tijd_op` | the wait limit passed | `REVIEW_ONVOLLEDIG` (`tijd_op`) → GOV-37 |
-| `too_big` | fields `lines` and `parts` (or `null`) | first time: one new request with `parts=<n>` from the marker, without a fixed limit; second time `REVIEW_ONVOLLEDIG` with what Sentinel stopped |
+| `too_big` | fields `lines` and `parts` (or `null`) | first time: one new request with `parts=<n>` from the marker, never lower than requested before, without a fixed limit; second time `REVIEW_ONVOLLEDIG` with what Sentinel stopped |
 | `gh_fout`, `merkteken_fout`, `gestopt`, `INVOERFOUT` | tool or call problem | `REVIEW_ONVOLLEDIG` (`infra`); with `INVOERFOUT` fix the call (nothing was placed) |
 | error `limit` in Sentinel's message | token limit | `REVIEW_ONVOLLEDIG` (`limit`): no GOV-37, vervolgrun from `review` when `limiet-poort` is normal |
 | error `refusal` or `closed`, unknown model alias | not repairable | `REVIEW_ONVOLLEDIG` → GOV-37, no new request |

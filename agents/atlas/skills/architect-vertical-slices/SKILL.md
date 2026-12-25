@@ -24,7 +24,7 @@ A slice file at the project's document location; give the path in your final mes
 1. Read use cases, ACs, paginalijst or briefs, visie, design.
 2. Find the smallest end-to-end piece: slice 1 (new project: pick from the "nu" pages).
 3. Spread the remaining ACs over slices; each AC in exactly one slice. Name the pages per slice.
-4. Per slice set technical order and dependencies, fill "hangt af van slice". Keep each slice within the size limit by rough estimate: at most 10 werkpakketten. The limit stays until the first real slice with slice-build shows how long a run takes. No line limit; an estimated size is at most a note.
+4. Per slice set technical order and dependencies, fill "hangt af van slice". Keep each slice within the size limit by rough estimate: at most 10 werkpakketten. The limit stays until the first real slice with slice-build shows how long a run takes. No line limit; an estimated size is at most a note. Above circa 4.000 estimated lines name a possible cut in that note; the question to the user follows at the spec (`slice-spec`, step 5).
 5. Give each slice exactly one epic in column "epic": a coherent piece of functionality that becomes a Jira epic. An epic may have several slices. An epic that is part of a larger epic is its own epic, naming the epic it belongs to (a Jira link); no epic in an epic. The column is "epic", not "feature" (in the skills that means the feature-PR).
 6. Check against the quality criteria below.
 7. For an extension, decide next whether it affects the global design or needs a heavier profile; if so, update the global design first and those documents go to the akkoorden with the sliceplan. Done when you state that decision in your final message.

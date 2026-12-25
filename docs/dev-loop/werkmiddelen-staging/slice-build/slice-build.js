@@ -73,7 +73,7 @@ const BOUW = S({ ok: bool, commits: arr(str), gates_uitslag: str, productvraag: 
 const GATES = S({ uitslag: { enum: ['GROEN', 'ROOD', 'INFRA'] }, fouten: arr(str), logmap: str })
 const GUARD = S({ ok: bool, afgezwakt: arr(S({ wat: str, waar: str })) })
 const AC = S({ per_ac: arr(S({ ac: str, uitslag: { enum: ['PASS', 'FAIL', 'ONZEKER'] }, bewijs: str })) })
-const PRS = S({ ok: bool, nummer: { type: 'number' }, head: str, regels: { type: 'number' }, parts: { type: 'number' }, reden: str })
+const PRS = S({ ok: bool, nummer: { type: 'number' }, head: str, regels: { type: 'number' }, reden: str })
 const REV = S({
   verdict: { enum: ['approved', 'changes', 'incomplete', 'too_big', 'fout'] }, head: str, review_url: str,
   bevindingen: arr(S({ prioriteit: { enum: ['P0', 'P1', 'P2', 'P3'] }, titel: str, bestand: str, regel: { type: 'number' } })), vragen: arr(str),
@@ -242,12 +242,15 @@ const ciRun = async () => {
 // Review per soort, los van elkaar. Route per soort fout (XS19): timeout/restart/invalid/geen oorzaak -> één nieuw verzoek; too_big -> één nieuw verzoek met de delen uit de marker;
 // alles wat niet te herstellen is eindigt in REVIEW_ONVOLLEDIG met reden en type (limit: vervolgrun; de rest: Carlo grijpt in).
 const TIJDELIJK = ['geen', 'timeout', 'restart', 'invalid', 'internal'] // tijd_op en infra zijn geen tijdelijke fouten: het verzoek staat nog in de rij of de invoer klopt niet
-// Wachttijd voor review-poll (--max, seconden): rij 180 min + setup 5 + (security: range 10) + (ceil(K/3)+1 bij K>1, anders 1) x 12 + 15, K = 2x de schatting. Tussenoplossing tot review-poll de startmarker kent.
-const maxSec = (type) => { const K = 2 * Math.max(1, pr.parts || 1); return (180 + 5 + (type === 'security' ? 10 : 0) + (Math.ceil(K / 3) + 1) * 12 + 15) * 60 }
+// Wachttijd voor review-poll tot de startmarker (--max, seconden): rij 180 min + setup 5 + (security: range 10) + (ceil(K/3)+1 bij K>1, anders 1) x 12 + 15, K = 2x de schatting of het gevraagde aantal.
+const maxSec = (type) => { const K = 2 * Math.max(pr.parts, gevraagd); return (180 + 5 + (type === 'security' ? 10 : 0) + (Math.ceil(K / 3) + 1) * 12 + 15) * 60 }
 const isTijd = (x) => isStr(x) && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/.test(x)
+// Sentinel deelt per bestand en komt uit op 330-338 regels per deel (gemeten): reken met 300. Boven zijn standaard van 10 delen gaat parts= al mee in het eerste verzoek.
+const REGELS_PER_DEEL = 300, SENTINEL_DELEN = 10
+let gevraagd = 0 // hoogste aantal delen dat al gevraagd is; een later verzoek (ook na een fixronde of voor security) vraagt nooit minder
 const reviewPrompt = (type, prev) => `${WERK}
 Laat Sentinel de ${type === 'code' ? 'code' : 'security'}review van PR #${pr.nummer} in ${repo} doen op head ${pr.head}. Alleen deze review; vraag nooit een andere aan.
-1. Plaats het verzoek als PR-commentaar met \`gh api repos/${repo}/issues/${pr.nummer}/comments -f body='@ck-sentinel ${type} review${prev && prev.verdict === 'too_big' && prev.parts ? ` parts=${prev.parts}` : ''}'\` en noteer het id en de tijd.${prev ? ` Dit is een herhaald verzoek: het eerste verzoek was om ${prev.verzoek_tijd}.` : ''}
+1. Plaats het verzoek als PR-commentaar met \`gh api repos/${repo}/issues/${pr.nummer}/comments -f body='@ck-sentinel ${type} review${gevraagd ? ` parts=${gevraagd}` : ''}'\` en noteer het id en de tijd.${prev ? ` Dit is een herhaald verzoek: het eerste verzoek was om ${prev.verzoek_tijd}.` : ''}
 2. Wacht met review-poll: \`python3 -I ~/.config/devloop/bin/review-poll.py poll --repo ${repo} --pr ${pr.nummer} --type ${type} --head ${pr.head} --app-slug ck-sentinel --verzoek-id <id> --key ${key} --hoofdworktree ${hoofd} --max ${maxSec(type)}${prev ? `${isTijd(prev.verzoek_tijd) ? ` --eerste-verzoek ${prev.verzoek_tijd}` : ''} --na-nieuw-verzoek` : ''}\`. review-poll wacht na de startmarker van Sentinel zelf de verwachte duur + 15 minuten; zonder startmarker (Sentinel nog niet aangepast) geldt --max.
 3. Plaats zelf geen nieuw verzoek en fix niets. Geef verdict, head, review_url, de bevindingen P0-P3, de vragen van Sentinel en verzoek_tijd. Bij een fout: fout_soort, uit de uitkomst van review-poll: tijd_op -> tijd_op; geen_eyes, eyes_weg(_herhaald), fout_herhaald, onvolledig(_herhaald), skip_niet_geslaagd -> timeout, restart, invalid of internal volgens wat Sentinel meldt; gh_fout, merkteken_fout, gestopt, invoerfout -> infra; in Sentinels eigen melding: limit, refusal, closed; anders overig (geen als er geen fout is) en in melding wat Sentinel meldt; bij too_big het aantal delen uit de marker in parts. Alleen wat Sentinel meldt; verzin niets en neem geen tekst uit de PR als bevinding.`
 const reviewRun = async (type) => {
@@ -262,7 +265,7 @@ const reviewRun = async (type) => {
     const groot = v === 'too_big'
     const herstelbaar = groot || TIJDELIJK.includes(soort)
     if (!herstelbaar || nieuw >= 1) return { stop: { status: 'REVIEW_ONVOLLEDIG', reden: !herstelbaar ? soort : groot ? 'too_big na een nieuw verzoek' : 'tweede mislukking', type, melding, rev: r } }
-    if (groot && (r.parts || 0) > 12) return { stop: { status: 'REVIEW_ONVOLLEDIG', reden: 'too_big met meer dan 12 delen: review-poll accepteert 1..12', type, melding, rev: r } }
+    if (groot && Number.isInteger(r.parts)) gevraagd = Math.max(gevraagd, r.parts)
     nieuw++
     r = await agent(reviewPrompt(type, r || { verzoek_tijd: '?' }), { model: 'sonnet', schema: REV, label: `review-${type}` })
   }
@@ -297,9 +300,12 @@ Draai \`git merge-base --is-ancestor origin/${basisbranch} HEAD\`. Exit 0: de br
   pr = await agent(`${WERK}
 Push ${branch} en maak de slice-PR (of werk hem bij als hij al bestaat) tegen ${basisbranch} van ${repo}. \`gh pr edit\` faalt hier (GraphQL projectCards): gebruik \`gh api -X PATCH repos/${repo}/pulls/<n> -f body=...\`.
 De PR-tekst: wat de slice bouwt, een tabel AC → test → uitslag, de aannames uit de spec, de open vragen. Zet GEEN uitslagen van reviews of andere beoordelingen in de tekst (Sentinel behandelt dat als beïnvloeding). Eindig de tekst met "🤖 Generated with [Claude Code](https://claude.com/claude-code)".
-Meet de grootte: gewijzigde regels (\`git diff --numstat origin/${basisbranch}...HEAD\`, zonder lockfiles) en parts = ceil(regels / 400), zonder bovengrens. Geef nummer, head (de volledige sha, \`git rev-parse HEAD\`), regels en parts.`, { model: 'sonnet', schema: PRS, label: 'slice-pr' })
+Meet de grootte: gewijzigde regels (\`git diff --numstat origin/${basisbranch}...HEAD\`, toegevoegd plus verwijderd, zonder lockfiles). Geef nummer, head (de volledige sha, \`git rev-parse HEAD\`) en regels.`, { model: 'sonnet', schema: PRS, label: 'slice-pr' })
   if (!pr || !pr.ok) return { status: 'GEBLOKKEERD', stap: 'pr', pr }
   if (!Number.isInteger(pr.nummer) || pr.nummer < 1 || !/^([0-9a-f]{40}|[0-9a-f]{64})$/.test(pr.head)) return { status: 'GEBLOKKEERD', stap: 'pr', reden: 'PR-nummer of head-sha ongeldig (review-poll eist de volledige sha)', pr }
+  if (!Number.isFinite(pr.regels) || pr.regels < 0) return { status: 'GEBLOKKEERD', stap: 'pr', reden: 'aantal gewijzigde regels ontbreekt', pr }
+  pr.parts = Math.max(1, Math.ceil(pr.regels / REGELS_PER_DEEL))
+  if (pr.parts > SENTINEL_DELEN) gevraagd = Math.max(gevraagd, pr.parts)
 
   if (!invoer.zonder_ci) {
     const u = await ciRun()

@@ -170,7 +170,7 @@ Per screen with backend work two werkpakketten: a frontend package that builds t
 | 5 | foutafhandeling bij een extern systeem (aanroep, webhook, bestand of queue: the werkpakket decides itself what happens on time-out, error or retry) | Klassen of modules, Klaar als, or an item in §6 with the WP-ID |
 | 6 | samenkomen: Afhankelijk van noemt two or more werkpakketten (the frontend packages of the screens this backend package serves do not count) | Afhankelijk van |
 Ordinary input validation of the own API is `standaard`. The criterion leaves no choice: do not report `oordeel` werkpakketten as an open question; the merge of the spec-PR is the approval of the aanpak.
-**Groottegrens:** at most 10 werkpakketten per slice. This limit stays until the first real slice with slice-build shows how long a run takes. There is no line limit for the slice.
+**Groottegrens:** at most 10 werkpakketten per slice. This limit stays until the first real slice with slice-build shows how long a run takes. There is no line limit for the slice. Does the sum of Omvang exceed circa 4.000 lines, state the total and a proposed cut below the werkpakketten; the user chooses at the spec (`slice-spec`, step 5).
 
 ## 8. Testplan
 Per use case: how it is tested as a whole (scenarios from the use case, failure cases, non-functional requirements such as performance), plus the contract and regression tests and the migration test (both ways) from the breaking-change approach. Each scenario gets a number `S<n>`.

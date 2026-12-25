@@ -60,7 +60,7 @@ opdracht   (tegelijk maakt de gebruiker het design systeem)
 ```
 Trace starts after Atlas has the werkpakketten and the bouwcontract; give him the slice's criteria and use cases, the contract and the class diagram. Give his deel A literally to Atlas for the spec.
 
-**Groottegrens.** A slice has at most 10 werkpakketten (until the first real slice); there is no line limit. If Atlas reports "slice te groot", start him with `architect-vertical-slices` to split the slice; the updated sliceplan passes the akkoord on the sliceplan again. After opsplitsen Atlas redoes or trims ontwerp per slice and contract before the spec. After 2 rounds without a fitting slice put it to the user (escalation).
+**Groottegrens.** A slice has at most 10 werkpakketten (until the first real slice); there is no line limit, but above circa 4.000 estimated lines Atlas asks in the spec: split or deliberately leave as is. Put that question to the user before the spec-PR is merged; the answer goes into the spec. If the user chooses to split, or Atlas reports "slice te groot", start him with `architect-vertical-slices` to split the slice; the updated sliceplan passes the akkoord on the sliceplan again. After opsplitsen Atlas redoes or trims ontwerp per slice and contract before the spec. After 2 rounds without a fitting slice put it to the user (escalation).
 
 **Routes bij de vaste controles en bij de controle van atlas-licht:**
 | Bevinding | Naar |

@@ -39,7 +39,7 @@ Any refusal (`loopt_nog`, `uitgecheckt_elders`, `geen_vrij_poortblok`, `vuil`, �
 1. Push `slice/<slice-id>`; make the slice-PR to the basisbranch, not draft; look it up first and update it when it exists.
 2. `gh pr edit` fails here (GraphQL projectCards): update with `gh api -X PATCH repos/<repo>/pulls/<n> -f body=…`.
 3. **PR text:** what the slice builds; a table AC → test → result; the assumptions from the spec; the open questions. **No review outcomes and no other assessments** (Sentinel treats them as influence). End with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
-4. Report number, head sha, changed lines (`git diff --numstat origin/<basisbranch>...HEAD`, without lockfiles) and `parts = ceil(lines / 400)`, no upper limit.
+4. Report number, head sha and changed lines (`git diff --numstat origin/<basisbranch>...HEAD`, without lockfiles). The script computes `parts = ceil(lines / 300)`, no upper limit.
 
 ## Basisbranch into the branch (ACT-39.22)
 Only when no review has run yet and `origin/<basisbranch>` is past the basis (`git merge-base --is-ancestor origin/<basisbranch> HEAD`): `cd <W> && git merge --no-ff origin/<basisbranch>`; fetch nothing. Conflict: `git merge --abort`, report; it becomes a fix round. After a merge the control (gates, guard, AC-verification) runs again.
@@ -48,10 +48,10 @@ Only when no review has run yet and `origin/<basisbranch>` is past the basis (`g
 Wait through a tool with a lopend-merkteken (not a bare `gh pr checks --watch`). Failed checks: one repeat (`gh run rerun <run-id> --failed`); a check green only at the repeat is reported as flaky. Hung (30 min) or not started: one restart, then GOV-37. "No CI" counts only with `zonder_ci`.
 
 ## Review requests (ACT-39.14)
-- Order: first `@<app_slug> code review`; `@<app_slug> security review` only after a code review approved without P0/P1 (not incomplete, too_big or failed). After a fix round: a new head, so code review first. Each request on its own line, never quoted; the first without `parts=`.
+- Order: first `@<app_slug> code review`; `@<app_slug> security review` only after a code review approved without P0/P1 (not incomplete, too_big or failed). After a fix round: a new head, so code review first. Each request on its own line, never quoted; the first with `parts=<n>` only above 10 parts (Sentinel's own default).
 - The id is the number after `#issuecomment-` in the returned URL. Wait with `review-poll.py poll --repo <owner/repo> --pr <n> --type <code|security> --head <sha> --app-slug <app_slug> --verzoek-id <id> --key <key> --hoofdworktree <H> [--eerste-verzoek <time> --na-nieuw-verzoek]`. Check each value before use (repo `owner/repo`; numbers; head 40 hex; ISO time; slug `[a-z0-9-]`).
 - Waiting: after Sentinel's start marker the expected duration + 15 min; request to start marker at most 180 min; 👀 within 5 min. Until review-poll knows the start marker, slice-build passes `--max`.
-- **One new request** per review and head, for a temporary failure; `too_big`: one new request with `parts=<n>` from the marker. `limit`, `refusal`, `closed` and a second failure: no request, report (`dev-loop-orchestration`).
+- **One new request** per review and head, for a temporary failure; `too_big`: one new request with `parts=<n>` from the marker, never lower than requested before. `limit`, `refusal`, `closed` and a second failure: no request, report (`dev-loop-orchestration`).
 
 ## After the merge (ACT-39.21, main session)
 `worktree-lifecycle.py opruim --repo <H> --pad <H>/.worktrees/<key>-feature --archief <dir>` (`--archief` only when `.devloop/` exists in the folder); then delete the local branch (`git branch -d slice/<slice-id>`, separately).

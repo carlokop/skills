@@ -5,7 +5,7 @@ const src = readFileSync(new URL('./slice-build.js', import.meta.url), 'utf8').r
 const run = (args, fake) => {
   const calls = []
   const types = {}, prompts = {}
-  const agent = async (p, o) => { calls.push(o.label); types[o.label] = o.agentType; prompts[o.label] = p; return fake(o.label, calls) }
+  const agent = async (p, o) => { calls.push(o.label); types[o.label] = o.agentType; prompts[o.label] = p; return fake(o.label, calls, p) }
   const parallel = (ts) => Promise.all(ts.map((t) => t()))
   return new Function('args', 'agent', 'parallel', 'phase', 'log', `return (async()=>{${src}})()`)(args, agent, parallel, () => {}, () => {}).then((r) => ({ r, calls, types, prompts }))
 }
@@ -123,7 +123,7 @@ q = 0
 assert.equal(r.status, 'KLAAR_VOOR_CARLO')
 ;({ r } = await run(A, (l, c) => (l === 'review-code' ? REVOK('code', { verdict: 'too_big', parts: 8, melding: 'te groot' }) : ok(l, c))))
 assert.equal(r.status, 'REVIEW_ONVOLLEDIG'); assert.equal(r.melding, 'te groot')
-// internal -> één nieuw verzoek; tijd_op en infra -> direct ESCALATIE; too_big met meer dan 12 delen -> ESCALATIE zonder nieuw verzoek
+// internal -> één nieuw verzoek; tijd_op en infra -> direct ESCALATIE; too_big met 15 delen -> ook één nieuw verzoek (geen maximum, B-212)
 q = 0
 ;({ r, calls } = await run(A, (l, c) => (l === 'review-code' && q++ === 0 ? REVOK('code', { verdict: 'fout', fout_soort: 'internal' }) : ok(l, c))))
 assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.equal(calls.filter((x) => x === 'review-code').length, 2)
@@ -132,7 +132,7 @@ for (const soort of ['tijd_op', 'infra']) {
   assert.equal(r.status, 'REVIEW_ONVOLLEDIG'); assert.equal(calls.filter((x) => x === 'review-code').length, 1)
 }
 ;({ r, calls } = await run(A, (l, c) => (l === 'review-code' ? REVOK('code', { verdict: 'too_big', parts: 15 }) : ok(l, c))))
-assert.equal(r.status, 'REVIEW_ONVOLLEDIG'); assert.equal(calls.filter((x) => x === 'review-code').length, 1)
+assert.equal(r.status, 'REVIEW_ONVOLLEDIG'); assert.equal(calls.filter((x) => x === 'review-code').length, 2)
 // zonder hoofdworktree: GEBLOKKEERD
 ;({ r } = await run({ ...A, hoofdworktree: undefined }, ok))
 assert.equal(r.status, 'GEBLOKKEERD')
@@ -260,4 +260,20 @@ assert.equal(r.status, 'KLAAR_VOOR_CARLO'); assert.ok(calls.includes('gate-proef
 // waarden van een model die in een shellopdracht komen
 for (const x of [{ red_sha: 'x;id' }, { bestanden: ["a'b"] }, { bestanden: [] }]) { ;({ r } = await run(A, (l, c) => (l === 'trace-rood' ? { ...ok(l), ...x } : ok(l, c)))); assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'rood') }
 for (const x of [{ head: 'abc1234' }, { nummer: 0 }]) { ;({ r } = await run(A, (l, c) => (l === 'slice-pr' ? { ...ok(l), ...x } : ok(l, c)))); assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'pr') }
+// ---- sneller B: delen uit regels, parts= in het eerste verzoek boven 10, geen maximum
+const VERZOEK = (p) => /@ck-sentinel (?:code|security) review([^']*)'/.exec(p)[1]
+const delen = async (regels, eerste) => {
+  const v = []; let i = 0
+  const x = await run(A, (l, c, p) => { if (l.startsWith('review-')) v.push(VERZOEK(p)); return l === 'slice-pr' ? { ...ok(l), regels } : l === 'review-code' && eerste && i++ === 0 ? REVOK('code', eerste) : ok(l, c) })
+  return { ...x, v }
+}
+let d = await delen(3000); assert.equal(d.r.status, 'KLAAR_VOOR_CARLO'); assert.equal(d.r.parts, 10); assert.deepEqual(d.v, ['', ''])
+d = await delen(3001); assert.equal(d.r.parts, 11); assert.deepEqual(d.v, [' parts=11', ' parts=11'])
+d = await delen(0); assert.equal(d.r.parts, 1)
+// too_big: het aantal uit de marker, nooit lager dan het eerder gevraagde; securityreview vraagt meteen hetzelfde
+d = await delen(500, { verdict: 'too_big', parts: 15 }); assert.equal(d.r.status, 'KLAAR_VOOR_CARLO'); assert.deepEqual(d.v, ['', ' parts=15', ' parts=15'])
+d = await delen(6000, { verdict: 'too_big', parts: 12 }); assert.deepEqual(d.v, [' parts=20', ' parts=20', ' parts=20'])
+// een herhaling na een tijdelijke fout houdt het gevraagde aantal
+d = await delen(6000, { verdict: 'incomplete', fout_soort: 'timeout' }); assert.deepEqual(d.v, [' parts=20', ' parts=20', ' parts=20'])
+d = await delen(undefined); assert.equal(d.r.status, 'GEBLOKKEERD'); assert.equal(d.r.stap, 'pr')
 console.log('slice-build droogtest: ok')
