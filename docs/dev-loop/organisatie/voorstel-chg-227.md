@@ -1,6 +1,6 @@
 # Voorstel CHG-227 – De dev-loop sneller, met dezelfde grenzen
 
-Status: **Voorstel, wacht op akkoord van Carlo** · Versie: 0.1 · Datum: 2026-12-25 · Door: hoofdsessie (AGT-08)
+Status: **Goedgekeurd (2026-12-26, Carlo, B-222: vraag 172-176 alle ja), nog niet in gebruik** · Versie: 1.0 · Datum: 2026-12-26 · Door: hoofdsessie (AGT-08)
 
 | | |
 | --- | --- |
@@ -66,7 +66,7 @@ cp $W/slice-build/slice-build.js ~/.claude/workflows/slice-build.js
 # 4. De skills: live zodra de werkkopie de branch bevat
 cd /home/carlo/Development/skills && git merge --ff-only feature/devloop-sneller
 ```
-Start daarna nieuwe sessies: een open sessie houdt de oude skilltekst. Plugins: devloop 0.6.3, socrates 0.4.3, atlas 0.4.2. `instellingen-proef.json` heeft dezelfde twee regels erbij, alleen nodig voor een nieuwe proef.
+Start daarna nieuwe sessies: een open sessie houdt de oude skilltekst. Plugins: devloop 0.6.3, socrates 0.4.3, atlas 0.4.2, neo 0.3.1. `instellingen-proef.json` heeft dezelfde twee regels erbij, alleen nodig voor een nieuwe proef.
 
 | Bestand op de branch | Live plek |
 | --- | --- |
@@ -74,11 +74,11 @@ Start daarna nieuwe sessies: een open sessie houdt de oude skilltekst. Plugins: 
 | `afzwak-feiten/afzwak-feiten.py` (nieuw) | `~/.config/devloop/bin/afzwak-feiten.py` |
 | `slice-meting/slice-meting.py` (nieuw) | `~/.config/devloop/bin/slice-meting.py` |
 | `stap6-toestemmingen/instellingen-loop.json` (twee regels erbij) | `~/.config/devloop/instellingen-loop.json` |
-| `agents/devloop`, `agents/socrates`, `agents/atlas` (skills) | de werkkopie, via de merge van stap 4 |
+| `agents/devloop`, `agents/socrates`, `agents/atlas`, `agents/neo` (skills en drie agentbestanden) | de werkkopie, via de merge van stap 4 |
 
 **Terug naar de oude versie:** zet de twee reservekopieën terug op hun plek, verwijder de twee nieuwe `.py`-bestanden uit `~/.config/devloop/bin/` en draai in de werkkopie `git revert --no-edit 356beec..feature/devloop-sneller`. Een run die al met de nieuwe versie begon: eerst laten aflopen of stoppen.
 
-## 6. Tekst in beschermde bestanden (alleen na akkoord)
+## 6. Tekst in beschermde bestanden (akkoord vraag 174 en 175, verwerkt 2026-12-26)
 - `agents/neo/agents/neo.md` r.58 en `neo-diep.md` r.46 worden: "- **Pakketten.** In slice-build staan de goedgekeurde pakketten in §11 van de slice-spec; Carlo heeft ze vóór de run geïnstalleerd en gecommit. Installeer zelf niets. Heb je een pakket nodig dat er niet bij staat: stop (GOV-38)."
 - `agents/atlas/agents/atlas.md` r.40 (Opdelen in slices) krijgt erbij: "Boven circa 4.000 geschatte regels: open vraag in de spec, splitsen of bewust zo laten."
 
@@ -103,7 +103,7 @@ De proeven vonden drie fouten die de droogtest niet zag; die zijn hersteld en ge
 
 **Bekende restpunten:** een akkoord op een pakket is niet hard gekoppeld aan het versienummer; het staat wel zichtbaar bij de PR. Begint een vervolgrun opnieuw vanaf rood, dan ziet alleen de guard het eerdere werk.
 
-## 8. Vragen aan Carlo
+## 8. Vragen aan Carlo (beantwoord 2026-12-26: alle vijf ja)
 172. Het gaat om dit voorstel: model en register nemen A t/m J over zoals in §2, met de grenzen van §3. Advies: ja. Bij nee blijft de branch liggen en verandert er niets aan de loop.
 173. Het gaat om de afzwakcontrole: een wijziging aan een test of check mag blijven als jij die letterlijk hebt goedgekeurd, en het script controleert of dat akkoord echt bestaat. Advies: ja; nu stopt de loop ook op wijzigingen die jij al goedkeurde. Bij nee blijft elke wijziging aan een vaste test verboden, ook met jouw akkoord.
 174. Het gaat om de beschermde bestanden van Neo en Neo-diep: de regel over pakketten van §6. Advies: ja, vóór de eerste slice met een nieuw pakket; anders spreekt hun vaste tekst de nieuwe route tegen en kunnen ze onnodig stoppen. De bouwopdracht zegt nu al dat de nieuwe route voorgaat.
@@ -111,4 +111,4 @@ De proeven vonden drie fouten die de droogtest niet zag; die zijn hersteld en ge
 176. Het gaat om de eerste echte slice met de nieuwe versie: kies een kleine, met jou erbij. Advies: ja; GitHub, CI en Sentinel zijn met de nieuwe versie nog niet echt gedraaid. Bij nee gaat meteen een gewone slice, met meer kans dat je halverwege moet ingrijpen.
 
 ## 9. Gereserveerde ID's
-CHG-227; B-222 (besluit op vraag 172-176); vragen 172-176. ASM-327, OPEN-272, FND-348 en PRP-304 blijven vrij. Register, logboeken en procesdocumenten zijn nog niet gewijzigd.
+CHG-227; B-222 (besluit op vraag 172-176); vragen 172-176. ASM-327, OPEN-272, FND-348 en PRP-304 blijven vrij. Register, logboeken en procesdocumenten zijn bijgewerkt (0.25, 2026-12-26).

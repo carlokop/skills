@@ -1,5 +1,5 @@
 # PRC-27 – Vragenstroom
-Status: Goedgekeurd (2026-12-21, Carlo; B-210, B-211; voorstellen CHG-219, CHG-220) · Versie: 0.9
+Status: Goedgekeurd (2026-12-21, Carlo; B-210, B-211; voorstellen CHG-219, CHG-220); CHG-227 goedgekeurd (2026-12-26, Carlo; B-222) · Versie: 1.0
 
 **Legenda:** ACT stap · XV beslispunt in dit proces · GOV akkoord van een mens (solo Carlo; team per rol) · AGT agent · ROL rol · ASM aanname. Wie: ROL-01 Carlo · ROL-32 developer · AGT-02 Socrates · AGT-03 Atlas · AGT-08 hoofdsessie · AGT-09 Socrates-licht. Bron: register 0.15 (PRC-27, ACT-27.1..27.7, GOV-45, ASM-235, ASM-236); voorstel-chg-219.md v1.0; voorstel-chg-220.md v1.0.
 
@@ -42,6 +42,7 @@ Vervallen vóór de doorvoer (CHG-219): ACT-27.8, ACT-27.9 en ACT-37.7 uit versi
 | GOV-45 | Vragen en open punten beantwoorden | per punt | zie XV2 |
 
 ## Uitzonderingen en loops
+- CHG-227 (B-222): vragen die vóór de start bekend zijn, komen in één bundel met plakblok. Een open vraag houdt alleen tegen wat ervan afhangt.
 - Een open vraag wordt bij het hervatten één keer opnieuw gesteld (ACT-25.1, ASM-235).
 - Geen terugloop binnen dit proces; een antwoord dat code of spec raakt, gaat via PRC-39 XS16 naar een vervolgrun.
 

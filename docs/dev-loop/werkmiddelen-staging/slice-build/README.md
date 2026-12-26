@@ -1,6 +1,6 @@
 # slice-build
 
-**Status: een oudere versie draait live vanuit `~/.claude/workflows/slice-build.js` en bouwde al echte slices (zie `../../organisatie/proef-fase5.md`). Deze versie (sneller A t/m J met de herstelronde) is nog niet in gebruik en alleen met nepagents getest.** Bron: `../../organisatie/advies-ultracode-slices.md`. Het is een Workflow-script (ultracode). In gebruik nemen = dit bestand over `~/.claude/workflows/slice-build.js` zetten, samen met `afzwak-feiten.py` in `~/.config/devloop/bin/`, op een moment dat er geen run loopt.
+**Status: een oudere versie draait live vanuit `~/.claude/workflows/slice-build.js` en bouwde al echte slices (zie `../../organisatie/proef-fase5.md`). Deze versie (sneller A t/m J met de herstelronde) is nog niet in gebruik; getest met nepagents en met echte agents in een wegwerp-repo tot vlak vóór de PR-stap (voorstel-chg-227.md §7).** Bron: `../../organisatie/advies-ultracode-slices.md`. Het is een Workflow-script (ultracode). In gebruik nemen = dit bestand over `~/.claude/workflows/slice-build.js` zetten, samen met `afzwak-feiten.py` in `~/.config/devloop/bin/`, op een moment dat er geen run loopt.
 
 Bouwt één slice uit `docs/slices/<slice-id>.md` (spec-PR gemerged op de basisbranch) tot een slice-PR met code- en securityreview en groene CI. Carlo merget.
 
@@ -96,4 +96,4 @@ Geen meting van duur en tokens in het script (Workflow kent geen klok; lees ze u
 - **Review-poll:** de geïnstalleerde versie kent de startmarker en elk aantal delen (hoogstens 4 cijfers); `--max` begrenst alleen nog de tijd tot de startmarker.
 - **Opruimen:** werkmap en lokale branch ruimt de hoofdsessie op (ACT-39.21, worktree-lifecycle); het script verwijdert niets.
 - Groepsindeling van de ACs komt van de preflight (`ac_groepen`); zonder indeling is er één groep (dus geen parallelle verificatie). Duur en tokens per groep staan niet in het script (OPEN-245).
-- De nieuwe stappen `feiten` en `rood-paden` en de gewijzigde opdrachten zijn nog niet tegen echte agents, gate-runner of Sentinel gedraaid; de droogtest gebruikt nepagents.
+- De PR-stap, CI en review zijn met deze versie nog niet tegen echte GitHub en Sentinel gedraaid.
