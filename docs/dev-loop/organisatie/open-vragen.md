@@ -431,3 +431,13 @@ Bron: [voorstel-chg-227.md](voorstel-chg-227.md) v1.0 §8; de volledige vraagtek
 | H174 | go op de regel over pakketten in `neo.md` en `neo-diep.md` | ja (advies) | AGT-30, AGT-21 |
 | H175 | go op de regel over 4.000 regels in `atlas.md` | ja (advies) | AGT-03 |
 | H176 | eerste echte slice klein, met Carlo erbij | ja (advies) | doorvoerlijst, deel CHG-227 stap 4 |
+
+## Antwoorden van 2026-12-26 (B-224)
+
+| ID | Antwoord |
+|---|---|
+| OPEN-242 | versie bevestigd (v0.1.5 of nieuwer); gedrag bij een time-out nog te meten |
+| OPEN-243 | CONCURRENCY 5 staat aan; meten in de eerste echte slice |
+| OPEN-252, OPEN-254 | uitgesteld tot er een tweede developer is |
+| OPEN-263 | 0,015, ingesteld |
+| ASM-278 | een slice die op Carlo wacht telt voorlopig mee in het maximum van 3 |
