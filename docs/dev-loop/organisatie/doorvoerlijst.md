@@ -12,6 +12,7 @@ Bron: [voorstel-chg-227.md](voorstel-chg-227.md) v1.0 §2 en §5. **Go op besche
 |---|---|---|---|---|
 | 1 | A t/m J bouwen en controleren | `feature/devloop-sneller` | hoofdsessie | **gedaan** (2026-12-25) |
 | 2 | Beschermde bestanden, register 0.25, logboeken, PRC-27 en PRC-39 | `feature/devloop-sneller` | hoofdsessie | **gedaan** (2026-12-26) |
+| 2b | K, doorlopen in de nacht (B-223): `dev-loop-orchestration`, `question-pack` | `feature/devloop-sneller` | hoofdsessie | **gedaan** (2026-12-26) |
 | 3 | In gebruik nemen, alles tegelijk, als er geen run loopt | voorstel §5 | Carlo | open |
 | 4 | Eerste kleine slice, met Carlo erbij | klantproject | hoofdsessie, met Carlo | open |
 | 5 | Eindontwerp en model 1.0 (Loop 1: §11 van de spec, 4.000 regels) bijwerken | organisatie/ | Socrates | open, na stap 4 |

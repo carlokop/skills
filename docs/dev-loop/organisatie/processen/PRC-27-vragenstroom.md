@@ -26,7 +26,7 @@ Aangeroepen vanuit PRC-39 (ACT-39.17, GOV-45); het antwoord gaat naar PRC-39 XS1
 | --- | --- | --- | --- | --- | --- |
 | ACT-27.1 | Zelf beantwoorden uit bronnen | AGT-08 (in slice-build stopt de agent met de vraag; B-211 vraag 53); geraadpleegd AGT-09 of AGT-02 (eisen), AGT-03 (ontwerp) | vraag; spec, documenten, besluitenlogboek | antwoord, of resterende vraag | XV1 |
 | ACT-27.2 | Vragenpakket maken | AGT-08 (question-pack) | resterende vragen, open P2/P3, wijzigingsverzoeken van Atlas | één bundel per run met advies per punt | ACT-27.3 |
-| ACT-27.3 | Vragenpakket aan Carlo stellen | AGT-08 | bundel | vragen in de sessie in de vaste vraagvorm; rood (blokkerend én risicovol of onomkeerbaar) meteen | ACT-27.4 |
+| ACT-27.3 | Vragenpakket aan Carlo stellen | AGT-08 | bundel | vragen in de sessie in de vaste vraagvorm; rood (blokkerend én risicovol of onomkeerbaar) meteen, behalve bij doorlopen in de nacht (B-223) | ACT-27.4 |
 | ACT-27.4 | Vragenpakket beantwoorden | solo: ROL-01; team: de toegewezen developer (technisch, open P2/P3, eerste escalatie) en ROL-01 (product, planwijziging, stoppen) (GOV-45; B-211 vraag 48) | bundel | antwoorden of geen reactie | XV2 |
 | ACT-27.5 | Doorgaan op standaardantwoord | AGT-08 | geen reactie, technisch en omkeerbaar | gemarkeerde aanname | ACT-27.6 |
 | ACT-27.6 | Besluit vastleggen | AGT-08 (decision-log) | antwoord of aanname | regel in `.devloop/besluiten.md`; geen Jira | einde (PRC-39 XS16) |

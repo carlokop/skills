@@ -95,6 +95,7 @@ Volgt op Loop 1 (ACT-21.1: spec, epic en slice-taken; model 1.0 PRC-02). Vervang
 - Zware processen: geheugenregel en gate-lock per machine (ASM-279); geen npm-lock (vraag 37 nee); de eerste echte slice meet geheugenpiek en npm-processen (OPEN-240).
 - Voorwaarde vóór de eerste echte slice-run: OPEN-242 (Carlo bevestigt Sentinel v0.1.5 op de NAS). Volgorde van inzet: eerst één slice alleen (OPEN-240), dan 2 tegelijk (OPEN-244), dan tot 3 per machine.
 - Sneller, zelfde grenzen (CHG-227, B-222): `vervolg.herstel` geeft Neo-diep een herstelopdracht van een mens of Atlas vóór de volledige controle; dat telt niet als fixronde. Open P2/P3 en aanvaarde afwijkingen blijven bekend over een vervolgrun.
+- Doorlopen in de nacht (CHG-227 K, B-223): Carlo noemt vooraf de slices en de volgorde, hoogstens 3 (XS3). Wacht een slice op hem, dan gaat de hoofdsessie door met de volgende genoemde slice; vragen komen in één ochtendbundel. Geen besluit van Carlo wordt overgenomen.
 - Meting per slice (CHG-227): `slice-meting.py` maakt de meetregel per slice, zodat zichtbaar is waar de tijd heen ging.
 
 ## Tussendiagram

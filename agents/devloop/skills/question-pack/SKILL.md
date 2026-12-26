@@ -43,4 +43,4 @@ Show the diff where a choice rests on one.
 - Loop 1 document approvals follow `vragen-en-akkoordrondes`.
 
 ## Validation
-Route set before judging; every question starts "Het gaat om"; one bundle before the start and one per run end; every point has advice and choices; no assumption on a product choice or P0/P1.
+Route set before judging; every question starts "Het gaat om"; one bundle before the start and one per run end (Doorlopen: one in the morning); every point has advice and choices; no assumption on a product choice or P0/P1.

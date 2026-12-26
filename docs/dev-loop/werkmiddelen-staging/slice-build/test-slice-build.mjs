@@ -628,6 +628,11 @@ await geval('een weigering blijft gelden na een akkoord op iets anders in hetzel
 await geval('het pad met een tabelstreep is geen bron', async () => {
   for (const b of [`${VAST} |`, `| ${VAST} |`, `\`${VAST}\` |`]) await naarCarlo(AVD(`spec §9: ${b}`, VAST), {}, LV, [`| \`${VAST}\` | blijft ongewijzigd |`, `| ${VAST} | blijft ongewijzigd |`])
 })
+await geval('pad met regelnummer, of pad en pakketnaam samen, is geen bron', async () => {
+  await naarCarlo(AVD(`spec §9: ${CFG}:12`), {}, LC, [`${CFG}:12 blijft zo`])
+  await naarCarlo(AVD('spec §9: zod | package.json', 'package.json'), {}, LZ, ['| zod | package.json | niet toevoegen |'])
+  assert.match((await promptsVan()).guard, /kies dan altijd aanvaard met dat citaat/)
+})
 await geval('herstel blijft staan tot alles gedaan is, ook als de run eerder stopt', async () => {
   const V = { ...A, ...VR('controle', { herstel: ['a', 'b'] }) }
   const half = await run(V, (l, c) => (l === 'neo-fix-opdracht' ? { ...ok(l, c), opmerking: 'b: niet gedaan' } : ok(l, c)))
