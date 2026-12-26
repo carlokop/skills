@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.11, ronde 2 Goedgekeurd (2026-11-25, Carlo, B-44, B-45). De namen zijn goedgekeurd in B-44 (vraag 16). De wijzigingen in 1.0.9 komen voort uit de antwoorden 3 en 10, en staan hieronder als "na B-44"; ze zijn goedgekeurd in B-45 (vraag 21), met de correctie bij G-02.14. In 1.0.10 is de naam van ACT-07.3 in de tabel "Nieuw in 1.0" gelijkgetrokken (CHG-047). In 1.0.27 heet ACT-04.4 "Wijzigingsverzoek opstellen" (was "Wijzigingsverzoek of productvraag opstellen"; B-50, CHG-069). Model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). CHG-081 (B-58, 2026-12-11): ACT-02.59 t/m 02.61, G-02.15 en G-02.16 nieuw. CHG-082 (B-59, 2026-12-15): ACT-07.1 t/m 07.3 en G-07.1 t/m 07.3 vervallen; ACT-07.4 heet "Melding bij openen uitvoeren"; PRC-07 heet "melding bij openen". CHG-087 (B-62, Goedgekeurd 2026-12-22): PRC-02 heet "spec per slice"; ACT-02.11 en 02.54 vervallen; ACT-02.60 en 02.61 hernoemd; ACT-02.63, 02.64, 02.66 t/m 02.69 nieuw. |
+| Model | 1.0, versie 1.0.11, ronde 2 Goedgekeurd (2026-11-25, Carlo, B-44, B-45). De namen zijn goedgekeurd in B-44 (vraag 16). De wijzigingen in 1.0.9 komen voort uit de antwoorden 3 en 10, en staan hieronder als "na B-44"; ze zijn goedgekeurd in B-45 (vraag 21), met de correctie bij G-02.14. In 1.0.10 is de naam van ACT-07.3 in de tabel "Nieuw in 1.0" gelijkgetrokken (CHG-047). In 1.0.27 heet ACT-04.4 "Wijzigingsverzoek opstellen" (was "Wijzigingsverzoek of productvraag opstellen"; B-50, CHG-069). Model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). CHG-081 (B-58, 2026-12-11): ACT-02.59 t/m 02.61, G-02.15 en G-02.16 nieuw. CHG-082 (B-59, 2026-12-15): ACT-07.1 t/m 07.3 en G-07.1 t/m 07.3 vervallen; ACT-07.4 heet "Melding bij openen uitvoeren"; PRC-07 heet "melding bij openen". CHG-087 (B-62, Goedgekeurd 2026-12-22): PRC-02 heet "spec per slice"; ACT-02.11 en 02.54 vervallen; ACT-02.60 en 02.61 hernoemd; ACT-02.63, 02.64, 02.66 t/m 02.69 nieuw. CHG-088 (B-63; Goedgekeurd op doorlopende go (2026-12-26, Carlo, B-63); Carlo evalueert achteraf): G-02.16 heet "klopt Jira met het sliceplan?"; geen nieuwe stappen of beslispunten. |
 | Afgeleid uit | `register.yaml` (`activiteiten`, `beslissingen`, `korte_namen`) en `bronnen/paperclip-0.18/codes-en-namen.md` |
 | Datum | 2026-11-25 |
 
@@ -75,7 +75,7 @@
 | ACT-02.68 | Slice-spec samenstellen (CHG-087, B-62) | PRC-02 |
 | ACT-02.69 | Spec-PR openen (CHG-087, B-62) | PRC-02 |
 | G-02.15 | Jira-project bekend? (CHG-081, B-58) | PRC-02 |
-| G-02.16 | backlog compleet in Jira? (CHG-081, B-58) | PRC-02 |
+| G-02.16 | klopt Jira met het sliceplan? (sinds CHG-088, B-63; CHG-081 t/m CHG-088 "backlog compleet in Jira?") | PRC-02 |
 | G-03.2 | volledig gecontroleerd? | PRC-03 |
 | G-03.3 | controle naar Carlo? | PRC-03 |
 | G-03.4 | uitkomst van de beoordeling? | PRC-03 |

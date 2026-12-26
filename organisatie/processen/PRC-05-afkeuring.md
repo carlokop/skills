@@ -90,7 +90,7 @@ sequenceDiagram
   C-->>H: ACT-03.2 afgekeurd met reden (PRC-03)
   H->>S: ACT-05.1 afkeuring met reden doorgeven (K3)
   Note over S: ACT-05.1 afkeuringen tellen in de stand (G-05.1)
-  Note over H: Document: aantal afkeuringen van dit document in de stand (docs/stand-van-de-keten.md)
+  Note over H: Document: aantal afkeuringen van dit document in de stand (.devloop/stand-van-de-keten.md in de root, buiten git)
   alt eerste of tweede afkeuring
     Note over S: ACT-05.2 commentaar verwerken, document herzien, opnieuw naar PRC-03
     Note over S: Document: herzien document met een hogere versie, geraakte latere documenten meegewerkt
@@ -120,3 +120,4 @@ sequenceDiagram
 | 1.0.25 | 2026-11-25 | Interactiediagram: stand en herzien document als "Document:"-notities (CHG-067, alleen weergave). | AGT-02 |
 | 1.0 | 2026-11-25 | Model 1.0 Goedgekeurd (Carlo, B-51; CHG-071). | AGT-02 |
 | 1.0 (CHG-081) | 2026-12-11 | Alleen de kop "K1 t/m K10" (nieuw kanaal K10 Jira, B-58). | AGT-02 |
+| 1.0.9 (CHG-088) | 2026-12-26 | Interactiediagram: plek van de stand volgens CHG-087 (B-63). Stappen ongewijzigd. | AGT-02 |

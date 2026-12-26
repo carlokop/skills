@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062); `architect-use-case-review` uitbreiden (PRP-085, CHG-069); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). Na fase 1 t/m 4 (CHG-076, CHG-077, CHG-078): alle skills van Socrates en Atlas bestaan; de kolom "Nog te valideren" noemt alleen nog skills uit andere plugins. CHG-081 (B-58): `backlog-regie` op uitbreiden (Jira), met de Jira-koppeling (OPEN-55) als te valideren. CHG-082 (B-59): `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle` op uitbreiden; PRC-07 is de melding bij openen. CHG-083 (B-60): `requirements-clarification` op uitbreiden (paginabrieven). CHG-087 (B-62, Goedgekeurd 2026-12-22): `backlog-regie`, `architect-implementation-plan` en `regelbestanden-en-kwaliteitslat` op bestaat; `slice-spec` nieuw bij AGT-03; bij GOV-18 controleert AGT-10; AGT-31 Trace en AGT-32 backlog-manager erbij |
+| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062); `architect-use-case-review` uitbreiden (PRP-085, CHG-069); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). Na fase 1 t/m 4 (CHG-076, CHG-077, CHG-078): alle skills van Socrates en Atlas bestaan; de kolom "Nog te valideren" noemt alleen nog skills uit andere plugins. CHG-081 (B-58): `backlog-regie` op uitbreiden (Jira), met de Jira-koppeling (OPEN-55) als te valideren. CHG-082 (B-59): `architect-implementation-plan`, `regelbestanden-en-kwaliteitslat` en `ontwerp-controle` op uitbreiden; PRC-07 is de melding bij openen. CHG-083 (B-60): `requirements-clarification` op uitbreiden (paginabrieven). CHG-087 (B-62, Goedgekeurd 2026-12-22): `backlog-regie`, `architect-implementation-plan` en `regelbestanden-en-kwaliteitslat` op bestaat; `slice-spec` nieuw bij AGT-03; bij GOV-18 controleert AGT-10; AGT-31 Trace en AGT-32 backlog-manager erbij. CHG-088 (B-63; Goedgekeurd op doorlopende go (2026-12-26, Carlo, B-63); Carlo evalueert achteraf): `ontwerp-controle` op bestaat; Inspect bij AGT-32; de regels "Ontbrekend" bij AGT-03 en AGT-10 bijgewerkt |
 | Afgeleid uit | `register.yaml` (`agents`, `skills`, `raci`); de agentdefinities in `agents/socrates/agents/` en `agents/atlas/agents/` |
 | Datum | 2026-11-25 |
 
@@ -94,7 +94,7 @@ Definitie: `agents/atlas/agents/atlas.md` (opus, high; tools Read, Grep, Glob, W
 | `regelbestanden-en-kwaliteitslat` | genoemd (r.42, r.102) | ja (ACT-02.57; ACT-02.6, 02.7 bij bijwerken); bestaat (CHG-087: werkregel 1 doorgevoerd, 8e3002c) | | |
 | `improve-codebase-architecture`, `codebase-design` | genoemd (r.50) | | ja (bestaande code, buiten de keten) | onbekend |
 
-Ontbrekend: geen skill. Uitbreiden (CHG-082, B-59; doorvoeren samen met de dev-loop): `architect-implementation-plan` (ASM-130, ASM-131) en `regelbestanden-en-kwaliteitslat` (werkregel 1, ASM-118). `regelbestanden-en-kwaliteitslat` bestaat sinds fase 3 (CHG-078).
+Ontbrekend: geen skill, en sinds CHG-087 ook geen uitbreiding meer (tot dan `architect-implementation-plan` en `regelbestanden-en-kwaliteitslat`, CHG-082, B-59). `regelbestanden-en-kwaliteitslat` bestaat sinds fase 3 (CHG-078).
 
 ## AGT-10 Atlas-licht (ROL-09 controleur; onderzoek en verduidelijking onder ROL-04, ASM-87)
 
@@ -103,12 +103,12 @@ Definitie: `agents/atlas/agents/atlas-licht.md` (sonnet, high; tools Read, Grep,
 | Skill | Beschikbaar | Vereist | Optioneel | Nog te valideren |
 | --- | --- | --- | --- | --- |
 | `kort` | **voorgeladen** | ja | | |
-| `ontwerp-controle` | **voorgeladen** (r.9) | ja (ACT-03.6, 03.14; ook de nacontrole; bij GOV-18 met de rij eenvoudscheck, CHG-087); uitbreiden (CHG-082: rij Implementatieplan) | | |
+| `ontwerp-controle` | **voorgeladen** (r.9) | ja (ACT-03.6, 03.14; ook de nacontrole; bij GOV-18 met de rij eenvoudscheck, CHG-087; een ontwerppagina niet opnieuw maken, CHG-088); bestaat (CHG-088) | | |
 | `architect-clarification` | genoemd (r.21) | ja (ACT-04.3, alleen letterlijk uit het goedgekeurde ontwerp) | | |
 | `uml-sequence-diagrams` | genoemd (r.22) | | ja (alleen uit een goedgekeurd model, ASM-88) | |
 | `research` | genoemd (r.20) | | ja (op verzoek) | onbekend (OPEN-33) |
 
-Ontbrekend: geen (`ontwerp-controle` bestaat sinds fase 2, CHG-078; FND-091 opgelost). Uitbreiden sinds CHG-082 (B-59): de rij Implementatieplan controleert de splitsing per scherm en de afhankelijkheid van het backendpakket (ASM-130).
+Ontbrekend: geen (`ontwerp-controle` bestaat sinds fase 2, CHG-078; FND-091 opgelost). Van CHG-082 t/m CHG-088 op uitbreiden; de rij Implementatieplan controleert nu de splitsing per scherm en de afhankelijkheid van het backendpakket (ASM-130).
 
 ## AGT-08 Hoofdsessie (ROL-02 regie)
 
@@ -117,7 +117,7 @@ Geen agentdefinitie: het hoofdgesprek met de skill `socrates:regie` (B-30). Alle
 | Skill | Beschikbaar | Vereist | Optioneel | Nog te valideren |
 | --- | --- | --- | --- | --- |
 | `regie` | hoe de skill in de hoofdsessie komt, staat niet in de feiten (OPEN-45) | ja (ACT-01.2, 01.8, 02.64, 02.66, 02.67, 02.69, PRC-03 t/m PRC-06) | | |
-| `backlog-regie` | in de plugin socrates (fase 1) | ja (ACT-01.2, 01.29, 02.1, 02.17, 02.53, 02.59, 02.61, 02.66, 02.67, 07.4 melding bij openen; ACT-02.11 en 02.54 vervallen met CHG-087) | | Jira-koppeling (OPEN-55) |
+| `backlog-regie` | in de plugin socrates (fase 1) | ja (ACT-01.2, 01.29, 02.1, 02.17, 02.53, 02.59, 02.61, 02.66, 02.67, 07.4 melding bij openen; ACT-02.11 en 02.54 vervallen met CHG-087) | | Jira-koppeling (OPEN-55); wanneer vragen naar het Jira-project (OPEN-56) |
 
 Ontbrekend: geen sinds CHG-087 (`backlog-regie` herschreven in dev-loop CHG-224, 8e3002c; status bestaat). Tot CHG-087: de Jira-stappen in `backlog-regie` (status uitbreiden sinds CHG-081, B-58; doorvoeren samen met de dev-loop), en sinds CHG-082 (B-59): weekmoment, cron-taak, inhaalcheck en dagstart eruit, de melding bij openen, de statussen en het koppeltype van ASM-126, de aanleiding van PRC-02 (ASM-129). De skill bestaat sinds fase 1 (PRP-077). De Paperclip-skills in `skills/` dekten dit werk voor Dr. Evil, zaten in geen plugin en waren niet tool-neutraal (FND-094); ze zijn weggehaald na B-55.
 
@@ -126,7 +126,7 @@ Ontbrekend: geen sinds CHG-087 (`backlog-regie` herschreven in dev-loop CHG-224,
 | Agent | Skill | Beschikbaar | Vereist | Nog te valideren |
 | --- | --- | --- | --- | --- |
 | AGT-31 Trace | `testplan-economy` | in de plugin devloop; status in het dev-loop register | ja (ACT-02.63, alleen deel A) | |
-| AGT-32 backlog-manager | `jira-taakstroom` | **voorgeladen** (`backlog-manager.md`); status in het dev-loop register | ja (ACT-02.60 Create; Read van een epic bij ACT-07.4) | dev-loop OPEN-267, OPEN-268 (voorstel CHG-225 van de dev-loop) |
+| AGT-32 backlog-manager | `jira-taakstroom` | **voorgeladen** (`backlog-manager.md`); status in het dev-loop register | ja (Inspect bij ACT-01.2 en 02.59, CHG-088; ACT-02.60 Create; Read van een epic bij ACT-07.4) | proef in een leeg Jira-project (dev-loop CHG-225 stap 6); dev-loop OPEN-267 en OPEN-268 zijn beantwoord |
 
 ## ROL-01 Carlo
 
