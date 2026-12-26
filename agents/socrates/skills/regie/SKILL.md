@@ -31,7 +31,7 @@ Every doorloop begins with the plan-werkmap (ACT-02.66, see "Plan-werkmap en pla
 **Nieuwe klant** (one doorloop from the analysis up to and including slice 1, in plan-werkmap `plan-SL-1`):
 ```
 opdracht   (tegelijk maakt de gebruiker het design systeem)
- └─ jij        plan-werkmap plan-SL-1                                  (backlog-regie)
+ └─ jij        plan-werkmap plan-SL-1; vraag het Jira-project, Inspect (backlog-regie)
  └─ Socrates   analyse, eisen, use cases, bedrijfsregels, paginalijst en brieven
     Atlas      toets in een sessie met Socrates (hoogstens 2 toetsrondes)
     akkoord    analysepakket
@@ -60,7 +60,7 @@ opdracht   (tegelijk maakt de gebruiker het design systeem)
 ```
 Trace starts after Atlas has the werkpakketten and the bouwcontract; give him the slice's criteria and use cases, the contract and the class diagram. Give his deel A literally to Atlas for the spec.
 
-**Groottegrens.** A slice has at most 10 werkpakketten (until the first real slice); there is no line limit. If Atlas reports "slice te groot", start him with `architect-vertical-slices` to split the slice; the updated sliceplan passes the akkoord on the sliceplan again. After opsplitsen Atlas redoes or trims ontwerp per slice and contract before the spec. After 2 rounds without a fitting slice put it to the user (escalation).
+**Groottegrens.** A slice has at most 10 werkpakketten (until the first real slice); there is no line limit, but above circa 4.000 estimated lines Atlas asks in the spec: split or deliberately leave as is. Put that question to the user before the spec-PR is merged; the answer goes into the spec. If the user chooses to split, or Atlas reports "slice te groot", start him with `architect-vertical-slices` to split the slice; the updated sliceplan passes the akkoord on the sliceplan again. After opsplitsen Atlas redoes or trims ontwerp per slice and contract before the spec. After 2 rounds without a fitting slice put it to the user (escalation).
 
 **Routes bij de vaste controles en bij de controle van atlas-licht:**
 | Bevinding | Naar |
@@ -101,7 +101,7 @@ If one is missing: report it to the user; no werkmap.
 **Opruimen (ACT-02.67):** after the merge of the spec-PR, with `worktree-lifecycle opruim --repo <root> --pad <werkmap> --archief <dir>` (`--archief` only when `.devloop/` exists in the werkmap, which holds the contextverslag; `<dir>` is a folder outside the werkmap where the tool keeps a copy of that `.devloop/` per branch, never an existing archive). The werkmap must be clean; the tool never deletes a planbranch: you delete it after the cleanup as in `backlog-regie` ("Planbranch en opruimen").
 
 **Documentlocaties:** the full set on the basis, at the standard paths (projectregels gaan voor):
-- spec `docs/slices/SL-n.md`; sliceplan `docs/architecture/sliceplan.md` (advice; the project may prescribe another path);
+- spec `docs/slices/<slice-id>.md`; sliceplan `docs/architecture/sliceplan.md` (advice; the project may prescribe another path);
 - analysis `docs/architecture/requirements.md`, `business-rules.md`, `use-cases.md`, `vision.md`, `pages.md` (paginalijst and paginabrieven); ontwerp-export in `docs/design/` (advice; the project may prescribe another path);
 - richting `docs/architecture/architecture.md` and `docs/adr/`; technisch ontwerp `docs/architecture/model/*.json` with the generated diagrams;
 - per slice the ontwerp per slice, the OpenAPI file with readable version or the templatecontract in `docs/architecture/`, the implementatieplan `docs/architecture/implementation-plans/SL-n-<naam>.md`;
@@ -121,7 +121,12 @@ If one is missing: report it to the user; no werkmap.
    - Literally the eenvoudscheck line ("eenvoudscheck: n schrappen, n vereenvoudigen, n te rechtvaardigen; onderengineering: ja of nee") from atlas-licht's last run.
 
    On a conflict with the basisbranch, merge `origin/<basisbranch>` into the planbranch with `--no-ff`; never rebase or force. After every later commit: push and update the PR text (the division and the eenvoudscheck line from the newest run).
-6. The user merges (in a team the product owner): akkoord on contract, spec and aanpak (GOV-31). No agent merges. Then clean up the plan-werkmap (ACT-02.67, "Opruimen" above).
+6. The user merges (in a team the product owner): akkoord on contract, spec and aanpak (GOV-31). No agent merges. Notice the merge yourself: right after "wacht op merge" follow `devloop:pr-lifecycle`, "Noticing the merge" (first one read in the foreground, then its one background loop per PR; no loop of your own). Then for the spec-PR:
+   - `MERGED`: continue without a question: uitbreidingslijst and stand, then clean up the plan-werkmap (ACT-02.67, "Opruimen" above) and the planbranch (`backlog-regie`).
+   - `CLOSED`: report it to the user; clean up nothing.
+   - Exit 124 (12 hours): read the state once more and act on that: merged or closed as above, still open: report it (the melding bij openen picks it up), an error: report the error, never "still open".
+
+   Start the preparation or build of a next slice only if the user said so beforehand for that slice.
 7. **Niet gemerged of opmerkingen.** If the user does not merge the spec-PR or gives remarks on it, have Atlas revise the spec in Loop 1 (`slice-spec`) and update the PR: commit again, the fixed checks, atlas-licht with the eenvoudscheck, and the new eenvoudscheck line in the PR text (point 4 and 5).
 
 Order: commit, fixed checks, atlas-licht, then the spec-PR.
@@ -129,9 +134,9 @@ Order: commit, fixed checks, atlas-licht, then the spec-PR.
 ## Een akkoord
 
 1. **Indienen.** The maker puts the document at the documentlocatie (during a doorloop in the plan-werkmap) and his questions in the final message: one per choice, with advice and consequence on no.
-2. **Controle.** Start the checker with the paths and questions: socrates-licht for Socrates' work, atlas-licht for Atlas' work, for the slice-spec with the eenvoudscheck in the same call. Findings go back to the maker with `SendMessage` (resume the same agent), with the routes above. Keep the rounds in the stand. Continue until "volledig gecontroleerd".
+2. **Controle.** Start the checker with the paths and questions: socrates-licht for Socrates' work, atlas-licht for Atlas' work, for the slice-spec with the eenvoudscheck in the same call. For a package with an ontwerppagina first commit the page, its `controle/` folder and the models as Atlas delivered them: atlas-licht does not regenerate, and only Atlas makes a stale page again. Findings go back to the maker with `SendMessage` (resume the same agent), with the routes above. An open question holds up only what depends on it: findings that stand apart from it go back to the maker first, then you ask the question. Keep the rounds in the stand. Continue until "volledig gecontroleerd".
 3. **Uitgang.** 2 check rounds in a row without progress (no finding resolved): put it to the user, with both standpoints. Pass on his decision: doorgaan naar de vragen, herzien, or stoppen. Then the count restarts.
-4. **Vragen.** Ask the questions with the vragendialoog (`AskUserQuestion`); if the dev-loop runs (build or test), ask them as a message in the session and let that slice's planning wait for the answer. Form: at most 4 per dialog, recommended option first with "(Recommended)", each question readable on its own with "Het gaat om" in plain language, advice and consequence on no, and at most one screen. State whether the check gave "volledig gecontroleerd". No internal codes, counts or skills. If the user first has a question or remark, resume the maker with it; he answers, revises if needed and submits again.
+4. **Vragen.** Ask the questions with the vragendialoog (`AskUserQuestion`); if the dev-loop runs (build or test), ask them as a message in the session; only the work that depends on the answer waits. The spec-PR does wait for the answer. Form: at most 4 per dialog, recommended option first with "(Recommended)", each question readable on its own with "Het gaat om" in plain language, advice and consequence on no, and at most one screen. State whether the check gave "volledig gecontroleerd". No internal codes, counts or skills. If the user first has a question or remark, resume the maker with it; he answers, revises if needed and submits again.
 5. **Antwoorden terug.** Give all answers literally back to the same maker, with the date, and record questions and answers literally in the stand. Once the user answered all questions, explicitly state that it is a akkoord, even if he did not follow the advice.
 6. **Nacontrole.** If an answer deviated from the advice, have the gate's checker review the processing before the status becomes Goedgekeurd. On findings the maker repairs the processing and the nacontrole follows again. After 2 nacontrole rounds without progress put it to the user: doorgaan means recording the approval, herzien means repairing the processing. If every answer followed the advice, no nacontrole.
 7. **Goedgekeurd.** After the akkoord and, if there was one, a passed nacontrole the maker sets the status to `Goedgekeurd`. If the processing yields a new choice, it becomes a new question, not a afkeuring. Done when the status is Goedgekeurd and the akkoord is in the stand.

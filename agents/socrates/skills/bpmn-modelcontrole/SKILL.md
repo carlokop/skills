@@ -35,7 +35,7 @@ Done when every check has a result and every `voldoet niet` has a finding.
 - Every activity has a capability and a skill, or an OPEN question.
 - Every skill has a status with source.
 - Every skill reference points to an existing skill name, every name is unique; a changed name is in `vorige_namen` with a CHG-ID.
-- Every code the user reads has a short name and a legend exists.
+- Every code the user reads has a short name; the documents have a legend (the eindontwerp has none).
 - Every activity has an executor and one responsible party. Final responsibility does not automatically lie with an AI agent.
 - Where independent check is mandatory, the checker is not the executor.
 
@@ -45,9 +45,10 @@ Done when every check has a result and every `voldoet niet` has a finding.
 - A `.bpmn` file has a validation result. No validator: outcome `niet te beoordelen`.
 
 **Eindontwerp (artifact)**
-- Every ACT-ID and GOV-ID of the approved models appears exactly once in the artifact.
+- Every ACT-ID and GOV-ID of the approved models is exactly one step in the artifact.
 - Status, version and skill status in the artifact match the register.
-- The artifact contains no data that is not in the register.
+- The artifact contains no data that is not in the register, and only the parts listed in `bpmn-eindontwerp` step 2.
+- A human can follow it without the register: plain Dutch, names instead of codes, no references to decisions or changes, no instructions to agents. Rewritten text means the same as the register.
 - The artifact loads without errors. Cannot open it: `niet te beoordelen`.
 
 **Kwaliteit**

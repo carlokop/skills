@@ -133,7 +133,7 @@ Use stable IDs and always reference with them, since names change. Skills are th
 ## Korte namen
 Every element has, besides its code, a short name of 2 to 6 words, e.g. GOV-06 (akkoord bouwcontract per slice).
 
-- What the user reads shows the short name at the code: first time per paragraph, list item or table row. A legend at the top explains the prefixes.
+- What the user reads shows the short name at the code: first time per paragraph, list item or table row. A legend at the top explains the prefixes; the eindontwerp has no legend and shows names instead of codes (`bpmn-eindontwerp`).
 - Overviews get a column Naam. In the register the name is in `korte_namen`.
 - A rename is a change with a CHG-ID.
 - "Always reference with IDs" stays. Agent-to-agent communication may use the code only.

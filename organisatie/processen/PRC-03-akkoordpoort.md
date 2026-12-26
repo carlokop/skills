@@ -1,5 +1,5 @@
 # PRC-03 – Akkoord-poort van de project owner
-Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43; start en einde gewijzigd met CHG-042, B-44); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11); Loop 1 zoals doorgevoerd met CHG-087 (B-62); CHG-087 Goedgekeurd (2026-12-22, Carlo) · Versie: 1.0.11
+Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43; start en einde gewijzigd met CHG-042, B-44); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11); Loop 1 zoals doorgevoerd met CHG-087 (B-62); CHG-087 Goedgekeurd (2026-12-22, Carlo); CHG-088 Goedgekeurd op doorlopende go (2026-12-26, Carlo, B-63); Carlo evalueert achteraf · Versie: 1.0.12
 
 **Legenda.** PRC = proces · ACT = stap · G = beslispunt · GOV = akkoordmoment van Carlo · ROL / AGT = rol / agent · ASM = aanname · OPEN = open vraag · FND = bevinding · B = besluit van Carlo · "de poort" = het akkoord waarvoor PRC-03 wordt aangeroepen · eenvoudscheck = SCHRAPPEN, VEREENVOUDIGEN of RECHTVAARDIGEN per bevinding (dev-loop ACT-21.2).
 
@@ -44,10 +44,10 @@ Herbruikbaar subproces, aangeroepen voor:
 | ID | Activiteit | Rol of agent | Input | Resultaat | Vervolg |
 | --- | --- | --- | --- | --- | --- |
 | ACT-03.1 | Document ter goedkeuring indienen | maker | document of pakket | document in de klantrepo; eindbericht met één open vraag per keuze en aanname, met advies | ACT-03.5 |
-| ACT-03.5 | Controle laten uitvoeren | AGT-08 (ROL-02) | paden, open vragen | controleur gestart: AGT-09 voor Socrates, AGT-10 voor Atlas; bij de slice-spec AGT-10 met de spec, het implementatieplan, de open vragen van Atlas en `CONSTRAINTS.md`, met de eenvoudscheck in dezelfde aanroep; rondes en voortgang in de stand | ACT-03.6 |
-| ACT-03.6 | Controle uitvoeren | AGT-09 of AGT-10 (bij GOV-18 AGT-10 met de eenvoudscheck; rol ROL-09, bij GOV-18 ook dev-loop ROL-21) | document, vragen; bij GOV-18 ook `CONSTRAINTS.md` | "volledig gecontroleerd" of bevindingen per document. Bij GOV-18 met `ontwerp-controle`: ook of elk pad dat de spec noemt op de planbranch bestaat, en de eenvoudscheck met de regel "eenvoudscheck: n schrappen, n vereenvoudigen, n te rechtvaardigen; onderengineering: ja of nee"; bevindingen naar AGT-03, een testplanrij naar AGT-31 (Trace); na elke wijziging van de spec opnieuw (CHG-087; tot CHG-087 toetste AGT-03 de items) | G-03.2 |
+| ACT-03.5 | Controle laten uitvoeren | AGT-08 (ROL-02) | paden, open vragen | controleur gestart: AGT-09 voor Socrates, AGT-10 voor Atlas; bij de slice-spec AGT-10 met de spec, het implementatieplan, de open vragen van Atlas en `CONSTRAINTS.md`, met de eenvoudscheck in dezelfde aanroep; bij een pakket met een ontwerppagina eerst een commit van de pagina, haar map `controle/` en de modellen (ACT-02.64; CHG-088); rondes en voortgang in de stand | ACT-03.6 |
+| ACT-03.6 | Controle uitvoeren | AGT-09 of AGT-10 (bij GOV-18 AGT-10 met de eenvoudscheck; rol ROL-09, bij GOV-18 ook dev-loop ROL-21) | document, vragen; bij GOV-18 ook `CONSTRAINTS.md` | "volledig gecontroleerd" of bevindingen per document. AGT-10 maakt een ontwerppagina nooit opnieuw: hij gebruikt de opgeleverde pagina en gaat met git na of ze actueel is; is ze dat niet, dan is dat een bevinding en maakt Atlas haar opnieuw (CHG-088). Bij GOV-18 met `ontwerp-controle`: ook of elk pad dat de spec noemt op de planbranch bestaat, of §11 (Vóór de start) gelijk is aan het plan, en de eenvoudscheck met de regel "eenvoudscheck: n schrappen, n vereenvoudigen, n te rechtvaardigen; onderengineering: ja of nee"; bevindingen naar AGT-03, een testplanrij naar AGT-31 (Trace); na elke wijziging van de spec opnieuw (CHG-087; tot CHG-087 toetste AGT-03 de items) | G-03.2 |
 | ACT-03.7 | Bevindingen verwerken | maker | bevindingen | herzien document en vragen | ACT-03.5 |
-| ACT-03.8 | Vragen aan de project owner stellen | AGT-08 | open vragen, uitslag | vragendialogen van hoogstens 4, aanbevolen optie eerst | ACT-03.2 |
+| ACT-03.8 | Vragen aan de project owner stellen | AGT-08 | open vragen, uitslag | vragendialogen van hoogstens 4, aanbevolen optie eerst; loopt de dev-loop, dan als bericht in de sessie. Een open vraag houdt alleen tegen wat ervan afhangt (CHG-088) | ACT-03.2 |
 | ACT-03.2 | Document beoordelen en besluiten | ROL-01 | vragen | het akkoord van de poort: antwoord per vraag (bij een pakket per document, ASM-26, ASM-37), een vraag of opmerking, of een afwijzing | G-03.4 |
 | ACT-03.4 | Vraag of opmerking van Carlo beantwoorden | maker | vraag of opmerking (ASM-10 – vraag van Carlo is geen afkeuring) | antwoord; zo nodig aangepast document en nieuwe vragen | ACT-03.1 |
 | ACT-03.9 | Antwoorden letterlijk teruggeven | AGT-08 | antwoorden | antwoorden met datum aan de maker; akkoord expliciet gemeld | ACT-03.3 |
@@ -75,6 +75,7 @@ Het akkoord zelf (GOV-10, 11, 12, 15 of 17) is de beslissing van Carlo in ACT-03
 ## Uitzonderingen en loops
 - **Controle-lus:** ACT-03.5 → 03.6 → G-03.2 → G-03.3 → 03.7 → 03.5. Uitgang: na 2 rondes zonder voortgang; bij GOV-18 ook een geweigerde SCHRAPPEN of VEREENVOUDIGEN. Na het besluit (ACT-03.11) begint de telling opnieuw.
 - **Spec gewijzigd (GOV-18):** na elke wijziging van de spec opnieuw ACT-02.64, ACT-02.53 en ACT-03.6 met de eenvoudscheck, ook in de nacontrole; de PR-tekst krijgt de regel uit de laatste run (CHG-087).
+- **Open vraag naast andere bevindingen (CHG-088):** bevindingen die los staan van de open vraag, gaan eerst terug naar de maker (ACT-03.7); daarna stelt de hoofdsessie de vraag. Alleen het werk dat van het antwoord afhangt, wacht. De spec-PR wacht wel op het antwoord.
 - **Nacontrole-lus:** ACT-03.3 → G-03.5 → G-03.6 → ACT-03.12 → 03.14 → G-03.7 → 03.3. Dezelfde uitgang als de controle-lus. Na het besluit van Carlo gaat het verder bij de nacontrole: doorgaan is goedkeuring vastleggen (ACT-03.13), herzien is de verwerking herstellen (ACT-03.3).
 - **Vraag van Carlo:** ACT-03.4 → ACT-03.1. Dit is geen afkeuring en geen ronde.
 - **Nieuwe keuze na de antwoorden:** G-03.5 → ACT-03.1. Dit is geen afkeuring.
@@ -158,6 +159,7 @@ sequenceDiagram
     K-->>H: ACT-03.6 volledig gecontroleerd of bevindingen (K2)
     H->>S: ACT-03.7 bevindingen verwerken (K3)
     Note over S: Document: herzien document en vragen
+    Note over H: bevindingen los van een open vraag gaan eerst terug, de vraag houdt alleen tegen wat ervan afhangt
   end
   opt G-03.3 2 controlerondes zonder voortgang
     H->>C: ACT-03.10 vastgelopen controle voorleggen met opties (K4)
@@ -214,3 +216,4 @@ sequenceDiagram
 | 1.0 (CHG-081) | 2026-12-11 | FND-107 bij de risico's (B-58); kop "K1 t/m K10". Stappen ongewijzigd. Opmerking, niet gewijzigd: ACT-03.6 verwijst voor de toets naar `architect-implementation-plan` r.194; de toets staat nu op r.196. | AGT-02 |
 | 1.0.11 (CHG-082) | 2026-12-15 | "Carlo antwoordt niet": de melding bij openen noemt de open vragen (B-59; de dagstart is vervallen). Stappen ongewijzigd. | AGT-02 |
 | 1.0.11 (CHG-087) | 2026-12-22 | Loop 1 zoals doorgevoerd (B-62): bij GOV-18 (nu: spec-PR mergen) is Atlas de maker en controleert AGT-10 met de eenvoudscheck vóór de spec-PR; de toets van items door Atlas (ASM-83) en GOV-06 vervallen; doel, aanroepen, einde, lanes, ACT-03.5, 03.6, 03.13, 03.14, 03.10, G-03.2, 03.3, 03.7, loops, beide diagrammen, aannames. Alleen weergave van het register. | AGT-02 |
+| 1.0.12 (CHG-088) | 2026-12-26 | Loop 1 volgt dev-loop CHG-227 (B-63, doorlopende go; Carlo evalueert achteraf): atlas-licht maakt een ontwerppagina niet opnieuw en de hoofdsessie legt haar eerst vast (ACT-03.5, 03.6); een open vraag houdt alleen tegen wat ervan afhangt (ACT-03.8, uitzondering, interactiediagram); §11 van de spec gelijk aan het plan (ACT-03.6). | AGT-02 |

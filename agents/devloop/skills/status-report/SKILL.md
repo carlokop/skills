@@ -17,18 +17,20 @@ The main session (AGT-08) writes the messages. The backlog-manager (AGT-32) post
 One line per status change, with a link, in the form of `jira-taakstroom`. No VR, BES, review outcomes or logs.
 
 ## Message after a run (ACT-39.17, in the session)
-Per run: end status and reason; slice-PR link; per review verdict and head, and the CI (flaky check named); fix rounds used; then what waits for whom: product questions, open P2/P3 and design questions, each with your advice, to the owner per profile (`dev-loop-orchestration`). One bundle per run; one screen.
+Per run: end status and reason; every line of `meldingen`; slice-PR link; per review verdict and head, and the CI (flaky check named); fix rounds used; then what waits for whom: product questions, open P2/P3 and design questions, each with your advice, to the owner per profile (`dev-loop-orchestration`). One bundle per run; one screen.
 
 ## Message at Klaar voor merge
 ```
 SL-<slice-id> <titel> staat op Klaar voor merge: <PR-link>
 Code- en securityreview approved op <head>; CI groen. <Open punten: n | Geen open punten.>
+Aanvaarde afwijkingen in tests of checks: <per stuk bestand, wijziging, bron | geen | onbekend>.
 ```
+"geen" only when `aanvaarde_afwijkingen` is there and empty; missing: see `dev-loop-orchestration`, End status.
 
 ## Other messages
 - **Pause for the limit:** "Gepauzeerd: <5-uurs- of weeklimiet> op <p>%. Er start geen run; hervatten zodra de limiet-poort normaal is."
 - **Direct question (GOV-37):** what happened, what was tried, what fails, recommended choice, options (opnieuw, planwijziging, stoppen).
-- **Measurement after each slice** (first real slices: OPEN-240, OPEN-243, OPEN-245, OPEN-256): duration per phase, tokens and duration per AC-group (Trace), peak memory and number of npm processes, CI duration and flaky checks, Sentinel parts and duration per review, fix rounds and vervolgrondes, disruptions.
+- **Measurement after each slice** (first real slices: OPEN-240, OPEN-243, OPEN-256): run `python3 -I ~/.config/devloop/bin/slice-meting.py <runmap> [<runmap> …]` over all runs of the slice (runmap = the folder of the run with `journal.jsonl`: `~/.claude/projects/<project>/*/subagents/workflows/<run-id>/`, also those of earlier sessions); it only reads. Add its line to `.devloop/metingen.md` with the reason of the longest waiting time, and what the script cannot see: tokens, duration per AC-group, peak memory, npm processes, flaky checks, Sentinel parts, disruptions. Report it in one or two sentences.
 
 ## Validation
 Each message fits one screen; nothing in Jira beyond the short line; every question starts "Het gaat om" (`question-pack`).

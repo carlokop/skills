@@ -1,5 +1,5 @@
 # PRC-01 – Nieuwe klant: van opdracht tot ontwerp en sliceplan
-Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11); Loop 1 zoals doorgevoerd met CHG-087 (B-62); CHG-087 Goedgekeurd (2026-12-22, Carlo) · Versie: 1.0.9
+Status: procesniveau Goedgekeurd (2026-11-25, Carlo, B-43); stappen Goedgekeurd (2026-11-25, Carlo, B-44, B-45; model 1.0.11); Loop 1 zoals doorgevoerd met CHG-087 (B-62); CHG-087 Goedgekeurd (2026-12-22, Carlo); CHG-088 Goedgekeurd op doorlopende go (2026-12-26, Carlo, B-63); Carlo evalueert achteraf · Versie: 1.0.10
 
 **Legenda.**
 - **Codes:** PRC = proces · ACT = stap (het nummer zegt niets over de volgorde) · G = beslispunt · GOV = akkoordmoment van Carlo · GS = grill-moment · ROL / AGT = rol / agent · ASM = aanname · OPEN = open vraag · FND = bevinding · B = besluit van Carlo.
@@ -27,7 +27,7 @@ Een opdracht voor een website of applicatie (maatwerk of met een CMS) omzetten i
   - AGT-02 (agent Socrates);
   - AGT-03 (agent Atlas);
   - ROL-09 (controleur) met de lanes AGT-09 (Socrates-licht) en AGT-10 (Atlas-licht). De controle zit in PRC-03 (akkoord-poort van de project owner);
-  - AGT-32 (backlog-manager): epic en slice-taken in Jira na GOV-17 (ACT-02.60; CHG-087).
+  - AGT-32 (backlog-manager): het Jira-project nagaan met Inspect (ACT-01.2; CHG-088), en epic en slice-taken in Jira na GOV-17 (ACT-02.60; CHG-087).
 - **Systemen:** Claude Code, de klantrepo (plan-werkmap op een planbranch; stand en uitbreidingslijst in `<root>/.devloop/`, buiten git; CHG-087), Claude Design (export), en Jira (projectsleutel, B-58; epic en slice-taken, CHG-087).
 - **Overdracht:** elke pijl tussen de lanes van agents loopt via de hoofdsessie (B-38 – overdracht via de hoofdsessie). Het kanaal per overdracht staat in het communicatiemodel (ronde 3).
 
@@ -43,7 +43,7 @@ Een opdracht voor een website of applicatie (maatwerk of met een CMS) omzetten i
   - technisch ontwerp volgens profiel;
   - voorlopig sliceplan;
   - uitbreidingslijst (ASM-96; in de output gezet met CHG-042, B-44; sinds CHG-087 in `<root>/.devloop/`).
-- De documenten komen op main met de spec-PR van slice 1 (PRC-02, ACT-02.69; CHG-087).
+- De documenten komen op de basisbranch (de standaardbranch van origin) met de spec-PR van slice 1 (PRC-02, ACT-02.69; CHG-087).
 
 ## Relatie met andere processen
 - **Roept aan:** PRC-03 (bij GOV-10, GOV-15, GOV-11 en GOV-17), PRC-04 (grill-momenten en vragen), PRC-05 (afkeuring) en PRC-06 (blokkade).
@@ -56,7 +56,7 @@ Een opdracht voor een website of applicatie (maatwerk of met een CMS) omzetten i
 | --- | --- | --- | --- | --- | --- |
 | ACT-01.1 | Opdracht geven | ROL-01 | wens van de klant | opdracht in de hoofdsessie | G-01.7 |
 | ACT-01.52 | Design systeem maken en aanleveren | ROL-01 (ontwerper) | opdracht, huisstijl | design systeem met export in de klantrepo (OPEN-35 – plek van de ontwerp-export) | G-01.8 |
-| ACT-01.2 | Opdracht vastleggen en doorgeven aan de analist | AGT-08 (ROL-02) | opdracht; antwoord van Carlo over het Jira-project | eerst ACT-02.66 (plan-werkmap `plan-SL-1`, vóór de analyse); stand van de keten in `<root>/.devloop/stand-van-de-keten.md`, buiten git (ASM-80 – stand van de keten in bestanden; CHG-087); Socrates gestart, met het absolute pad van de werkmap; Carlo gevraagd naar de sleutel van het Jira-project (K4), met het antwoord in de stand en het project nagelopen (ASM-126 – eigen Jira-project per klant); Socrates wacht er niet op (B-58 – backlog in Jira) | ACT-01.3 |
+| ACT-01.2 | Opdracht vastleggen en doorgeven aan de analist | AGT-08 (ROL-02) | opdracht; antwoord van Carlo over het Jira-project | eerst ACT-02.66 (plan-werkmap `plan-SL-1`, vóór de analyse); stand van de keten in `<root>/.devloop/stand-van-de-keten.md`, buiten git (ASM-80 – stand van de keten in bestanden; CHG-087); Socrates gestart, met het absolute pad van de werkmap; Carlo gevraagd naar de sleutel van het Jira-project (K4), met het antwoord in de stand en het project nagegaan door de backlog-manager (Inspect; ASM-126 – eigen Jira-project per klant); Socrates wacht er niet op (B-58 – backlog in Jira). Zonder antwoord wacht er niets tot G-02.15 | ACT-01.3 |
 | ACT-01.3 | Plan, bedrijf en domein onderzoeken | AGT-02 (ROL-03) | opdracht, design systeem | inzicht en vragen; GS1 via PRC-04 | ACT-01.6 |
 | ACT-01.6 | Analysedocument opstellen | AGT-02 | antwoorden, onderzoek | requirements met juridische keuzes (ASM-81), bedrijfsregels | ACT-01.26 |
 | ACT-01.26 | Visie en projecttype vastleggen | AGT-02 | requirements, antwoorden | visie, projecttype, vorm van de use cases | ACT-01.9 |
@@ -74,7 +74,7 @@ Een opdracht voor een website of applicatie (maatwerk of met een CMS) omzetten i
 | ACT-01.12 | Sequentiediagrammen opstellen bij maatwerk (intern) | AGT-03, bij P3 | use cases, domeinmodel, brieven | sequenties voor de kern, door Atlas zelf (ASM-88 – Atlas genereert diagrammen in de keten) | ACT-01.13 |
 | ACT-01.13 | Klassendiagram opstellen bij maatwerk | AGT-03, bij P3 | domeinmodel, sequenties | klassendiagram met keuzes als vragen | ACT-01.24 |
 | ACT-01.24 | Databaseontwerp kern opstellen bij maatwerk | AGT-03, bij P3 | klassendiagram, sequenties, eisen, ADR's | databasemodel in hetzelfde document | PRC-03 → GOV-11 |
-| ACT-01.16 | Voorlopig sliceplan opstellen | AGT-03 | technisch ontwerp, eisen, paginalijst, visie | slices met UC/AC, technische volgorde en wat elke slice aantoonbaar laat werken; slice 1 | PRC-03 → GOV-17; na akkoord G-02.15, ACT-02.60 en ACT-02.61 (epic en slice-taken in Jira), dan ACT-01.29 (CHG-087) |
+| ACT-01.16 | Voorlopig sliceplan opstellen | AGT-03 | technisch ontwerp, eisen, paginalijst, visie | slices met UC/AC, technische volgorde, precies één epic per slice (kolom epic) en wat elke slice aantoonbaar laat werken; boven circa 4.000 geschatte regels een notitie met een mogelijke snede; slice 1 | PRC-03 → GOV-17; na akkoord G-02.15 (ook: heeft elke slice een epic?), ACT-02.60 en ACT-02.61 (epic en slice-taken in Jira), dan ACT-01.29 (CHG-087) |
 | ACT-01.29 | Later-pagina's op uitbreidingslijst zetten | AGT-08 | paginalijst (later), wensen van Carlo | uitbreidingslijst in `<root>/.devloop/uitbreidingslijst.md`, buiten git (ASM-96 – uitbreidingslijst; dev-loop PRP-290; CHG-087) | einde; PRC-02 voor slice 1 in dezelfde plan-werkmap (G-02.12; ASM-95) |
 
 ## Beslissingen en goedkeuringen
@@ -193,7 +193,7 @@ sequenceDiagram
     Note over H: Document: stand van de keten (.devloop/stand-van-de-keten.md in de root, buiten git)
     H->>C: ACT-01.2 welk Jira-project hoort bij dit project? (K4)
     C-->>H: ACT-01.2 sleutel, Socrates wacht er niet op
-    Note over H: Document: sleutel van het Jira-project in de stand, project nagelopen (ASM-126)
+    Note over H: Document: sleutel van het Jira-project in de stand, project nagegaan door de backlog-manager (Inspect, ASM-126)
   and design systeem
     Note over C: ACT-01.52 design systeem maken, export in docs/design/ (K5)
     Note over C: Document: design systeem, export als vaste versie (docs/design/)
@@ -292,13 +292,13 @@ sequenceDiagram
     C-->>H: GOV-11 afgekeurd, terug naar Atlas, bij P3 alleen dat document (PRC-05)
   end
   Note over A: ACT-01.16 voorlopig sliceplan, leest technisch ontwerp, eisen, paginalijst en visie (K5)
-  Note over A: Document: voorlopig sliceplan met slices, pagina's, UC- en AC-ID's, volgorde, afhankelijkheden en wat de slice aantoonbaar laat werken (docs/architecture/)
+  Note over A: Document: voorlopig sliceplan met slices, pagina's, UC- en AC-ID's, volgorde, afhankelijkheden, één epic per slice en wat de slice aantoonbaar laat werken (docs/architecture/)
   A-->>H: GOV-17 voorlopig sliceplan ter goedkeuring (K2, K5)
   Note over H,K: GOV-17 controle door Atlas-licht (PRC-03)
-  H->>C: GOV-17 vragen over slice 1, volgorde en afhankelijkheden (K4)
+  H->>C: GOV-17 vragen over slice 1, volgorde, afhankelijkheden en epics (K4)
   alt goedgekeurd
     C-->>H: GOV-17 akkoord
-    Note over H: G-02.15, ACT-02.60 backlog-manager maakt epic en slice-taken in Jira (K10), ACT-02.61 één keer teruglezen
+    Note over H: G-02.15, ACT-02.60 backlog-manager maakt epic en slice-taken in Jira en leest ze terug (K10), ACT-02.61 één keer vergelijken met het sliceplan
     Note over H: ACT-01.29 later-pagina's op de uitbreidingslijst (K5), daarna PRC-02 voor slice 1 in plan-SL-1
     Note over H: Document: uitbreidingslijst in .devloop/uitbreidingslijst.md in de root, buiten git (ASM-96)
   else afgekeurd
@@ -325,7 +325,7 @@ sequenceDiagram
 - **Open:**
   - OPEN-35: plek van de ontwerp-export, voorgelegd in ronde 2;
   - OPEN-11: proefrun van de skills.
-- **Bekend risico:** FND-097 (slice 1 twee keer goedgekeurd). De skills van Atlas hebben nog geen vraag of akkoordmoment voor GOV-17; zie PRP-079.
+- **Bekend risico, opgelost:** FND-097 (slice 1 twee keer goedgekeurd). `architect-vertical-slices` stelt sinds CHG-078 de vragen voor GOV-17 (PRP-079).
 
 ## Wijzigingshistorie
 
@@ -344,3 +344,4 @@ sequenceDiagram
 | 1.0 | 2026-11-25 | Model 1.0 Goedgekeurd (Carlo, B-51; CHG-071). De toetssessie met twee lussen (1.0.28) is een uitwerking van CHG-066, gebaseerd op het goedgekeurde tekstdeel (PRC-04 "Toets door Atlas", communicatiemodel §4); diagram (c) van het voorstel toonde haar niet letterlijk. | AGT-02 |
 | 1.0 (CHG-081) | 2026-12-11 | ACT-01.2 vraagt Carlo naar het Jira-project (B-58, voorstel-model-chg081.md); Jira bij de systemen; interactiediagram met de vraag; kop "K1 t/m K10". | AGT-02 |
 | 1.0.9 (CHG-087) | 2026-12-22 | Loop 1 zoals doorgevoerd (B-62): plan-werkmap `plan-SL-1` vóór de analyse (ACT-02.66 vanuit ACT-01.2); na GOV-17 epic en slice-taken in Jira (G-02.15, ACT-02.60 door AGT-32, ACT-02.61), dan ACT-01.29; stand en uitbreidingslijst in `<root>/.devloop/`; einde, lanes, systemen, output, relaties, ACT-01.2, 01.16, 01.29, GOV-17, beide diagrammen, aannames. Alleen weergave van het register. | AGT-02 |
+| 1.0.10 (CHG-088) | 2026-12-26 | Loop 1 volgt dev-loop CHG-225 t/m CHG-227 (B-63, doorlopende go; Carlo evalueert achteraf): Jira-project nagaan met Inspect (ACT-01.2), epic per slice en de notitie boven circa 4.000 regels (ACT-01.16, GOV-17), teruglezen door AGT-32, basisbranch; interactiediagram. De vraag naar het Jira-project blijft bij de opdracht (OPEN-56 beantwoord). | AGT-02 |

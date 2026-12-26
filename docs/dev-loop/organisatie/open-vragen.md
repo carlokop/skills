@@ -1,6 +1,6 @@
 # Besluitenlijst organisatiemodel dev-loop (was: open vragen)
 
-**Status:** Goedgekeurd (2026-12-23, Carlo), versie 0.24: vragen van CHG-226 (H159-H171, B-221) beantwoord, alle volgens het advies; OPEN-271 nieuw en deels beantwoord (onderaan). Versie 0.23: vragen van CHG-225 (H153-H158, B-219) beantwoord, alle volgens het advies; OPEN-267..270 beantwoord (onderaan). Versie 0.22: doorvoer CHG-224: OPEN-266 beantwoord (Atlas), OPEN-258 gesloten, OPEN-255 open (v2-endpoint; vraag 137 gedeeltelijk doorgevoerd), OPEN-267..270 nieuw en open (onderaan). Versie 0.21: vragen van CHG-224 (H128-H146, H148-H152, B-218) beantwoord, alle volgens het advies; H147 vervallen; OPEN-262 beantwoord; OPEN-264 en OPEN-265 beantwoord; OPEN-263 en OPEN-266 open (onderaan). Versie 0.20: vragen van CHG-223 (H106-H110, H121-H127, B-217) beantwoord, alle volgens het advies; na de rooktest (2026-12-22): OPEN-259 en OPEN-261 gesloten, OPEN-262 en OPEN-263 open voor later (onderaan). Versie 0.19: vragen van CHG-221 (H91-H95, B-215) en CHG-222 (H96-H104, B-216) beantwoord, alle volgens het advies; geen open vragen (onderaan). Versie 0.17: vragen van CHG-220b (H65-H90) beantwoord (B-212, B-213; H68 omgedraaid, H86 vervallen, H85 met 180 min; onderaan); H41 bevestigd; eindontwerp 0.17 goedgekeurd (B-214); geen open vragen. Versie 0.15: vragen van CHG-220 (H38-H64) en H37 (nee) beantwoord (B-211). Versie 0.14: vragen van CHG-219 (H1-H36) beantwoord (B-210; H17 afwijkend). Versie 0.11: besluiten bij stap 8 (S8-C1..C9) en vragen van CHG-211 (G1-G8) beantwoord (B-203, onderaan). Versie 0.10: vragen van CHG-210 (E1, E2) en het besluit over de padhook (E3) beantwoord (B-202, onderaan); vraag 33 vervallen. Versie 0.9: F1 beantwoord; C18, C19 en C20 bijgesteld door ADR-007 en CHG-209; vragen van CHG-209 (D1, D2) beantwoord (B-201, onderaan). Versie 0.8: de 37 vragen van voorstel CHG-208 (hier C1..C37) beantwoord volgens het advies (B-200). Versie 0.7 (2026-12-10): Beantwoord door Carlo (ROL-01) op 2026-12-09, in de chat, doorgegeven door de aanroeper: de 40 vragen van versie 0.3 (vraag 4 in twee delen beantwoord, dus 41 rijen), vraag 32-34 (3 rijen) en vraag 35-38 (5 rijen): 49 beantwoorde rijen. Afwijkend van het advies: 4b, 11, 23, 32. Geen open vragen voor dit akkoord; OPEN-206 en OPEN-219 wachten op pakket 2. ASM-210 (GOV-07, 11 en 15 blijven vragen in de sessie) is bevestigd met het akkoord van Carlo op 2026-12-10.
+**Status:** Goedgekeurd (2026-12-26, Carlo), versie 0.26: antwoorden van 2026-12-26 (B-224) onderaan. Daarvoor versie 0.25: vragen van CHG-227 (H172-H176, B-222) beantwoord, alle volgens het advies (onderaan). Daarvoor versie 0.24: vragen van CHG-226 (H159-H171, B-221) beantwoord, alle volgens het advies; OPEN-271 nieuw en deels beantwoord (onderaan). Versie 0.23: vragen van CHG-225 (H153-H158, B-219) beantwoord, alle volgens het advies; OPEN-267..270 beantwoord (onderaan). Versie 0.22: doorvoer CHG-224: OPEN-266 beantwoord (Atlas), OPEN-258 gesloten, OPEN-255 open (v2-endpoint; vraag 137 gedeeltelijk doorgevoerd), OPEN-267..270 nieuw en open (onderaan). Versie 0.21: vragen van CHG-224 (H128-H146, H148-H152, B-218) beantwoord, alle volgens het advies; H147 vervallen; OPEN-262 beantwoord; OPEN-264 en OPEN-265 beantwoord; OPEN-263 en OPEN-266 open (onderaan). Versie 0.20: vragen van CHG-223 (H106-H110, H121-H127, B-217) beantwoord, alle volgens het advies; na de rooktest (2026-12-22): OPEN-259 en OPEN-261 gesloten, OPEN-262 en OPEN-263 open voor later (onderaan). Versie 0.19: vragen van CHG-221 (H91-H95, B-215) en CHG-222 (H96-H104, B-216) beantwoord, alle volgens het advies; geen open vragen (onderaan). Versie 0.17: vragen van CHG-220b (H65-H90) beantwoord (B-212, B-213; H68 omgedraaid, H86 vervallen, H85 met 180 min; onderaan); H41 bevestigd; eindontwerp 0.17 goedgekeurd (B-214); geen open vragen. Versie 0.15: vragen van CHG-220 (H38-H64) en H37 (nee) beantwoord (B-211). Versie 0.14: vragen van CHG-219 (H1-H36) beantwoord (B-210; H17 afwijkend). Versie 0.11: besluiten bij stap 8 (S8-C1..C9) en vragen van CHG-211 (G1-G8) beantwoord (B-203, onderaan). Versie 0.10: vragen van CHG-210 (E1, E2) en het besluit over de padhook (E3) beantwoord (B-202, onderaan); vraag 33 vervallen. Versie 0.9: F1 beantwoord; C18, C19 en C20 bijgesteld door ADR-007 en CHG-209; vragen van CHG-209 (D1, D2) beantwoord (B-201, onderaan). Versie 0.8: de 37 vragen van voorstel CHG-208 (hier C1..C37) beantwoord volgens het advies (B-200). Versie 0.7 (2026-12-10): Beantwoord door Carlo (ROL-01) op 2026-12-09, in de chat, doorgegeven door de aanroeper: de 40 vragen van versie 0.3 (vraag 4 in twee delen beantwoord, dus 41 rijen), vraag 32-34 (3 rijen) en vraag 35-38 (5 rijen): 49 beantwoorde rijen. Afwijkend van het advies: 4b, 11, 23, 32. Geen open vragen voor dit akkoord; OPEN-206 en OPEN-219 wachten op pakket 2. ASM-210 (GOV-07, 11 en 15 blijven vragen in de sessie) is bevestigd met het akkoord van Carlo op 2026-12-10.
 **Legenda:** OPEN open vraag · PRP voorstel · FND bevinding · ASM aanname · CHG wijziging. Nummers volgens de hernummering van vraag 2. De vraagteksten van versie 0.3 staan in de vorige versie van dit bestand (CHG-202); hier staat per vraag de kern.
 
 ## Organisatieanalyse
@@ -419,3 +419,26 @@ Bron: [voorstel-chg-226.md](voorstel-chg-226.md) v1.0 §8; de volledige vraagtek
 | ID | Vraag (kort) | Stand | Wie |
 |---|---|---|---|
 | OPEN-271 | wat meldde de proefsessie letterlijk bij "alleen scripts uit package.json", en heeft asp-facturen een `package.json`? | **deels beantwoord**: `package.json` in de root (voorstel feit 12). Open: de letterlijke melding | hoofdsessie |
+
+## Vragen bij voorstel CHG-227 (B-222, beantwoord 2026-12-26)
+
+Bron: [voorstel-chg-227.md](voorstel-chg-227.md) v1.0 §8; de volledige vraagteksten staan daar. Alle vijf ja, volgens het advies.
+
+| # | Vraag (kort) | Antwoord | Waar |
+|---|---|---|---|
+| H172 | A t/m J in het model, met de grenzen van §3 | ja (advies) | register 0.25, PRC-27, PRC-39 |
+| H173 | een wijziging aan een test of check mag blijven na een letterlijk akkoord van Carlo | ja (advies) | ACT-39.10, ROL-31 |
+| H174 | go op de regel over pakketten in `neo.md` en `neo-diep.md` | ja (advies) | AGT-30, AGT-21 |
+| H175 | go op de regel over 4.000 regels in `atlas.md` | ja (advies) | AGT-03 |
+| H176 | eerste echte slice klein, met Carlo erbij | ja (advies) | doorvoerlijst, deel CHG-227 stap 4 |
+
+## Antwoorden van 2026-12-26 (B-224)
+
+| ID | Antwoord |
+|---|---|
+| OPEN-242 | versie bevestigd (v0.1.5 of nieuwer); gedrag bij een time-out nog te meten |
+| OPEN-243 | CONCURRENCY 5 staat aan; meten in de eerste echte slice |
+| OPEN-252, OPEN-254 | uitgesteld tot er een tweede developer is |
+| OPEN-263 | 0,015, ingesteld |
+| ASM-278 | een slice die op Carlo wacht telt voorlopig mee in het maximum van 3 |
+| PR 106 (asp-facturen) | lokale Sentinel-review achteraf van `c66f4957..1f280b8c`: ja; **uitgevoerd** (2026-12-26), geen P0/P1, 6 P2, 4 P3 |

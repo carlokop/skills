@@ -171,7 +171,7 @@ sequenceDiagram
     H->>S: ACT-04.58 antwoorden letterlijk terug (K3)
     Note over S: ACT-04.5 antwoorden beoordelen, ACT-04.51 rondes zonder voortgang tellen (niet bij Carlo), ACT-04.6 volgende ronde als er open punten zijn
     Note over S: Document: lopend contextverslag, na elke ronde bijgewerkt (contextverslag.md, ASM-124)
-    Note over H: Document: rondes zonder voortgang in de stand (docs/stand-van-de-keten.md)
+    Note over H: Document: rondes zonder voortgang in de stand (.devloop/stand-van-de-keten.md in de root, buiten git)
   end
   alt G-04.2 geen open punten meer
     Note over S: ACT-04.55 contextverslag afronden (K5)
@@ -222,3 +222,4 @@ sequenceDiagram
 | 1.0 (CHG-081) | 2026-12-11 | Alleen de kop "K1 t/m K10" (nieuw kanaal K10 Jira, B-58). | AGT-02 |
 | 1.0.29 (CHG-082) | 2026-12-15 | "Met Carlo": de melding bij openen noemt de open vragen (B-59; de dagstart is vervallen). Stappen ongewijzigd. | AGT-02 |
 | 1.0.29 (CHG-087) | 2026-12-22 | Loop 1 zoals doorgevoerd (B-62): de hoofdsessie is vrager aan Atlas over een werkpakket tijdens ACT-02.53 (was ACT-02.11, vervallen); het contextverslag staat tijdens een doorloop in `<werkmap>/.devloop/` (ACT-04.55). Alleen weergave van het register. | AGT-02 |
+| 1.0.29 (CHG-088) | 2026-12-26 | Interactiediagram: plek van de stand volgens CHG-087 (B-63). Stappen ongewijzigd. | AGT-02 |

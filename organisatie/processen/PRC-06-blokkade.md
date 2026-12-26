@@ -85,7 +85,7 @@ sequenceDiagram
   S-->>H: ACT-06.1 status geblokkeerd, met reden, wat nodig is en van wie (K2)
   alt G-06.3 eerste melding en G-06.2 de hoofdsessie lost het op
     Note over H: ACT-06.4 blokkade in de stand, oplossen of de eigenaar van de oplossing starten
-    Note over H: Document: blokkade met reden, eigenaar en eerste of tweede melding in de stand (docs/stand-van-de-keten.md)
+    Note over H: Document: blokkade met reden, eigenaar en eerste of tweede melding in de stand (.devloop/stand-van-de-keten.md in de root, buiten git)
     H->>S: ACT-06.6 geblokkeerde agent hervatten met de oplossing (K3)
   else tweede melding, of niet op te lossen
     H->>C: ACT-06.5 blokkade escaleren (K4)
@@ -110,3 +110,4 @@ sequenceDiagram
 | 1.0 | 2026-11-25 | Model 1.0 Goedgekeurd (Carlo, B-51; CHG-071). | AGT-02 |
 | 1.0 (CHG-081) | 2026-12-11 | Alleen de kop "K1 t/m K10" (nieuw kanaal K10 Jira, B-58). Stappen ongewijzigd: een onbereikbaar Jira laat de doorloop wachten in PRC-02 (B-58, vraag 8 keuze 1). | AGT-02 |
 | 1.0.10 (CHG-082) | 2026-12-15 | "Carlo antwoordt niet": de melding bij openen noemt de blokkade (B-59; de dagstart is vervallen). Stappen ongewijzigd. | AGT-02 |
+| 1.0.10 (CHG-088) | 2026-12-26 | Interactiediagram: plek van de stand volgens CHG-087 (B-63). Stappen ongewijzigd. | AGT-02 |

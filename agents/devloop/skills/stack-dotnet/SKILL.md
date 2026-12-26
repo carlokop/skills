@@ -57,7 +57,7 @@ Use the project's commands (scripts, `CONSTRAINTS.md`). None: `dotnet build --no
 - A performance claim without a measurement is a guess; report it as such.
 
 **Dependencies and safety**
-- No new NuGet package without approval (risk trigger 4). Install nothing yourself (no `dotnet add package`, no `dotnet tool install`): the loop installs the approved `pakketten` in your worktree; the builder commits the changed project files and lockfile. Trace needs a test package not in `pakketten`: stop and report (GOV-38).
+- No new NuGet package without approval (risk trigger 4). Install nothing yourself (no `dotnet add package`, no `dotnet tool install`). The approved packages are in §11 of the slice spec; the human installed and committed them, with manifest and lockfile, before the run. You need a package that is not in §11: stop and report (GOV-38).
 - No secrets in code, tests or log output; do not read `.env`.
 - Refactoring does not change behaviour: do not mix structure and behaviour in one task.
 

@@ -34,7 +34,7 @@ Atlas also keeps `STATUS.md` for his own documents. On a difference the stand wi
 Do this first, before other work:
 
 1. **Read the stand** in `<root>/.devloop/`. Missing: create it with the six sections.
-2. **Melding bij openen.** Report in at most one screen what waits on the user: open questions (also waiting Loop 1 questions), akkoorden, escalations, blockades, a doorloop waiting on Jira, an epic whose slice tasks are all picked up, and a planbranch on origin that is not on `origin/<basisbranch>` (after `git fetch origin`, as in `regie`). For that planbranch the user chooses: wait (recommended), merge it himself, or delete. Also name a local planbranch the user chose to keep ("Planbranch en opruimen") and a merged planbranch still on origin; for the latter the user chooses before the next `maak-plan` whether it goes. Whether all slice tasks of an epic are picked up is not in the stand: have the backlog-manager read the epic's slice tasks (Read in `devloop:jira-taakstroom`). In plain words, from the stand and that read.
+2. **Melding bij openen.** Report in at most one screen what waits on the user: open questions (also waiting Loop 1 questions), akkoorden, escalations, blockades, a doorloop waiting on Jira, an epic whose slice tasks are all picked up, and a planbranch on origin that is not on `origin/<basisbranch>` (after `git fetch origin`, as in `regie`). For that planbranch the user chooses: wait (recommended), merge it himself, or delete. Also name a local planbranch the user chose to keep ("Planbranch en opruimen") and a merged planbranch still on origin; for the latter the user chooses before the next `maak-plan` whether it goes. Whether all slice tasks of an epic are picked up is not in the stand: have the backlog-manager read the epic's slice tasks (Read in `devloop:jira-taakstroom`). In plain words, from the stand and that read. If the doorloop in the stand waits for the merge of its spec-PR, read its state first (`gh pr view <n> --json state`): `MERGED`: finish it now ("Planbranch en opruimen"); `OPEN`: restart the background loop (`regie`, "De spec-PR", point 6).
 3. **A doorloop waiting on Jira**: retry that step: the Jira project (ACT-02.59), the epic and slice tasks, or the read-back check.
 
 You start no new doorloop here. Done when the stand is read, the notice given and a waiting Jira step retried.
@@ -63,7 +63,7 @@ Done when every later-page and every user wens is on the list.
 
 ## Na het akkoord op het sliceplan: Jira
 
-Is there a usable Jira project in the stand (key known; types, statuses and links per `devloop:jira-taakstroom`)? No: ask the user directly for the key and record it in the stand; have the backlog-manager run Inspect (`devloop:jira-taakstroom`). An answer without usable project counts as an attempt; after 2 attempts the user gets the options project aanpassen, ander project or doorloop stoppen.
+With a new client you ask for the Jira project already at the opdracht (ACT-01.2) and let the backlog-manager run Inspect, so that a missing status is known in time; no answer holds up nothing before this point. Now: is there a usable Jira project in the stand (key known; types, statuses and links per `devloop:jira-taakstroom`)? No: ask the user directly for the key and record it in the stand; have the backlog-manager run Inspect (`devloop:jira-taakstroom`). An answer without usable project counts as an attempt; after 2 attempts the user gets the options project aanpassen, ander project or doorloop stoppen.
 
 **Epic per slice.** Before Create check that every slice has an epic in the sliceplan (column "epic"). Column or an epic missing: Atlas adds it as a change of the approved sliceplan (route planwijziging in `regie`, one question to the user); Create waits for that. You never choose epics yourself.
 
@@ -91,7 +91,7 @@ A check fails:
 After 2 rounds, or if (3) fails a second time for the same slice, put it to the user. Done when all checks pass; then atlas-licht checks the spec (`regie`).
 
 ### 2. Planbranch en opruimen
-You commit in the werkmap (ACT-02.64) and open the spec-PR as in `regie`. After the merge of the spec-PR (GOV-31): update the uitbreidingslijst and the stand (ACT-02.17), then clean up the werkmap with `worktree-lifecycle opruim --repo <root> --pad <werkmap> --archief <dir>` (ACT-02.67; `regie`, "Opruimen").
+You commit in the werkmap (ACT-02.64) and open the spec-PR as in `regie`. Notice the merge with the background loop from `regie` ("De spec-PR", point 6). After the merge of the spec-PR (GOV-31), without waiting for a message from the user: update the uitbreidingslijst and the stand (ACT-02.17), then clean up the werkmap with `worktree-lifecycle opruim --repo <root> --pad <werkmap> --archief <dir>` (ACT-02.67; `regie`, "Opruimen").
 
 After every cleanup of a plan-werkmap (here, after the PR with only approved documents, and on "niets" without approved documents) the planbranch: `git fetch origin`, then `git merge-base --is-ancestor <planbranch> origin/<basisbranch>`.
 - Exit 0: `git branch -D <planbranch>`. `-D`, not `-d`: `-d` tests against the main worktree, which can lag behind `origin/<basisbranch>`; this check replaces that test.

@@ -19,7 +19,7 @@ Keep these Dutch terms verbatim in skills and output; do not translate them:
 | poortblok | fixed range of ports per worktree |
 | lopend-merkteken | marker of a running gate run, installation or review-poll in `.devloop/lopend/` |
 | M1..M5 | fixed moments with one order to the backlog-manager |
-| groottegrens | at most 10 werkpakketten per slice; no line limit |
+| groottegrens | at most 10 werkpakketten per slice; no line limit and no maximum number of review parts |
 | voorgangerstest, FAIL-VOORGANGER | test of a task against the real code of its predecessor; its outcome when the predecessor deviates from its own plan |
 | DoD van de feature | feature criteria `<slice>-F<n>` in the epic |
 | snelle set, volledige set | gate sets after each merge / at feature closing |
@@ -30,6 +30,7 @@ Keep these Dutch terms verbatim in skills and output; do not translate them:
 | stilstand | nothing can run without Carlo |
 | akkoord | approval by Carlo |
 | werkpakket | work package in Atlas' implementation plan |
+| plakblok | commands with literal values that the human pastes and runs himself |
 | paginabrief | page brief (Socrates) |
 | Het gaat om | fixed opening of every question to Carlo |
 | wacht op antwoorden | status of a final report that awaits answers |
