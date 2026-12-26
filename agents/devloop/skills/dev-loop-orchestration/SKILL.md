@@ -75,6 +75,21 @@ An answer that touches code or spec, or a run that waited, gives a vervolgrun on
 - **Pause or limit:** start no run; a running run finishes its step or is stopped from the session. `limiet-poort` checks at run start only.
 - **Emergency stop:** stop the runs and background commands you started.
 
+## Doorlopen without the human (night)
+Only when the human asks for it ("laat vannacht doorlopen") and names the slices and their order. That request is the start (GOV-32) of exactly those slices; record it (`decision-log`). It approves nothing else.
+
+**Before he leaves:** do the start check of all named slices at once, one bundle. Say which slices cannot start tonight: open question, package not committed, or a predecessor he still has to merge.
+
+**While he is away:**
+- Ask nothing in a dialog and end no turn with only a question while a named slice can still go on: a dialog holds up the whole night. Write each question with your advice as `open (wacht)`.
+- Settle yourself only what these skills already leave to you, Atlas or Socrates: `question-pack` steps 1, 2 and the marked assumption of step 4; "code terug" of Atlas → vervolgrun with `herstel`; `REVIEW_ONVOLLEDIG` with `limit` → vervolgrun; an interrupted run → resume once. The limits on vervolgrondes and fix rounds stay.
+- `limiet-poort` not normal: wait for `resets_at` with one background command (`sleep <seconds until resets_at + 120>`), then read `stand` again.
+- Everything that is the human's waits for the morning: merge, product choice, package, accepted change to a test or check, open P2/P3, screen, security risk, GOV-37, spec change. Never take silence as an answer. A refused permission: write it down, look for no other way.
+- A slice that waits or is blocked: Jira status and stand as usual, leave its work folder and PR as they are, and take the next named slice through XS1, XS3 and XS4. Every run that ends is handled at once; the read loop for a merge runs in the background.
+- Nothing can go on any more: stop and write the morning message.
+
+**In the morning,** one message (`status-report`): per slice the end status, PR link and what waits, then one bundle, most blocking first. On his answers continue at once.
+
 ## After the merge (ACT-39.21)
 A human merges (GOV-42); you notice it with the read loop of `pr-lifecycle` and continue without being asked: the cleanup of `pr-lifecycle` (work folder, port block, local branch), AGT-32 sets the task Done, you add the measurement (`status-report`) and report the stand. A stopped slice: same cleanup, task To Do with the reason.
 

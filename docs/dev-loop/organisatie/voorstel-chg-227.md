@@ -34,6 +34,8 @@ De meeste winst zit dus in het wachten tussen de stappen, minder in het bouwen z
 
 Daarbij kwam uit de controles: `vervolg.herstel`. Wil jij of Atlas na een run nog iets gewijzigd hebben, dan voert Neo-diep dat eerst uit en volgt daarna de volledige controle.
 
+**K, toegevoegd op 2026-12-26 na de vraag van Carlo ("dit moet 's nachts doorlopen"); nog geen akkoord op de tekst:** `dev-loop-orchestration`, sectie "Doorlopen without the human", en één zin in `question-pack`. Carlo noemt 's avonds de slices en de volgorde. Wacht een slice op hem, dan gaat de hoofdsessie door met de volgende genoemde slice; alle vragen komen 's ochtends in één bundel. Geen ruimere rechten en geen besluit dat van Carlo is. Een slice die op een merge van Carlo wacht, start 's nachts niet. Niet getest in een echte nacht.
+
 **Nieuwe hulpmiddelen:** `afzwak-feiten.py` (G) en `slice-meting.py` (J). Beide lezen alleen.
 
 ## 3. Wat gelijk blijft
