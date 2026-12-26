@@ -88,12 +88,12 @@ Volgt op Loop 1 (ACT-21.1: spec, epic en slice-taken; model 1.0 PRC-02). Vervang
 - Wachten op Sentinel: de uitkomst komt als marker in de PR en kan uren duren; GitHub is daarvoor het overzicht (👀, startmarker, uitkomstmarker); in Jira staat de slice tot het einde van de run In Progress (vraag 57). Per review: na de startmarker de verwachte duur + 15 min (vraag 75); van verzoek tot startmarker hoogstens 180 min (vraag 85); 👀-grens 5 min blijft (ASM-290). Een verzoek achter een zeer grote review kan de rijgrens voorbijlopen en gaat dan naar GOV-37.
 - Volgorde: de workflow bewaakt code → security (vraag 64, 68); Sentinel voert elke aanvraag los uit.
 - Slice-PR bij falen: blijft open; alleen "stoppen" (GOV-37) sluit hem.
-- Grootte: geen regelgrens en geen maximum aantal delen (B-212 vraag 65); de grens van 10 werkpakketten (CHG-218) blijft tot de eerste echte slice (vraag 69). Technisch blijven tot de doorvoer: maxParts op de NAS, MAX_PARTS_HARD = 24 en de startcontrole van 180 min in Sentinel (vervallen bij de doorvoer, vraag 87), wachtgrens 180 min (PRP-260).
+- Grootte: geen regelgrens en geen maximum aantal delen (B-212 vraag 65); de grens van 10 werkpakketten (CHG-218) blijft tot de eerste echte slice (vraag 69). De vaste grens van 24 delen en de startcontrole van 180 min zijn weg in Sentinel v0.1.6 (vraag 87); de grens van 180 min tot de startmarker blijft (vraag 85).
 - Vervolgrondes: hoogstens 3 per slice, dan GOV-37; elke vervolgrun gaat langs XS3, zet de taak op In Progress en doet de preflight.
 - Onderbreking: hervatten met `resumeFromRunId` (bewezen); na OOM of crash niet bewezen (OPEN-247); de Jira-taak blijft In Progress tot een mens hem terugzet.
 - Reviews: er is geen aparte reviewgrens en geen limiet per slice; een slice in de reviewfase telt mee in het maximum slices per machine, behalve als hij alleen wacht (XS3, ASM-278, vraag 76). Sentinel doet hoogstens 5 jobs tegelijk (CONCURRENCY 5, proef OPEN-243), de rest wacht in zijn rij. Per slice code- en daarna securityreview. Verwachte duur van een review: hoogstens 5 min setup + 10 min range bij security + (ceil(K/3) + 1 als K > 1) × 12 min: 75 minuten bij 10 delen, 123 bij 24. Daarom telt de wachttijd vanaf de startmarker en is er een eigen rijgrens van 180 min (PRP-257, vraag 75, 85).
 - Zware processen: geheugenregel en gate-lock per machine (ASM-279); geen npm-lock (vraag 37 nee); de eerste echte slice meet geheugenpiek en npm-processen (OPEN-240).
-- Voorwaarde vóór de eerste echte slice-run: OPEN-242 (Carlo bevestigt Sentinel v0.1.5 op de NAS). Volgorde van inzet: eerst één slice alleen (OPEN-240), dan 2 tegelijk (OPEN-244), dan tot 3 per machine.
+- Sentinel v0.1.6 draait op de NAS (B-224, CHG-228). Volgorde van inzet: eerst één slice alleen (OPEN-240), dan 2 tegelijk (OPEN-244), dan tot 3 per machine.
 - Sneller, zelfde grenzen (CHG-227, B-222): `vervolg.herstel` geeft Neo-diep een herstelopdracht van een mens of Atlas vóór de volledige controle; dat telt niet als fixronde. Open P2/P3 en aanvaarde afwijkingen blijven bekend over een vervolgrun.
 - Doorlopen in de nacht (CHG-227 K, B-223): Carlo noemt vooraf de slices en de volgorde, hoogstens 3 (XS3). Wacht een slice op hem, dan gaat de hoofdsessie door met de volgende genoemde slice; vragen komen in één ochtendbundel. Geen besluit van Carlo wordt overgenomen.
 - Meting per slice (CHG-227): `slice-meting.py` maakt de meetregel per slice, zodat zichtbaar is waar de tijd heen ging.
@@ -264,7 +264,7 @@ flowchart TB
 ```
 
 ## Aannames en open vragen
-ASM-226, ASM-233, ASM-250, ASM-255, ASM-277, ASM-278, ASM-279, ASM-281, ASM-283..290, ASM-292 (te meten), ASM-293 (te testen); ASM-282 afgewezen; ASM-291 vervallen. Open: OPEN-240, OPEN-242, OPEN-243, OPEN-244, OPEN-245, OPEN-246, OPEN-247, OPEN-249, OPEN-252..257; OPEN-239 besloten (B-212). Bevindingen FND-282..315 in `bevindingen.md`.
+ASM-226, ASM-233, ASM-250, ASM-255, ASM-277, ASM-278, ASM-279, ASM-281, ASM-283..290, ASM-292 (te meten), ASM-293 (te testen); ASM-282 afgewezen; ASM-291 vervallen. Open: OPEN-240 en 242 (deels), OPEN-243, 244, 245, 247, 249, 255, 256 (deels), 257; uitgesteld OPEN-252, 254; beantwoord OPEN-246, 253; OPEN-239 besloten (B-212). Bevindingen FND-282..315 in `bevindingen.md`.
 
 ## Wijzigingshistorie
 | Versie | Datum | Wijziging | Door |

@@ -1,6 +1,6 @@
 # slice-meting
 
-**Status: CONCEPT, niet geïnstalleerd.** Meet waar de tijd van een slice blijft, uit de runs van `slice-build`.
+**Status: in gebruik sinds 2026-12-26** als `~/.config/devloop/bin/slice-meting.py`. Meet waar de tijd van een slice blijft, uit de runs van `slice-build`.
 
 Python 3, alleen standaardbibliotheek, alleen lezen: `python3 -I slice-meting.py <runmap> [...]`
 

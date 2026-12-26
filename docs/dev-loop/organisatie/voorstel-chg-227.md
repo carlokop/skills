@@ -1,6 +1,6 @@
 # Voorstel CHG-227 – De dev-loop sneller, met dezelfde grenzen
 
-Status: **Goedgekeurd (2026-12-26, Carlo, B-222: vraag 172-176 alle ja), nog niet in gebruik** · Versie: 1.0 · Datum: 2026-12-26 · Door: hoofdsessie (AGT-08)
+Status: **Goedgekeurd (2026-12-26, Carlo, B-222: vraag 172-176 alle ja), in gebruik sinds 2026-12-26** · Versie: 1.0 · Datum: 2026-12-26 · Door: hoofdsessie (AGT-08)
 
 | | |
 | --- | --- |

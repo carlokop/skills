@@ -22,7 +22,7 @@ Van een gemergde slice-spec en een toegewezen slice-taak in Jira tot de merge va
 
 ## Huidige situatie (as-is)
 - Slice-build is op één slice beproefd (SL-1 in carlokop/test-slice): 31 agentruns, 1 u 35 min, één slice-PR, beide reviews approved, CI groen, gemerged door Carlo; vier stops op de omgeving. *Feit (proef-fase5.md).*
-- `slice-build.js` staat in staging en byte-gelijk in `~/.claude/workflows/`; regel `Workflow(slice-build)` staat in `~/.claude/settings.json`. Het script vraagt code- en securityreview nu nog tegelijk aan (r.163-166); dat wordt na elkaar (doorvoer). *Feit.*
+- `slice-build.js` (CHG-227) staat in staging en byte-gelijk in `~/.claude/workflows/`; regel `Workflow(slice-build)` staat in `~/.claude/settings.json`. Het script vraagt eerst de codereview en daarna de securityreview aan, na een groene CI. *Feit.*
 - Sentinel v0.1.5 is gemerged in master; Carlo bevestigde op 2026-12-26 dat de NAS v0.1.5 of nieuwer draait met CONCURRENCY 5 (B-224). *Feit en besluit.*
 - De limiet-poort (CHG-214) is geïnstalleerd; hij ziet een slice-run als één aanroep. *Feit; ASM-281.*
 
@@ -41,7 +41,7 @@ Van een gemergde slice-spec en een toegewezen slice-taak in Jira tot de merge va
 **Mate van automatisering:** één slice-run per start van de toegewezen mens; binnen de run automatisch tot een stop of "klaar". **Altijd bij een mens:** GOV-31, 32, 37, 42, 43, 45, 46, 47, 48 (solo Carlo; team per rol); nooit automatisch: een run starten zonder start, mergen, plan of design system wijzigen, releasen, dependency buiten budget, hoger model dan goedgekeurd.
 
 ## Processen
-Zie [overzichten/proces-catalogus.md](overzichten/proces-catalogus.md). Geldend: PRC-21 (m01, gewijzigd), PRC-25 (m05, gewijzigd), PRC-27 ([processen/PRC-27](processen/PRC-27-vragenstroom.md) 0.9), PRC-29 (m09) en **PRC-39** ([processen/PRC-39](processen/PRC-39-slice-build.md) 1.4). Vervallen (CHG-219): PRC-30..36; PRC-37 en PRC-38 vóór de doorvoer. Eerder vervangen: PRC-22, 23, 24, 26, 28 (CHG-208).
+Zie [overzichten/proces-catalogus.md](overzichten/proces-catalogus.md). Geldend: PRC-21 (m01, gewijzigd), PRC-25 (m05, gewijzigd), PRC-27 ([processen/PRC-27](processen/PRC-27-vragenstroom.md) 1.0), PRC-29 (m09) en **PRC-39** ([processen/PRC-39](processen/PRC-39-slice-build.md) 1.5). Vervallen (CHG-219): PRC-30..36; PRC-37 en PRC-38 vóór de doorvoer. Eerder vervangen: PRC-22, 23, 24, 26, 28 (CHG-208).
 
 ## Rollen en agents
 
@@ -68,7 +68,7 @@ Zie [overzichten/proces-catalogus.md](overzichten/proces-catalogus.md). Geldend:
 Bevoegdheden in het kort: een mens merget (Carlo of een developer), nooit een agent, zonder harde eisen; alleen de product owner beslist over plan, design system, scherm, release en open securityrisico's. Geen rebase of force. Atlas beslist alleen "code terug naar het goedgekeurde ontwerp".
 
 ## Systemen
-Claude Code (Workflow-tool; hoofdworktree blijft op main) · Jira (planning, toewijzing, status per slice; korte regels; geen logs) · git (per slice `slice/SL-n` en `.worktrees/SL-n-feature`) · GitHub en CI (spec-PR, slice-PR, cloud-Sentinel met CONCURRENCY 5) · `.devloop/` per machine (gate-logs, `besluiten.md`, `jira.json` per developer) · eigen server. Werkmiddelen: slice-build, limiet-poort, gate-runner, review-poll, worktree-lifecycle.
+Claude Code (Workflow-tool; hoofdworktree blijft op de basisbranch) · Jira (planning, toewijzing, status per slice; korte regels; geen logs) · git (per slice `slice/<slice-id>` en `.worktrees/<key>-feature`) · GitHub en CI (spec-PR, slice-PR, cloud-Sentinel met CONCURRENCY 5) · `.devloop/` per machine (gate-logs, `besluiten.md`, `jira.json` per developer) · eigen server. Werkmiddelen: slice-build, limiet-poort, gate-runner, review-poll, worktree-lifecycle, afzwak-feiten, slice-meting.
 
 ## Overdrachten
 
@@ -84,15 +84,15 @@ Claude Code (Workflow-tool; hoofdworktree blijft op main) · Jira (planning, toe
 | AGT-08 | toegewezen mens of product owner | bundel vragen met advies | ACT-27.3, GOV-45 |
 
 ## Wat Carlo moet weten
-- **Loop 1 is doorgevoerd (CHG-224).** Commits A 8e3002c, A2 03eb5ee, B 3777b73, C 4efd0e0, D d1ab9df; plugins bijgewerkt (atlas en socrates 0.4.0, neo 0.3.0, devloop 0.6.0, trace 0.2.0). Eindontwerp 0.22 (weergave, geen nieuw akkoord, B-218 vraag 132) en model 1.0 CHG-087 (B-218 vraag 134). Open: rooktest in een nieuwe sessie, OPEN-255 (v2-endpoint vóór 2027-03-01), OPEN-263 (skilllijstbudget). OPEN-267..270 (Jira bij een leeg project, issuetype bij Create, signaal "niets te doen", lokale planbranch) zijn beantwoord in CHG-225 (B-219). Instelling van Carlo: alleen merge commits per klantrepo (B-218 vraag 152); ADR-011 staat nog op "voorgesteld" tot jij hem verandert.
-- **CHG-226 (B-221):** doorvoer stap 1 t/m 5 met go (2026-12-23): register 0.24, devloop 0.6.2, socrates 0.4.2, atlas 0.4.1 (`atlas.md` r.46), slice-build in staging. Daarna door jou: plugins en slice-build installeren (stap 6), de allowlist van asp-facturen (stap 7), de epics in het sliceplan (stap 9) en de eerste bouwrun op F2 (stap 10). Open: OPEN-271 (letterlijke melding van de proefsessie), ASM-324 (statusnamen per account), ASM-325 (origin/HEAD in de clone).
+- **Loop 1 is doorgevoerd (CHG-224).** Commits A 8e3002c, A2 03eb5ee, B 3777b73, C 4efd0e0, D d1ab9df; plugins bijgewerkt (atlas en socrates 0.4.0, neo 0.3.0, devloop 0.6.0, trace 0.2.0). Eindontwerp 0.22 (weergave, geen nieuw akkoord, B-218 vraag 132) en model 1.0 CHG-087 (B-218 vraag 134). Open: rooktest in een nieuwe sessie, OPEN-255 (v2-endpoint vóór 2027-03-01). OPEN-267..270 (Jira bij een leeg project, issuetype bij Create, signaal "niets te doen", lokale planbranch) zijn beantwoord in CHG-225 (B-219). Instelling van Carlo: alleen merge commits per klantrepo (B-218 vraag 152); ADR-011 is geaccepteerd op je doorlopende go (B-225); bevestig dat bij de evaluatie.
+- **CHG-226 (B-221):** doorvoer stap 1 t/m 5 met go (2026-12-23): register 0.24, devloop 0.6.2, socrates 0.4.2, atlas 0.4.1 (`atlas.md` r.46), slice-build in staging. Stap 6, 7, 8 en 10 zijn ook gedaan. Open: de epics in het sliceplan van asp-facturen (stap 9, niet nagegaan). Open: OPEN-271 (letterlijke melding van de proefsessie), ASM-324 (statusnamen per account), ASM-325 (origin/HEAD in de clone).
 - **CHG-227 (B-222, B-223):** A t/m K zijn in gebruik sinds 2026-12-26. Nu door jou: een kleine eerste slice waar je bij bent, in een nieuwe sessie. Asp-facturen heeft nog een kopie van de oude versie (`.devloop/slice-build-run.js`); start daarom op naam. Niet getest: echte GitHub, CI, Sentinel en Jira.
-- **Volgende stap:** de rooktest (voorstel-chg-224.md §5 punt 6) in een nieuwe sessie. Wat nog open staat in de delen CHG-222..219 (o.a. werkmiddelen, ADR's, Loop 2-teksten) volgt apart.
+- **Volgende stap:** de eerste kleine slice met de nieuwe versie. De aparte rooktest van CHG-224 (voorstel §5 punt 6) is niet als gedaan vastgelegd. Wat verder open staat, staat in de doorvoerlijst.
 - **CHG-221 bij de doorvoer:** een bestaande spec zonder kolom Aanpak (zoals die van de proef) wordt na de doorvoer van slice-build geblokkeerd en krijgt de kolom via een nieuwe spec-PR; de extra kosten van Neo-diep zijn vooraf niet te schatten (OPEN-257 meet per werkpakket).
-- **Vraag 65 bij de doorvoer:** "geen maximum aantal delen" geldt technisch pas als Sentinel zijn vaste grens van 24 delen en de startcontrole van 180 minuten kwijt is (vraag 87).
+- **Vraag 65 bij de doorvoer:** "geen maximum aantal delen" geldt nu ook technisch: Sentinel v0.1.6 heeft die grenzen niet meer (vraag 87).
 - **Vóór de eerste echte slice-run:** Sentinel v0.1.5 of nieuwer op de NAS is bevestigd (B-224).
-- **CONCURRENCY:** zet Sentinel op 5; daarna is de eerste echte run met reviews de proef (OPEN-243).
+- **CONCURRENCY:** staat op 5 (B-224); gebruik en tokens meten in de volgende slices (OPEN-243).
 - **Eerste echte slice-run = proef:** tijd, tokens, geheugenpiek, aantal gelijktijdige npm-processen (OPEN-240) en, bij de reviews, tokenverbruik, time-out en `incomplete` (OPEN-243). Daarna 2 slices tegelijk (OPEN-244), dan tot 3 per machine.
-- **In te richten door jou:** Jira-statussen en koppeltype tussen epics (OPEN-253), ALLOWED_USERS en repo-rechten per developer (OPEN-252), merge-rechten op GitHub (OPEN-254).
-- **Doorvoer:** skills en plugins doorgevoerd (d8c6123; Engels in 2089e9c, 756b5d7, 9243ba5, 6e04196; Loop 1 in 8e3002c, 03eb5ee, 3777b73, 4efd0e0, d1ab9df). `morpheus.md`, `neo-licht.md` en `simplicity-guard.md` zijn verwijderd; `atlas.md`, `backlog-manager.md`, `neo.md` en `trace.md` §0 aangepast. Nog niet: werkmiddelen, overige ADR's en Loop 2-teksten (delen CHG-219..222 en latere voorstellen, FND-331).
-- **Restrisico's:** geen npm-lock (FND-299, eerst meten); zelfcontrole van de workflow is geen onafhankelijke controle (FND-294); hervatten na een OOM is niet bewezen (OPEN-247); de toewijzing in Jira is niet atomair (ASM-287); alle reviews draaien op jouw abonnement (FND-305); een zeer grote slice kost veel tokens en tijd en kan op de wachtgrens lopen (FND-312); het script start de reviews nu nog tegelijk en kent geen CI-fixronde (FND-307, FND-308).
+- **Rechten per developer:** ALLOWED_USERS, repo- en mergerechten (OPEN-252, OPEN-254) wachten op een tweede developer. Jira is ingericht voor asp-facturen (OPEN-253).
+- **Doorvoer:** skills en plugins doorgevoerd (d8c6123; Engels in 2089e9c, 756b5d7, 9243ba5, 6e04196; Loop 1 in 8e3002c, 03eb5ee, 3777b73, 4efd0e0, d1ab9df). `morpheus.md`, `neo-licht.md` en `simplicity-guard.md` zijn verwijderd; `atlas.md`, `backlog-manager.md`, `neo.md` en `trace.md` §0 aangepast. Werkmiddelen en ADR's ook, op de punten in de doorvoerlijst na. Nog niet: oude taakbegrippen in Loop 2-teksten (FND-331).
+- **Restrisico's:** geen npm-lock (FND-299, eerst meten); zelfcontrole van de workflow is geen onafhankelijke controle (FND-294); hervatten na een OOM is niet bewezen (OPEN-247); de toewijzing in Jira is niet atomair (ASM-287); alle reviews draaien op jouw abonnement (FND-305); een zeer grote slice kost veel tokens en tijd en kan op de wachtgrens lopen (FND-312).

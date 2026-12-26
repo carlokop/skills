@@ -100,7 +100,7 @@ A human merges (GOV-42); you notice it with the read loop of `pr-lifecycle` and 
 `.devloop/` in the hoofdworktree, outside git, Dutch, never overwritten: `besluiten.md` (you; `decision-log`), `metingen.md` (you, one line per slice after the merge; `status-report`), `<slice-id>-gates/` (gate-runner), `lopend/`, `omgeving/`, `poortblokken.json`, `limiet-poort/` (tools, never edit), `jira.json` (AGT-32, per machine and developer), `stand-van-de-keten.md` and `uitbreidingslijst.md` (you, Loop 1). Never a secret in a message, report, Jira or PR text.
 
 ## Before the first real run
-OPEN-242: the human confirms Sentinel v0.1.5 on the NAS. Then the first slice alone (OPEN-240), then 2 at a time (OPEN-244), then up to 3. Measure and report after each slice (`status-report`).
+Sentinel v0.1.6 runs on the NAS (B-224). With a new version of slice-build: the first slice alone (OPEN-240), then 2 at a time (OPEN-244), then up to 3. Measure and report after each slice (`status-report`).
 
 ## Boundaries
 - **No agent merges.** No `gh pr merge`, no approve, no push to the basisbranch, no release, no rebase, no force push, no refspec to another branch. Only a human merges.

@@ -412,8 +412,10 @@ var OPEN=[
 ["OPEN-271, ASM-320, 322, 324, 325","Kleine feiten uit de proeven met Jira en git; te bevestigen bij een nieuw project of een tweede developer."],
 ["FND-282, FND-294","Workflow-agents hebben geen agentdefinitie; zelfcontrole van de workflow is geen onafhankelijke controle: onafhankelijk zijn CI en Sentinel."],
 ["FND-284, FND-290, FND-299","Geen geheugenbewaking tijdens een run; de limiet-poort ziet de agents binnen een run waarschijnlijk niet; geen lock op npm-processen van Neo en Trace."],
+["FND-312","Een run wacht zelf op Sentinel en houdt zijn plek bezet; de uitzondering in het maximum van 3 (vraag 76) komt zo nooit voor."],
+["Kleine punten in werkmiddelen","args.allowlist is niet verplicht (PRP-252, FND-288); worktree-lifecycle heeft geen eigen test met slice/."],
 ["Later","Vervolgrun na een nieuwe spec-PR (PRP-288); kleine tweede plan-werkmap (PRP-287); oude taakbegrippen in Loop 2-teksten (FND-331). Instellingen van Carlo per klantrepo: alleen merge commits (PRP-292) en gemergde branches automatisch verwijderen."],
-["Opgelost (CHG-228)","FND-283, 287, 292, 307, 308, 309, 310, 311, 312, 314 en 315 zitten in slice-build, review-poll of Sentinel v0.1.6. OPEN-246 beantwoord: push, slice-PR en reviewverzoeken werken in auto mode; gh run rerun wordt voor agents geweigerd. OPEN-253 beantwoord voor asp-facturen. OPEN-263: skilllijstbudget op 0,015."],
+["Opgelost (CHG-228)","FND-283, 285, 286, 287, 292, 307 t/m 311, 314 en 315 zitten in slice-build, review-poll of Sentinel v0.1.6. OPEN-246 beantwoord: push, slice-PR en reviewverzoeken werken in auto mode; gh run rerun wordt voor agents geweigerd. OPEN-253 beantwoord voor asp-facturen. OPEN-263: skilllijstbudget op 0,015."],
 ["Vervallen (CHG-219)","PRC-30..38; GOV-38 in de loop; GOV-49; AGT-33; CAP-89, 90; taak-merge en pause-and-stop in de loop; Jira voor logboek, vragen en hersteltaken; D23."],
 ["Vervallen (CHG-222)","AGT-20 Neo-licht, AGT-22 Morpheus met ROL-20, AGT-23 simplicity-guard; skills task-allocation, task-brief, review-triage, simplicity-review. Alle bestanden zijn verwijderd. Neo-diep blijft."]];
 var st={uc:"PRC-39",cur:0,visited:{},arr:{},status:true,allLoops:false,demo:true,timer:null,demoDone:{},flash:null};

@@ -1,6 +1,6 @@
 # afzwak-feiten
 
-**Status: concept, niet geïnstalleerd.** Hoort later in `~/.config/devloop/bin/afzwak-feiten.py`. Verzamelt voor de guard van `slice-build` wat een bouw aan tests, checks en pakketten heeft gewijzigd. Het keurt niets goed en niets af.
+**Status: in gebruik sinds 2026-12-26** als `~/.config/devloop/bin/afzwak-feiten.py`. Verzamelt voor de guard van `slice-build` wat een bouw aan tests, checks en pakketten heeft gewijzigd. Het keurt niets goed en niets af.
 
 Python 3, alleen standaardbibliotheek, alleen lezen (git via subprocess, geen netwerk).
 
