@@ -117,7 +117,7 @@ Geen agentdefinitie: het hoofdgesprek met de skill `socrates:regie` (B-30). Alle
 | Skill | Beschikbaar | Vereist | Optioneel | Nog te valideren |
 | --- | --- | --- | --- | --- |
 | `regie` | hoe de skill in de hoofdsessie komt, staat niet in de feiten (OPEN-45) | ja (ACT-01.2, 01.8, 02.64, 02.66, 02.67, 02.69, PRC-03 t/m PRC-06) | | |
-| `backlog-regie` | in de plugin socrates (fase 1) | ja (ACT-01.2, 01.29, 02.1, 02.17, 02.53, 02.59, 02.61, 02.66, 02.67, 07.4 melding bij openen; ACT-02.11 en 02.54 vervallen met CHG-087) | | Jira-koppeling (OPEN-55); wanneer vragen naar het Jira-project (OPEN-56) |
+| `backlog-regie` | in de plugin socrates (fase 1) | ja (ACT-01.2, 01.29, 02.1, 02.17, 02.53, 02.59, 02.61, 02.66, 02.67, 07.4 melding bij openen; ACT-02.11 en 02.54 vervallen met CHG-087) | | Jira-koppeling (OPEN-55) |
 
 Ontbrekend: geen sinds CHG-087 (`backlog-regie` herschreven in dev-loop CHG-224, 8e3002c; status bestaat). Tot CHG-087: de Jira-stappen in `backlog-regie` (status uitbreiden sinds CHG-081, B-58; doorvoeren samen met de dev-loop), en sinds CHG-082 (B-59): weekmoment, cron-taak, inhaalcheck en dagstart eruit, de melding bij openen, de statussen en het koppeltype van ASM-126, de aanleiding van PRC-02 (ASM-129). De skill bestaat sinds fase 1 (PRP-077). De Paperclip-skills in `skills/` dekten dit werk voor Dr. Evil, zaten in geen plugin en waren niet tool-neutraal (FND-094); ze zijn weggehaald na B-55.
 

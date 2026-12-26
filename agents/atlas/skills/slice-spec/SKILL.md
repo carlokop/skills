@@ -22,7 +22,7 @@ You own the fixed form. Take content from approved documents: Socrates's ACs, Tr
 The sliceplan (the slice and its UC and AC IDs); approved use cases with ACs; Trace's testplan per AC; your implementatieplan with the werkpakketten; the bouwcontract with version; the paginabrieven of the UI werkpakketten; the conventiebestand and `CONSTRAINTS.md`. For a change also the valid spec and the decision.
 
 ## Output
-`docs/slices/<slice-id>.md` at the project's document location; give the path in your final message. The hoofdsessie commits, does her fixed checks, then atlas-licht checks the spec with the eenvoudscheck; the hoofdsessie opens the spec-PR from the planbranch with all documents the doorloop made or changed. After the merge the spec is on main; only then can the slice be built.
+`docs/slices/<slice-id>.md` at the project's document location; give the path in your final message. The hoofdsessie commits, does her fixed checks, then atlas-licht checks the spec with the eenvoudscheck; the hoofdsessie opens the spec-PR from the planbranch with all documents the doorloop made or changed. After the merge the spec is on the basisbranch; only then can the slice be built.
 
 ## Template (fixed form)
 

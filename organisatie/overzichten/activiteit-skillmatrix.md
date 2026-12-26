@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- |
 | ACT-01.1 | Opdracht geven | ROL-01 | CAP-16 | n.v.t. (mens) |
 | ACT-01.52 | Design systeem maken en aanleveren | ROL-01 | CAP-25 | n.v.t. (mens) |
-| ACT-01.2 | Opdracht vastleggen en doorgeven aan de analist | AGT-08 | CAP-01, 36, 37 | `regie` b, `backlog-regie` b (Jira-project vragen, B-58, zie OPEN-56; plan-werkmap via ACT-02.66, CHG-087), `jira-taakstroom` d (Inspect door AGT-32; CHG-088) |
+| ACT-01.2 | Opdracht vastleggen en doorgeven aan de analist | AGT-08 | CAP-01, 36, 37 | `regie` b, `backlog-regie` b (Jira-project vragen, B-58; plan-werkmap via ACT-02.66, CHG-087), `jira-taakstroom` d (Inspect door AGT-32; CHG-088) |
 | ACT-01.3 | Plan, bedrijf en domein onderzoeken | AGT-02 | CAP-02, 17 | `requirements-analysis` b, `domain-analysis` b, `vragen-en-akkoordrondes` b, `grilling` o, `idea-refine` o |
 | ACT-01.6 | Analysedocument opstellen | AGT-02 | CAP-02 | `requirements-analysis` b (PRP-078 doorgevoerd, CHG-076), `domain-analysis` b, `domain-modeling` o, `spec-driven-development` o |
 | ACT-01.26 | Visie en projecttype vastleggen | AGT-02 | CAP-02 | `requirements-analysis` b, `architectuurprofielen` b, `idea-refine` o |

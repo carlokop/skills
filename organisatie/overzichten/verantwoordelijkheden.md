@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062: GOV-06, 11, 15, 17); ACT-04.4 met de eigenaar van het document als uitvoerder (CHG-070, goedgekeurd in B-51); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): ACT-01.2 (C), ACT-02.59 t/m 02.61, GOV-18, beslisser bij G-02.15 en G-02.16, R = AGT-08 nu 31 stappen; CHG-082 (B-59): PRC-07 is de melding bij openen (ACT-07.1 t/m 07.3 en G-07.1 t/m 07.3 vervallen), R = AGT-08 nu 28 stappen, ACT-02.9 skillstatus; CHG-087 (B-62, Goedgekeurd 2026-12-22): PRC-02 "spec per slice" met ACT-02.63, 02.64, 02.66 t/m 02.69, ACT-02.11 en 02.54 vervallen, ACT-02.60 door AGT-32, GOV-06 opgegaan in GOV-18 (merge van de spec-PR), bij GOV-18 maker AGT-03 en controleur AGT-10 met de eenvoudscheck (ASM-83 vervallen), R = AGT-08 nu 29 stappen; CHG-088 (B-63; Goedgekeurd op doorlopende go (2026-12-26, Carlo, B-63); Carlo evalueert achteraf): ACT-01.2, 02.59, 02.67, GOV-17, GOV-18, §5; aantal stappen gelijk |
+| Model | 1.0, versie 1.0.19, ronde 3 (rollen- en skillmodel) Goedgekeurd (2026-11-25, Carlo, B-46, B-47, B-48); in 1.0.22 administratief gecorrigeerd na de feitencontrole van Atlas (CHG-062: GOV-06, 11, 15, 17); ACT-04.4 met de eigenaar van het document als uitvoerder (CHG-070, goedgekeurd in B-51); model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51); CHG-081 (B-58): ACT-01.2 (C), ACT-02.59 t/m 02.61, GOV-18, beslisser bij G-02.15 en G-02.16, R = AGT-08 nu 31 stappen; CHG-082 (B-59): PRC-07 is de melding bij openen (ACT-07.1 t/m 07.3 en G-07.1 t/m 07.3 vervallen), R = AGT-08 nu 28 stappen, ACT-02.9 skillstatus; CHG-087 (B-62, Goedgekeurd 2026-12-22): PRC-02 "spec per slice" met ACT-02.63, 02.64, 02.66 t/m 02.69, ACT-02.11 en 02.54 vervallen, ACT-02.60 door AGT-32, GOV-06 opgegaan in GOV-18 (merge van de spec-PR), bij GOV-18 maker AGT-03 en controleur AGT-10 met de eenvoudscheck (ASM-83 vervallen), R = AGT-08 nu 29 stappen; CHG-088 (B-63; Goedgekeurd op doorlopende go (2026-12-26, Carlo, B-63); Carlo evalueert achteraf): ACT-01.2, 02.59, 02.67, 07.4, GOV-17, GOV-18, §4, §5; de controleur per stap zonder "nog zonder criteria" (FND-090 en FND-091 opgelost); aantal stappen gelijk |
 | Afgeleid uit | `register.yaml` (`raci`, `beslissingen`, `goedkeuringen`, `goedkeuringen_uitwerking`, `rollen`, `agents`) |
 | Datum | 2026-11-25 |
 
@@ -30,22 +30,22 @@ Dit is de enige plek met de echte R en A per stap. De velden `uitvoerder` en `ro
 | ACT-01.2 opdracht vastleggen en doorgeven | AGT-08 | ROL-02 | — | — | ROL-01 (Jira-project, B-58), AGT-32 (Inspect, CHG-088) | ROL-03 |
 | ACT-01.3 onderzoeken | AGT-02 | ROL-03 | — | AGT-09 in PRC-03 | ROL-01 (GS1) | AGT-08 |
 | ACT-01.6 analysedocument | AGT-02 | ROL-03 | ROL-01 (GOV-10) | AGT-09 in PRC-03 | — | AGT-08 |
-| ACT-01.26 visie en projecttype | AGT-02 | ROL-03 | ROL-01 (GOV-10) | AGT-09 in PRC-03, nog zonder criteria (FND-090) | — | AGT-08 |
+| ACT-01.26 visie en projecttype | AGT-02 | ROL-03 | ROL-01 (GOV-10) | AGT-09 in PRC-03 met `requirements-validation` | — | AGT-08 |
 | ACT-01.9 use cases | AGT-02 | ROL-03 | ROL-01 (GOV-10) | AGT-09 in PRC-03; toets AGT-03 | ROL-01 (GS2) | AGT-08 |
-| ACT-01.27 paginalijst en brieven | AGT-02 | ROL-03 | ROL-01 (GOV-10) | AGT-09 in PRC-03, nog zonder criteria (FND-090); toets AGT-03 | — | AGT-08 |
+| ACT-01.27 paginalijst en brieven | AGT-02 | ROL-03 | ROL-01 (GOV-10) | AGT-09 in PRC-03 met `requirements-validation`; toets AGT-03 | — | AGT-08 |
 | ACT-01.23 toetsen | AGT-03 | ROL-04 | ROL-04 (G-01.4); ROL-03 (welk document) | — (de toets is een tweede lezer) | ROL-03 (GS3) | AGT-08 |
 | ACT-01.54 kern markeren | AGT-02 | ROL-03 | ROL-01 (GOV-10) | AGT-09 in PRC-03 | — | AGT-08 |
 | ACT-01.8 architectuur en ontwerp laten starten | AGT-08 | ROL-02 | — | — | — | ROL-01, ROL-04 |
-| ACT-01.11 architectuurkeuze | AGT-03 | ROL-04 | ROL-01 (GOV-15) | AGT-10 in PRC-03, nog zonder criteria (FND-091) | ROL-01 (GS4) | AGT-08 |
+| ACT-01.11 architectuurkeuze | AGT-03 | ROL-04 | ROL-01 (GOV-15) | AGT-10 in PRC-03 met `ontwerp-controle` | ROL-01 (GS4) | AGT-08 |
 | ACT-01.28 ontwerpen | ROL-01 | ROL-01 | ROL-01 | — (ASM-28) | ROL-03 | AGT-08 |
-| ACT-01.58 brieven afstemmen | AGT-02 | ROL-03 | ROL-01 (GOV-15) | AGT-09 in PRC-03 (FND-090) | ROL-01 | AGT-08 |
-| ACT-01.60 P1 contentmodel | AGT-03 | ROL-04 | ROL-01 (GOV-11) | AGT-10 in PRC-03 (FND-091) | — | AGT-08 |
-| ACT-01.59 P2 componentontwerp | AGT-03 | ROL-04 | ROL-01 (GOV-11) | AGT-10 in PRC-03 (FND-091) | — | AGT-08 |
+| ACT-01.58 brieven afstemmen | AGT-02 | ROL-03 | ROL-01 (GOV-15) | AGT-09 in PRC-03 met `requirements-validation` | ROL-01 | AGT-08 |
+| ACT-01.60 P1 contentmodel | AGT-03 | ROL-04 | ROL-01 (GOV-11) | AGT-10 in PRC-03 met `ontwerp-controle` | — | AGT-08 |
+| ACT-01.59 P2 componentontwerp | AGT-03 | ROL-04 | ROL-01 (GOV-11) | AGT-10 in PRC-03 met `ontwerp-controle` | — | AGT-08 |
 | ACT-01.10 P3 domeinmodel (intern) | AGT-03 | ROL-04 | — (keuzes gaan mee in GOV-11) | AGT-10 in PRC-03 bij GOV-11 (FND-044) | — | AGT-08 |
 | ACT-01.12 P3 sequenties (intern) | AGT-03 | ROL-04 | — | AGT-10 in PRC-03 bij GOV-11 | — | AGT-08 |
 | ACT-01.13 P3 klassendiagram | AGT-03 | ROL-04 | ROL-01 (GOV-11) | AGT-10 in PRC-03 | — | AGT-08 |
 | ACT-01.24 P3 database | AGT-03 | ROL-04 | ROL-01 (GOV-11) | AGT-10 in PRC-03 | — | AGT-08 |
-| ACT-01.16 voorlopig sliceplan | AGT-03 | ROL-04 | ROL-01 (GOV-17) | AGT-10 in PRC-03 (FND-091) | — | AGT-08 |
+| ACT-01.16 voorlopig sliceplan | AGT-03 | ROL-04 | ROL-01 (GOV-17) | AGT-10 in PRC-03 met `ontwerp-controle` | — | AGT-08 |
 | ACT-01.29 uitbreidingslijst | AGT-08 | ROL-02 | ROL-01 (volgorde, ASM-96) | — (bewust, ASM-39) | — | ROL-01 |
 
 ### PRC-02 spec per slice (tot CHG-087: backlog vullen per slice)
@@ -57,18 +57,18 @@ Dit is de enige plek met de echte R en A per stap. De velden `uitvoerder` en `ro
 | ACT-02.2 volgende slice of wens kiezen | ROL-01 | ROL-01 | ROL-01 (GOV-07) | — | — | AGT-08 |
 | ACT-02.3 eisen van de wens | AGT-02 | ROL-03 | ROL-01 (GOV-10) | AGT-09 in PRC-03 | ROL-01 (GS9) | AGT-08 |
 | ACT-02.12 use cases van de wens | AGT-02 | ROL-03 | ROL-01 (GOV-10) | AGT-09 in PRC-03; toets AGT-03 | ROL-01 (GS10) | AGT-08 |
-| ACT-02.15 ontwerpbehoefte en brieven | AGT-02 | ROL-03 | ROL-01 (GOV-10) | AGT-09 in PRC-03 (FND-090); toets AGT-03 | — | AGT-08 |
+| ACT-02.15 ontwerpbehoefte en brieven | AGT-02 | ROL-03 | ROL-01 (GOV-10) | AGT-09 in PRC-03 met `requirements-validation`; toets AGT-03 | — | AGT-08 |
 | ACT-02.13 wens toetsen | AGT-03 | ROL-04 | ROL-04 (G-02.5); ROL-03 (welk document) | — (de toets is een tweede lezer) | ROL-03 (GS11) | AGT-08 |
 | ACT-02.16 pagina's ontwerpen | ROL-01 | ROL-01 | ROL-01 | — (ASM-28) | ROL-03 | AGT-08 |
-| ACT-02.56 brieven afstemmen | AGT-02 | ROL-03 | ROL-01 (GOV-15) | AGT-09 in PRC-03 (FND-090) | ROL-01 | AGT-08 |
-| ACT-02.5 wens in slices | AGT-03 | ROL-04 | ROL-01 (GOV-17) | AGT-10 in PRC-03 (FND-091) | — | AGT-08 |
+| ACT-02.56 brieven afstemmen | AGT-02 | ROL-03 | ROL-01 (GOV-15) | AGT-09 in PRC-03 met `requirements-validation` | ROL-01 | AGT-08 |
+| ACT-02.5 wens in slices | AGT-03 | ROL-04 | ROL-01 (GOV-17) | AGT-10 in PRC-03 met `ontwerp-controle` | — | AGT-08 |
 | ACT-02.6 globaal ontwerp bijwerken | AGT-03 | ROL-04 | ROL-01 (GOV-15, GOV-11 of GOV-17) | AGT-10 in PRC-03 | ROL-01 (GS14, alleen bij een andere architectuur of profiel) | AGT-08 |
 | ACT-02.55 ontwerpbesluit (ADR) | AGT-03 | ROL-04 | ROL-01 (pakket in PRC-03) | AGT-10 in PRC-03 | — | AGT-08 |
-| ACT-02.7 ontwerp per slice | AGT-03 | ROL-04 | ROL-01 (GOV-18, bij een voorwaarde; tot CHG-087 GOV-06) | AGT-10 in PRC-03 (FND-091) | — | AGT-08 |
+| ACT-02.7 ontwerp per slice | AGT-03 | ROL-04 | ROL-01 (GOV-18, bij een voorwaarde; tot CHG-087 GOV-06) | AGT-10 in PRC-03 met `ontwerp-controle` | — | AGT-08 |
 | ACT-02.8 bouwcontract | AGT-03 | ROL-04 | ROL-01 (GOV-18; tot CHG-087 GOV-06) | AGT-10 in PRC-03 (herleidbaarheid); geldigheid en revisie bij Atlas (ASM-57) | — | AGT-08 |
 | ACT-02.58 leesbare versie opnieuw | AGT-03 | ROL-04 | ROL-04 (G-02.14) | AGT-10 in ACT-03.6 bij GOV-18 (tot CHG-087 bij GOV-06) | — | AGT-08 |
-| ACT-02.57 conventiebestand, kwaliteitslat en regelbestanden | AGT-03 | ROL-04 | — (geen akkoord: PRC-02 en GOV-06, zie §4; sinds CHG-087 gaan ze mee in de spec-PR ter informatie) | AGT-10, lichte controle na PRP-074 (nu "geen aparte controleur") | — | AGT-08 |
-| ACT-02.9 implementatieplan | AGT-03 | ROL-04 | ROL-01 (GOV-18, bij een voorwaarde; tot CHG-087 GOV-06) | AGT-10 in PRC-03 (FND-091) | — | AGT-08 |
+| ACT-02.57 conventiebestand, kwaliteitslat en regelbestanden | AGT-03 | ROL-04 | — (geen akkoord: PRC-02 en GOV-06, zie §4; sinds CHG-087 gaan ze mee in de spec-PR ter informatie) | AGT-10, lichte controle met `ontwerp-controle` | — | AGT-08 |
+| ACT-02.9 implementatieplan | AGT-03 | ROL-04 | ROL-01 (GOV-18, bij een voorwaarde; tot CHG-087 GOV-06) | AGT-10 in PRC-03 met `ontwerp-controle` | — | AGT-08 |
 | ACT-02.63 testplan deel A | AGT-31 | ROL-28 (dev-loop) | — | AGT-10 in ACT-03.6 (met de spec) | — | AGT-08 |
 | ACT-02.68 slice-spec samenstellen | AGT-03 | ROL-04 | ROL-01 (GOV-18) | AGT-10 in ACT-03.6 (met de eenvoudscheck) | AGT-02, AGT-31 | AGT-08 |
 | ACT-02.64 plan-werkmap vastleggen (commit) | AGT-08 (git) | ROL-02 | — | — | — | — |
@@ -145,7 +145,7 @@ Vervallen met CHG-087 (naslag): ACT-02.11 backlog-items maken (concept) en ACT-0
 
 | ACT | R | A | Beslisser | Controleur | C | I |
 | --- | --- | --- | --- | --- | --- | --- |
-| ACT-07.4 melding bij openen | AGT-08 | ROL-02 | — | — | — | ROL-01 |
+| ACT-07.4 melding bij openen | AGT-08 | ROL-02 | — | — | AGT-32 (Read van een epic, CHG-088) | ROL-01 |
 
 Vervallen met B-59: ACT-07.1 (weekmoment), ACT-07.2 (cron-taak controleren), ACT-07.3 (gemist weekmoment melden).
 
@@ -185,9 +185,9 @@ Regel: de controleur is nooit de uitvoerder (`bpmn-rollen-en-skillmodel` stap 6;
 
 | Wat | Uitvoerder | Controleur | Stand |
 | --- | --- | --- | --- |
-| Analysepakket en brieven | AGT-02 | AGT-09, toets AGT-03 | onafhankelijk; de criteria voor visie, paginalijst en brieven ontbreken (FND-090, PRP-073) |
-| Richting, technisch ontwerp, sliceplan, ontwerp per slice, plan, contract | AGT-03 | AGT-10 | onafhankelijk; de criteria ontbreken buiten r.22 (FND-091, PRP-074, goedgekeurd in B-46). Restrisico, bewust gekozen (B-46, vraag 13): bij de architectuurkeuze en het bouwcontract beoordeelt de controleur niet of de keuze de beste is (FND-103) |
-| Conventiebestand (na CHG-056 ook kwaliteitslat en regelbestanden) | AGT-03 | geen (`architect-conventions` r.36); na PRP-074 (punt e) AGT-10, licht | pas onafhankelijk na PRP-074. Geen eigen akkoord: in het goedgekeurde PRC-02 gaat ACT-02.57 naar ACT-02.9 zonder GOV, en GOV-06 dekt volgens zijn opmerking in het register het contract, met ontwerp per slice en plan bij een voorwaarde, niet het conventiebestand |
+| Analysepakket en brieven | AGT-02 | AGT-09, toets AGT-03 | onafhankelijk; de criteria voor visie, paginalijst en brieven staan in `requirements-validation` (FND-090 opgelost, PRP-073 doorgevoerd) |
+| Richting, technisch ontwerp, sliceplan, ontwerp per slice, plan, contract | AGT-03 | AGT-10 | onafhankelijk; de criteria per document staan in `ontwerp-controle` (FND-091 opgelost, PRP-074 doorgevoerd). Restrisico, bewust gekozen (B-46, vraag 13): bij de architectuurkeuze en het bouwcontract beoordeelt de controleur niet of de keuze de beste is (FND-103) |
+| Conventiebestand (na CHG-056 ook kwaliteitslat en regelbestanden) | AGT-03 | AGT-10, licht (`ontwerp-controle`; `architect-conventions` r.37) | onafhankelijk sinds PRP-074 (CHG-078). Geen eigen akkoord: in het goedgekeurde PRC-02 gaat ACT-02.57 naar ACT-02.9 zonder GOV, en GOV-06 dekt volgens zijn opmerking in het register het contract, met ontwerp per slice en plan bij een voorwaarde, niet het conventiebestand |
 | Domeinmodel en sequenties (intern) | AGT-03 | AGT-10, mee bij GOV-11 | onafhankelijk; diagrammen in de keten maakt Atlas zelf (ASM-88) |
 | Slice-spec (CHG-087; tot CHG-087: backlog-items van AGT-08, getoetst door AGT-03, ASM-83) | AGT-03, testplan deel A van AGT-31 | AGT-10 met de eenvoudscheck | onafhankelijk |
 | Epic en slice-taken in Jira (CHG-087) | AGT-32 | AGT-08 (vergelijkt de teruglezing één keer met het sliceplan, ACT-02.61) | onafhankelijk, mechanisch (ASM-110) |
@@ -208,12 +208,12 @@ Elke stap is nagelopen op de acht punten van `bpmn-rollen-en-skillmodel` stap 7.
 | --- | --- | --- |
 | Geen geschikte uitvoerder | — | — |
 | Agent zonder afgebakende verantwoordelijkheid | — (elke agent heeft een rol: ROL-02, ROL-03, ROL-04, ROL-09) | — |
-| Ontbrekende skill | Sinds CHG-088: alleen ACT-04.3 en 04.4 (`requirements-clarification`, uitbreiden sinds CHG-083); ACT-01.2: `backlog-regie` vraagt de Jira-sleutel pas na het sliceplan (OPEN-56). Opgelost met CHG-088: ACT-03.6 en 03.14 bij AGT-10 (`ontwerp-controle`). Opgelost met CHG-087 (dev-loop CHG-219..224): `backlog-regie`, `regelbestanden-en-kwaliteitslat` en `architect-implementation-plan`. Tot CHG-087: ACT-01.29, 02.1, 02.11, 02.17, 02.53, 02.54, 07.4 (`backlog-regie`; 07.1 t/m 07.3 vervallen met B-59); ACT-02.57, en bij bijwerken ACT-02.6 en 02.7 (`regelbestanden-en-kwaliteitslat`, B-47); ACT-02.7, 02.9, 03.6 en 03.14 (`architect-implementation-plan`) | FND-094, FND-091, FND-104 |
+| Ontbrekende skill | Sinds CHG-088: alleen ACT-04.3 en 04.4 (`requirements-clarification`, uitbreiden sinds CHG-083). Opgelost met CHG-088: ACT-03.6 en 03.14 bij AGT-10 (`ontwerp-controle`). Opgelost met CHG-087 (dev-loop CHG-219..224): `backlog-regie`, `regelbestanden-en-kwaliteitslat` en `architect-implementation-plan`. Tot CHG-087: ACT-01.29, 02.1, 02.11, 02.17, 02.53, 02.54, 07.4 (`backlog-regie`; 07.1 t/m 07.3 vervallen met B-59); ACT-02.57, en bij bijwerken ACT-02.6 en 02.7 (`regelbestanden-en-kwaliteitslat`, B-47); ACT-02.7, 02.9, 03.6 en 03.14 (`architect-implementation-plan`) | FND-094, FND-091, FND-104 |
 | Skill die meer agents gebruiken | `kort`, `vragen-en-akkoordrondes`, `architectuurprofielen`, `documenten-bijwerken`, `overdracht` in twee kopieën, die samen worden bijgewerkt (PRP-083, B-47) | FND-100 |
 | Onnodige overlap | ACT-02.53 controle 3 (revisie) doet ook de bouwer (`architect-api-contracts` r.43); bewust dubbel (ASM-52) | — |
 | Afhankelijkheid van één agent | alle stappen met R = AGT-08 (29 stappen sinds CHG-087; 28 sinds CHG-082 plus de makerstappen bij GOV-18; 31 tot CHG-082); alle stappen met R = AGT-03 na de analyse | FND-096, FND-018 |
-| Onvoldoende verificatie | ACT-01.26, 01.27, 01.58, 02.15, 02.56 (geen criteria bij AGT-09); ACT-01.11, 01.16, 01.59, 01.60, 02.5, 02.7, 02.8, 02.9, 02.57 en een wijzigingsverzoek van Atlas in ACT-04.4 (geen criteria bij AGT-10); ACT-03.12 t/m 03.14 (nacontrole in geen skill); alle skills: werking niet getest (OPEN-11); skills uit een andere plugin: onbekend of de agent ze kan laden (OPEN-33) | FND-090, FND-091, FND-099 |
-| Conflicterende verantwoordelijkheden | ACT-02.60 en 02.68: de skills noemen het specbestand verschillend (FND-108, OPEN-57; CHG-088). (Tot CHG-087; ACT-02.11 en de toets bij GOV-18 zijn vervallen) ACT-02.11 en 03.6 bij GOV-18: `regie` verbiedt backlog-items (FND-088); ACT-01.16 en 02.8: slice 1 in twee akkoorden (FND-097); ACT-03.6 bij GOV-18: toets alleen op verzoek (FND-098); ACT-01.11, 01.12, 01.13, 02.6, 02.7 en 02.9: skills botsen met het model of met `atlas.md` (FND-101); ACT-02.57: de regelbestanden liggen buiten de grens van Atlas (FND-104, PRP-084). Opgelost: ACT-02.11, de hoofdsessie mag Atlas nu vragen stellen over de werkpakketten (ASM-109, CHG-052 doorgevoerd, B-46) | FND-088, FND-097, FND-098, FND-101, FND-104, FND-108 |
+| Onvoldoende verificatie | alle skills: werking niet getest (OPEN-11); skills uit een andere plugin: onbekend of de agent ze kan laden (OPEN-33). Opgelost, nagegaan in CHG-088: de criteria bij AGT-09 (`requirements-validation`, ACT-01.26, 01.27, 01.58, 02.15, 02.56), de criteria bij AGT-10 (`ontwerp-controle`, ACT-01.11, 01.16, 01.59, 01.60, 02.5, 02.7, 02.8, 02.9, 02.57 en een wijzigingsverzoek van Atlas in ACT-04.4) en de nacontrole (beide skills, ACT-03.12 t/m 03.14) | — (FND-090, FND-091 en FND-099 opgelost) |
+| Conflicterende verantwoordelijkheden | (Tot CHG-087; ACT-02.11 en de toets bij GOV-18 zijn vervallen) ACT-02.11 en 03.6 bij GOV-18: `regie` verbiedt backlog-items (FND-088); ACT-01.16 en 02.8: slice 1 in twee akkoorden (FND-097); ACT-03.6 bij GOV-18: toets alleen op verzoek (FND-098); ACT-01.11, 01.12, 01.13, 02.6, 02.7 en 02.9: skills botsen met het model of met `atlas.md` (FND-101); ACT-02.57: de regelbestanden liggen buiten de grens van Atlas (FND-104, PRP-084). Opgelost: ACT-02.11, de hoofdsessie mag Atlas nu vragen stellen over de werkpakketten (ASM-109, CHG-052 doorgevoerd, B-46) | FND-088, FND-097, FND-098, FND-101, FND-104 |
 | Stap zonder skill | ACT-06.1 (instructie in de agentdefinitie) | OPEN-46 |
 
 ## 6. Conflicten en restpunten

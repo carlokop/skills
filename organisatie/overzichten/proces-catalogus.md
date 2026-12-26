@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Model | 1.0, versie 1.0.19. Ronde 1 Goedgekeurd (2026-11-25, Carlo, versie 1.0.4, B-43); ronde 2 Goedgekeurd (2026-11-25, Carlo, versie 1.0.11, B-44, B-45); ronde 3 Goedgekeurd (2026-11-25, Carlo, versie 1.0.19, B-46 t/m B-48); ronde 4 en model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). PRC-04 is in 1.0.27 en 1.0.28 bijgewerkt (B-50, CHG-069, CHG-070). PRC-02 is bijgewerkt met CHG-081 (B-58): drie stappen en twee beslispunten erbij; einde in Jira. PRC-02 en PRC-07 bijgewerkt met CHG-082 (B-59): aanleiding van PRC-02, plan van Atlas, het ritme vervalt; PRC-07 is de melding bij openen (1 stap, 0 beslispunten). Bijgewerkt met CHG-087 (B-62, Goedgekeurd 2026-12-22): PRC-02 heet "spec per slice" (27 stappen: ACT-02.11 en 02.54 vervallen, zes nieuw), einde met de gemergde spec-PR; GOV-06 opgegaan in GOV-18; PRC-01 eindigt met epic en slice-taken in Jira; PRC-07 meldt ook een opgepakt epic en een open planbranch. Bijgewerkt met CHG-088 (B-63; Goedgekeurd op doorlopende go (2026-12-26, Carlo, B-63); Carlo evalueert achteraf): PRC-01, 02, 03 en 07 volgen dev-loop CHG-225 t/m CHG-227; de tellingen zijn gelijk; FND-108, OPEN-56 en OPEN-57 erbij |
+| Model | 1.0, versie 1.0.19. Ronde 1 Goedgekeurd (2026-11-25, Carlo, versie 1.0.4, B-43); ronde 2 Goedgekeurd (2026-11-25, Carlo, versie 1.0.11, B-44, B-45); ronde 3 Goedgekeurd (2026-11-25, Carlo, versie 1.0.19, B-46 t/m B-48); ronde 4 en model 1.0 Goedgekeurd (2026-11-25, Carlo, B-51). PRC-04 is in 1.0.27 en 1.0.28 bijgewerkt (B-50, CHG-069, CHG-070). PRC-02 is bijgewerkt met CHG-081 (B-58): drie stappen en twee beslispunten erbij; einde in Jira. PRC-02 en PRC-07 bijgewerkt met CHG-082 (B-59): aanleiding van PRC-02, plan van Atlas, het ritme vervalt; PRC-07 is de melding bij openen (1 stap, 0 beslispunten). Bijgewerkt met CHG-087 (B-62, Goedgekeurd 2026-12-22): PRC-02 heet "spec per slice" (27 stappen: ACT-02.11 en 02.54 vervallen, zes nieuw), einde met de gemergde spec-PR; GOV-06 opgegaan in GOV-18; PRC-01 eindigt met epic en slice-taken in Jira; PRC-07 meldt ook een opgepakt epic en een open planbranch. Bijgewerkt met CHG-088 (B-63; Goedgekeurd op doorlopende go (2026-12-26, Carlo, B-63); Carlo evalueert achteraf): PRC-01, 02, 03 en 07 volgen dev-loop CHG-225 t/m CHG-227; de tellingen zijn gelijk; OPEN-58 erbij |
 | Afgeleid uit | `register.yaml` (`processen`, `activiteiten`, `beslissingen`, `buiten_scope`) |
 | Datum | 2026-11-25 |
 
@@ -58,8 +58,8 @@ De namen van stappen en beslispunten, vergeleken met 0.18, staan in `overzichten
 
 | Proces | Risico's (FND) | Open (OPEN) |
 | --- | --- | --- |
-| PRC-01 | FND-005, 018, 022, 033, 044, 089, 090, 091, 092, 093, 095, 096, 097 | OPEN-11, OPEN-35, OPEN-56 |
-| PRC-02 | FND-005, 018, 022, 033, 044, 088, 089, 090, 091, 092, 093, 095, 096, 097, 098, 108; dev-loop FND-339 (vervolgrun op de oude basis) (register PRC-02, CHG-087, CHG-088) | OPEN-13, OPEN-55, OPEN-56, OPEN-57 (OPEN-34 beantwoord, B-44; vervangen door B-58; vervallen met de backlog-items, CHG-087); Jira-endpoint: dev-loop OPEN-255 (dev-loop OPEN-267 t/m OPEN-270 beantwoord) |
+| PRC-01 | FND-005, 018, 022, 033, 044, 089, 090, 091, 092, 093, 095, 096, 097 | OPEN-11, OPEN-35 |
+| PRC-02 | FND-005, 018, 022, 033, 044, 088, 089, 090, 091, 092, 093, 095, 096, 097, 098; dev-loop FND-339 (vervolgrun op de oude basis) (register PRC-02, CHG-087, CHG-088) | OPEN-13, OPEN-55, OPEN-58 (OPEN-34 beantwoord, B-44; vervangen door B-58; vervallen met de backlog-items, CHG-087); Jira-endpoint: dev-loop OPEN-255 (dev-loop OPEN-267 t/m OPEN-270 beantwoord) |
 | PRC-03 | FND-092, 093, 096, 098, 107 | OPEN-37 |
 | PRC-04 | FND-092, 096 | — |
 | PRC-05 | FND-092, 096 | — |
@@ -86,8 +86,7 @@ De namen van stappen en beslispunten, vergeleken met 0.18, staan in `overzichten
 | OPEN-37 | akkoord vastleggen zonder kaart | OPEN-38 | verloopt een cron-taak? (vervallen, B-59) |
 | OPEN-40 | cron in VS Code-extensie? (vervallen, B-59) | OPEN-41 | cron terwijl Claude bezig is? (vervallen, B-59) |
 | FND-107 | Atlas leest Jira niet | OPEN-55 | Jira-koppeling in de hoofdsessie? |
-| FND-108 | specbestand heet in de skills verschillend | OPEN-56 | wanneer vragen naar het Jira-project? |
-| | | OPEN-57 | naam van het specbestand |
+| | | OPEN-58 | wie zet het epic op Done? |
 
 ## Buiten scope (B-29)
 
