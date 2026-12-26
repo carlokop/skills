@@ -26,7 +26,7 @@ Exit 0: `{"aantal_feiten": n, "red", "basis", "head", "feiten": [{"id": "F1", "s
 
 **Na een merge van de basisbranch:**
 
-- Wat uit de basisbranch komt telt niet mee, ook niet in een bestand dat beide kanten wijzigden. Dat geldt ook voor een vast testbestand; een eigen wijziging daaraan, of het terugdraaien van die van de basisbranch, blijft een feit.
+- Wat uit de basisbranch komt telt niet mee, ook niet in een bestand dat beide kanten wijzigden. Dat geldt ook voor een vast testbestand; een eigen wijziging daaraan, of het terugdraaien van die van de basisbranch, blijft een feit. Grens: haalde de basisbranch in een andere test van dat bestand een letterlijk gelijke regel weg, dan kan een weggehaalde regel buiten de feiten vallen; de guard leest de diff zelf nog.
 - Wat de basisbranch na de splitsing wijzigde en op HEAD weer weg of teruggedraaid is, geeft wel een feit, met dezelfde soorten. `detail` begint dan met `wijziging van de basisbranch ongedaan gemaakt (- basis, + HEAD)`. Voorbeeld: de basisbranch verhoogt een drempel van 80 naar 95 en de conflictoplossing houdt 80.
 - Verlaagt de slice zelf een waarde die de basisbranch ook wijzigde, dan zijn dat twee feiten: een met de eigen regel en een met de verdwenen regel van de basisbranch.
 

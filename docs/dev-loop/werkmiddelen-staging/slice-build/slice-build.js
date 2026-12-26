@@ -74,6 +74,7 @@ const branch = `slice/${slice}`
 // Uit de vorige run; de afzwakcontrole en de reviews van deze run werken ze bij.
 if (vervolg.aanvaarde_afwijkingen) stand.aanvaarde_afwijkingen = vervolg.aanvaarde_afwijkingen
 else if (['basis', 'review'].includes(vervolg.start)) meldingen.push(`vervolg vanaf ${vervolg.start} zonder aanvaarde_afwijkingen: eerder aanvaarde afwijkingen zijn in deze run onbekend; neem ze over uit de laatste uitkomst die ze heeft`)
+if (vervolg.herstel && vervolg.herstel.length) stand.herstel = vervolg.herstel // blijft in elke uitkomst staan tot het gedaan is
 stand.gevraagde_delen = vervolg.gevraagde_delen || 0 // hoogste aantal delen dat al gevraagd is; een later verzoek (ook na een fixronde, voor security of in een vervolgrun) vraagt nooit minder
 // Open punten uit goedgekeurde reviews van eerdere runs: Sentinel noemt ze niet opnieuw.
 for (const veld of ['open_p2_p3', 'sentinel_vragen', 'bevindingen_onvolledig']) if (vervolg[veld]) stand[veld] = vervolg[veld]
@@ -269,15 +270,19 @@ const beoordeel = (p, f) => {
   const punt = { ...p, bestand, pakket, waar: p.waar.startsWith(`${bestand}:`) ? p.waar : bestand }
   const [, plek, tekst] = /^(spec §(?:9|11)|antwoord):(.+)$/s.exec(p.bron || '') || []
   const heel = tekst ? plat(tekst) : ''
-  const citaat = [bestand, pakket].some((n) => n && plat(n).includes(heel)) || !/[a-z0-9]/.test(heel) ? '' : heel // (een deel van) het pad of de pakketnaam bewijst geen akkoord
+  const kern = heel.replace(/^[^a-z0-9@]+|[^a-z0-9]+$/g, '') // zonder leestekens aan de rand, zoals een tabelstreep
+  const citaat = !kern || [bestand, pakket].some((n) => n && plat(n).includes(kern)) ? '' : heel // (een deel van) het pad of de pakketnaam bewijst geen akkoord
   const b = plek === 'antwoord' && citaat ? besluit(bestand, pakket, citaat) : undefined
   const laatste = pakket ? besluit(bestand, pakket, '') : b
   if (laatste && !laatste.akkoord) return { ...punt, oordeel: 'afgezwakt', soort: 'herstelbaar', wat: `${p.wat} (geweigerd door Carlo: haal het weg)` }
   if (p.oordeel === 'geen' && f && ['nieuw_pakket', 'pakket_onleesbaar'].includes(f.soort)) return { ...punt, oordeel: 'afgezwakt', soort: 'mens', wat: `${p.wat} (pakket zonder akkoord)` }
-  // Weigerde Carlo iets in dit bestand, dan is 'geen' niet genoeg: hij ziet het punt zelf.
-  if (p.oordeel === 'geen' && (besluit(bestand, '', '') || {}).akkoord === false) return { ...punt, oordeel: 'afgezwakt', soort: 'mens', wat: `${p.wat} (Carlo weigerde eerder een wijziging in dit bestand)` }
   if (p.oordeel === 'geen' && f && (f.soort.startsWith('vast_') || red.bestanden.includes(bestand))) return { ...punt, oordeel: 'afgezwakt', soort: 'herstelbaar' }
-  const inSpec = plek !== 'antwoord' && citaat.length >= 10 && (pre.spec_akkoord || []).some((r) => plat(r).includes(citaat) && noemt(r, pakket || bestand))
+  // Een weigering geldt tot een later akkoord op dezelfde wijziging; een akkoord op iets anders in dit bestand heft haar niet op.
+  const hier = besluiten.filter((a) => schoonPad(a.bestand) === bestand && (!pakket || noemt(a.wijziging, pakket)))
+  const geweigerd = hier.some((a, i) => !a.akkoord && !hier.slice(i + 1).some((x) => x.akkoord && plat(x.wijziging) === plat(a.wijziging)))
+  // Weigerde Carlo iets in dit bestand, dan is 'geen' niet genoeg: hij ziet het punt zelf.
+  if (p.oordeel === 'geen' && geweigerd) return { ...punt, oordeel: 'afgezwakt', soort: 'mens', wat: `${p.wat} (Carlo weigerde eerder een wijziging in dit bestand)` }
+  const inSpec = !geweigerd && plek !== 'antwoord' && citaat.length >= 10 && (pre.spec_akkoord || []).some((r) => plat(r).includes(citaat) && noemt(r, pakket || bestand))
   if (p.oordeel === 'aanvaard' && !b && !inSpec) return { ...punt, oordeel: 'afgezwakt', soort: 'mens', wat: `${p.wat} (aanvaard zonder geldige bron)` }
   return punt
 }
@@ -323,7 +328,7 @@ const verifieer = async () => {
   return open
 }
 const fix = (open, bron) => agent(`${WERK_BOUW}
-Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}. De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Uitzondering: precies de wijziging uit een antwoord met akkoord=true voor dat bestand. Verder mag alleen terugzetten naar precies de stand van de rode tests (\`git checkout ${red.red_sha} -- '<bestand>'\`). Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Heb je niets in de repo gewijzigd, draai dan geen gates en zet dat in gates_uitslag. Wel gewijzigd: draai de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; zet per gate de uitslag in gates_uitslag. ${LOG} Commit op ${branch}. Zet in rood elke test die nog rood is (oorzaak eigen), diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
+Je bent Neo-diep. Los deze bevindingen (${bron}) op: ${JSON.stringify(open)}.${bron === 'opdracht' ? ' Zet elk punt dat je niet of niet helemaal deed letterlijk in opmerking, met de reden; is alles gedaan, laat opmerking dan leeg.' : ''} De vaste tests (${vast}) mag je niet wijzigen: een rode test betekent dat de code fout is. Uitzondering: precies de wijziging uit een antwoord met akkoord=true voor dat bestand. Verder mag alleen terugzetten naar precies de stand van de rode tests (\`git checkout ${red.red_sha} -- '<bestand>'\`). Verzwak geen check. Is een bevinding een spec-fout of een productvraag, los hem niet op maar zet hem in productvraag. Heb je niets in de repo gewijzigd, draai dan geen gates en zet dat in gates_uitslag. Wel gewijzigd: draai de snelle gates uit de allowlist (label=commando; draai het commando in ${werkmap}): ${gates_snel.join('; ')}; zet per gate de uitslag in gates_uitslag. ${LOG} Commit op ${branch}. Zet in rood elke test die nog rood is (oorzaak eigen), diep_nodig=false en diep_reden=""; commits zijn de sha's van je commits. Geen push.`,
   { ...DIEP, schema: BOUW, label: `neo-fix-${bron}` })
 const HERVAT_FIX = 'vervolg.start controle met rood_stand en alle antwoorden; vraagt het antwoord een codewijziging, zet die dan ook in vervolg.herstel, samen met wat nog in herstel van deze uitkomst staat'
 const bijwerken = async (alles, bron, fixes) => {
@@ -443,16 +448,15 @@ const fixes = { n: 0, infra: 0 }
 let uit
 let pr, ci, flaky = []
 const rev = {}
-let eerste = true
+let eerste = true, merges = 0
 // Wat Carlo of Atlas na een vorige run wil laten wijzigen: eerst uitvoeren, daarna de volledige controle.
 if (vervolg.herstel && vervolg.herstel.length) {
-  stand.herstel = vervolg.herstel // blijft in de uitkomst staan tot het gedaan is
   const b = await fix(vervolg.herstel, 'opdracht')
   meting.fixrondes.push({ bron: 'opdracht', bevindingen: [], commits: (b && b.commits) || [] })
   if (b && b.productvraag) return { status: 'WACHT_OP_CARLO', stap: 'fix opdracht', vragen: [b.productvraag], hervat: HERVAT_FIX }
   if (!b || !b.ok) return { status: 'GEBLOKKEERD', stap: 'fix opdracht', b }
-  if (b.commits.length) stand.herstel = []
-  else meldingen.push('de herstelopdracht gaf geen wijziging: ' + (b.opmerking || 'geen reden gegeven'))
+  if (b.commits.length && !b.opmerking) stand.herstel = []
+  if (!b.commits.length) meldingen.push('de herstelopdracht gaf geen wijziging: ' + (b.opmerking || 'geen reden gegeven'))
   if (b.commits.length && b.opmerking) meldingen.push(`herstelopdracht: ${b.opmerking}`)
 }
 while (true) {
@@ -471,6 +475,7 @@ while (true) {
 Draai \`git merge-base --is-ancestor origin/${basisbranch} HEAD\`. Exit 0: de branch heeft origin/${basisbranch} al, merge niets (gemerged=false). Exit 1: origin/${basisbranch} is voorbij, dus \`git merge --no-ff origin/${basisbranch}\`. Draai niets anders. Fetch niet. gemerged=true als je mergde, conflict=true bij een conflict (breek de merge dan af met \`git merge --abort\`).`, { model: 'haiku', schema: S({ gemerged: bool, conflict: bool }), label: 'basis' })
     if (!m) return { status: 'GEBLOKKEERD', stap: 'basis', reden: 'agent gaf geen resultaat' }
     if (m.conflict) { uit = await bijwerken([{ soort: 'conflict', detail: `merge van origin/${basisbranch} geeft een conflict` }], 'basis', fixes); if (uit) return uit; continue }
+    if (m.gemerged && ++merges > 3) return { status: 'GEBLOKKEERD', stap: 'basis', reden: `de basisbranch werd ${merges} keer gemerged; dat hoort niet, kijk naar de branch` }
     if (m.gemerged) continue // eerst de controle opnieuw op de gemergde branch
   }
   pr = await agent(`${WERK}

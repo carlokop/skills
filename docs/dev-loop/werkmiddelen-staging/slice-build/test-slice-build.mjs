@@ -618,5 +618,26 @@ await geval('vaste test: akkoord van Carlo is de enige uitzondering; werkmap sch
   for (const l of ['neo-WP1', 'neo-fix-controle']) assert.match(p[l], /precies de wijziging uit een antwoord met akkoord=true voor dat bestand/)
   assert.match(p['neo-WP1'], /laat de werkmap schoon achter/)
 })
+await geval('een weigering blijft gelden na een akkoord op iets anders in hetzelfde bestand', async () => {
+  const NEE = { ...DREMPEL, akkoord: false }, ANDERS = ANT(true, CFG, 'reporter json toevoegen'), stil = G([F(1, { waar: CFG })])
+  await naarCarlo(stil, metAntw(NEE, ANDERS), LC); await naarCarlo(stil, metAntw(ANDERS, NEE), LC)
+  await naarCarlo(AVD('spec §9: drempel van 80 naar 60'), metAntw(NEE), LC, [`${CFG} drempel van 80 naar 60`]) // een oudere specregel wint niet van de weigering
+  assert.equal((await guardMet(stil, metAntw(NEE, DREMPEL), LC)).r.status, 'KLAAR_VOOR_CARLO') // later alsnog akkoord op precies die wijziging
+  const vast = await naarFix(G([F(1, { waar: VAST })]), metAntw(ANT(false, VAST, 'assertie weghalen')), LV); assert.ok(vast) // vaste test: terugzetten, geen nieuwe vraag
+})
+await geval('het pad met een tabelstreep is geen bron', async () => {
+  for (const b of [`${VAST} |`, `| ${VAST} |`, `\`${VAST}\` |`]) await naarCarlo(AVD(`spec §9: ${b}`, VAST), {}, LV, [`| \`${VAST}\` | blijft ongewijzigd |`, `| ${VAST} | blijft ongewijzigd |`])
+})
+await geval('herstel blijft staan tot alles gedaan is, ook als de run eerder stopt', async () => {
+  const V = { ...A, ...VR('controle', { herstel: ['a', 'b'] }) }
+  const half = await run(V, (l, c) => (l === 'neo-fix-opdracht' ? { ...ok(l, c), opmerking: 'b: niet gedaan' } : ok(l, c)))
+  assert.deepEqual(half.r.herstel, ['a', 'b']); assert.match(half.r.meldingen.join(), /b: niet gedaan/); assert.doesNotMatch(half.r.meldingen.join(), /geen wijziging/); assert.match(half.prompts['neo-fix-opdracht'], /letterlijk in opmerking/)
+  const pre = await run(V, (l, c) => (l === 'preflight' ? { ...ok(l, c), productvragen: ['welke?'] } : ok(l, c))); assert.deepEqual(pre.r.herstel, ['a', 'b'])
+})
+await geval('steeds opnieuw mergen van de basisbranch stopt', async () => {
+  let n = 0
+  const { r } = await run(A, (l, c) => { if (l === 'basis' && ++n > 20) throw new Error('eindeloos'); return l === 'basis' ? { gemerged: true, conflict: false } : ok(l, c) })
+  assert.equal(r.status, 'GEBLOKKEERD'); assert.equal(r.stap, 'basis')
+})
 if (rodeGevallen.length) { console.error(`${rodeGevallen.length} rode gevallen:\n- ${rodeGevallen.join('\n- ')}`); process.exit(1) }
 console.log('slice-build droogtest: ok')
