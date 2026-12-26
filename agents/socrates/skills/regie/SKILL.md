@@ -31,7 +31,7 @@ Every doorloop begins with the plan-werkmap (ACT-02.66, see "Plan-werkmap en pla
 **Nieuwe klant** (one doorloop from the analysis up to and including slice 1, in plan-werkmap `plan-SL-1`):
 ```
 opdracht   (tegelijk maakt de gebruiker het design systeem)
- └─ jij        plan-werkmap plan-SL-1                                  (backlog-regie)
+ └─ jij        plan-werkmap plan-SL-1; vraag het Jira-project, Inspect (backlog-regie)
  └─ Socrates   analyse, eisen, use cases, bedrijfsregels, paginalijst en brieven
     Atlas      toets in een sessie met Socrates (hoogstens 2 toetsrondes)
     akkoord    analysepakket
@@ -101,7 +101,7 @@ If one is missing: report it to the user; no werkmap.
 **Opruimen (ACT-02.67):** after the merge of the spec-PR, with `worktree-lifecycle opruim --repo <root> --pad <werkmap> --archief <dir>` (`--archief` only when `.devloop/` exists in the werkmap, which holds the contextverslag; `<dir>` is a folder outside the werkmap where the tool keeps a copy of that `.devloop/` per branch, never an existing archive). The werkmap must be clean; the tool never deletes a planbranch: you delete it after the cleanup as in `backlog-regie` ("Planbranch en opruimen").
 
 **Documentlocaties:** the full set on the basis, at the standard paths (projectregels gaan voor):
-- spec `docs/slices/SL-n.md`; sliceplan `docs/architecture/sliceplan.md` (advice; the project may prescribe another path);
+- spec `docs/slices/<slice-id>.md`; sliceplan `docs/architecture/sliceplan.md` (advice; the project may prescribe another path);
 - analysis `docs/architecture/requirements.md`, `business-rules.md`, `use-cases.md`, `vision.md`, `pages.md` (paginalijst and paginabrieven); ontwerp-export in `docs/design/` (advice; the project may prescribe another path);
 - richting `docs/architecture/architecture.md` and `docs/adr/`; technisch ontwerp `docs/architecture/model/*.json` with the generated diagrams;
 - per slice the ontwerp per slice, the OpenAPI file with readable version or the templatecontract in `docs/architecture/`, the implementatieplan `docs/architecture/implementation-plans/SL-n-<naam>.md`;

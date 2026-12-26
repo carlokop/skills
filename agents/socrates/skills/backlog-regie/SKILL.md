@@ -63,7 +63,7 @@ Done when every later-page and every user wens is on the list.
 
 ## Na het akkoord op het sliceplan: Jira
 
-Is there a usable Jira project in the stand (key known; types, statuses and links per `devloop:jira-taakstroom`)? No: ask the user directly for the key and record it in the stand; have the backlog-manager run Inspect (`devloop:jira-taakstroom`). An answer without usable project counts as an attempt; after 2 attempts the user gets the options project aanpassen, ander project or doorloop stoppen.
+With a new client you ask for the Jira project already at the opdracht (ACT-01.2) and let the backlog-manager run Inspect, so that a missing status is known in time; no answer holds up nothing before this point. Now: is there a usable Jira project in the stand (key known; types, statuses and links per `devloop:jira-taakstroom`)? No: ask the user directly for the key and record it in the stand; have the backlog-manager run Inspect (`devloop:jira-taakstroom`). An answer without usable project counts as an attempt; after 2 attempts the user gets the options project aanpassen, ander project or doorloop stoppen.
 
 **Epic per slice.** Before Create check that every slice has an epic in the sliceplan (column "epic"). Column or an epic missing: Atlas adds it as a change of the approved sliceplan (route planwijziging in `regie`, one question to the user); Create waits for that. You never choose epics yourself.
 

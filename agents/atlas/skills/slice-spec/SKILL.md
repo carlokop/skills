@@ -1,6 +1,6 @@
 ---
 name: slice-spec
-description: Assembles per slice the spec `docs/slices/SL-n.md` in the fixed form slice-build reads (ACs with testplan, werkpakketten, bouwcontract, stack, poorten, schatting, aannames, open vragen). Merging the spec-PR is the akkoord on contract and spec together. Use per slice in Loop 1 after the implementatieplan, bouwcontract and Trace's testplan, and on a decision that changes a slice's spec.
+description: Assembles per slice the spec `docs/slices/<slice-id>.md` in the fixed form slice-build reads (ACs with testplan, werkpakketten, bouwcontract, stack, poorten, schatting, aannames, open vragen). Merging the spec-PR is the akkoord on contract and spec together. Use per slice in Loop 1 after the implementatieplan, bouwcontract and Trace's testplan, and on a decision that changes a slice's spec.
 ---
 
 # Slice-spec
@@ -10,7 +10,7 @@ Output to the user is Dutch; the spec template below stays Dutch.
 > The paths in this skill are the default. If the project prescribes other places (CLAUDE.md, AGENTS.md, docs/README.md), follow the project. In Loop 1 you write only in the plan-werkmap (absolute path from the order), the contextverslag in `<werkmap>/.devloop/`; in the hoofdworktree you write nothing. All paths are relative to that folder.
 
 ## Goal
-One spec `docs/slices/SL-n.md` per slice in a fixed form: the output of Loop 1 before the slice build; no backlog items, itemplan or plan-PR. The backlog-manager makes the epic and slice-taak in Jira; the slice-taak refers to this file. The slice-build workflow reads the fixed fields; Trace writes a failing test per AC from it and Neo builds the werkpakketten.
+One spec `docs/slices/<slice-id>.md` per slice (`<slice-id>` literally from the sliceplan, without `SL-`; the build and the link in Jira look for that name) in a fixed form: the output of Loop 1 before the slice build; no backlog items, itemplan or plan-PR. The backlog-manager makes the epic and slice-taak in Jira; the slice-taak refers to this file. The slice-build workflow reads the fixed fields; Trace writes a failing test per AC from it and Neo builds the werkpakketten.
 
 You own the fixed form. Take content from approved documents: Socrates's ACs, Trace's testplan, your own werkpakketten and the bouwcontract. You invent no new requirements or design choices here.
 
@@ -22,12 +22,12 @@ You own the fixed form. Take content from approved documents: Socrates's ACs, Tr
 The sliceplan (the slice and its UC and AC IDs); approved use cases with ACs; Trace's testplan per AC; your implementatieplan with the werkpakketten; the bouwcontract with version; the paginabrieven of the UI werkpakketten; the conventiebestand and `CONSTRAINTS.md`. For a change also the valid spec and the decision.
 
 ## Output
-`docs/slices/SL-n.md` at the project's document location; give the path in your final message. The hoofdsessie commits, does her fixed checks, then atlas-licht checks the spec with the eenvoudscheck; the hoofdsessie opens the spec-PR from the planbranch with all documents the doorloop made or changed. After the merge the spec is on main; only then can the slice be built.
+`docs/slices/<slice-id>.md` at the project's document location; give the path in your final message. The hoofdsessie commits, does her fixed checks, then atlas-licht checks the spec with the eenvoudscheck; the hoofdsessie opens the spec-PR from the planbranch with all documents the doorloop made or changed. After the merge the spec is on main; only then can the slice be built.
 
 ## Template (fixed form)
 
 ```markdown
-# SL-n – <titel>
+# <slice-id> – <titel>
 Versie: <n> · Datum: <datum>
 
 ## 1. Opdracht
