@@ -6,7 +6,9 @@ description: Builds the eindontwerp of the organisation models as a standalone i
 # Eindontwerp als artifact
 
 ## Goal
-The approved organisation model (processes, roles, agents, skills) with short explanations as one interactive artifact: a standalone HTML page where the user can walk through the organisation, see the loops, and see what exists and what is still to be made. The artifact shows the register and adds no data. Texts and output to the user are Dutch.
+The approved organisation model (processes, roles, agents, skills) with short explanations as one interactive artifact: a standalone HTML page where the user can walk through the organisation, see the loops, and see what exists and what is still to be made. The artifact shows the register and adds no data.
+
+**Reader: a human who evaluates the model**, not an agent. Agents read the register and the process documents, never this page. The reader must see from the page alone who does what, in which order, where a human decides and what happens on rejection. Texts and output to the user are Dutch.
 
 ## Use what exists
 - **Conventions, IDs, register:** skill `bpmn-conventies`.
@@ -22,7 +24,7 @@ Process models and the role/skill model have `Status: Goedgekeurd` and `bpmn-mod
    - a swimlane per process in BPMN notation: lanes per role or agent, events, tasks, decisions as gateways, human approval clearly marked, loops as dotted lines;
    - step-by-step walk-through and playback, with visible loops on rejection or findings;
    - a panel per step: what (at most two short sentences), input, result, skills with status (by name), consultation;
-   - the short name at every code: visible on hover or tap (`bpmn-conventies`);
+   - names instead of codes: diagram and texts show the short name; the step's own code appears once, small, in the panel, so the reader can refer to it;
    - per process an overview of what still has to be made or changed (agents and skills with status);
    - status and version of every model, and a choice between current and desired situation if both exist.
 3. **Technique.** One standalone HTML file without external dependencies, Dutch texts, light and dark, usable on a phone and by keyboard. No secrets or personal data.
@@ -32,5 +34,6 @@ Process models and the role/skill model have `Status: Goedgekeurd` and `bpmn-mod
 
 ## Rules
 - The artifact shows what the register contains. A model change goes first via the register and `bpmn-conventies`.
+- Write for the reader: plain Dutch, whole sentences, explain a technical term or leave it out. Rewrite register text instead of copying it; the meaning stays the same. No references to decisions, changes or findings (B-, CHG-, FND-, ASM-), file paths or instructions to agents.
 - Not on the page: RACI, a list of approvals, gaps, open questions, dropped parts, a legend. They stay in the register and its documents; approvals show as steps in the diagram.
 - Reuse the example for structure and style, not for its data.
