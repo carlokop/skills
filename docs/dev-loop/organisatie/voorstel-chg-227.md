@@ -49,7 +49,7 @@ Trace schrijft de rode tests onafhankelijk; vaste tests blijven vast; de afzwakc
 - Werkpakketten tegelijk bouwen: meer kans op conflicten en geheugentekort. De kolom "Afhankelijk van" is alleen informatie.
 - Een harde grens aan de grootte van een PR (B-212).
 - Uitslagen van gates per commit bewaren.
-- Specpad: `slice-spec` noemt `docs/slices/SL-n.md`, de loop leest `docs/slices/<slice-id>.md`. Al bekend uit CHG-226; bij asp-facturen speelt het niet.
+- Specpad: `slice-spec` noemt `docs/slices/SL-n.md`, de loop leest `docs/slices/<slice-id>.md`. Al bekend uit CHG-226; bij asp-facturen speelt het niet. Opgelost op 2026-12-26 (atlas 0.4.3, socrates 0.4.4).
 
 ## 5. Ingebruikname (door Carlo, als er geen run loopt)
 Alles hoort bij elkaar: neem niet één deel los in gebruik.

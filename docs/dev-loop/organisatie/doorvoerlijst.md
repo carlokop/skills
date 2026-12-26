@@ -16,7 +16,7 @@ Bron: [voorstel-chg-227.md](voorstel-chg-227.md) v1.0 §2 en §5. **Go op besche
 | 3 | In gebruik nemen, alles tegelijk, als er geen run loopt | voorstel §5 | Carlo | **gedaan** (2026-12-26 02:14) |
 | 4 | Eerste kleine slice, met Carlo erbij | klantproject | hoofdsessie, met Carlo | open |
 | 4b | Review achteraf van PR 106 (`c66f4957..1f280b8c`, asp-facturen; B-224) | rapport buiten de repo | Sentinel lokaal; Carlo beslist over herstel | review **gedaan** (2026-12-26): geen P0/P1, 6 P2, 4 P3; herstel open |
-| 4c | Start op naam in `dev-loop-orchestration` (devloop 0.6.4) en deze documenten live | merge van `docs/open-vragen-2026-12-26` in de werkkopie | Carlo | open |
+| 4c | Start op naam in `dev-loop-orchestration` (devloop 0.6.4), één naam voor het specbestand (atlas 0.4.3), Jira-project vragen bij de opdracht (socrates 0.4.4) en deze documenten live | merge van `docs/open-vragen-2026-12-26` in de werkkopie | Carlo | open |
 | 5 | Eindontwerp en model 1.0 (Loop 1: §11 van de spec, 4.000 regels) bijwerken | organisatie/ | Socrates | **gedaan** (2026-12-26, B-225, vóór stap 4 op verzoek van Carlo): eindontwerp 0.26 en model 1.0 CHG-088 |
 
 ## Deel CHG-226 (B-221, akkoord 2026-12-23): bevindingen van de proef Loop 1 op asp-facturen
