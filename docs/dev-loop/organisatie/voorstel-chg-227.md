@@ -34,7 +34,7 @@ De meeste winst zit dus in het wachten tussen de stappen, minder in het bouwen z
 
 Daarbij kwam uit de controles: `vervolg.herstel`. Wil jij of Atlas na een run nog iets gewijzigd hebben, dan voert Neo-diep dat eerst uit en volgt daarna de volledige controle.
 
-**K, toegevoegd op 2026-12-26 na de vraag van Carlo ("dit moet 's nachts doorlopen"); nog geen akkoord op de tekst:** `dev-loop-orchestration`, sectie "Doorlopen without the human", en één zin in `question-pack`. Carlo noemt 's avonds de slices en de volgorde. Wacht een slice op hem, dan gaat de hoofdsessie door met de volgende genoemde slice; alle vragen komen 's ochtends in één bundel. Geen ruimere rechten en geen besluit dat van Carlo is. Een slice die op een merge van Carlo wacht, start 's nachts niet. Niet getest in een echte nacht.
+**K, toegevoegd op 2026-12-26 na de vraag van Carlo ("dit moet 's nachts doorlopen"); akkoord van Carlo op dezelfde dag (B-223):** `dev-loop-orchestration`, sectie "Doorlopen without the human", en één zin in `question-pack`. Carlo noemt 's avonds de slices en de volgorde. Wacht een slice op hem, dan gaat de hoofdsessie door met de volgende genoemde slice; alle vragen komen 's ochtends in één bundel. Geen ruimere rechten en geen besluit dat van Carlo is. Een slice die op een merge van Carlo wacht, start 's nachts niet. Niet getest in een echte nacht.
 
 **Nieuwe hulpmiddelen:** `afzwak-feiten.py` (G) en `slice-meting.py` (J). Beide lezen alleen.
 
@@ -113,4 +113,4 @@ De proeven vonden drie fouten die de droogtest niet zag; die zijn hersteld en ge
 176. Het gaat om de eerste echte slice met de nieuwe versie: kies een kleine, met jou erbij. Advies: ja; GitHub, CI en Sentinel zijn met de nieuwe versie nog niet echt gedraaid. Bij nee gaat meteen een gewone slice, met meer kans dat je halverwege moet ingrijpen.
 
 ## 9. Gereserveerde ID's
-CHG-227; B-222 (besluit op vraag 172-176); vragen 172-176. ASM-327, OPEN-272, FND-348 en PRP-304 blijven vrij. Register, logboeken en procesdocumenten zijn bijgewerkt (0.25, 2026-12-26).
+CHG-227; B-222 (besluit op vraag 172-176); B-223 (akkoord op K); vragen 172-176. ASM-327, OPEN-272, FND-348 en PRP-304 blijven vrij. Register, logboeken en procesdocumenten zijn bijgewerkt (0.25, 2026-12-26).
