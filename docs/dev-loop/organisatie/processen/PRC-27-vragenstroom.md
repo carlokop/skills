@@ -84,3 +84,4 @@ flowchart TB
 | 0.1-0.7 | 2026-12-16/17 | Procesbeschrijving in de vorm van voorstel CHG-214 (Goedgekeurd 2026-12-17, niet doorgevoerd); zie git | Socrates (AGT-02) |
 | 0.8 | 2026-12-21 | Herschreven volgens CHG-219 (voorstel, akkoord 2026-12-21, B-210): vragen bij een stop of na de run, één bundel per run (GOV-45), geen Jira; ACT-27.8, 27.9 en ACT-37.7 vervallen; ACT-27.2..27.5 terug zoals in register 0.13 | Socrates (AGT-02) |
 | 0.9 | 2026-12-21 | CHG-220 (voorstel, akkoord 2026-12-21, B-211): ACT-27.1 door AGT-08 (vraag 53); ACT-27.4 per profiel (vraag 48) | Socrates (AGT-02) |
+| 1.0 | 2026-12-26 | CHG-227 (akkoord B-222, B-223): één bundel vóór de start; een open vraag houdt alleen tegen wat ervan afhangt; bij doorlopen in de nacht één ochtendbundel | hoofdsessie (AGT-08) |

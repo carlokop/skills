@@ -93,7 +93,7 @@ Start daarna nieuwe sessies: een open sessie houdt de oude skilltekst. Plugins: 
 
 De proeven vonden drie fouten die de droogtest niet zag; die zijn hersteld en getest: dubbel verpakte argumenten, een controlerende agent die een antwoord van Carlo zelf uitvoerde, en een lege tekst die als foutmelding telde. Na de laatste proef zijn nog kleine punten uit de eindcontrole verwerkt; die zijn alleen met nagemaakte agents getest.
 
-**Zonder echte agents:** droogtest van slice-build groen; afzwak-feiten 39 tests, slice-meting 10 tests, alle groen. Een toevalstest van een controleur op de eindversie: 200.000 runs, 96.799 keer KLAAR_VOOR_CARLO, nooit zonder groene gates, afzwakcontrole, alle criteria, CI en beide reviews. Onafhankelijke controle in drie rondes (12, 4 en 1 controleur). De laatste vond geen verzwakte grens (geen P0 of P1) en één P2; die is verwerkt, maar niet opnieuw door een andere agent gecontroleerd.
+**Zonder echte agents:** droogtest van slice-build groen; afzwak-feiten 39 tests, slice-meting 10 tests, alle groen. Een toevalstest van een controleur op de eindversie: 200.000 runs, 96.799 keer KLAAR_VOOR_CARLO, nooit zonder groene gates, afzwakcontrole, alle criteria, CI en beide reviews. Onafhankelijke controle in drie rondes (12, 4 en 1 controleur). De laatste vond geen verzwakte grens (geen P0 of P1) en één P2. Een vierde controle (1 controleur, 2026-12-26) op de fixes daarna vond geen P0 of P1 en vier P2's; die zijn hersteld en met nagemaakte agents getest.
 
 **Niet getest:**
 - echte GitHub-PR, CI, review-poll en Sentinel met de nieuwe versie, en uren wachten in stukken van 590 seconden;
